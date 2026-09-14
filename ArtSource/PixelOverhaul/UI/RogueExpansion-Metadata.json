@@ -1,0 +1,497 @@
+{
+  "name": "RogueExpansion",
+  "asset": "/Game/Art/T_RogueExpansion",
+  "source": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion.png",
+  "raw": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion-Generated.png",
+  "original": "ArtSource\\RogueExpansion.png",
+  "source_sha256": "bc4db4ec441732d1498d8dbfa7677a569a38b41fc95c774fe0b86776ae0cacae",
+  "raw_sha256": "44a683cac07d5487e6e248732726e694d5c04adf3204d521b597bff7f7d679f5",
+  "original_sha256": "c6e8aca2fea05407901b0febb28c71b065c51e39791fdbe24ca21c945ce81c86",
+  "prompt": "ArtSource/PixelOverhaul/UI/RogueExpansion-Prompt.txt",
+  "width": 1254,
+  "height": 1254,
+  "frames": [
+    {
+      "index": 0,
+      "name": "Harpy",
+      "components": [
+        4
+      ],
+      "generated_bounds": [
+        20,
+        44,
+        311,
+        346
+      ],
+      "logical_size": [
+        31,
+        32
+      ],
+      "target": [
+        14,
+        19,
+        309,
+        310
+      ],
+      "packed": [
+        20,
+        19,
+        282,
+        291
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Skeleton Archer",
+      "components": [
+        2
+      ],
+      "generated_bounds": [
+        363,
+        29,
+        624,
+        339
+      ],
+      "logical_size": [
+        27,
+        32
+      ],
+      "target": [
+        353,
+        3,
+        619,
+        310
+      ],
+      "packed": [
+        356,
+        3,
+        259,
+        307
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Gorgon",
+      "components": [
+        3
+      ],
+      "generated_bounds": [
+        662,
+        36,
+        920,
+        341
+      ],
+      "logical_size": [
+        27,
+        32
+      ],
+      "target": [
+        638,
+        12,
+        937,
+        310
+      ],
+      "packed": [
+        662,
+        12,
+        251,
+        298
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Hellhound",
+      "components": [
+        1
+      ],
+      "generated_bounds": [
+        963,
+        28,
+        1239,
+        341
+      ],
+      "logical_size": [
+        28,
+        32
+      ],
+      "target": [
+        955,
+        8,
+        1251,
+        310
+      ],
+      "packed": [
+        971,
+        8,
+        264,
+        302
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Minotaur",
+      "components": [
+        9
+      ],
+      "generated_bounds": [
+        15,
+        359,
+        352,
+        677
+      ],
+      "logical_size": [
+        32,
+        30
+      ],
+      "target": [
+        3,
+        317,
+        310,
+        624
+      ],
+      "packed": [
+        3,
+        336,
+        307,
+        288
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Oracle",
+      "components": [
+        6,
+        10
+      ],
+      "generated_bounds": [
+        362,
+        345,
+        612,
+        685
+      ],
+      "logical_size": [
+        24,
+        32
+      ],
+      "target": [
+        317,
+        317,
+        624,
+        624
+      ],
+      "packed": [
+        355,
+        317,
+        230,
+        307
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Portal",
+      "components": [
+        7
+      ],
+      "generated_bounds": [
+        629,
+        353,
+        927,
+        685
+      ],
+      "logical_size": [
+        29,
+        32
+      ],
+      "target": [
+        630,
+        317,
+        937,
+        624
+      ],
+      "packed": [
+        644,
+        317,
+        278,
+        307
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Shrine",
+      "components": [
+        8
+      ],
+      "generated_bounds": [
+        947,
+        353,
+        1239,
+        685
+      ],
+      "logical_size": [
+        28,
+        32
+      ],
+      "target": [
+        954,
+        317,
+        1236,
+        624
+      ],
+      "packed": [
+        960,
+        317,
+        269,
+        307
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Armory",
+      "components": [
+        15
+      ],
+      "generated_bounds": [
+        32,
+        705,
+        295,
+        967
+      ],
+      "logical_size": [
+        32,
+        32
+      ],
+      "target": [
+        3,
+        630,
+        310,
+        937
+      ],
+      "packed": [
+        3,
+        630,
+        307,
+        307
+      ]
+    },
+    {
+      "index": 9,
+      "name": "Spear",
+      "components": [
+        12
+      ],
+      "generated_bounds": [
+        331,
+        690,
+        611,
+        971
+      ],
+      "logical_size": [
+        32,
+        32
+      ],
+      "target": [
+        317,
+        630,
+        613,
+        937
+      ],
+      "packed": [
+        317,
+        635,
+        296,
+        296
+      ]
+    },
+    {
+      "index": 10,
+      "name": "Bow",
+      "components": [
+        13,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "generated_bounds": [
+        644,
+        695,
+        911,
+        967
+      ],
+      "logical_size": [
+        31,
+        32
+      ],
+      "target": [
+        630,
+        630,
+        937,
+        937
+      ],
+      "packed": [
+        635,
+        630,
+        297,
+        307
+      ]
+    },
+    {
+      "index": 11,
+      "name": "Staff",
+      "components": [
+        14
+      ],
+      "generated_bounds": [
+        974,
+        695,
+        1225,
+        986
+      ],
+      "logical_size": [
+        28,
+        32
+      ],
+      "target": [
+        944,
+        630,
+        1232,
+        937
+      ],
+      "packed": [
+        953,
+        630,
+        269,
+        307
+      ]
+    },
+    {
+      "index": 12,
+      "name": "Armor",
+      "components": [
+        24
+      ],
+      "generated_bounds": [
+        24,
+        982,
+        293,
+        1245
+      ],
+      "logical_size": [
+        32,
+        31
+      ],
+      "target": [
+        3,
+        944,
+        310,
+        1251
+      ],
+      "packed": [
+        3,
+        949,
+        307,
+        297
+      ]
+    },
+    {
+      "index": 13,
+      "name": "Winged Sandals",
+      "components": [
+        22
+      ],
+      "generated_bounds": [
+        353,
+        971,
+        613,
+        1234
+      ],
+      "logical_size": [
+        32,
+        32
+      ],
+      "target": [
+        337,
+        944,
+        617,
+        1216
+      ],
+      "packed": [
+        341,
+        944,
+        272,
+        272
+      ]
+    },
+    {
+      "index": 14,
+      "name": "Sun Amulet",
+      "components": [
+        23
+      ],
+      "generated_bounds": [
+        676,
+        971,
+        870,
+        1229
+      ],
+      "logical_size": [
+        24,
+        32
+      ],
+      "target": [
+        644,
+        944,
+        937,
+        1251
+      ],
+      "packed": [
+        675,
+        944,
+        230,
+        307
+      ]
+    },
+    {
+      "index": 15,
+      "name": "Laurel",
+      "components": [
+        25
+      ],
+      "generated_bounds": [
+        950,
+        990,
+        1241,
+        1231
+      ],
+      "logical_size": [
+        32,
+        27
+      ],
+      "target": [
+        944,
+        944,
+        1241,
+        1251
+      ],
+      "packed": [
+        944,
+        972,
+        297,
+        251
+      ]
+    }
+  ],
+  "cleanup": {
+    "matte_pixels": 853532,
+    "enclosed_matte_pixels": 24668,
+    "debris_pixels": 32,
+    "despill_pixels": 1516
+  },
+  "validation": {
+    "passed": 35,
+    "failed": 0
+  },
+  "status": "staged; runtime appearance review pending"
+}

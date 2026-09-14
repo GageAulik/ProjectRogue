@@ -1,0 +1,460 @@
+{
+  "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+  "neutral_min": 174,
+  "neutral_spread": 27,
+  "removed_pixels": 805395,
+  "retained_pixels": 767121,
+  "darkened_exterior_matte_seam_pixels": 9803,
+  "regions": [
+    {
+      "index": 0,
+      "source_region": [
+        0,
+        0,
+        314,
+        325
+      ],
+      "source_content": [
+        19,
+        77,
+        315,
+        261
+      ],
+      "target_region": [
+        17,
+        9,
+        304,
+        304
+      ],
+      "packed_bounds": [
+        23,
+        70,
+        315,
+        252
+      ],
+      "uniform_scale": 0.9864864864864865
+    },
+    {
+      "index": 1,
+      "source_region": [
+        314,
+        0,
+        627,
+        325
+      ],
+      "source_content": [
+        334,
+        58,
+        618,
+        314
+      ],
+      "target_region": [
+        339,
+        40,
+        276,
+        276
+      ],
+      "packed_bounds": [
+        345,
+        59,
+        609,
+        297
+      ],
+      "uniform_scale": 0.9295774647887324
+    },
+    {
+      "index": 2,
+      "source_region": [
+        627,
+        0,
+        940,
+        325
+      ],
+      "source_content": [
+        637,
+        78,
+        941,
+        292
+      ],
+      "target_region": [
+        639,
+        24,
+        294,
+        294
+      ],
+      "packed_bounds": [
+        645,
+        71,
+        927,
+        270
+      ],
+      "uniform_scale": 0.9276315789473685
+    },
+    {
+      "index": 3,
+      "source_region": [
+        940,
+        0,
+        1254,
+        325
+      ],
+      "source_content": [
+        960,
+        48,
+        1235,
+        302
+      ],
+      "target_region": [
+        957,
+        24,
+        272,
+        272
+      ],
+      "packed_bounds": [
+        963,
+        40,
+        1223,
+        280
+      ],
+      "uniform_scale": 0.9454545454545454
+    },
+    {
+      "index": 4,
+      "source_region": [
+        0,
+        325,
+        314,
+        620
+      ],
+      "source_content": [
+        19,
+        342,
+        314,
+        598
+      ],
+      "target_region": [
+        23,
+        312,
+        292,
+        292
+      ],
+      "packed_bounds": [
+        29,
+        336,
+        309,
+        579
+      ],
+      "uniform_scale": 0.9491525423728814
+    },
+    {
+      "index": 5,
+      "source_region": [
+        314,
+        325,
+        627,
+        620
+      ],
+      "source_content": [
+        334,
+        361,
+        618,
+        588
+      ],
+      "target_region": [
+        337,
+        314,
+        283,
+        283
+      ],
+      "packed_bounds": [
+        343,
+        347,
+        614,
+        564
+      ],
+      "uniform_scale": 0.954225352112676
+    },
+    {
+      "index": 6,
+      "source_region": [
+        627,
+        325,
+        940,
+        620
+      ],
+      "source_content": [
+        637,
+        360,
+        932,
+        588
+      ],
+      "target_region": [
+        648,
+        321,
+        277,
+        277
+      ],
+      "packed_bounds": [
+        654,
+        357,
+        919,
+        562
+      ],
+      "uniform_scale": 0.8983050847457628
+    },
+    {
+      "index": 7,
+      "source_region": [
+        940,
+        325,
+        1254,
+        620
+      ],
+      "source_content": [
+        950,
+        362,
+        1235,
+        588
+      ],
+      "target_region": [
+        962,
+        325,
+        270,
+        270
+      ],
+      "packed_bounds": [
+        968,
+        357,
+        1226,
+        562
+      ],
+      "uniform_scale": 0.9052631578947369
+    },
+    {
+      "index": 8,
+      "source_region": [
+        0,
+        620,
+        314,
+        888
+      ],
+      "source_content": [
+        30,
+        636,
+        295,
+        882
+      ],
+      "target_region": [
+        29,
+        622,
+        260,
+        260
+      ],
+      "packed_bounds": [
+        35,
+        637,
+        283,
+        867
+      ],
+      "uniform_scale": 0.9358490566037736
+    },
+    {
+      "index": 9,
+      "source_region": [
+        314,
+        620,
+        627,
+        888
+      ],
+      "source_content": [
+        334,
+        649,
+        609,
+        862
+      ],
+      "target_region": [
+        339,
+        608,
+        270,
+        270
+      ],
+      "packed_bounds": [
+        345,
+        643,
+        603,
+        843
+      ],
+      "uniform_scale": 0.9381818181818182
+    },
+    {
+      "index": 10,
+      "source_region": [
+        627,
+        620,
+        940,
+        888
+      ],
+      "source_content": [
+        637,
+        640,
+        932,
+        873
+      ],
+      "target_region": [
+        643,
+        606,
+        276,
+        276
+      ],
+      "packed_bounds": [
+        649,
+        639,
+        913,
+        848
+      ],
+      "uniform_scale": 0.8949152542372881
+    },
+    {
+      "index": 11,
+      "source_region": [
+        940,
+        620,
+        1254,
+        888
+      ],
+      "source_content": [
+        960,
+        642,
+        1235,
+        881
+      ],
+      "target_region": [
+        962,
+        617,
+        270,
+        270
+      ],
+      "packed_bounds": [
+        968,
+        640,
+        1226,
+        864
+      ],
+      "uniform_scale": 0.9381818181818182
+    },
+    {
+      "index": 12,
+      "source_region": [
+        0,
+        888,
+        314,
+        1254
+      ],
+      "source_content": [
+        49,
+        901,
+        295,
+        1225
+      ],
+      "target_region": [
+        5,
+        891,
+        332,
+        332
+      ],
+      "packed_bounds": [
+        49,
+        897,
+        292,
+        1217
+      ],
+      "uniform_scale": 0.9876543209876543
+    },
+    {
+      "index": 13,
+      "source_region": [
+        314,
+        888,
+        627,
+        1254
+      ],
+      "source_content": [
+        343,
+        888,
+        589,
+        1235
+      ],
+      "target_region": [
+        296,
+        888,
+        339,
+        339
+      ],
+      "packed_bounds": [
+        349,
+        894,
+        581,
+        1221
+      ],
+      "uniform_scale": 0.9423631123919308
+    },
+    {
+      "index": 14,
+      "source_region": [
+        627,
+        888,
+        940,
+        1254
+      ],
+      "source_content": [
+        696,
+        901,
+        873,
+        1225
+      ],
+      "target_region": [
+        618,
+        890,
+        333,
+        333
+      ],
+      "packed_bounds": [
+        697,
+        896,
+        872,
+        1217
+      ],
+      "uniform_scale": 0.9907407407407407
+    },
+    {
+      "index": 15,
+      "source_region": [
+        940,
+        888,
+        1254,
+        1254
+      ],
+      "source_content": [
+        989,
+        901,
+        1215,
+        1214
+      ],
+      "target_region": [
+        942,
+        905,
+        308,
+        308
+      ],
+      "packed_bounds": [
+        989,
+        911,
+        1203,
+        1207
+      ],
+      "uniform_scale": 0.9456869009584664
+    }
+  ],
+  "all_content_inside_consumer_regions": true,
+  "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+}

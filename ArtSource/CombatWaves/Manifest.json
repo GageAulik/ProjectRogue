@@ -1,0 +1,837 @@
+[
+  {
+    "name": "ShieldSkeletonBody",
+    "source": "ShieldSkeletonBody-Source.png",
+    "source_size": [
+      1448,
+      1086
+    ],
+    "source_alpha_extrema": [
+      0,
+      255
+    ],
+    "prepared": "ShieldSkeletonBody.png",
+    "size": [
+      256,
+      192
+    ],
+    "cell": 64,
+    "grid": [
+      4,
+      3
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          362,
+          362
+        ],
+        "opaque_crop": [
+          107,
+          29,
+          295,
+          340
+        ],
+        "native_rect": [
+          19,
+          16,
+          45,
+          60
+        ]
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          362,
+          0,
+          724,
+          362
+        ],
+        "opaque_crop": [
+          98,
+          26,
+          273,
+          341
+        ],
+        "native_rect": [
+          19,
+          16,
+          44,
+          60
+        ]
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          724,
+          0,
+          1086,
+          362
+        ],
+        "opaque_crop": [
+          81,
+          30,
+          278,
+          338
+        ],
+        "native_rect": [
+          18,
+          17,
+          46,
+          60
+        ]
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1086,
+          0,
+          1448,
+          362
+        ],
+        "opaque_crop": [
+          102,
+          30,
+          272,
+          340
+        ],
+        "native_rect": [
+          20,
+          16,
+          44,
+          60
+        ]
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          362,
+          391,
+          724
+        ],
+        "opaque_crop": [
+          62,
+          17,
+          295,
+          338
+        ],
+        "native_rect": [
+          15,
+          15,
+          48,
+          60
+        ]
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          391,
+          362,
+          753,
+          724
+        ],
+        "opaque_crop": [
+          22,
+          47,
+          345,
+          338
+        ],
+        "native_rect": [
+          18,
+          19,
+          63,
+          60
+        ]
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          753,
+          362,
+          1122,
+          724
+        ],
+        "opaque_crop": [
+          22,
+          45,
+          354,
+          338
+        ],
+        "native_rect": [
+          17,
+          19,
+          64,
+          60
+        ]
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1122,
+          362,
+          1448,
+          724
+        ],
+        "opaque_crop": [
+          45,
+          33,
+          252,
+          338
+        ],
+        "native_rect": [
+          17,
+          17,
+          46,
+          60
+        ]
+      },
+      {
+        "index": 8,
+        "source_rect": [
+          0,
+          724,
+          362,
+          1086
+        ],
+        "opaque_crop": [
+          95,
+          28,
+          317,
+          316
+        ],
+        "native_rect": [
+          16,
+          20,
+          47,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "source_rect": [
+          362,
+          724,
+          724,
+          1086
+        ],
+        "opaque_crop": [
+          103,
+          50,
+          300,
+          316
+        ],
+        "native_rect": [
+          18,
+          23,
+          46,
+          60
+        ]
+      },
+      {
+        "index": 10,
+        "source_rect": [
+          724,
+          724,
+          1086,
+          1086
+        ],
+        "opaque_crop": [
+          48,
+          115,
+          296,
+          331
+        ],
+        "native_rect": [
+          14,
+          30,
+          49,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "source_rect": [
+          1086,
+          724,
+          1448,
+          1086
+        ],
+        "opaque_crop": [
+          23,
+          193,
+          326,
+          331
+        ],
+        "native_rect": [
+          10,
+          41,
+          53,
+          60
+        ]
+      }
+    ],
+    "sha256": "62731b6aac3584aa212bb651bec22cb857081bd851dcf0d3f9fc56ab1537880d"
+  },
+  {
+    "name": "ShieldSkeletonShield",
+    "source": "ShieldSkeletonShield-Source.png",
+    "source_size": [
+      1881,
+      836
+    ],
+    "source_alpha_extrema": [
+      0,
+      255
+    ],
+    "prepared": "ShieldSkeletonShield.png",
+    "size": [
+      192,
+      64
+    ],
+    "cell": 64,
+    "grid": [
+      3,
+      1
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          627,
+          836
+        ],
+        "opaque_crop": [
+          214,
+          71,
+          553,
+          691
+        ],
+        "native_rect": [
+          31,
+          25,
+          50,
+          59
+        ]
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          627,
+          0,
+          1254,
+          836
+        ],
+        "opaque_crop": [
+          154,
+          69,
+          492,
+          691
+        ],
+        "native_rect": [
+          31,
+          25,
+          49,
+          59
+        ]
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          1254,
+          0,
+          1881,
+          836
+        ],
+        "opaque_crop": [
+          97,
+          69,
+          449,
+          691
+        ],
+        "native_rect": [
+          31,
+          25,
+          50,
+          59
+        ]
+      }
+    ],
+    "sha256": "f1167670d7f952997fe6a87f256e2403ae1830aee7403ad4302aca96d44d6d52"
+  },
+  {
+    "name": "WhirlBat",
+    "source": "WhirlBat-Source.png",
+    "source_size": [
+      1448,
+      1086
+    ],
+    "source_alpha_extrema": [
+      0,
+      255
+    ],
+    "prepared": "WhirlBat.png",
+    "size": [
+      256,
+      192
+    ],
+    "cell": 64,
+    "grid": [
+      4,
+      3
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          355,
+          410
+        ],
+        "opaque_crop": [
+          48,
+          16,
+          318,
+          338
+        ],
+        "native_rect": [
+          17,
+          15,
+          48,
+          52
+        ]
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          355,
+          0,
+          705,
+          410
+        ],
+        "opaque_crop": [
+          14,
+          119,
+          350,
+          338
+        ],
+        "native_rect": [
+          12,
+          27,
+          51,
+          52
+        ]
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          705,
+          0,
+          1123,
+          410
+        ],
+        "opaque_crop": [
+          0,
+          167,
+          401,
+          338
+        ],
+        "native_rect": [
+          8,
+          33,
+          54,
+          53
+        ]
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1123,
+          0,
+          1448,
+          410
+        ],
+        "opaque_crop": [
+          8,
+          181,
+          286,
+          382
+        ],
+        "native_rect": [
+          18,
+          34,
+          50,
+          57
+        ]
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          430,
+          370,
+          687
+        ],
+        "opaque_crop": [
+          88,
+          39,
+          295,
+          221
+        ],
+        "native_rect": [
+          20,
+          33,
+          44,
+          54
+        ]
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          370,
+          430,
+          738,
+          687
+        ],
+        "opaque_crop": [
+          70,
+          43,
+          332,
+          221
+        ],
+        "native_rect": [
+          17,
+          35,
+          47,
+          55
+        ]
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          738,
+          430,
+          1035,
+          687
+        ],
+        "opaque_crop": [
+          62,
+          39,
+          259,
+          222
+        ],
+        "native_rect": [
+          19,
+          31,
+          42,
+          52
+        ]
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1035,
+          430,
+          1448,
+          687
+        ],
+        "opaque_crop": [
+          21,
+          43,
+          405,
+          221
+        ],
+        "native_rect": [
+          10,
+          33,
+          54,
+          53
+        ]
+      },
+      {
+        "index": 8,
+        "source_rect": [
+          0,
+          687,
+          370,
+          1086
+        ],
+        "opaque_crop": [
+          64,
+          35,
+          343,
+          294
+        ],
+        "native_rect": [
+          16,
+          30,
+          48,
+          60
+        ]
+      },
+      {
+        "index": 9,
+        "source_rect": [
+          370,
+          687,
+          738,
+          1086
+        ],
+        "opaque_crop": [
+          43,
+          13,
+          319,
+          358
+        ],
+        "native_rect": [
+          16,
+          20,
+          48,
+          60
+        ]
+      },
+      {
+        "index": 10,
+        "source_rect": [
+          738,
+          687,
+          1100,
+          1086
+        ],
+        "opaque_crop": [
+          79,
+          89,
+          301,
+          338
+        ],
+        "native_rect": [
+          19,
+          31,
+          44,
+          60
+        ]
+      },
+      {
+        "index": 11,
+        "source_rect": [
+          1100,
+          687,
+          1448,
+          1086
+        ],
+        "opaque_crop": [
+          71,
+          129,
+          242,
+          340
+        ],
+        "native_rect": [
+          22,
+          36,
+          42,
+          60
+        ]
+      }
+    ],
+    "sha256": "7a2db64afa6a30fab89b31d1253b2b23562f696060c41ed1becd13fda703e388"
+  },
+  {
+    "name": "ObolCoin",
+    "source": "ObolCoin-Source.png",
+    "source_size": [
+      1774,
+      887
+    ],
+    "source_alpha_extrema": [
+      0,
+      255
+    ],
+    "prepared": "ObolCoin.png",
+    "size": [
+      96,
+      48
+    ],
+    "cell": 24,
+    "grid": [
+      4,
+      2
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "source_rect": [
+          0,
+          0,
+          444,
+          444
+        ],
+        "opaque_crop": [
+          160,
+          106,
+          408,
+          358
+        ],
+        "native_rect": [
+          4,
+          5,
+          20,
+          21
+        ]
+      },
+      {
+        "index": 1,
+        "source_rect": [
+          444,
+          0,
+          887,
+          444
+        ],
+        "opaque_crop": [
+          153,
+          105,
+          356,
+          358
+        ],
+        "native_rect": [
+          5,
+          5,
+          18,
+          21
+        ]
+      },
+      {
+        "index": 2,
+        "source_rect": [
+          887,
+          0,
+          1330,
+          444
+        ],
+        "opaque_crop": [
+          160,
+          105,
+          242,
+          358
+        ],
+        "native_rect": [
+          9,
+          5,
+          14,
+          21
+        ]
+      },
+      {
+        "index": 3,
+        "source_rect": [
+          1330,
+          0,
+          1774,
+          444
+        ],
+        "opaque_crop": [
+          48,
+          105,
+          258,
+          358
+        ],
+        "native_rect": [
+          5,
+          5,
+          18,
+          21
+        ]
+      },
+      {
+        "index": 4,
+        "source_rect": [
+          0,
+          444,
+          444,
+          887
+        ],
+        "opaque_crop": [
+          160,
+          60,
+          408,
+          314
+        ],
+        "native_rect": [
+          4,
+          5,
+          20,
+          21
+        ]
+      },
+      {
+        "index": 5,
+        "source_rect": [
+          444,
+          444,
+          887,
+          887
+        ],
+        "opaque_crop": [
+          153,
+          59,
+          355,
+          314
+        ],
+        "native_rect": [
+          5,
+          5,
+          18,
+          21
+        ]
+      },
+      {
+        "index": 6,
+        "source_rect": [
+          887,
+          444,
+          1330,
+          887
+        ],
+        "opaque_crop": [
+          160,
+          59,
+          242,
+          314
+        ],
+        "native_rect": [
+          9,
+          5,
+          14,
+          21
+        ]
+      },
+      {
+        "index": 7,
+        "source_rect": [
+          1330,
+          444,
+          1774,
+          887
+        ],
+        "opaque_crop": [
+          49,
+          59,
+          258,
+          314
+        ],
+        "native_rect": [
+          5,
+          5,
+          18,
+          21
+        ]
+      }
+    ],
+    "sha256": "efb08c86ddfc8048397722c2d15cbedf8fe28984b58e3c8dd3e7137666cb26c8"
+  }
+]

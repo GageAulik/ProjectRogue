@@ -1,0 +1,4905 @@
+{
+  "schemaVersion": 1,
+  "sourceCatalog": "Source/ProjectRogue/RogueTalentCatalog.cpp",
+  "sourceSha256": "380347caa5f0dfc0c484ce3036a4490c54537825328ba79dc88600b6e2b9951f",
+  "atlasGrid": [
+    8,
+    8
+  ],
+  "ordering": "Row-major left to right then top to bottom; local indices0..59 are mapped;60..63 are decorative fillers only.",
+  "artDirection": "Original dark Greek mythos pixel icons. One clear centered square subject per cell; class palette with dark neutral recesses and readable light accents. No lettering, numerals, labels, UI borders, checkerboard, or recycled identical icons. Keep every icon separated by transparent gutters and entirely inside its own cell. Keystones should be more ornate and use a bright pale highlight; retain each specified subject.",
+  "talentCount": 180,
+  "characters": [
+    {
+      "nativeId": "FallenHoplite",
+      "displayName": "Fallen Hoplite",
+      "palette": [
+        "bronze",
+        "crimson"
+      ],
+      "talents": [
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 0,
+          "catalogIndex": 0,
+          "atlasRow": 0,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.BronzeDiscipline",
+          "name": "Bronze Discipline",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "weapon force"
+          ],
+          "iconSubject": "bronze bracer around a clenched fist",
+          "sourceLine": 82,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 1,
+          "catalogIndex": 1,
+          "atlasRow": 0,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.PointFirst",
+          "name": "Point First",
+          "description": "+5% attack speed.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "attack rhythm"
+          ],
+          "iconSubject": "spearhead with three forward speed slashes",
+          "sourceLine": 83,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 2,
+          "catalogIndex": 2,
+          "atlasRow": 0,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.EagleSight",
+          "name": "Eagle Sight",
+          "description": "+2% critical-hit chance.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "precision"
+          ],
+          "iconSubject": "eagle eye inside a bronze sun",
+          "sourceLine": 84,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 3,
+          "catalogIndex": 3,
+          "atlasRow": 0,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.AshShaft",
+          "name": "Ash Shaft",
+          "description": "+1 projectile piercing.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "armor and rank penetration"
+          ],
+          "iconSubject": "ashwood spear piercing an iron ring",
+          "sourceLine": 85,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Pierce",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 4,
+          "catalogIndex": 4,
+          "atlasRow": 0,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.MeasuredForce",
+          "name": "Measured Force",
+          "description": "+12% critical-hit damage.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "decisive impact"
+          ],
+          "iconSubject": "hammer striking the butt of a spear",
+          "sourceLine": 86,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 5,
+          "catalogIndex": 5,
+          "atlasRow": 0,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.SoldiersGeometry",
+          "name": "Soldier's Geometry",
+          "description": "+8% area radius; +4 Strength (+4% weapon damage).",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "expanding reach",
+            "weapon force"
+          ],
+          "iconSubject": "bronze compass measuring a spear triangle",
+          "sourceLine": 87,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 6,
+          "catalogIndex": 6,
+          "atlasRow": 0,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.Drillmaster",
+          "name": "Drillmaster",
+          "description": "+6% attack speed.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "attack rhythm"
+          ],
+          "iconSubject": "instructor baton crossed over practice spears",
+          "sourceLine": 88,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 7,
+          "catalogIndex": 7,
+          "atlasRow": 0,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.OpeningWound",
+          "name": "Opening Wound",
+          "description": "+12% direct damage against enemies below 35% health.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "cracked breastplate with one red stab wound",
+          "sourceLine": 89,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 8,
+          "catalogIndex": 8,
+          "atlasRow": 1,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.SecondRank",
+          "name": "Second Rank",
+          "description": "+1 weapon projectile.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "multiple projectiles"
+          ],
+          "iconSubject": "two parallel hoplite spearheads",
+          "sourceLine": 90,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ExtraProjectiles",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 9,
+          "catalogIndex": 9,
+          "atlasRow": 1,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.BronzeHorizon",
+          "name": "Bronze Horizon",
+          "description": "+12% chain search range; +1 projectile chain jump.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "long-distance connections",
+            "ricochets between targets"
+          ],
+          "iconSubject": "curved spear flight linking three bronze shields",
+          "sourceLine": 91,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 12.0
+            },
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 10,
+          "catalogIndex": 10,
+          "atlasRow": 1,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.VeteransGrip",
+          "name": "Veteran's Grip",
+          "description": "+8 Strength (+8% weapon damage).",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "weapon force"
+          ],
+          "iconSubject": "scarred hand tightly gripping a wrapped shaft",
+          "sourceLine": 92,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 11,
+          "catalogIndex": 11,
+          "atlasRow": 1,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.SeamFinder",
+          "name": "Seam Finder",
+          "description": "+3% critical-hit chance.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "precision"
+          ],
+          "iconSubject": "needlelike spear tip finding an armor seam",
+          "sourceLine": 93,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 12,
+          "catalogIndex": 12,
+          "atlasRow": 1,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.ThroughTheRanks",
+          "name": "Through the Ranks",
+          "description": "+1 projectile piercing.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "armor and rank penetration"
+          ],
+          "iconSubject": "long spear passing through three helmets",
+          "sourceLine": 94,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Pierce",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 13,
+          "catalogIndex": 13,
+          "atlasRow": 1,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.DecisiveThrust",
+          "name": "Decisive Thrust",
+          "description": "+15% critical-hit damage.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "decisive impact"
+          ],
+          "iconSubject": "splintering spearpoint releasing a sharp red star",
+          "sourceLine": 95,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 14,
+          "catalogIndex": 14,
+          "atlasRow": 1,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.EfficientMotion",
+          "name": "Efficient Motion",
+          "description": "+6% attack speed; +8 maximum Stamina.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "attack rhythm",
+            "endurance"
+          ],
+          "iconSubject": "balanced spear above a curling breath ribbon",
+          "sourceLine": 96,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 6.0
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 15,
+          "catalogIndex": 15,
+          "atlasRow": 1,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.BattlefieldReading",
+          "name": "Battlefield Reading",
+          "description": "+8% experience from pickups; +10% pickup attraction radius.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "learned battle knowledge",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "unfurled battlefield map gathering red crystal beads",
+          "sourceLine": 97,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            },
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 16,
+          "catalogIndex": 16,
+          "atlasRow": 2,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.SpearheadOath",
+          "name": "Spearhead Oath",
+          "description": "+10 Strength (+10% weapon damage); +8% direct damage against enemies below 35% health.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "weapon force",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "spearhead planted in a crimson oath seal",
+          "sourceLine": 98,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 10.0
+            },
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 17,
+          "catalogIndex": 17,
+          "atlasRow": 2,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.UnbrokenRhythm",
+          "name": "Unbroken Rhythm",
+          "description": "+8% attack speed; -3% divine / dodge recovery time.",
+          "route": "Piercing Valor",
+          "isKeystone": false,
+          "semanticThemes": [
+            "piercing valor",
+            "attack rhythm",
+            "recovery and timing"
+          ],
+          "iconSubject": "marching drum with an unbroken circular beat",
+          "sourceLine": 99,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 8.0
+            },
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 18,
+          "catalogIndex": 18,
+          "atlasRow": 2,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.PiercingJudgment",
+          "name": "Piercing Judgment",
+          "description": "Every fifth spear volley gains +2 pierce and deals 50% more damage. Choose one Piercing Valor keystone.",
+          "route": "Piercing Valor",
+          "isKeystone": true,
+          "semanticThemes": [
+            "fifth volley",
+            "empowered penetration"
+          ],
+          "iconSubject": "crowned spear impaling two layered bronze shields",
+          "sourceLine": 100,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 19,
+          "catalogIndex": 19,
+          "atlasRow": 2,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.BloodHarvest",
+          "name": "Blood Harvest",
+          "description": "Bleeding enemies you kill restore 2 health. Your bleeding deals 25% more damage. Choose one Piercing Valor keystone.",
+          "route": "Piercing Valor",
+          "isKeystone": true,
+          "semanticThemes": [
+            "bloodletting",
+            "life harvested from bleeding foes"
+          ],
+          "iconSubject": "blood scythe harvesting a glowing heart",
+          "sourceLine": 101,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 20,
+          "catalogIndex": 20,
+          "atlasRow": 2,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.ShieldBearing",
+          "name": "Shield Bearing",
+          "description": "+14 maximum Health.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality"
+          ],
+          "iconSubject": "round shield embossed with a living heart",
+          "sourceLine": 104,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 21,
+          "catalogIndex": 21,
+          "atlasRow": 2,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.DeepBreath",
+          "name": "Deep Breath",
+          "description": "+12 maximum Stamina.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "endurance"
+          ],
+          "iconSubject": "open bronze helmet releasing a deep breath",
+          "sourceLine": 105,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 22,
+          "catalogIndex": 22,
+          "atlasRow": 2,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.HardenedLinen",
+          "name": "Hardened Linen",
+          "description": "+16 maximum Health.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality"
+          ],
+          "iconSubject": "folded reinforced linen cuirass",
+          "sourceLine": 106,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 16.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 23,
+          "catalogIndex": 23,
+          "atlasRow": 2,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.MeasuredRetreat",
+          "name": "Measured Retreat",
+          "description": "Dodge costs 6% less stamina (multiplicative).",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "efficient evasion"
+          ],
+          "iconSubject": "backward sandal print under a curved shield",
+          "sourceLine": 107,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeCost",
+              "value": 0.94
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 24,
+          "catalogIndex": 24,
+          "atlasRow": 3,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.CampPhysician",
+          "name": "Camp Physician",
+          "description": "+15% healing from hearts.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "restorative provisions"
+          ],
+          "iconSubject": "physician bowl with bandage and red herb",
+          "sourceLine": 108,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 25,
+          "catalogIndex": 25,
+          "atlasRow": 3,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.HoldFormation",
+          "name": "Hold Formation",
+          "description": "+12 maximum Health; +8 maximum Stamina.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality",
+            "endurance"
+          ],
+          "iconSubject": "interlocked shields sheltering a small flame",
+          "sourceLine": 109,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 12.0
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 26,
+          "catalogIndex": 26,
+          "atlasRow": 3,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.ReadyGuard",
+          "name": "Ready Guard",
+          "description": "-4% divine / dodge recovery time.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "recovery and timing"
+          ],
+          "iconSubject": "upright shield beside a returning hourglass",
+          "sourceLine": 110,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 27,
+          "catalogIndex": 27,
+          "atlasRow": 3,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.SecondWind",
+          "name": "Second Wind",
+          "description": "Recover 2 health per successful dodge.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "restorative evasion"
+          ],
+          "iconSubject": "wind spiral entering a cracked heart",
+          "sourceLine": 111,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 28,
+          "catalogIndex": 28,
+          "atlasRow": 3,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.BronzeGreaveDrill",
+          "name": "Bronze Greave Drill",
+          "description": "+4% movement speed.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "swift movement"
+          ],
+          "iconSubject": "bronze greave stepping across a red streak",
+          "sourceLine": 112,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MoveSpeed",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 29,
+          "catalogIndex": 29,
+          "atlasRow": 3,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.AmbrosialRation",
+          "name": "Ambrosial Ration",
+          "description": "+15% healing from hearts; +8% pickup attraction radius.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "restorative provisions",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "ambrosia ration wrapped in a broad leaf",
+          "sourceLine": 113,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.15
+            },
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 30,
+          "catalogIndex": 30,
+          "atlasRow": 3,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.SharedResolve",
+          "name": "Shared Resolve",
+          "description": "+20 maximum Health.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality"
+          ],
+          "iconSubject": "three gauntlets joined around a shield boss",
+          "sourceLine": 114,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 31,
+          "catalogIndex": 31,
+          "atlasRow": 3,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.FootworkMemory",
+          "name": "Footwork Memory",
+          "description": "Dodge costs 6% less stamina (multiplicative); +8 maximum Stamina.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "efficient evasion",
+            "endurance"
+          ],
+          "iconSubject": "sandaled footprints forming a backward loop",
+          "sourceLine": 115,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeCost",
+              "value": 0.94
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 32,
+          "catalogIndex": 32,
+          "atlasRow": 4,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.ScarsOfStyx",
+          "name": "Scars of Styx",
+          "description": "Recover 0.5 health per kill.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "life recovered from victory"
+          ],
+          "iconSubject": "scarred heart rising from dark river water",
+          "sourceLine": 116,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 33,
+          "catalogIndex": 33,
+          "atlasRow": 4,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.BracedRecovery",
+          "name": "Braced Recovery",
+          "description": "-5% divine / dodge recovery time.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "recovery and timing"
+          ],
+          "iconSubject": "shield braced against an hourglass base",
+          "sourceLine": 117,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 34,
+          "catalogIndex": 34,
+          "atlasRow": 4,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.IronLungs",
+          "name": "Iron Lungs",
+          "description": "+18 maximum Stamina.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "endurance"
+          ],
+          "iconSubject": "bronze lungs filled with crimson breath",
+          "sourceLine": 118,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 18.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 35,
+          "catalogIndex": 35,
+          "atlasRow": 4,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.VeteransShelter",
+          "name": "Veteran's Shelter",
+          "description": "+18 maximum Health; +5 Strength (+5% weapon damage).",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality",
+            "weapon force"
+          ],
+          "iconSubject": "tattered veteran cloak wrapped around a spear",
+          "sourceLine": 119,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 18.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 36,
+          "catalogIndex": 36,
+          "atlasRow": 4,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.PatientDefiance",
+          "name": "Patient Defiance",
+          "description": "Recover 3 health per successful dodge.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "restorative evasion"
+          ],
+          "iconSubject": "kneeling bronze gauntlet cradling a heart",
+          "sourceLine": 120,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 37,
+          "catalogIndex": 37,
+          "atlasRow": 4,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.StandTogether",
+          "name": "Stand Together",
+          "description": "+24 maximum Health; +10% healing from hearts.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": false,
+          "semanticThemes": [
+            "unbroken phalanx",
+            "vitality",
+            "restorative provisions"
+          ],
+          "iconSubject": "four small shields forming a protective flower",
+          "sourceLine": 121,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 24.0
+            },
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 38,
+          "catalogIndex": 38,
+          "atlasRow": 4,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.Counterthrust",
+          "name": "Counterthrust",
+          "description": "Your next primary volley within 3 seconds after a dodge deals 70% more damage. Choose one Unbroken Phalanx keystone.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": true,
+          "semanticThemes": [
+            "evasion",
+            "empowered riposte"
+          ],
+          "iconSubject": "recoiling spear bursting from a curved dodge trail",
+          "sourceLine": 122,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 39,
+          "catalogIndex": 39,
+          "atlasRow": 4,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.PhalanxOfTheFallen",
+          "name": "Phalanx of the Fallen",
+          "description": "Dodging grants a shield absorbing 25 damage for 3 seconds. A new shield refreshes rather than stacks. Choose one Unbroken Phalanx keystone.",
+          "route": "Unbroken Phalanx",
+          "isKeystone": true,
+          "semanticThemes": [
+            "spectral shield formation",
+            "temporary damage absorption"
+          ],
+          "iconSubject": "spectral hoplite shields encircling a fallen helmet",
+          "sourceLine": 123,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 40,
+          "catalogIndex": 40,
+          "atlasRow": 5,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.RedResolve",
+          "name": "Red Resolve",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "weapon force"
+          ],
+          "iconSubject": "red gemstone clenched inside a bronze fist",
+          "sourceLine": 126,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 41,
+          "catalogIndex": 41,
+          "atlasRow": 5,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.HungryEdge",
+          "name": "Hungry Edge",
+          "description": "Recover 0.5 health per kill.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "life recovered from victory"
+          ],
+          "iconSubject": "serrated spear edge drawing a heart-shaped blood drop",
+          "sourceLine": 127,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 42,
+          "catalogIndex": 42,
+          "atlasRow": 5,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.WarCry",
+          "name": "War Cry",
+          "description": "+8% area radius.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "expanding reach"
+          ],
+          "iconSubject": "open bronze war horn with widening red rings",
+          "sourceLine": 128,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 43,
+          "catalogIndex": 43,
+          "atlasRow": 5,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.CopperTribute",
+          "name": "Copper Tribute",
+          "description": "+7 Strength (+7% weapon damage).",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "weapon force"
+          ],
+          "iconSubject": "stacked copper coins beneath a sharp blade",
+          "sourceLine": 129,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 7.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 44,
+          "catalogIndex": 44,
+          "atlasRow": 5,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.PursuitOfShades",
+          "name": "Pursuit of Shades",
+          "description": "+4% movement speed.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "swift movement"
+          ],
+          "iconSubject": "winged greave chasing a fleeing shadow",
+          "sourceLine": 130,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MoveSpeed",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 45,
+          "catalogIndex": 45,
+          "atlasRow": 5,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.RedLessons",
+          "name": "Red Lessons",
+          "description": "+8% experience from pickups.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "learned battle knowledge"
+          ],
+          "iconSubject": "bloodstained scroll beside a red crystal",
+          "sourceLine": 131,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 46,
+          "catalogIndex": 46,
+          "atlasRow": 5,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.MortalPressure",
+          "name": "Mortal Pressure",
+          "description": "+12% direct damage against enemies below 35% health.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "bronze vice closing around a cracked skull",
+          "sourceLine": 132,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 47,
+          "catalogIndex": 47,
+          "atlasRow": 5,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.BattleTempo",
+          "name": "Battle Tempo",
+          "description": "+5% attack speed.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "attack rhythm"
+          ],
+          "iconSubject": "war drum struck by two swift bronze sticks",
+          "sourceLine": 133,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 48,
+          "catalogIndex": 48,
+          "atlasRow": 6,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.VictorsBreath",
+          "name": "Victor's Breath",
+          "description": "Recover 0.5 health per kill; +8 maximum Stamina.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "life recovered from victory",
+            "endurance"
+          ],
+          "iconSubject": "laurel wreath breathing into a glowing lung",
+          "sourceLine": 134,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 49,
+          "catalogIndex": 49,
+          "atlasRow": 6,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.RiverSpoils",
+          "name": "River Spoils",
+          "description": "+12% pickup attraction radius.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "dark river current gathering bronze treasures",
+          "sourceLine": 135,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 50,
+          "catalogIndex": 50,
+          "atlasRow": 6,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.HemorrhagicForce",
+          "name": "Hemorrhagic Force",
+          "description": "+9 Strength (+9% weapon damage).",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "weapon force"
+          ],
+          "iconSubject": "heavy spearpoint dripping a thick red ribbon",
+          "sourceLine": 136,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 9.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 51,
+          "catalogIndex": 51,
+          "atlasRow": 6,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.SanguineReach",
+          "name": "Sanguine Reach",
+          "description": "+10% area radius.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "expanding reach"
+          ],
+          "iconSubject": "blood-red spear sweeping a broad crescent",
+          "sourceLine": 137,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 52,
+          "catalogIndex": 52,
+          "atlasRow": 6,
+          "atlasColumn": 4,
+          "stableTalentId": "Hoplite.LastCut",
+          "name": "Last Cut",
+          "description": "+15% direct damage against enemies below 35% health.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "short finishing blade above a shattered crown",
+          "sourceLine": 138,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 53,
+          "catalogIndex": 53,
+          "atlasRow": 6,
+          "atlasColumn": 5,
+          "stableTalentId": "Hoplite.BloodAndBronze",
+          "name": "Blood and Bronze",
+          "description": "+6 Strength (+6% weapon damage); +12 maximum Health.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "weapon force",
+            "vitality"
+          ],
+          "iconSubject": "bronze breastplate containing a red living core",
+          "sourceLine": 139,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            },
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 54,
+          "catalogIndex": 54,
+          "atlasRow": 6,
+          "atlasColumn": 6,
+          "stableTalentId": "Hoplite.RelentlessAdvance",
+          "name": "Relentless Advance",
+          "description": "+7% attack speed.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "attack rhythm"
+          ],
+          "iconSubject": "forward marching greaves beneath a spear pennant",
+          "sourceLine": 140,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 7.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 55,
+          "catalogIndex": 55,
+          "atlasRow": 6,
+          "atlasColumn": 7,
+          "stableTalentId": "Hoplite.VictoryLibation",
+          "name": "Victory Libation",
+          "description": "+20% healing from hearts; +15% magnet drop chance.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "restorative provisions",
+            "finding gathering charms"
+          ],
+          "iconSubject": "victory cup spilling ambrosia toward a heart",
+          "sourceLine": 141,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.2
+            },
+            {
+              "kind": "effect",
+              "id": "MagnetDrop",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 56,
+          "catalogIndex": 56,
+          "atlasRow": 7,
+          "atlasColumn": 0,
+          "stableTalentId": "Hoplite.PyreOfHeroes",
+          "name": "Pyre of Heroes",
+          "description": "+10 Strength (+10% weapon damage); +10% critical-hit damage.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "weapon force",
+            "decisive impact"
+          ],
+          "iconSubject": "hero funeral pyre beneath a radiant spear",
+          "sourceLine": 142,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 10.0
+            },
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 57,
+          "catalogIndex": 57,
+          "atlasRow": 7,
+          "atlasColumn": 1,
+          "stableTalentId": "Hoplite.BattlefieldReaping",
+          "name": "Battlefield Reaping",
+          "description": "+12% area radius; Recover 0.5 health per kill.",
+          "route": "Crimson Legacy",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crimson legacy",
+            "expanding reach",
+            "life recovered from victory"
+          ],
+          "iconSubject": "wide crimson sickle surrounding a harvested heart",
+          "sourceLine": 143,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 12.0
+            },
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 58,
+          "catalogIndex": 58,
+          "atlasRow": 7,
+          "atlasColumn": 2,
+          "stableTalentId": "Hoplite.AchillesWager",
+          "name": "Achilles' Wager",
+          "description": "Below 35% health, deal 40% more damage but take 20% more damage. Choose one Crimson Legacy keystone.",
+          "route": "Crimson Legacy",
+          "isKeystone": true,
+          "semanticThemes": [
+            "vulnerable mortality",
+            "desperate power"
+          ],
+          "iconSubject": "exposed golden heel bound by a crimson thorn",
+          "sourceLine": 144,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "FallenHoplite",
+          "localIndex": 59,
+          "catalogIndex": 59,
+          "atlasRow": 7,
+          "atlasColumn": 3,
+          "stableTalentId": "Hoplite.CrimsonTide",
+          "name": "Crimson Tide",
+          "description": "Every sixth primary volley releases a 200-radius nova for 70% weapon power, plus bleeding for 20% power per second for 3 seconds. Choose one Crimson Legacy keystone.",
+          "route": "Crimson Legacy",
+          "isKeystone": true,
+          "semanticThemes": [
+            "sixth volley",
+            "bleeding area wave"
+          ],
+          "iconSubject": "expanding blood wave carrying six bronze spearpoints",
+          "sourceLine": 145,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        }
+      ],
+      "unmappedFillers": [
+        {
+          "localIndex": 60,
+          "atlasRow": 7,
+          "atlasColumn": 4,
+          "iconSubject": "empty bronze laurel medallion",
+          "mapped": false
+        },
+        {
+          "localIndex": 61,
+          "atlasRow": 7,
+          "atlasColumn": 5,
+          "iconSubject": "crimson wax seal without a symbol",
+          "mapped": false
+        },
+        {
+          "localIndex": 62,
+          "atlasRow": 7,
+          "atlasColumn": 6,
+          "iconSubject": "small bronze meander corner",
+          "mapped": false
+        },
+        {
+          "localIndex": 63,
+          "atlasRow": 7,
+          "atlasColumn": 7,
+          "iconSubject": "unlit bronze memorial brazier",
+          "mapped": false
+        }
+      ],
+      "keystoneLocalIndices": [
+        18,
+        19,
+        38,
+        39,
+        58,
+        59
+      ]
+    },
+    {
+      "nativeId": "Hecate",
+      "displayName": "Hecate",
+      "palette": [
+        "violet",
+        "blue"
+      ],
+      "talents": [
+        {
+          "nativeId": "Hecate",
+          "localIndex": 0,
+          "catalogIndex": 60,
+          "atlasRow": 0,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.FirstFlame",
+          "name": "First Flame",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "weapon force"
+          ],
+          "iconSubject": "single violet flame on a dark ritual palm",
+          "sourceLine": 149,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 1,
+          "catalogIndex": 61,
+          "atlasRow": 0,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.CinderCadence",
+          "name": "Cinder Cadence",
+          "description": "+5% attack speed.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "attack rhythm"
+          ],
+          "iconSubject": "three cinders circling a small blue pendulum",
+          "sourceLine": 150,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 2,
+          "catalogIndex": 62,
+          "atlasRow": 0,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.ChalkCircle",
+          "name": "Chalk Circle",
+          "description": "+8% area radius.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "expanding reach"
+          ],
+          "iconSubject": "chalk circle surrounding a hovering violet spark",
+          "sourceLine": 151,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 3,
+          "catalogIndex": 63,
+          "atlasRow": 0,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.SplitEmber",
+          "name": "Split Ember",
+          "description": "+1 weapon projectile.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "multiple projectiles"
+          ],
+          "iconSubject": "split ember becoming two blue firebolts",
+          "sourceLine": 152,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ExtraProjectiles",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 4,
+          "catalogIndex": 64,
+          "atlasRow": 0,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.ArcaneFocus",
+          "name": "Arcane Focus",
+          "description": "+2% critical-hit chance.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "precision"
+          ],
+          "iconSubject": "crystal focus held inside a crescent claw",
+          "sourceLine": 153,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 5,
+          "catalogIndex": 65,
+          "atlasRow": 0,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.ThreeWayStudy",
+          "name": "Three-Way Study",
+          "description": "+8% experience from pickups.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "learned battle knowledge"
+          ],
+          "iconSubject": "three open scrolls meeting at a crossroads",
+          "sourceLine": 154,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 6,
+          "catalogIndex": 66,
+          "atlasRow": 0,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.SearingScript",
+          "name": "Searing Script",
+          "description": "+8 Strength (+8% weapon damage).",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "weapon force"
+          ],
+          "iconSubject": "burning violet inscription on a stone tablet",
+          "sourceLine": 155,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 7,
+          "catalogIndex": 67,
+          "atlasRow": 0,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.SigilTiming",
+          "name": "Sigil Timing",
+          "description": "-4% divine / dodge recovery time.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "recovery and timing"
+          ],
+          "iconSubject": "sigil disk turning around a blue hourglass",
+          "sourceLine": 156,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 8,
+          "catalogIndex": 68,
+          "atlasRow": 1,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.CrackedObelisk",
+          "name": "Cracked Obelisk",
+          "description": "+1 projectile piercing.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "armor and rank penetration"
+          ],
+          "iconSubject": "violet beam piercing a fractured obelisk",
+          "sourceLine": 157,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Pierce",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 9,
+          "catalogIndex": 69,
+          "atlasRow": 1,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.CinderHalo",
+          "name": "Cinder Halo",
+          "description": "+10% area radius.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "expanding reach"
+          ],
+          "iconSubject": "hollow cinder halo with a bright inner flame",
+          "sourceLine": 158,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 10,
+          "catalogIndex": 70,
+          "atlasRow": 1,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.RitualMomentum",
+          "name": "Ritual Momentum",
+          "description": "+6% attack speed.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "attack rhythm"
+          ],
+          "iconSubject": "ritual baton trailing a spiral of sparks",
+          "sourceLine": 159,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 11,
+          "catalogIndex": 71,
+          "atlasRow": 1,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.SearingInsight",
+          "name": "Searing Insight",
+          "description": "+15% critical-hit damage.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "decisive impact"
+          ],
+          "iconSubject": "violet eye opening inside a white-hot ember",
+          "sourceLine": 160,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 12,
+          "catalogIndex": 72,
+          "atlasRow": 1,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.MoonlitReserve",
+          "name": "Moonlit Reserve",
+          "description": "+14 maximum Stamina.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "endurance"
+          ],
+          "iconSubject": "crescent moon pouring light into a blue vial",
+          "sourceLine": 161,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 13,
+          "catalogIndex": 73,
+          "atlasRow": 1,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.DoubleIncantation",
+          "name": "Double Incantation",
+          "description": "+1 weapon projectile.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "multiple projectiles"
+          ],
+          "iconSubject": "two opposed mouths releasing paired spell ribbons",
+          "sourceLine": 162,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ExtraProjectiles",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 14,
+          "catalogIndex": 74,
+          "atlasRow": 1,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.WideCrossroads",
+          "name": "Wide Crossroads",
+          "description": "+12% area radius.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "expanding reach"
+          ],
+          "iconSubject": "three branching roads inside a wide violet circle",
+          "sourceLine": 163,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 15,
+          "catalogIndex": 75,
+          "atlasRow": 1,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.AncientArithmetic",
+          "name": "Ancient Arithmetic",
+          "description": "+5 Strength (+5% weapon damage); -3% divine / dodge recovery time.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "weapon force",
+            "recovery and timing"
+          ],
+          "iconSubject": "ancient counting beads beside a tiny spell clock",
+          "sourceLine": 164,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 5.0
+            },
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 16,
+          "catalogIndex": 76,
+          "atlasRow": 2,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.ForkedDestiny",
+          "name": "Forked Destiny",
+          "description": "+7% attack speed; +2% critical-hit chance.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "attack rhythm",
+            "precision"
+          ],
+          "iconSubject": "forked blue flame beneath a split fate thread",
+          "sourceLine": 165,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 7.0
+            },
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 17,
+          "catalogIndex": 77,
+          "atlasRow": 2,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.EmberCrown",
+          "name": "Ember Crown",
+          "description": "+10 Strength (+10% weapon damage); +8% area radius.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": false,
+          "semanticThemes": [
+            "crossroads sorcery",
+            "weapon force",
+            "expanding reach"
+          ],
+          "iconSubject": "violet ember crown with three rising flames",
+          "sourceLine": 166,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 10.0
+            },
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 18,
+          "catalogIndex": 78,
+          "atlasRow": 2,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.TwinRoads",
+          "name": "Twin Roads",
+          "description": "Every fourth staff volley fires two additional projectiles. Choose one Crossroads Sorcery keystone.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": true,
+          "semanticThemes": [
+            "fourth staff volley",
+            "forked spellcasting"
+          ],
+          "iconSubject": "twin staff heads branching into four violet bolts",
+          "sourceLine": 167,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 19,
+          "catalogIndex": 79,
+          "atlasRow": 2,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.CrossroadsFlame",
+          "name": "Crossroads Flame",
+          "description": "Blink releases a 180-radius nova dealing 80% weapon power as magic. Choose one Crossroads Sorcery keystone.",
+          "route": "Crossroads Sorcery",
+          "isKeystone": true,
+          "semanticThemes": [
+            "blink arrival",
+            "magical eruption"
+          ],
+          "iconSubject": "blinking crescent silhouette inside an erupting crossroads flame",
+          "sourceLine": 168,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 20,
+          "catalogIndex": 80,
+          "atlasRow": 2,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.WhisperedName",
+          "name": "Whispered Name",
+          "description": "-3% divine / dodge recovery time.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "recovery and timing"
+          ],
+          "iconSubject": "whispering lips beside a revolving violet sigil",
+          "sourceLine": 171,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 21,
+          "catalogIndex": 81,
+          "atlasRow": 2,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.AshenMark",
+          "name": "Ashen Mark",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "weapon force"
+          ],
+          "iconSubject": "charred handprint on a pale ritual stone",
+          "sourceLine": 172,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 22,
+          "catalogIndex": 82,
+          "atlasRow": 2,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.QuietOffering",
+          "name": "Quiet Offering",
+          "description": "+15% healing from hearts.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "restorative provisions"
+          ],
+          "iconSubject": "small offering bowl holding a luminous blue heart",
+          "sourceLine": 173,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 23,
+          "catalogIndex": 83,
+          "atlasRow": 2,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.LastWord",
+          "name": "Last Word",
+          "description": "+12% direct damage against enemies below 35% health.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "closed mouth sealed by a sharp violet thorn",
+          "sourceLine": 174,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 24,
+          "catalogIndex": 84,
+          "atlasRow": 3,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.WitchsBreath",
+          "name": "Witch's Breath",
+          "description": "+12 maximum Health.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "vitality"
+          ],
+          "iconSubject": "witch hood exhaling into a small heart",
+          "sourceLine": 175,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 25,
+          "catalogIndex": 85,
+          "atlasRow": 3,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.SoulCartography",
+          "name": "Soul Cartography",
+          "description": "+12% pickup attraction radius.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "star map guiding three wandering blue souls",
+          "sourceLine": 176,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 26,
+          "catalogIndex": 86,
+          "atlasRow": 3,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.Unraveling",
+          "name": "Unraveling",
+          "description": "+12% critical-hit damage.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "decisive impact"
+          ],
+          "iconSubject": "unraveling violet thread exposing a bright crystal core",
+          "sourceLine": 177,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 27,
+          "catalogIndex": 87,
+          "atlasRow": 3,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.BlackSalt",
+          "name": "Black Salt",
+          "description": "Recover 2 health per successful dodge.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "restorative evasion"
+          ],
+          "iconSubject": "black salt crystals surrounding a healing crescent",
+          "sourceLine": 178,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 28,
+          "catalogIndex": 88,
+          "atlasRow": 3,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.EchoingOmen",
+          "name": "Echoing Omen",
+          "description": "+1 projectile chain jump.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "ricochets between targets"
+          ],
+          "iconSubject": "raven beak linked to a second spectral omen",
+          "sourceLine": 179,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 29,
+          "catalogIndex": 89,
+          "atlasRow": 3,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.RiverVeil",
+          "name": "River Veil",
+          "description": "Dodge costs 6% less stamina (multiplicative); +8 maximum Stamina.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "efficient evasion",
+            "endurance"
+          ],
+          "iconSubject": "river veil curling around a disappearing footprint",
+          "sourceLine": 180,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeCost",
+              "value": 0.94
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 30,
+          "catalogIndex": 90,
+          "atlasRow": 3,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.NamesOfTheDead",
+          "name": "Names of the Dead",
+          "description": "+8 Strength (+8% weapon damage).",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "weapon force"
+          ],
+          "iconSubject": "open funerary book releasing violet spirit faces",
+          "sourceLine": 181,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 31,
+          "catalogIndex": 91,
+          "atlasRow": 3,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.GraveCertainty",
+          "name": "Grave Certainty",
+          "description": "+15% direct damage against enemies below 35% health.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "grave marker pierced by a downward blue dagger",
+          "sourceLine": 182,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 32,
+          "catalogIndex": 92,
+          "atlasRow": 4,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.CupOfNight",
+          "name": "Cup of Night",
+          "description": "Recover 0.5 health per kill.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "life recovered from victory"
+          ],
+          "iconSubject": "night-black chalice catching a glowing soul drop",
+          "sourceLine": 183,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 33,
+          "catalogIndex": 93,
+          "atlasRow": 4,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.LingeringMalediction",
+          "name": "Lingering Malediction",
+          "description": "-5% divine / dodge recovery time.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "recovery and timing"
+          ],
+          "iconSubject": "knotted curse ribbon around a lingering hourglass",
+          "sourceLine": 184,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 34,
+          "catalogIndex": 94,
+          "atlasRow": 4,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.KindledMercy",
+          "name": "Kindled Mercy",
+          "description": "+20% healing from hearts.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "restorative provisions"
+          ],
+          "iconSubject": "small violet hearth sheltering a blue heart",
+          "sourceLine": 185,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 35,
+          "catalogIndex": 95,
+          "atlasRow": 4,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.ThresholdBargain",
+          "name": "Threshold Bargain",
+          "description": "+10% experience from pickups; +15% magnet drop chance.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "learned battle knowledge",
+            "finding gathering charms"
+          ],
+          "iconSubject": "crossroads key balanced against a glowing soul coin",
+          "sourceLine": 186,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.1
+            },
+            {
+              "kind": "effect",
+              "id": "MagnetDrop",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 36,
+          "catalogIndex": 96,
+          "atlasRow": 4,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.SovereignGlyph",
+          "name": "Sovereign Glyph",
+          "description": "+10 Strength (+10% weapon damage); +8% area radius.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "weapon force",
+            "expanding reach"
+          ],
+          "iconSubject": "sovereign violet glyph inside a pointed silver crown",
+          "sourceLine": 187,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 10.0
+            },
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 37,
+          "catalogIndex": 97,
+          "atlasRow": 4,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.SoulTithe",
+          "name": "Soul Tithe",
+          "description": "+18 maximum Health; Recover 0.5 health per kill.",
+          "route": "Curses and Offerings",
+          "isKeystone": false,
+          "semanticThemes": [
+            "curses and offerings",
+            "vitality",
+            "life recovered from victory"
+          ],
+          "iconSubject": "soul coin entering a translucent heart-shaped reliquary",
+          "sourceLine": 188,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 18.0
+            },
+            {
+              "kind": "effect",
+              "id": "KillHeal",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 38,
+          "catalogIndex": 98,
+          "atlasRow": 4,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.HexDominion",
+          "name": "Hex Dominion",
+          "description": "Primary hits curse targets for 4 seconds, making them take 20% more damage. The curse does not stack. Choose one Curses and Offerings keystone.",
+          "route": "Curses and Offerings",
+          "isKeystone": true,
+          "semanticThemes": [
+            "lasting curses",
+            "vulnerability"
+          ],
+          "iconSubject": "crowned hex seal gripping a shadowed enemy mask",
+          "sourceLine": 189,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 39,
+          "catalogIndex": 99,
+          "atlasRow": 4,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.SoulConduit",
+          "name": "Soul Conduit",
+          "description": "Cursed enemies you kill restore 2 health. Choose one Curses and Offerings keystone.",
+          "route": "Curses and Offerings",
+          "isKeystone": true,
+          "semanticThemes": [
+            "cursed souls",
+            "restored vitality"
+          ],
+          "iconSubject": "two cursed souls flowing into a luminous heart",
+          "sourceLine": 190,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 40,
+          "catalogIndex": 100,
+          "atlasRow": 5,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.FirstPact",
+          "name": "First Pact",
+          "description": "+8% summon damage.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied striking power"
+          ],
+          "iconSubject": "clasped mortal and skeletal hands with violet fire",
+          "sourceLine": 193,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 41,
+          "catalogIndex": 101,
+          "atlasRow": 5,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.RestlessServants",
+          "name": "Restless Servants",
+          "description": "+6% summon attack speed.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied battle cadence"
+          ],
+          "iconSubject": "restless skeletal feet beneath a small command spark",
+          "sourceLine": 194,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonAttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 42,
+          "catalogIndex": 102,
+          "atlasRow": 5,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.BoundLantern",
+          "name": "Bound Lantern",
+          "description": "+12% summon duration.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "lasting spirit bonds"
+          ],
+          "iconSubject": "blue spirit trapped within a chained lantern",
+          "sourceLine": 195,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDuration",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 43,
+          "catalogIndex": 103,
+          "atlasRow": 5,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.CovenCircle",
+          "name": "Coven Circle",
+          "description": "+1 summon capacity.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "growing armies"
+          ],
+          "iconSubject": "four ritual candles enclosing an empty summoning place",
+          "sourceLine": 196,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonCapacity",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 44,
+          "catalogIndex": 104,
+          "atlasRow": 5,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.EctoplasmicWeave",
+          "name": "Ectoplasmic Weave",
+          "description": "+18% summon health.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied resilience"
+          ],
+          "iconSubject": "woven ectoplasm wrapped around a tiny spirit heart",
+          "sourceLine": 197,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 18.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 45,
+          "catalogIndex": 105,
+          "atlasRow": 5,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.SharedRites",
+          "name": "Shared Rites",
+          "description": "+6% summon damage; +4 Strength (+4% weapon damage).",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied striking power",
+            "weapon force"
+          ],
+          "iconSubject": "living hand and skeletal hand sharing one flame",
+          "sourceLine": 198,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": 6.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 46,
+          "catalogIndex": 106,
+          "atlasRow": 5,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.SpiritDrill",
+          "name": "Spirit Drill",
+          "description": "+7% summon attack speed.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied battle cadence"
+          ],
+          "iconSubject": "skeletal sword raised beneath a spectral drill banner",
+          "sourceLine": 199,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonAttackSpeed",
+              "value": 7.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 47,
+          "catalogIndex": 107,
+          "atlasRow": 5,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.LongVigil",
+          "name": "Long Vigil",
+          "description": "+15% summon duration.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "lasting spirit bonds"
+          ],
+          "iconSubject": "watchful violet eye above a long-burning candle",
+          "sourceLine": 200,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDuration",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 48,
+          "catalogIndex": 108,
+          "atlasRow": 6,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.WraithFangs",
+          "name": "Wraith Fangs",
+          "description": "+10% summon damage.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied striking power"
+          ],
+          "iconSubject": "two sharp ghost fangs biting a blue flame",
+          "sourceLine": 201,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 49,
+          "catalogIndex": 109,
+          "atlasRow": 6,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.AncestralShell",
+          "name": "Ancestral Shell",
+          "description": "+20% summon health.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied resilience"
+          ],
+          "iconSubject": "ancestral skull protected inside a translucent shell",
+          "sourceLine": 202,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 20.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 50,
+          "catalogIndex": 110,
+          "atlasRow": 6,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.UnseenLegion",
+          "name": "Unseen Legion",
+          "description": "+1 summon capacity.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "growing armies"
+          ],
+          "iconSubject": "ranked spectral helmets emerging from violet mist",
+          "sourceLine": 203,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonCapacity",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 51,
+          "catalogIndex": 111,
+          "atlasRow": 6,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.BellOfCommand",
+          "name": "Bell of Command",
+          "description": "+8% summon attack speed.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied battle cadence"
+          ],
+          "iconSubject": "silver command bell ringing three blue waves",
+          "sourceLine": 204,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonAttackSpeed",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 52,
+          "catalogIndex": 112,
+          "atlasRow": 6,
+          "atlasColumn": 4,
+          "stableTalentId": "Hecate.SoulStitching",
+          "name": "Soul Stitching",
+          "description": "+22% summon health.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied resilience"
+          ],
+          "iconSubject": "bone needle stitching a torn spectral heart",
+          "sourceLine": 205,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 22.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 53,
+          "catalogIndex": 113,
+          "atlasRow": 6,
+          "atlasColumn": 5,
+          "stableTalentId": "Hecate.CaptainsPact",
+          "name": "Captain's Pact",
+          "description": "+12% summon damage.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied striking power"
+          ],
+          "iconSubject": "crested captain skull bound by a violet pact ribbon",
+          "sourceLine": 206,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 54,
+          "catalogIndex": 114,
+          "atlasRow": 6,
+          "atlasColumn": 6,
+          "stableTalentId": "Hecate.LanternWithoutDawn",
+          "name": "Lantern Without Dawn",
+          "description": "+18% summon duration.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "lasting spirit bonds"
+          ],
+          "iconSubject": "sealed lantern containing a moon instead of dawn",
+          "sourceLine": 207,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDuration",
+              "value": 18.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 55,
+          "catalogIndex": 115,
+          "atlasRow": 6,
+          "atlasColumn": 7,
+          "stableTalentId": "Hecate.LivingAndDeparted",
+          "name": "Living and Departed",
+          "description": "+12 maximum Health; +12% summon health.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "vitality",
+            "allied resilience"
+          ],
+          "iconSubject": "paired mortal and ghost hearts joined by thread",
+          "sourceLine": 208,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 12.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 56,
+          "catalogIndex": 116,
+          "atlasRow": 7,
+          "atlasColumn": 0,
+          "stableTalentId": "Hecate.MusterAtMidnight",
+          "name": "Muster at Midnight",
+          "description": "+10% summon damage; +6% summon attack speed.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "allied striking power",
+            "allied battle cadence"
+          ],
+          "iconSubject": "midnight banner calling armed skeleton silhouettes",
+          "sourceLine": 209,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": 10.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonAttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 57,
+          "catalogIndex": 117,
+          "atlasRow": 7,
+          "atlasColumn": 1,
+          "stableTalentId": "Hecate.EternalVigil",
+          "name": "Eternal Vigil",
+          "description": "+15% summon duration; +15% summon health.",
+          "route": "Procession of Spirits",
+          "isKeystone": false,
+          "semanticThemes": [
+            "procession of spirits",
+            "lasting spirit bonds",
+            "allied resilience"
+          ],
+          "iconSubject": "undying blue candle behind a spectral shield",
+          "sourceLine": 210,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDuration",
+              "value": 15.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 58,
+          "catalogIndex": 118,
+          "atlasRow": 7,
+          "atlasColumn": 2,
+          "stableTalentId": "Hecate.ArmyCommander",
+          "name": "Army Commander",
+          "description": "Gain 2 summon capacity, but -20 percentage points summon damage. Choose one Procession of Spirits keystone.",
+          "route": "Procession of Spirits",
+          "isKeystone": true,
+          "semanticThemes": [
+            "greater army capacity",
+            "distributed power"
+          ],
+          "iconSubject": "commanding skeletal hand raising a many-skull battle standard",
+          "sourceLine": 211,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonCapacity",
+              "value": 2.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonDamage",
+              "value": -20.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Hecate",
+          "localIndex": 59,
+          "catalogIndex": 119,
+          "atlasRow": 7,
+          "atlasColumn": 3,
+          "stableTalentId": "Hecate.UndyingHost",
+          "name": "Undying Host",
+          "description": "Summons gain +75% duration and +50% health, but -15 percentage points attack speed. Choose one Procession of Spirits keystone.",
+          "route": "Procession of Spirits",
+          "isKeystone": true,
+          "semanticThemes": [
+            "enduring undead ranks",
+            "durable slower allies"
+          ],
+          "iconSubject": "eternal ghost crown above armored skeletal ranks",
+          "sourceLine": 212,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "SummonDuration",
+              "value": 75.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonHealth",
+              "value": 50.0
+            },
+            {
+              "kind": "stat",
+              "id": "SummonAttackSpeed",
+              "value": -15.0
+            }
+          ]
+        }
+      ],
+      "unmappedFillers": [
+        {
+          "localIndex": 60,
+          "atlasRow": 7,
+          "atlasColumn": 4,
+          "iconSubject": "unmarked violet wax seal",
+          "mapped": false
+        },
+        {
+          "localIndex": 61,
+          "atlasRow": 7,
+          "atlasColumn": 5,
+          "iconSubject": "quiet blue ritual candle",
+          "mapped": false
+        },
+        {
+          "localIndex": 62,
+          "atlasRow": 7,
+          "atlasColumn": 6,
+          "iconSubject": "empty silver moon medallion",
+          "mapped": false
+        },
+        {
+          "localIndex": 63,
+          "atlasRow": 7,
+          "atlasColumn": 7,
+          "iconSubject": "closed violet offering pouch",
+          "mapped": false
+        }
+      ],
+      "keystoneLocalIndices": [
+        18,
+        19,
+        38,
+        39,
+        58,
+        59
+      ]
+    },
+    {
+      "nativeId": "Atalanta",
+      "displayName": "Atalanta",
+      "palette": [
+        "forest green",
+        "teal"
+      ],
+      "talents": [
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 0,
+          "catalogIndex": 120,
+          "atlasRow": 0,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.BentMoon",
+          "name": "Bent Moon",
+          "description": "+1 projectile chain jump.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "ricochets between targets"
+          ],
+          "iconSubject": "bent crescent arrow turning toward a second target",
+          "sourceLine": 216,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 1,
+          "catalogIndex": 121,
+          "atlasRow": 0,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.LongArc",
+          "name": "Long Arc",
+          "description": "+10% chain search range.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "long-distance connections"
+          ],
+          "iconSubject": "long green arrow arcing over a distant hill",
+          "sourceLine": 217,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 2,
+          "catalogIndex": 122,
+          "atlasRow": 0,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.SilverContinuity",
+          "name": "Silver Continuity",
+          "description": "+3 percentage points damage retained per chain.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "preserved projectile momentum"
+          ],
+          "iconSubject": "unbroken silver chain wrapped around a teal arrow",
+          "sourceLine": 218,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainDamageRetention",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 3,
+          "catalogIndex": 123,
+          "atlasRow": 0,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.BranchingFlight",
+          "name": "Branching Flight",
+          "description": "+1 weapon projectile.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "multiple projectiles"
+          ],
+          "iconSubject": "tree branch splitting into three feathered arrows",
+          "sourceLine": 219,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ExtraProjectiles",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 4,
+          "catalogIndex": 124,
+          "atlasRow": 0,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.FollowThrough",
+          "name": "Follow Through",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "weapon force"
+          ],
+          "iconSubject": "leather archer bracer driving an arrow forward",
+          "sourceLine": 220,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 5,
+          "catalogIndex": 125,
+          "atlasRow": 0,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.ConstellationMap",
+          "name": "Constellation Map",
+          "description": "+12% pickup attraction radius.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "forest constellation gathering small teal crystals",
+          "sourceLine": 221,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 6,
+          "catalogIndex": 126,
+          "atlasRow": 0,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.StarToStar",
+          "name": "Star to Star",
+          "description": "+1 projectile chain jump.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "ricochets between targets"
+          ],
+          "iconSubject": "bright arrow connecting two isolated stars",
+          "sourceLine": 222,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 7,
+          "catalogIndex": 127,
+          "atlasRow": 0,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.SilverMomentum",
+          "name": "Silver Momentum",
+          "description": "+5% attack speed.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "attack rhythm"
+          ],
+          "iconSubject": "silver fletching trailing three quick green streaks",
+          "sourceLine": 223,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 8,
+          "catalogIndex": 128,
+          "atlasRow": 1,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.WideCanopy",
+          "name": "Wide Canopy",
+          "description": "+12% chain search range.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "long-distance connections"
+          ],
+          "iconSubject": "broad oak canopy above a long curved arrow",
+          "sourceLine": 224,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 9,
+          "catalogIndex": 129,
+          "atlasRow": 1,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.WholeShaft",
+          "name": "Whole Shaft",
+          "description": "+4 percentage points damage retained per chain.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "preserved projectile momentum"
+          ],
+          "iconSubject": "whole ash arrow reinforced with silver bindings",
+          "sourceLine": 225,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainDamageRetention",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 10,
+          "catalogIndex": 130,
+          "atlasRow": 1,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.HuntersNetwork",
+          "name": "Hunter's Network",
+          "description": "+8 Strength (+8% weapon damage).",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "weapon force"
+          ],
+          "iconSubject": "hunting net stretched between three arrowheads",
+          "sourceLine": 226,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 11,
+          "catalogIndex": 131,
+          "atlasRow": 1,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.RelayDiscipline",
+          "name": "Relay Discipline",
+          "description": "+15% chain search range.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "long-distance connections"
+          ],
+          "iconSubject": "three relay stakes joined by one long arrow",
+          "sourceLine": 227,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 12,
+          "catalogIndex": 132,
+          "atlasRow": 1,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.LastGlimmer",
+          "name": "Last Glimmer",
+          "description": "+4 percentage points damage retained per chain.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "preserved projectile momentum"
+          ],
+          "iconSubject": "last silver spark preserved within a dark arrow tip",
+          "sourceLine": 228,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainDamageRetention",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 13,
+          "catalogIndex": 133,
+          "atlasRow": 1,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.ManyTrails",
+          "name": "Many Trails",
+          "description": "+1 projectile chain jump.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "ricochets between targets"
+          ],
+          "iconSubject": "three winding forest trails ending in arrowheads",
+          "sourceLine": 229,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 14,
+          "catalogIndex": 134,
+          "atlasRow": 1,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.MoonlitTempo",
+          "name": "Moonlit Tempo",
+          "description": "+7% attack speed.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "attack rhythm"
+          ],
+          "iconSubject": "crescent moon beside a rapidly beating bowstring",
+          "sourceLine": 230,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 7.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 15,
+          "catalogIndex": 135,
+          "atlasRow": 1,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.TrackTheFallen",
+          "name": "Track the Fallen",
+          "description": "+8% experience from pickups; +15% magnet drop chance.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "learned battle knowledge",
+            "finding gathering charms"
+          ],
+          "iconSubject": "deer tracks leading toward a fallen star",
+          "sourceLine": 231,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            },
+            {
+              "kind": "effect",
+              "id": "MagnetDrop",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 16,
+          "catalogIndex": 136,
+          "atlasRow": 2,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.UnbrokenFlight",
+          "name": "Unbroken Flight",
+          "description": "+5 percentage points damage retained per chain; +5 Strength (+5% weapon damage).",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "preserved projectile momentum",
+            "weapon force"
+          ],
+          "iconSubject": "continuous arrow ribbon around a resilient green core",
+          "sourceLine": 232,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainDamageRetention",
+              "value": 5.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 17,
+          "catalogIndex": 137,
+          "atlasRow": 2,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.CrescentReach",
+          "name": "Crescent Reach",
+          "description": "+18% chain search range; +8% area radius.",
+          "route": "Moonlit Relay",
+          "isKeystone": false,
+          "semanticThemes": [
+            "moonlit relay",
+            "long-distance connections",
+            "expanding reach"
+          ],
+          "iconSubject": "wide silver crescent extending two teal hunting arcs",
+          "sourceLine": 233,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 18.0
+            },
+            {
+              "kind": "stat",
+              "id": "Area",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 18,
+          "catalogIndex": 138,
+          "atlasRow": 2,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.HuntersRelay",
+          "name": "Hunter's Relay",
+          "description": "Gain 2 chain jumps and +15 percentage points retained chain damage, but -15 Strength. Choose one Moonlit Relay keystone.",
+          "route": "Moonlit Relay",
+          "isKeystone": true,
+          "semanticThemes": [
+            "two additional ricochets",
+            "retained arrow power"
+          ],
+          "iconSubject": "crowned hunting bow linking three luminous woodland targets",
+          "sourceLine": 234,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainCount",
+              "value": 2.0
+            },
+            {
+              "kind": "stat",
+              "id": "ChainDamageRetention",
+              "value": 15.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": -15.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 19,
+          "catalogIndex": 139,
+          "atlasRow": 2,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.MoonboundArrows",
+          "name": "Moonbound Arrows",
+          "description": "Chain hits slow enemies by 25% for 2 seconds. Choose one Moonlit Relay keystone.",
+          "route": "Moonlit Relay",
+          "isKeystone": true,
+          "semanticThemes": [
+            "redirected arrows",
+            "slowing quarry"
+          ],
+          "iconSubject": "frosted moon arrows binding a running deer silhouette",
+          "sourceLine": 235,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 20,
+          "catalogIndex": 140,
+          "atlasRow": 2,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.SteadyDraw",
+          "name": "Steady Draw",
+          "description": "+2% critical-hit chance.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "precision"
+          ],
+          "iconSubject": "steady archer glove holding a taut bowstring",
+          "sourceLine": 238,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 21,
+          "catalogIndex": 141,
+          "atlasRow": 2,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.BoarhideString",
+          "name": "Boarhide String",
+          "description": "+6 Strength (+6% weapon damage).",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "weapon force"
+          ],
+          "iconSubject": "boarhide bowstring bound around a strong wooden bow",
+          "sourceLine": 239,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 22,
+          "catalogIndex": 142,
+          "atlasRow": 2,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.MeasuredAim",
+          "name": "Measured Aim",
+          "description": "+12% critical-hit damage.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "decisive impact"
+          ],
+          "iconSubject": "arrowhead centered precisely within a golden sight ring",
+          "sourceLine": 240,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 23,
+          "catalogIndex": 143,
+          "atlasRow": 2,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.FletchersEye",
+          "name": "Fletcher's Eye",
+          "description": "+3% critical-hit chance.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "precision"
+          ],
+          "iconSubject": "fletcher eye behind crossed feathers",
+          "sourceLine": 241,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 24,
+          "catalogIndex": 144,
+          "atlasRow": 3,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.SilentBreath",
+          "name": "Silent Breath",
+          "description": "+12 maximum Stamina.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "endurance"
+          ],
+          "iconSubject": "closed hunting mask releasing a quiet green breath",
+          "sourceLine": 242,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 25,
+          "catalogIndex": 145,
+          "atlasRow": 3,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.FieldLessons",
+          "name": "Field Lessons",
+          "description": "+8% experience from pickups.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "learned battle knowledge"
+          ],
+          "iconSubject": "field journal beside an oak leaf and crystal",
+          "sourceLine": 243,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 26,
+          "catalogIndex": 146,
+          "atlasRow": 3,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.SunderedHide",
+          "name": "Sundered Hide",
+          "description": "+1 projectile piercing.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "armor and rank penetration"
+          ],
+          "iconSubject": "arrow tearing through a folded boar pelt",
+          "sourceLine": 244,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Pierce",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 27,
+          "catalogIndex": 147,
+          "atlasRow": 3,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.MercifulFinish",
+          "name": "Merciful Finish",
+          "description": "+12% direct damage against enemies below 35% health.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "clean silver knife beneath a fading quarry silhouette",
+          "sourceLine": 245,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 28,
+          "catalogIndex": 148,
+          "atlasRow": 3,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.TwinNock",
+          "name": "Twin Nock",
+          "description": "+1 weapon projectile.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "multiple projectiles"
+          ],
+          "iconSubject": "twin arrow nocks resting on one bowstring",
+          "sourceLine": 246,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ExtraProjectiles",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 29,
+          "catalogIndex": 149,
+          "atlasRow": 3,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.PredatorsMemory",
+          "name": "Predator's Memory",
+          "description": "+14% critical-hit damage.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "decisive impact"
+          ],
+          "iconSubject": "lynx eye reflected in a sharp arrowhead",
+          "sourceLine": 247,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 30,
+          "catalogIndex": 150,
+          "atlasRow": 3,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.TruestArrow",
+          "name": "Truest Arrow",
+          "description": "+8 Strength (+8% weapon damage).",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "weapon force"
+          ],
+          "iconSubject": "single perfectly straight arrow over an oak heart",
+          "sourceLine": 248,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 31,
+          "catalogIndex": 151,
+          "atlasRow": 3,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.GoldenSight",
+          "name": "Golden Sight",
+          "description": "+3% critical-hit chance.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "precision"
+          ],
+          "iconSubject": "golden hawk eye framed by green laurel",
+          "sourceLine": 249,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 32,
+          "catalogIndex": 152,
+          "atlasRow": 4,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.DrawAndRelease",
+          "name": "Draw and Release",
+          "description": "+6% attack speed.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "attack rhythm"
+          ],
+          "iconSubject": "bowstring snapping free beside a loose feather",
+          "sourceLine": 250,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 33,
+          "catalogIndex": 153,
+          "atlasRow": 4,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.ArcadianJudgment",
+          "name": "Arcadian Judgment",
+          "description": "+18% critical-hit damage.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "decisive impact"
+          ],
+          "iconSubject": "bronze scales weighed down by a silver hunting arrow",
+          "sourceLine": 251,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritDamage",
+              "value": 18.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 34,
+          "catalogIndex": 154,
+          "atlasRow": 4,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.FinalQuarry",
+          "name": "Final Quarry",
+          "description": "+15% direct damage against enemies below 35% health.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "finishing wounded foes"
+          ],
+          "iconSubject": "last stag antler beneath a descending arrow",
+          "sourceLine": 252,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "ExecuteDamage",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 35,
+          "catalogIndex": 155,
+          "atlasRow": 4,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.Sightlines",
+          "name": "Sightlines",
+          "description": "+10% chain search range; +10% pickup attraction radius.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "long-distance connections",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "long woodland sightline through a hollow tree",
+          "sourceLine": 253,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 10.0
+            },
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 36,
+          "catalogIndex": 156,
+          "atlasRow": 4,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.UnerringFocus",
+          "name": "Unerring Focus",
+          "description": "+4% critical-hit chance; +5 Strength (+5% weapon damage).",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "precision",
+            "weapon force"
+          ],
+          "iconSubject": "bright focused pupil enclosed by a taut hunting bow",
+          "sourceLine": 254,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "CritChance",
+              "value": 4.0
+            },
+            {
+              "kind": "stat",
+              "id": "Strength",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 37,
+          "catalogIndex": 157,
+          "atlasRow": 4,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.FullQuiver",
+          "name": "Full Quiver",
+          "description": "+8% attack speed; +10 maximum Stamina.",
+          "route": "Patient Hunt",
+          "isKeystone": false,
+          "semanticThemes": [
+            "patient hunt",
+            "attack rhythm",
+            "endurance"
+          ],
+          "iconSubject": "full green quiver spilling neatly fanned feathers",
+          "sourceLine": 255,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 8.0
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 10.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 38,
+          "catalogIndex": 158,
+          "atlasRow": 4,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.HuntersPatience",
+          "name": "Hunter's Patience",
+          "description": "After standing still for 1 second, gain 35% damage and +15 percentage points critical chance until moving. Choose one Patient Hunt keystone.",
+          "route": "Patient Hunt",
+          "isKeystone": true,
+          "semanticThemes": [
+            "stationary focus",
+            "precise empowered shots"
+          ],
+          "iconSubject": "motionless crowned huntress eye behind a fully drawn bow",
+          "sourceLine": 256,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 39,
+          "catalogIndex": 159,
+          "atlasRow": 4,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.TwinTrails",
+          "name": "Twin Trails",
+          "description": "Every fourth bow volley fires two additional arrows. Choose one Patient Hunt keystone.",
+          "route": "Patient Hunt",
+          "isKeystone": true,
+          "semanticThemes": [
+            "fourth bow volley",
+            "additional arrows"
+          ],
+          "iconSubject": "four fletched arrows splitting into two glowing trails",
+          "sourceLine": 257,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 40,
+          "catalogIndex": 160,
+          "atlasRow": 5,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.FleetAnkles",
+          "name": "Fleet Ankles",
+          "description": "+4% movement speed.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "swift movement"
+          ],
+          "iconSubject": "winged ankle guard with a green wind curl",
+          "sourceLine": 260,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MoveSpeed",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 41,
+          "catalogIndex": 161,
+          "atlasRow": 5,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.RunnersLungs",
+          "name": "Runner's Lungs",
+          "description": "+12 maximum Stamina.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "endurance"
+          ],
+          "iconSubject": "runner lungs filled with fresh leaf-shaped breath",
+          "sourceLine": 261,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 12.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 42,
+          "catalogIndex": 162,
+          "atlasRow": 5,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.TrailMedicine",
+          "name": "Trail Medicine",
+          "description": "+15% healing from hearts.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "restorative provisions"
+          ],
+          "iconSubject": "trail medicine bundle of herbs and red berries",
+          "sourceLine": 262,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "HealthPickup",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 43,
+          "catalogIndex": 163,
+          "atlasRow": 5,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.QuietLanding",
+          "name": "Quiet Landing",
+          "description": "Dodge costs 6% less stamina (multiplicative).",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "efficient evasion"
+          ],
+          "iconSubject": "soft leather boot landing on a quiet feather",
+          "sourceLine": 263,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeCost",
+              "value": 0.94
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 44,
+          "catalogIndex": 164,
+          "atlasRow": 5,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.Thornproof",
+          "name": "Thornproof",
+          "description": "+14 maximum Health.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "vitality"
+          ],
+          "iconSubject": "thornproof leather vest deflecting a briar branch",
+          "sourceLine": 264,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 14.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 45,
+          "catalogIndex": 165,
+          "atlasRow": 5,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.PathfindersSatchel",
+          "name": "Pathfinder's Satchel",
+          "description": "+15% pickup attraction radius.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "attracting nearby treasures"
+          ],
+          "iconSubject": "pathfinder satchel attracting scattered teal crystals",
+          "sourceLine": 265,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "PickupRadius",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 46,
+          "catalogIndex": 166,
+          "atlasRow": 5,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.RecoveredStride",
+          "name": "Recovered Stride",
+          "description": "-4% divine / dodge recovery time.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "recovery and timing"
+          ],
+          "iconSubject": "restored sandal beside a turning green hourglass",
+          "sourceLine": 266,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 47,
+          "catalogIndex": 167,
+          "atlasRow": 5,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.HealingGait",
+          "name": "Healing Gait",
+          "description": "Recover 2 health per successful dodge.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "restorative evasion"
+          ],
+          "iconSubject": "running footprint blooming into a healing leaf",
+          "sourceLine": 267,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 48,
+          "catalogIndex": 168,
+          "atlasRow": 6,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.LowBranches",
+          "name": "Low Branches",
+          "description": "+4% movement speed; +8 maximum Stamina.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "swift movement",
+            "endurance"
+          ],
+          "iconSubject": "crouched greave passing beneath a low oak branch",
+          "sourceLine": 268,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MoveSpeed",
+              "value": 4.0
+            },
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 8.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 49,
+          "catalogIndex": 169,
+          "atlasRow": 6,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.FreshTracks",
+          "name": "Fresh Tracks",
+          "description": "+15% magnet drop chance.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "finding gathering charms"
+          ],
+          "iconSubject": "fresh deer hoofprint containing a bright lodestone",
+          "sourceLine": 269,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "MagnetDrop",
+              "value": 0.15
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 50,
+          "catalogIndex": 170,
+          "atlasRow": 6,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.LongPursuit",
+          "name": "Long Pursuit",
+          "description": "+18 maximum Stamina.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "endurance"
+          ],
+          "iconSubject": "long braided endurance cord beside a green lung",
+          "sourceLine": 270,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Stamina",
+              "value": 18.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 51,
+          "catalogIndex": 171,
+          "atlasRow": 6,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.EffortlessBound",
+          "name": "Effortless Bound",
+          "description": "Dodge costs 6% less stamina (multiplicative).",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "efficient evasion"
+          ],
+          "iconSubject": "leaping hare above a weightless leather sandal",
+          "sourceLine": 271,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeCost",
+              "value": 0.94
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 52,
+          "catalogIndex": 172,
+          "atlasRow": 6,
+          "atlasColumn": 4,
+          "stableTalentId": "Atalanta.HareAndHound",
+          "name": "Hare and Hound",
+          "description": "+6% attack speed.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "attack rhythm"
+          ],
+          "iconSubject": "hound and hare circling a rapidly drawn arrow",
+          "sourceLine": 272,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 6.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 53,
+          "catalogIndex": 173,
+          "atlasRow": 6,
+          "atlasColumn": 5,
+          "stableTalentId": "Atalanta.RejoiningTrail",
+          "name": "Rejoining Trail",
+          "description": "Recover 3 health per successful dodge.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "restorative evasion"
+          ],
+          "iconSubject": "broken trail rejoining around a small living heart",
+          "sourceLine": 273,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 3.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 54,
+          "catalogIndex": 174,
+          "atlasRow": 6,
+          "atlasColumn": 6,
+          "stableTalentId": "Atalanta.WildRecovery",
+          "name": "Wild Recovery",
+          "description": "-5% divine / dodge recovery time.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "recovery and timing"
+          ],
+          "iconSubject": "wild ivy wrapping a renewed hourglass",
+          "sourceLine": 274,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "Cooldown",
+              "value": 5.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 55,
+          "catalogIndex": 175,
+          "atlasRow": 6,
+          "atlasColumn": 7,
+          "stableTalentId": "Atalanta.HuntWithoutEnd",
+          "name": "Hunt Without End",
+          "description": "+14 maximum Health; +8% experience from pickups.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "vitality",
+            "learned battle knowledge"
+          ],
+          "iconSubject": "endless hunting horn encircling a sturdy green heart",
+          "sourceLine": 275,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MaxHealth",
+              "value": 14.0
+            },
+            {
+              "kind": "effect",
+              "id": "Experience",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 56,
+          "catalogIndex": 176,
+          "atlasRow": 7,
+          "atlasColumn": 0,
+          "stableTalentId": "Atalanta.RaceTheDawn",
+          "name": "Race the Dawn",
+          "description": "+6% movement speed; +4% attack speed.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "swift movement",
+            "attack rhythm"
+          ],
+          "iconSubject": "winged sandal racing across a rising golden sun",
+          "sourceLine": 276,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "MoveSpeed",
+              "value": 6.0
+            },
+            {
+              "kind": "stat",
+              "id": "AttackSpeed",
+              "value": 4.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 57,
+          "catalogIndex": 177,
+          "atlasRow": 7,
+          "atlasColumn": 1,
+          "stableTalentId": "Atalanta.TurningShot",
+          "name": "Turning Shot",
+          "description": "+12% chain search range; Recover 2 health per successful dodge.",
+          "route": "Fleet Pursuit",
+          "isKeystone": false,
+          "semanticThemes": [
+            "fleet pursuit",
+            "long-distance connections",
+            "restorative evasion"
+          ],
+          "iconSubject": "backward arrow curling around a healing footprint",
+          "sourceLine": 277,
+          "modifiers": [
+            {
+              "kind": "stat",
+              "id": "ChainRange",
+              "value": 12.0
+            },
+            {
+              "kind": "effect",
+              "id": "DodgeHeal",
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 58,
+          "catalogIndex": 178,
+          "atlasRow": 7,
+          "atlasColumn": 2,
+          "stableTalentId": "Atalanta.Windrunner",
+          "name": "Windrunner",
+          "description": "For 3 seconds after dodging, gain 25% attack speed and movement speed. Choose one Fleet Pursuit keystone.",
+          "route": "Fleet Pursuit",
+          "isKeystone": true,
+          "semanticThemes": [
+            "swift step",
+            "temporary movement and attack speed"
+          ],
+          "iconSubject": "wind-crowned running sandal streaming paired green feathers",
+          "sourceLine": 278,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        },
+        {
+          "nativeId": "Atalanta",
+          "localIndex": 59,
+          "catalogIndex": 179,
+          "atlasRow": 7,
+          "atlasColumn": 3,
+          "stableTalentId": "Atalanta.FleetReprisal",
+          "name": "Fleet Reprisal",
+          "description": "Your next primary volley after a dodge gains two chain jumps. Choose one Fleet Pursuit keystone.",
+          "route": "Fleet Pursuit",
+          "isKeystone": true,
+          "semanticThemes": [
+            "evasive retaliation",
+            "two additional chain jumps"
+          ],
+          "iconSubject": "rebounding bow shot connecting two targets behind a dodge trail",
+          "sourceLine": 279,
+          "modifiers": [
+            {
+              "kind": "effect",
+              "id": "RuntimeKeystone",
+              "value": 1.0
+            }
+          ]
+        }
+      ],
+      "unmappedFillers": [
+        {
+          "localIndex": 60,
+          "atlasRow": 7,
+          "atlasColumn": 4,
+          "iconSubject": "plain oak leaf medallion",
+          "mapped": false
+        },
+        {
+          "localIndex": 61,
+          "atlasRow": 7,
+          "atlasColumn": 5,
+          "iconSubject": "small teal forest fern",
+          "mapped": false
+        },
+        {
+          "localIndex": 62,
+          "atlasRow": 7,
+          "atlasColumn": 6,
+          "iconSubject": "empty green leather arrow rest",
+          "mapped": false
+        },
+        {
+          "localIndex": 63,
+          "atlasRow": 7,
+          "atlasColumn": 7,
+          "iconSubject": "unmarked silver acorn token",
+          "mapped": false
+        }
+      ],
+      "keystoneLocalIndices": [
+        18,
+        19,
+        38,
+        39,
+        58,
+        59
+      ]
+    }
+  ]
+}

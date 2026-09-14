@@ -1,0 +1,119 @@
+[
+  {
+    "file": "EliteBoss.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.5192731284532055
+  },
+  {
+    "file": "GorgonHound.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.5325756352881215
+  },
+  {
+    "file": "HarpyArcher.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.548776705742092
+  },
+  {
+    "file": "HeroBow.png",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.605115305102718
+  },
+  {
+    "file": "HeroSpear.png",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.6266118430253699
+  },
+  {
+    "file": "HeroStaff.png",
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.5739871230556806
+  },
+  {
+    "file": "MinotaurOracle.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.45931525009246676
+  },
+  {
+    "file": "ShadeShield.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.5316878270496168
+  },
+  {
+    "file": "SpiritBeast.png",
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "transparent_fraction": 0.4954052587227001
+  }
+]

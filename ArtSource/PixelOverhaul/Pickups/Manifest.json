@@ -1,0 +1,18 @@
+{
+  "asset": "/Game/Art/Pursuit/T_ExperienceCrystals",
+  "source": "ArtSource\\PixelOverhaul\\Pickups\\ExperienceCrystals.png",
+  "sha256": "a0d70845a486db94b90dcabe038195a8bb9753e57a4e9d539abd492181595872",
+  "raw_sha256": "538dbec2d432114f61504f59e9e9deabc7c57d6580b64325ee61638ee24115c3",
+  "size": [
+    1536,
+    1024
+  ],
+  "production_rect": [
+    48,
+    316,
+    209,
+    703
+  ],
+  "shared_shape": true,
+  "unchanged_world_height": 35
+}

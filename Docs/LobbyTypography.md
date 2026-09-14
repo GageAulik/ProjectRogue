@@ -1,0 +1,19 @@
+# Lobby visibility and typography pass
+
+The illustrated courtyard floor used the same translucent material and sort priority as upright scenery. Sorting those surfaces by their bounds origins let the large floor paint over northern props as the camera moved. The courtyard now has a dedicated background priority below all upright props and flames; ordinary sprite sorting, collision, interactions and gameplay remain unchanged.
+
+Cinzel provides inscription-style display headings and navigation. Crimson Text SemiBold provides power names, descriptions and smaller labels. Both are imported inline FontFace assets with strong HUD ownership, and their complete OFL notices ship beside the executable. [Font sources and licenses](../ArtSource/Fonts/README.md) document the original downloads.
+
+Text now uses the selected typeface's actual width and line height for wrapping, fitting and centering. The HUD retains the last rendered DPI for measurement between frames because Unreal clears its Canvas pointer after PostRender. Overlong words wrap, while a bounded ellipsis fallback prevents unexpected future content escaping a panel. Per-frame overflow counts remain visible to the isolated validation driver so ordinary content is given sufficient room rather than silently truncated.
+
+Blessings now appear on a black modal beneath the original illustrated “Echoes of Olympus” header. The complete neutral and hovered card paintings have a 4:7 aspect ratio and fit uniformly into 404×707 reference units, including the overhanging power diamond. Thin aged-bronze rails, small Greek meanders and delicate laurels frame the writing area; amber highlights identify hover or keyboard focus. A compact power type/school label, rank and rarity replace the previous large deity decoration. Authoritative effect descriptions remain intact, with current values gray and next values green.
+
+The whole original files `ArtSource/ClassicUI/BlessingNeutral.png`, `BlessingHover.png` and `BlessingHeader.png` are imported without pixel changes. [ClassicUI provenance](../ArtSource/ClassicUI/Provenance.json) records their prompts and source paths. `DrawBoons` uses the new card/header artwork and does not use the older heavy GodCards panes or DeityName artwork. Those retained assets and earlier gift screenshots describe a superseded presentation. The HUD now requires 18 UI textures and three muted talent materials.
+
+General panel and button rails are 30–45% slimmer; talent borders are roughly half their previous width. Character card sections retain continuous boundaries, and the talent viewport is inset to (124,250)..(896,751) in the 1440×900 reference layout. Text gutters, equipment rows, school subtitles, talent badges and results rows use measured margins. The complete blessing card click surfaces and action identifiers remain intact.
+
+The sanctuary title has a restrained shadow and the control footer has a translucent black backing, keeping both readable over bright marble without adding more decorative frames.
+
+The isolated `-RogueRefinement -unattended` driver now includes north/south approaches to all five lobby stations, a full garbage collection, a camera round trip, font ownership/measurement checks and expanded menu captures. It checks measured text bounds for every capture, including separate mouse-hover and keyboard-focus views and the three longest authoritative gift descriptions in the catalog. The native scenery regression reconstructs the courtyard, checks its layer invariant and tests mesh/material/texture ownership after collection. Ordinary player saves and preferences remain isolated from these runs.
+
+Final build, packaging and rendered totals are recorded separately in [Validation-LobbyTypography.md](Validation-LobbyTypography.md) after confirmation. Historical validation reports remain unchanged and apply only to their dated revisions.

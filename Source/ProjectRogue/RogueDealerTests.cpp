@@ -1,0 +1,132 @@
+#if WITH_DEV_AUTOMATION_TESTS
+#include "RogueDealer.h"
+#include "RogueProgression.h"
+#include "RogueSaveGame.h"
+#include "Engine/GameInstance.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
+#include "Misc/Paths.h"
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#endif
+
+namespace RogueDealerTests
+{
+FString Item(const FRogueItem& Value)
+{FString Text;FRogueItem::StaticStruct()->ExportText(Text,&Value,nullptr,nullptr,PPF_None,nullptr);return Text;}
+FString Stock(const FRogueDealerStock& Value)
+{FString Text;FRogueDealerStock::StaticStruct()->ExportText(Text,&Value,nullptr,nullptr,PPF_None,nullptr);return Text;}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueDealerDistributionTest,"ProjectRogue.Dealer.WeightedRevealedStock",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueDealerDistributionTest::RunTest(const FString& Parameters)
+{
+    FRandomStream Random(408232);RogueDealer::FConfig Settings;int32 Counts[5]={0,0,0,0,0};
+    for(int32 I=0;I<200000;++I)++Counts[int32(RogueDealer::PickRarity(Random,Settings))];
+    TestTrue(TEXT("Common and Magic dominate dealer stock"),Counts[0]+Counts[1]>180000);
+    TestTrue(TEXT("Rare equipment remains uncommon"),Counts[2]>11000&&Counts[2]<15000);
+    TestTrue(TEXT("Unique and Legendary each have a small genuine chance"),Counts[3]>600&&Counts[3]<1300&&Counts[4]>40&&Counts[4]<170);
+    auto* Profile=URogueProgression::CreateTransientProfile(NewObject<UGameInstance>());
+    bool bOrdinaryOnly=false;
+    for(int32 Rotation=0;Rotation<24;++Rotation)
+    {
+        const auto Stock=RogueDealer::GenerateStock(*Profile,Random,18,Settings);
+        if(!TestTrue(TEXT("Real production stock has six distinct fully specified offers"),RogueDealer::IsValidStock(Stock)&&Stock.Offers.Num()==6))return false;
+        bool bNamed=false;
+        for(const auto& Offer:Stock.Offers)
+        {
+            TestTrue(TEXT("Quoted gear uses established rarity, base, level and actual description"),Offer.Item.Id.IsValid()&&!Offer.Item.BaseId.IsNone()&&
+                Offer.Item.ItemLevel>=Settings.MinimumItemLevel&&Offer.Item.ItemLevel<=Settings.MaximumItemLevel&&!Profile->DescribeItem(Offer.Item).IsEmpty()&&Offer.Price>0&&!Offer.bSold);
+            bNamed|=Offer.Item.Rarity>=ERogueRarity::Unique;
+        }
+        bOrdinaryOnly|=!bNamed;
+    }
+    TestTrue(TEXT("Every rotation does not guarantee a top-rarity item"),bOrdinaryOnly);
+    for(int32 Rarity=3;Rarity<=4;++Rarity)
+    {
+        auto Forced=Settings;for(int32& Weight:Forced.RarityWeights)Weight=0;Forced.RarityWeights[Rarity]=1;
+        const auto Stock=RogueDealer::GenerateStock(*Profile,Random,20,Forced);
+        for(const auto& Offer:Stock.Offers)
+            TestTrue(TEXT("Top rarities use existing exact named equipment and effects"),int32(Offer.Item.Rarity)==Rarity&&
+                !Offer.Item.NamedId.IsNone()&&!Offer.Item.SpecialEffectId.IsNone());
+    }
+    TestFalse(TEXT("A quick abandon cannot rotate stock"),RogueDealer::Qualifies(35.f,300,false,Settings));
+    TestFalse(TEXT("Waiting without progress cannot rotate stock"),RogueDealer::Qualifies(300.f,0,false,Settings));
+    TestTrue(TEXT("Meaningful survival and combat qualifies"),RogueDealer::Qualifies(180.f,100,false,Settings));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueDealerTransactionTest,"ProjectRogue.Dealer.AtomicSharedPurchaseAndRollback",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueDealerTransactionTest::RunTest(const FString& Parameters)
+{
+    const FString Slot=TEXT("ProjectRogue_DealerTransaction_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    ON_SCOPE_EXIT {UGameplayStatics::DeleteGameInSlot(Slot,0);};
+    auto* GI=NewObject<UGameInstance>();auto* Profile=URogueProgression::CreateTransientProfile(GI);Profile->SaveSlot=Slot;Profile->Obols=10000;
+    TestTrue(TEXT("Caster active before visiting dealer"),Profile->SelectCharacter(TEXT("Hecate")));
+    FRandomStream Random(47123);FRogueDealerOffer Bow;Bow.Item=Profile->GenerateNamedItem(Random,7,TEXT("Moonstring"));Bow.Price=237;
+    Profile->DealerStock.RotationId=FGuid::NewGuid();Profile->DealerStock.Offers={Bow};
+    if(!TestTrue(TEXT("Exact advertised stock is committed before purchase"),Profile->Save()))return false;
+    const int32 BeforeCount=Profile->Inventory.Num(),BeforeObols=Profile->Obols;const auto Equipped=Profile->Equipped;
+    TestFalse(TEXT("Stale rotation identity cannot buy from replacement stock"),Profile->PurchaseDealerOffer(0,FGuid::NewGuid()));
+    TestTrue(TEXT("A caster may purchase a bow for another character"),Profile->PurchaseDealerOffer(0,Profile->DealerStock.RotationId));
+    const int32 Bought=Profile->FindItemIndex(Bow.Item.Id);
+    TestTrue(TEXT("The purchased item exactly matches the revealed identity and rolls"),Bought!=INDEX_NONE&&RogueDealerTests::Item(Profile->Inventory[Bought])==RogueDealerTests::Item(Bow.Item));
+    TestTrue(TEXT("One transaction debits exact price, adds one shared item and sells offer"),Profile->Obols==BeforeObols-Bow.Price&&Profile->Inventory.Num()==BeforeCount+1&&Profile->DealerStock.Offers[0].bSold);
+    TestTrue(TEXT("Purchase never auto-equips or changes the played character"),Profile->Equipped==Equipped&&Profile->GetActiveCharacterId()==TEXT("Hecate"));
+    TestFalse(TEXT("Repeated buy click cannot duplicate item or debit"),Profile->PurchaseDealerOffer(0,Profile->DealerStock.RotationId));
+    TestTrue(TEXT("Atalanta sees and can equip the exact shared purchase"),Profile->CreateCharacterView(TEXT("Atalanta"))->FindItemIndex(Bow.Item.Id)!=INDEX_NONE&&
+        Profile->EquipCharacterItem(TEXT("Atalanta"),Bow.Item.Id,0));
+    const FRogueItem Second=Profile->GenerateNamedItem(Random,5,TEXT("StyxThorn"));
+    FRogueDealerOffer Offer;Offer.Item=Second;Offer.Price=311;Profile->DealerStock.Offers.Add(Offer);Profile->Save();
+    const int32 Bank=Profile->Obols,Count=Profile->Inventory.Num();const FString BeforeStock=RogueDealerTests::Stock(Profile->DealerStock);
+    TArray<uint8> SavedBefore,SavedAfter;UGameplayStatics::LoadDataFromSlot(SavedBefore,Slot,0);
+    const int32 ValidLevel=Profile->Inventory[0].ItemLevel;Profile->Inventory[0].ItemLevel=0;
+    TestFalse(TEXT("Invalid profile rejects a purchase during save validation"),Profile->PurchaseDealerOffer(1,Profile->DealerStock.RotationId));
+    TestTrue(TEXT("Failed validation rolls back bank, inventory and exact unsold stock"),Profile->Obols==Bank&&Profile->Inventory.Num()==Count&&RogueDealerTests::Stock(Profile->DealerStock)==BeforeStock);
+    TestTrue(TEXT("Failed purchase preserves exact disk bytes"),UGameplayStatics::LoadDataFromSlot(SavedAfter,Slot,0)&&SavedBefore==SavedAfter);
+    Profile->Inventory[0].ItemLevel=ValidLevel;
+#if PLATFORM_WINDOWS
+    const FString Path=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("SaveGames")/(Slot+TEXT(".sav")));
+    HANDLE Lock=CreateFileW(*Path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,0,nullptr);
+    if(!TestTrue(TEXT("Lock destination against atomic replacement"),Lock!=INVALID_HANDLE_VALUE))return false;
+    ON_SCOPE_EXIT {if(Lock!=INVALID_HANDLE_VALUE)CloseHandle(Lock);};
+    TestFalse(TEXT("Real disk commit failure rejects purchase"),Profile->PurchaseDealerOffer(1,Profile->DealerStock.RotationId));
+    TestTrue(TEXT("Real disk failure rolls back every transaction field"),Profile->Obols==Bank&&Profile->Inventory.Num()==Count&&RogueDealerTests::Stock(Profile->DealerStock)==BeforeStock);
+    TestTrue(TEXT("Real disk failure preserves previous save bytes"),UGameplayStatics::LoadDataFromSlot(SavedAfter,Slot,0)&&SavedBefore==SavedAfter);
+    CloseHandle(Lock);Lock=INVALID_HANDLE_VALUE;
+#endif
+    Profile->Obols=0;
+    TestFalse(TEXT("Insufficient banked obols rejects purchase"),Profile->PurchaseDealerOffer(1,Profile->DealerStock.RotationId));
+    TestFalse(TEXT("Invalid offer index rejects purchase"),Profile->PurchaseDealerOffer(99,Profile->DealerStock.RotationId));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueDealerPersistenceTest,"ProjectRogue.Dealer.PersistentStockAndRunReceipts",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueDealerPersistenceTest::RunTest(const FString& Parameters)
+{
+    const FString Slot=TEXT("ProjectRogue_DealerPersistence_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+    ON_SCOPE_EXIT {UGameplayStatics::DeleteGameInSlot(Slot,0);};
+    auto* GI=NewObject<UGameInstance>();auto* Profile=URogueProgression::CreateTransientProfile(GI);Profile->SaveSlot=Slot;Profile->Obols=100000;
+    if(!TestTrue(TEXT("First visit commits initial stock"),Profile->EnsureDealerStock()))return false;
+    const auto Initial=Profile->DealerStock;const FString InitialText=RogueDealerTests::Stock(Initial);
+    for(int32 Visit=0;Visit<6;++Visit)TestTrue(TEXT("Reopening retains exact offers"),Profile->EnsureDealerStock()&&RogueDealerTests::Stock(Profile->DealerStock)==InitialText);
+    TestTrue(TEXT("Character selection preserves shared stock"),Profile->SelectCharacter(TEXT("Hecate"))&&RogueDealerTests::Stock(Profile->DealerStock)==InitialText);
+    auto* Reload=URogueProgression::CreateTransientProfile(GI);Reload->SaveSlot=Slot;
+    TestTrue(TEXT("Reload restores the same rotation, prices and item rolls"),Reload->LoadProfile()&&RogueDealerTests::Stock(Reload->DealerStock)==InitialText);
+    TestTrue(TEXT("Initial offer purchase succeeds"),Reload->PurchaseDealerOffer(0,Reload->DealerStock.RotationId));
+    auto* Purchased=URogueProgression::CreateTransientProfile(GI);Purchased->SaveSlot=Slot;Purchased->LoadProfile();
+    TestTrue(TEXT("Reload retains sold state and canonical purchased item"),Purchased->DealerStock.Offers[0].bSold&&Purchased->FindItemIndex(Initial.Offers[0].Item.Id)!=INDEX_NONE);
+    const FString SoldText=RogueDealerTests::Stock(Purchased->DealerStock);
+    TestTrue(TEXT("Quick abandon records ordinary results without dealer rotation"),Purchased->AwardRun(FGuid::NewGuid(),0,{},0,NAME_None,20.f,200,false)&&RogueDealerTests::Stock(Purchased->DealerStock)==SoldText);
+    const FGuid RunId=FGuid::NewGuid();
+    TestTrue(TEXT("Qualifying recorded descent refreshes stock once"),Purchased->AwardRun(RunId,31,{},10,NAME_None,180.f,100,false));
+    TestTrue(TEXT("Rotation and receipt change together"),Purchased->DealerStock.RotationId!=Initial.RotationId&&Purchased->DealerStock.LastRefreshRunId==RunId);
+    const FString Refreshed=RogueDealerTests::Stock(Purchased->DealerStock);const int32 Balance=Purchased->Obols;
+    TestFalse(TEXT("Duplicate run receipt never refreshes again"),Purchased->AwardRun(RunId,31,{},10,NAME_None,180.f,100,false));
+    TestTrue(TEXT("Duplicate results preserve quoted stock and balance"),RogueDealerTests::Stock(Purchased->DealerStock)==Refreshed&&Purchased->Obols==Balance);
+    auto* Final=URogueProgression::CreateTransientProfile(GI);Final->SaveSlot=Slot;
+    TestTrue(TEXT("Refreshed stock and receipt survive process reload"),Final->LoadProfile()&&RogueDealerTests::Stock(Final->DealerStock)==Refreshed);
+    return true;
+}
+#endif

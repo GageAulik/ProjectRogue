@@ -1,0 +1,2952 @@
+{
+  "passed": 736,
+  "failed": 0,
+  "frames": 320,
+  "checks": [
+    {
+      "check": "All thirteen atlases prepared",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXZeus frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAres original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAres raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAres original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXAres binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXAres transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXAres full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAres frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXDemeter frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPoseidon frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXAthena frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXArtemis frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHades original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHades raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHades original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXHades binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXHades transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXHades full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHades frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXHermes no magenta fringe colors",
+      "passed": true
+    },
+    {
+      "check": "VFXPan prepared hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPan original source hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPan raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "VFXPan original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "VFXPan binary alpha",
+      "passed": true
+    },
+    {
+      "check": "VFXPan transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "VFXPan full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 2,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "VFXPan frame 3,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings prepared hash",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings original source hash",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings binary alpha",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 0,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,4 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,4 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,5 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,5 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,6 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,6 nonempty",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,7 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "SpiritWings frame 1,7 nonempty",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents prepared hash",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents original source hash",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents binary alpha",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "CombatAccents frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects prepared hash",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects original source hash",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects binary alpha",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 0,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,2 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,2 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,3 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects frame 1,3 nonempty",
+      "passed": true
+    },
+    {
+      "check": "WayfarerEffects no magenta fringe colors",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks prepared hash",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks original source hash",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks raw generated hash",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks original canvas retained",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks binary alpha",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks transparent RGB clear",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks full animation frame count",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 0,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 0,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 0,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 0,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 1,0 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 1,0 nonempty",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 1,1 safely inside live UV",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks frame 1,1 nonempty",
+      "passed": true
+    },
+    {
+      "check": "EarthsplitterCracks no magenta fringe colors",
+      "passed": true
+    },
+    {
+      "check": "All 320 animation frames present",
+      "passed": true
+    }
+  ],
+  "stage": "source preparation; runtime import and game review owned by root"
+}

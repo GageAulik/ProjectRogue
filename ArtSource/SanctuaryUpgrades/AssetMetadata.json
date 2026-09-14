@@ -1,0 +1,20 @@
+{
+  "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\SanctuaryUpgrades\\BlessingAltar-Generated.png",
+  "source_bounds": [
+    273,
+    270,
+    979,
+    1080
+  ],
+  "region": [
+    0.09765625,
+    0.046875,
+    0.802734375,
+    0.921875,
+    0.5,
+    0.94
+  ],
+  "source_sha256": "bdd6442aa30cd317cc7055f370f01d1ff9bbef14a394f340a53f8703da150aaf",
+  "result_sha256": "2213e2ea09eea56190e692f80165db457ba8d5ea1e25bd7ae67adf0cba499b6a",
+  "method": "Built-in image generation; authorized local background removal and uniform scaling. Original altar proportions retained."
+}

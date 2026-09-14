@@ -1,0 +1,99 @@
+{
+  "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\Wayfarer\\WolfRelics.png",
+  "sha256": "911ae2999f639b13f1d3436814827db90dc2978ec0af4f0829883174cd889d4e",
+  "size": [
+    1254,
+    1254
+  ],
+  "source_processing": "None; square sampling preserves aspect without resampling",
+  "regions": [
+    {
+      "name": "Portrait",
+      "alpha_bounds": [
+        28,
+        8,
+        624,
+        576
+      ],
+      "square_pixels": [
+        20,
+        0,
+        609
+      ],
+      "uv_min": [
+        0.01594896331738437,
+        0.0
+      ],
+      "uv_size": [
+        0.48564593301435405,
+        0.48564593301435405
+      ]
+    },
+    {
+      "name": "ExilesSword/RiversteelSword",
+      "alpha_bounds": [
+        889,
+        9,
+        1057,
+        592
+      ],
+      "square_pixels": [
+        663,
+        5,
+        591
+      ],
+      "uv_min": [
+        0.5287081339712919,
+        0.003987240829346092
+      ],
+      "uv_size": [
+        0.47129186602870815,
+        0.47129186602870815
+      ]
+    },
+    {
+      "name": "FerrymansFang",
+      "alpha_bounds": [
+        221,
+        610,
+        420,
+        1246
+      ],
+      "square_pixels": [
+        0,
+        607,
+        647
+      ],
+      "uv_min": [
+        0.0,
+        0.4840510366826156
+      ],
+      "uv_size": [
+        0.5159489633173844,
+        0.5159489633173844
+      ]
+    },
+    {
+      "name": "OathOfTheLost",
+      "alpha_bounds": [
+        877,
+        620,
+        1063,
+        1241
+      ],
+      "square_pixels": [
+        621,
+        615,
+        633
+      ],
+      "uv_min": [
+        0.49521531100478466,
+        0.4904306220095694
+      ],
+      "uv_size": [
+        0.5047846889952153,
+        0.5047846889952153
+      ]
+    }
+  ]
+}

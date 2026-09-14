@@ -1,0 +1,298 @@
+{
+  "method": "Image tool reauthoring, connected matte cleanup and exact legacy UV footprint packing",
+  "assets": [
+    {
+      "name": "RogueAtlas",
+      "source": "ArtSource\\PixelOverhaul\\Environment\\LegacyWorld\\RogueAtlas-Generated.png",
+      "source_sha256": "72f1e10e2f707379baf5c7d89a6c499bad8620dc52001d0094d43d6c6d7decc4",
+      "output": "ArtSource\\PixelOverhaul\\Environment\\Prepared\\RogueAtlas.png",
+      "sha256": "3d3749699351e9b9545f02d99889ce1a4cd9b6c37fe7bb6c84782d42081cdb09",
+      "cells": [
+        {
+          "index": 0,
+          "source_bounds": [
+            49,
+            53,
+            300,
+            340
+          ],
+          "production_bounds": [
+            54,
+            44,
+            273,
+            306
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 1,
+          "source_bounds": [
+            361,
+            69,
+            614,
+            338
+          ],
+          "production_bounds": [
+            376,
+            58,
+            604,
+            298
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 2,
+          "source_bounds": [
+            674,
+            78,
+            901,
+            330
+          ],
+          "production_bounds": [
+            699,
+            63,
+            888,
+            314
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 3,
+          "source_bounds": [
+            981,
+            60,
+            1217,
+            325
+          ],
+          "production_bounds": [
+            1002,
+            46,
+            1207,
+            295
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 4,
+          "source_bounds": [
+            43,
+            414,
+            326,
+            651
+          ],
+          "production_bounds": [
+            44,
+            380,
+            307,
+            615
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 5,
+          "source_bounds": [
+            346,
+            380,
+            622,
+            660
+          ],
+          "production_bounds": [
+            351,
+            347,
+            599,
+            624
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 6,
+          "source_bounds": [
+            667,
+            359,
+            932,
+            673
+          ],
+          "production_bounds": [
+            665,
+            314,
+            915,
+            627
+          ],
+          "logical_height": 48
+        },
+        {
+          "index": 7,
+          "source_bounds": [
+            1004,
+            356,
+            1192,
+            666
+          ],
+          "production_bounds": [
+            1012,
+            334,
+            1179,
+            621
+          ],
+          "logical_height": 48
+        },
+        {
+          "index": 8,
+          "source_bounds": [
+            32,
+            709,
+            301,
+            936
+          ],
+          "production_bounds": [
+            44,
+            690,
+            288,
+            940
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 9,
+          "source_bounds": [
+            346,
+            709,
+            642,
+            941
+          ],
+          "production_bounds": [
+            347,
+            684,
+            619,
+            899
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 10,
+          "source_bounds": [
+            707,
+            702,
+            870,
+            940
+          ],
+          "production_bounds": [
+            716,
+            627,
+            892,
+            899
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 11,
+          "source_bounds": [
+            972,
+            717,
+            1221,
+            947
+          ],
+          "production_bounds": [
+            981,
+            675,
+            1212,
+            909
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 12,
+          "source_bounds": [
+            37,
+            963,
+            316,
+            1231
+          ],
+          "production_bounds": [
+            33,
+            940,
+            305,
+            1207
+          ],
+          "logical_height": 48
+        },
+        {
+          "index": 13,
+          "source_bounds": [
+            354,
+            1013,
+            615,
+            1216
+          ],
+          "production_bounds": [
+            357,
+            992,
+            608,
+            1186
+          ],
+          "logical_height": 32
+        },
+        {
+          "index": 14,
+          "source_bounds": [
+            731,
+            1040,
+            842,
+            1183
+          ],
+          "production_bounds": [
+            749,
+            996,
+            835,
+            1119
+          ],
+          "logical_height": 20
+        },
+        {
+          "index": 15,
+          "source_bounds": [
+            996,
+            1016,
+            1188,
+            1210
+          ],
+          "production_bounds": [
+            1015,
+            992,
+            1177,
+            1156
+          ],
+          "logical_height": 32
+        }
+      ]
+    },
+    {
+      "name": "RogueMinotaur",
+      "source": "ArtSource\\PixelOverhaul\\Environment\\LegacyWorld\\RogueMinotaur-Generated.png",
+      "source_sha256": "a768649b066b3448b4471ee8321b77a511fe1e46b24cdbd5e2cbcc383d5b7fcb",
+      "output": "ArtSource\\PixelOverhaul\\Environment\\Prepared\\RogueMinotaur.png",
+      "sha256": "a24a16aac3b8ddab278f726e5602fc71603eba292a352d97d962ee35682b9bef",
+      "production_bounds": [
+        117,
+        141,
+        1124,
+        1143
+      ],
+      "logical_height": 56
+    },
+    {
+      "name": "RogueOracle",
+      "source": "ArtSource\\PixelOverhaul\\Environment\\LegacyWorld\\RogueOracle-Generated.png",
+      "source_sha256": "9844e36a6e6277ad64038b09de139dd23e95d8e2bb5669c0a8ac2ff39232db71",
+      "output": "ArtSource\\PixelOverhaul\\Environment\\Prepared\\RogueOracle.png",
+      "sha256": "fb9cb1333854653e5a80bac856e825617fa7069bf1795c072eb22fe12281a7ad",
+      "production_bounds": [
+        277,
+        177,
+        928,
+        1200
+      ],
+      "logical_height": 40
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "tool": "image_gen.imagegen",
+  "originals_preserved": true,
+  "entries": [
+    {
+      "key": "StonePanel",
+      "prompt": "Create one original game UI raster asset: a square 1024x1024 ornate Greek underworld menu panel, front orthographic flat interface view. Dark nearly black obsidian parchment quiet blank opaque center for readable ivory text; finely pixel-painted aged bronze and tarnished gold carved border contained within outer 96 pixels, subtle Greek meander engraving, laurel and cracked stone corner sculpture. True transparent alpha only outside the irregular outer silhouette including outermost corners. Center 832x832 is perfectly quiet nearly black. Symmetric straight continuous sides, corner design confined to96pixel corners, suitable for nine-slice rendering. Rich premium dark fantasy game art like an ancient Greek illuminated relic, clean crisp pixel brushwork, no modern glossy gradients. No letters, text, numbers, icons, logos or watermark. Deliver only the asset edge-to-edge.",
+      "output_hint": "Generated images are saved to C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490 as C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490\\exec-9ee5eff2-bdd9-4f50-9e93-768a004b1719.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    },
+    {
+      "key": "BlessingCard",
+      "prompt": "Create one original standalone ornate Greek underworld blessing-card UI frame raster asset, portrait 512x896. Flat orthographic UI, thin richly engraved antique bronze and gold border within48pixels of all edges, black obsidian quiet interior. Greek meander trim, subtle sculpted laurel corner ornaments, faint burgundy accents. Top centered small carved skull and laurel flourish within top70px, leave interior x58..454 y90..802 almost uniformly near black for future icon and dynamic text. True alpha outside irregular outer silhouette. Understated shadow, crisp finely pixel-painted dark fantasy art, Diablo2-like premium graven artifact feeling but original Greek design. No text, letters, symbols from existinggames, no contents or baked powericon. Entire border fully in frame with slight transparent margin. Single card only.",
+      "output_hint": "Generated images are saved to C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490 as C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490\\exec-5369521a-3f9d-4a2b-b179-feb48885cd82.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    },
+    {
+      "key": "Button",
+      "prompt": "Create one original horizontal Greek dark fantasy UI button raster asset, 512x128, transparent alpha outside a carved aged bronze and dark gold rectangular frame. Border confined to24pixels, large quiet near-black center contains no lettering. Engraved fine Greek meander sides, tiny symmetrical laurel at corners. Front orthographic flat UI artwork, crisp finely pixel-painted obsidian/bronze/ivory materials, restrained highlights, no perspective, no cast backdrop. Nine-slice compatible straight edges. Single complete button at full canvas. No words, numbers, labels, icons or watermark.",
+      "output_hint": "Generated images are saved to C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490 as C:\\Users\\Gage\\.codex\\generated_images\\01a08d71-818d-7942-a493-1ec4cfa72490\\exec-d1e9058b-ef5d-4aae-9cfb-6eea39f1cac8.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    }
+  ]
+}

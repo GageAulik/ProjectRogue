@@ -1,0 +1,38 @@
+{
+  "HecateSpear": {
+    "mode": "RGBA",
+    "size": [
+      1122,
+      1402
+    ],
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_fraction": 0.62992,
+    "frames": 20,
+    "edge_contacts": []
+  },
+  "HecateBow": {
+    "mode": "RGBA",
+    "size": [
+      1122,
+      1402
+    ],
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_fraction": 0.60775,
+    "frames": 20,
+    "edge_contacts": []
+  },
+  "HecateStaff": {
+    "mode": "RGBA",
+    "size": [
+      1122,
+      1402
+    ],
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_fraction": 0.60936,
+    "frames": 20,
+    "edge_contacts": []
+  }
+}

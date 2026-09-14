@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "scope": "Live analytic and environmental materials outside the texture filename audit",
+  "status": "Imported and runtime reviewed. Final Environment audit: 253 passed; Sanctuary audit: 201 passed; asset audit: all eight material contracts passed.",
+  "materials": [
+    {
+      "asset": "/Game/Art/Environment/M_EnvironmentGround",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueArena.cpp:URogueGroundComponent::OnRegister and BuildSanctuary",
+      "pixel_policy": "Nearest 128-pixel ground textures at a 384-world-unit period; GroundReadability 0.70",
+      "blend": "opaque"
+    },
+    {
+      "asset": "/Game/Art/Environment/M_EnvironmentOverlay",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueArena.cpp:URogueGroundComponent::OnRegister",
+      "pixel_policy": "Nearest authored terrain, three-world-unit noise coordinates and five opacity steps; GroundReadability 0.70",
+      "blend": "translucent"
+    },
+    {
+      "asset": "/Game/Art/Environment/M_StyxWater",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueArena.cpp:URogueGroundComponent::OnRegister",
+      "pixel_policy": "Three-world-unit positions, 128-cell texture coordinates and quantized sheen; animated flow retained",
+      "blend": "opaque"
+    },
+    {
+      "asset": "/Game/Art/Environment/M_SiteHalo",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueWorldInteraction.cpp:interaction halo",
+      "pixel_policy": "64-cell stepped ring with original world placement and Tint alpha",
+      "blend": "translucent"
+    },
+    {
+      "asset": "/Game/Art/SanctuaryUpgrades/M_GoldenDescent",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueSanctuaryScenery.cpp:DifficultyLight",
+      "pixel_policy": "72 by 160 cells and 24 alpha steps; eight-second light cycle and existing envelope retained",
+      "blend": "translucent"
+    },
+    {
+      "asset": "/Game/Art/SanctuaryUpgrades/M_GoldenGround",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueSanctuaryScenery.cpp:DifficultyGround",
+      "pixel_policy": "80-cell ring and tick shapes, five-step haze; eight-second cycle retained",
+      "blend": "translucent"
+    },
+    {
+      "asset": "/Game/Art/ArtPreview/M_ArtPreviewShadow",
+      "importer": "Scripts/import_pixel_environment_materials.py",
+      "consumer": "Source/ProjectRogue/RogueArena.cpp:AddContactShadow; optional historical preview also shares it",
+      "pixel_policy": "World-bounds-sized grid at approximately three world units per sample; centered cubic falloff, original Tint color and opacity retained",
+      "blend": "translucent",
+      "source_verification": "Engine PrimitiveUniformShaderParametersBuilder.h:WorldBounds stores BoxExtent in ObjectBounds; MaterialExpressionObjectBounds is a supported expression"
+    },
+    {
+      "asset": "/Game/Art/Environment/M_HostileWarning",
+      "importer": "Scripts/import_warning_material.py",
+      "consumer": "Source/ProjectRogue/RogueWarningSigil.cpp",
+      "pixel_policy": "Already pixelated at PixelStep 2 world units; fixed footprint and authoritative spatial cast fill retained",
+      "blend": "translucent",
+      "status": "Existing pixel material retained without regeneration"
+    }
+  ],
+  "shared_checks": [
+    "Every listed material loads as a Material after final import",
+    "Every listed material is unlit and two-sided",
+    "Depth testing remains enabled",
+    "Blend mode agrees with the record",
+    "No mesh, actor transform, collision, cast timing or damage geometry changes",
+    "Review ground, water, interaction rings, shadows, golden light and overlapping warnings in rendered gameplay"
+  ],
+  "texture_consumers_already_covered": [
+    "M_RogueAnimated, M_RogueRefinement and M_EnvironmentSprite only sample their replaced nearest-filtered atlases and multiply tint/alpha",
+    "M_ExperienceCrystal samples the replaced crystal atlas and applies luminance/tier tint without procedural smooth shape generation",
+    "Muted talent and Pan icon materials sample the replaced icon atlases; text font faces remain legible vector text"
+  ],
+  "other_live_pixel_sources": [
+    "URogueSpriteComponent::MakeGlyph creates native 32x32 nearest-filtered procedural pickup, projectile, shadow and marker glyphs"
+  ]
+}

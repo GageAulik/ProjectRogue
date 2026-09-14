@@ -1,0 +1,335 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "RogueTypes.h"
+#include "RogueGearLayout.h"
+#include "RogueKeywords.h"
+#include "RogueHUD.generated.h"
+
+class ARogueGameMode;
+class URogueProgression;
+class URogueSettings;
+class UFont;
+class UFontFace;
+class UTexture2D;
+class UMaterialInterface;
+class UMaterialInstanceDynamic;
+class URogueAnimationProfile;
+struct FRogueItem;
+
+/** Native, resolution-independent menus and combat overlay. */
+UCLASS()
+class PROJECTROGUE_API ARogueHUD : public AHUD
+{
+    GENERATED_BODY()
+
+public:
+    virtual void DrawHUD() override;
+    virtual void NotifyHitBoxClick(FName BoxName) override;
+    virtual void NotifyHitBoxRelease(FName BoxName) override;
+    void SetPreparationTab(int32 Tab);
+    int32 GetPreparationTab() const { return PreparationTab; }
+    int32 GetRunOverviewTab() const { return RunOverviewTab; }
+    bool HasAllUIArt() const
+    {
+        for(FName Name:{FName(TEXT("StonePanel")),FName(TEXT("BlessingCard")),FName(TEXT("Button")),
+            FName(TEXT("Ornaments")),FName(TEXT("PowerIcons")),FName(TEXT("CharacterPortraits")),
+            FName(TEXT("TalentHoplite")),FName(TEXT("TalentHecate")),FName(TEXT("TalentAtalanta")),FName(TEXT("TalentWolf")),
+            FName(TEXT("AscensionGoddessLeft")),FName(TEXT("AscensionGoddessRight")),FName(TEXT("MenuShrine")),
+            FName(TEXT("MenuOptions")),FName(TEXT("MenuReroll")),FName(TEXT("MenuBanish")),FName(TEXT("MenuLock")),FName(TEXT("MenuCrest")),FName(TEXT("AscensionTreeScene"))})
+            if(!UIArt.FindRef(Name)) return false;
+        return TalentLockedMaterials.Num()==5 && HasWayfarerArt();
+    }
+    bool HasImportedFonts() const;
+    bool HasChronicleArt() const { return IsValid(ChronicleMeters); }
+    bool HasWayfarerArt() const;
+    int32 GetTextOverflowCount() const { return TextOverflowCount; }
+    FBox2D GetObjectiveHUDRect() const { return ObjectiveHUDRect; }
+    FBox2D GetExperienceHUDRect() const { return FBox2D(FVector2D(100,885),FVector2D(1340,897)); }
+    FBox2D GetTimerHUDRect() const { return FBox2D(FVector2D(656,8),FVector2D(784,62)); }
+    FBox2D GetRunObolsHUDRect() const { return FBox2D(FVector2D(1234,211),FVector2D(1370,253)); }
+    bool ChooseGift(int32 Choice);
+    void HandleGiftInput();
+    void HandleWorldChoiceInput();
+    FName GetArmedGiftAction() const { return ArmedGiftAction; }
+    FName GetUpgradeCharacterId() const { return UpgradeCharacterId; }
+    int32 GetGiftFocus() const { return GiftFocus; }
+    int32 GetGiftHover() const { return GiftHover; }
+    bool IsPauseSettingsOpen() const { return bPauseSettings; }
+    void ClosePauseSettings() { bPauseSettings = false; }
+    bool IsTalentTreeOpen() const;
+    void HandleTalentInput(float DeltaTime);
+    bool HandleGearInput(float DeltaTime);
+    bool HandleDealerInput(float DeltaTime);
+    void SelectInventoryItem(const FGuid& ItemId);
+    FGuid GetSelectedInventoryItemId() const { return SelectedItemId; }
+    int32 GetSelectedCraftAffix() const { return CraftAffix; }
+    bool UpdateKeywordInspection(bool bAltDown,bool bFocused);
+    bool IsKeywordInspectionActive() const { return bKeywordInspect; }
+    bool IsKeywordSourceCaptured() const { return bKeywordInspect&&!bKeywordAwaitingSource; }
+    bool IsKeywordInputBlocked() const;
+    void ClearKeywordInspection();
+    int32 GetKeywordDepth() const { return KeywordHistory.Entries.Num(); }
+    FName GetInspectedKeyword() const { return KeywordHistory.Current(); }
+    FName GetKeywordCharacter() const { return KeywordCharacter; }
+    bool FindKeywordHit(FName KeywordId,FName& HitId,FVector2D& ScreenPosition) const;
+
+private:
+    friend class URogueCrossroadsAudit;
+    int32 MenuTheme=INDEX_NONE;
+    UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> MenuSceneMaterials;
+    void DrawMenuBackdrop(int32 Theme);
+    void DrawFruitInteraction(ARogueGameMode* Game);
+    void DrawSanctuaryDealer(URogueProgression*);
+    void HandleDealerClick(const FString&,URogueProgression*);
+    void RefreshDealerView(URogueProgression*);
+    int32 DealerSelectedOffer=0,DealerRingReplacementSlot=6,DealerHoveredOffer=INDEX_NONE,DealerViewObols=-1,DealerViewItemCount=-1;
+    FName DealerCharacterId;
+    FString DealerStatus;
+    FGuid DealerViewedRotation,DealerViewRotation;
+    UPROPERTY() TObjectPtr<URogueProgression> DealerCharacterView;
+    void DrawQuestJournal(URogueProgression*);
+    bool HandleQuestClick(const FString&,URogueProgression*);
+    int32 QuestCategory=0;
+    FName SelectedQuest;
+    friend class URogueHUDRefinementAudit;
+    friend class URogueArtPreviewSubsystem;
+    friend class FRogueKeywordInputTest;
+    friend class URogueKeywordValidationSubsystem;
+    bool bKeywordInspect=false;
+    bool bKeywordAwaitingSource=false;
+    bool bKeywordAltDown=false;
+    bool bKeywordDismissed=false;
+    bool bKeywordDrainInput=false;
+    bool bDrawingKeywordInspector=false;
+    bool bKeywordCaptureSuppressed=false;
+    int32 KeywordSourceIndex=INDEX_NONE;
+    TArray<FRogueKeywordSource> KeywordSources;
+    TArray<FRogueKeywordSource> LastKeywordSources;
+    FRogueKeywordSource FrozenKeywordSource;
+    FRogueKeywordHistory KeywordHistory;
+    FString KeywordScreen;
+    FString LastKeywordScreen;
+    TMap<FName,FName> KeywordHitIds;
+    TMap<FName,FBox2D> KeywordHitBounds;
+    FString KeywordContext;
+    FName KeywordCharacter;
+    ERogueWeapon KeywordWeapon=ERogueWeapon::Spear;
+    float KeywordSourceScroll=0.f,KeywordSourceMaxScroll=0.f;
+    float KeywordChildScroll=0.f,KeywordChildMaxScroll=0.f;
+    FBox2D KeywordRootBounds=FBox2D(ForceInit),KeywordChildBounds=FBox2D(ForceInit);
+    FBox2D KeywordTextClip=FBox2D(ForceInit);
+    FBox2D KeywordSourceClip=FBox2D(ForceInit);
+    FRogueGearRegion FrozenKeywordGearRegion;
+    void BeginKeywordFrame();
+    void EndKeywordFrame();
+    FString KeywordScreenIdentity() const;
+    void BeginKeywordSource(FName Id,const FString& Title,FBox2D Bounds,const FString& Text=FString());
+    void EndKeywordSource() { KeywordSourceIndex=INDEX_NONE; }
+    void CaptureKeywordText(const FString& Text);
+    void KeywordSpan(FName Id,FBox2D Bounds);
+    bool HandleKeywordClick(FName Id);
+    void DrawKeywordInspector();
+    float MeasureKeywordTextHeight(const FString& Text,float Width,float Size,bool bDisplay=false) const;
+    void DrawKeywordScrollText(const FString& Text,FBox2D Bounds,float& Scroll,float& MaxScroll);
+    friend class URogueUIValidationSubsystem;
+    friend class URogueRefinementValidationSubsystem;
+    friend class URogueTalentValidationSubsystem;
+    friend class URogueGearValidationSubsystem;
+    friend class URogueChronicleValidationSubsystem;
+    int32 ResultsTab=0;
+    int32 ResultsPage=0;
+    FGuid ResultsRunId;
+    bool bReportCopied=false;
+    UPROPERTY() TObjectPtr<UTexture2D> ChronicleMeters;
+    void ChronicleMeter(float X,float Y,float W,float H,float Ratio,bool bHealth);
+    void HandleResultsClick(const FString& Id);
+    UPROPERTY() TObjectPtr<URogueProgression> GearView;
+    UPROPERTY() TObjectPtr<URogueProgression> GearOwner;
+    FName InspectedCharacterId;
+    TArray<FRogueGearRegion> GearRegions;
+    FGuid AnvilItemId;
+    int32 RingReplacementSlot=6;
+    bool bGearReadOnly=false;
+    bool bGearForge=false;
+    bool bCraftPoolOpen=false;
+    bool bGearDragPending=false;
+    bool bGearDragging=false;
+    FName GearDragCharacter;
+    FGuid GearDragItem;
+    int32 GearDragSlot=INDEX_NONE;
+    FVector2D GearDragStart=FVector2D::ZeroVector;
+    FGuid TooltipItemId;
+    float TooltipScroll=0.f;
+    float TooltipMaxScroll=0.f;
+    FBox2D GearTooltipBounds=FBox2D(ForceInit);
+    FString GearStatus;
+    float GearStatusTime=0.f;
+    int32 GiftFocus = 0;
+    FName ArmedGiftAction;
+    FName UpgradeCharacterId;
+    FString SanctuaryUpgradeStatus;
+    uint64 LastDifficultyTransactionFrame = MAX_uint64;
+    FString GiftActionStatus;
+    double GiftActionStatusUntil=0.;
+    int32 GiftHover = INDEX_NONE;
+    bool bGiftKeyboardFocus = false;
+    FVector2D GiftLastPointer = FVector2D(-1000,-1000);
+    TArray<int32> PresentedGiftChoices;
+    TArray<ERogueRarity> PresentedGiftRarities;
+    uint64 LastGiftAcceptedFrame = MAX_uint64;
+    int32 PreparationTab = 0;
+    int32 RunOverviewTab = 0;
+    int32 OverviewSchool = 0;
+    int32 OverviewPowerPage = 0;
+    int32 SelectedItem = INDEX_NONE;
+    int32 ItemPage = 0;
+    int32 InventoryFilter = 0;
+    int32 InventorySort = 0;
+    int32 InventoryRarity = 0;
+    bool bFavoritesOnly = false;
+    FGuid SelectedItemId;
+    int32 ComparisonPage = 0;
+    int32 CraftAffix = INDEX_NONE;
+    int32 CraftPoolPage = 0;
+    int32 SelectedTalent = INDEX_NONE;
+    int32 PendingTalentPurchase = INDEX_NONE;
+    bool bTalentKeyboardFocus = false;
+    int32 ConfirmSalvage = INDEX_NONE;
+    bool bPauseSettings = false;
+    FName DraggedSetting;
+    FName FocusedSetting;
+    int32 WorldChoiceFocus = 0;
+    bool WorldChoiceKeyboardFocus = false;
+    FVector2D WorldChoiceLastPointer = FVector2D(-1000,-1000);
+    uint64 LastWorldChoiceAcceptedFrame = MAX_uint64;
+    TArray<int32> PresentedWorldChoices;
+    bool bConfirmRespec = false;
+    bool bTriedIconAtlas = false;
+    bool bTriedUIArt = false;
+    bool bTalentViewInitialized = false;
+    bool bTalentDragging = false;
+    bool bTalentPanPending = false;
+    float TalentZoom = .95f;
+    FVector2D TalentPan = FVector2D::ZeroVector;
+    FVector2D TalentLastPointer = FVector2D::ZeroVector;
+    FVector2D TalentPressPointer = FVector2D::ZeroVector;
+    float UIScale = 1.f;
+    float ReadingScale = 1.f;
+    float TextDPI = 1.f;
+    FVector2D UIOrigin = FVector2D::ZeroVector;
+    FVector2D Pointer = FVector2D(-1000.f, -1000.f);
+    bool bTriedFonts = false;
+    int32 TextOverflowCount = 0;
+    UPROPERTY() TObjectPtr<UFont> UIFont;
+    UPROPERTY() TObjectPtr<UFont> DisplayFont;
+    UPROPERTY() TObjectPtr<UFontFace> BodyFontFace;
+    UPROPERTY() TObjectPtr<UFontFace> DisplayFontFace;
+    UPROPERTY() TObjectPtr<UTexture2D> IconAtlas;
+    UPROPERTY() TObjectPtr<UTexture2D> RelicIconAtlas;
+    UPROPERTY() TMap<FName, TObjectPtr<UTexture2D>> UIArt;
+    UPROPERTY() TMap<FName, TObjectPtr<UMaterialInterface>> TalentLockedMaterials;
+    UPROPERTY() TMap<FName, TObjectPtr<URogueAnimationProfile>> PortraitProfiles;
+    mutable TArray<int32> CachedVisibleItems;
+    mutable int32 CachedInventoryCount = INDEX_NONE;
+    mutable int32 CachedFilter = INDEX_NONE;
+    mutable int32 CachedSort = INDEX_NONE;
+    mutable int32 CachedRarity = INDEX_NONE;
+    mutable bool bCachedFavorites = false;
+
+    ARogueGameMode* Mode() const;
+    URogueProgression* Profile() const;
+    URogueSettings* Settings() const;
+    const TArray<int32>& VisibleInventory(URogueProgression* Progression) const;
+    void Rect(float X, float Y, float W, float H, FLinearColor Color);
+    void LoadUIArt();
+    void Art(FName Name, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void ArtRegion(FName TextureName, FVector2D UV, FVector2D UVSize, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void ArtFrame(FName TextureName, float SourceInset, float BorderSize, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void Ornament(int32 Index, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void PowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
+    void PixelIconFrame(float X,float Y,float Size,bool bEmphasized=false);
+    void DiamondPowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
+    static bool TalentIconRegion(int32 CatalogIndex, FName& TextureName, FVector2D& UV, FVector2D& UVSize);
+    void TalentIcon(int32 CatalogIndex, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White, float Desaturation = 0.f);
+    void TalentFrame(bool bKeystone, bool bOwned, bool bSelected, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
+    void DeityName(int32 School, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void TalentBackdrop(int32 CharacterIndex, float X, float Y, float W, float H);
+    void CharacterPortrait(FName CharacterId, float X, float Y, float W, float H);
+    void Border(float X, float Y, float W, float H, FLinearColor Color, float Thickness = 1.f);
+    void Line(float X1, float Y1, float X2, float Y2, FLinearColor Color, float Thickness = 1.f);
+    void LoadFonts();
+    float MeasureLineHeight(float Size, bool bDisplay = false) const;
+    float MeasureLabel(const FString& Value, float Size, bool bDisplay = false) const;
+    float Label(const FString& Value, float X, float Y, float Size, FLinearColor Color, float MaxWidth = 0.f, bool bCentered = false, float MaxHeight = 0.f, bool bDisplay = false, bool bSignedValues = false);
+    void Button(FName Id, const FString& Value, float X, float Y, float W, float H, bool bEnabled = true, bool bPrimary = false);
+    void Bar(float X, float Y, float W, float H, float Ratio, FLinearColor Color);
+    void Panel(float X, float Y, float W, float H, bool bHighlight = false);
+    void DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression);
+    void DrawSanctuary(ARogueGameMode* Game);
+    void DrawSettings(bool bFromPause = false);
+    void HandleSettingsDrag();
+    bool HandleSettingClick(FName Id);
+    void SetSettingFromPointer(FName Id);
+    void DrawCharacters(URogueProgression* Progression);
+    void DrawSanctuaryDifficulty(URogueProgression* Progression);
+    void DrawSanctuaryBlessingUpgrades(URogueProgression* Progression);
+    void HandleSanctuaryUpgradeClick(const FString& Id,URogueProgression* Progression);
+    void BlessingActionIcon(FName Action,float X,float Y,float Size,FLinearColor Color);
+    void DrawBlessingActions(ARogueGameMode* Game);
+    void HandleBlessingAction(FName Action);
+    bool HandleBlessingCard(int32 Choice);
+    void DrawForge(URogueProgression* Progression);
+    void Portrait(FName ProfileId, float X, float Y, float W, float H);
+    void Meander(float X, float Y, float W, FLinearColor Color);
+    void InvalidateInventoryView() { CachedInventoryCount = INDEX_NONE; }
+    void Icon(FName Name, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
+    void DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression);
+    void DrawInventory(URogueProgression* Progression);
+    URogueProgression* EquipmentView();
+    void RefreshEquipmentView(bool bRefreshHero=false);
+    void BrowseEquipmentCharacter(int32 Direction);
+    bool IsGearOpen() const;
+    void CancelGearDrag();
+    void CompleteGearDrop(FVector2D Position);
+    void HandleGearClick(const FString& Id);
+    void EquipInspectedItem(const FGuid& ItemId,int32 Slot=INDEX_NONE);
+    bool PlaceOnAnvil(const FGuid& ItemId);
+    int32 GearReplacementSlot(const FRogueItem& Item) const;
+    const FRogueGearRegion* GearRegionAt(FVector2D Position) const;
+    void DrawGearCollection(URogueProgression* View);
+    void DrawGearCharacterHeader(URogueProgression* View,float X,float W,bool bCompact);
+    void DrawGearSlots(URogueProgression* View);
+    void DrawGearOverlay();
+    void DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& Region,const FString& Context=FString());
+    void EquipmentSymbol(int32 Index,float X,float Y,float W,float H,FLinearColor Tint=FLinearColor::White);
+    void DrawNearbyInteractionPrompt(ARogueGameMode* Game);
+    void DrawTalents(URogueProgression* Progression);
+    TArray<int32> TalentBranchNodes() const;
+    void FocusTalent(bool bResetZoom = false);
+    void FitTalentBranch();
+    void ZoomTalents(float Factor, FVector2D Anchor);
+    void ClampTalentPan();
+    void StepTalent(int32 Direction);
+    void HandleTalentClick(const FString& Id, URogueProgression* Progression, bool bReadOnly);
+    void DrawPlaying(ARogueGameMode* Game);
+    void DrawMinimap(ARogueGameMode* Game);
+    void DrawWayfarerVitals(ARogueGameMode* Game);
+    void WayfarerProgressBar(float X,float Y,float W,float H,float Fraction);
+    void WayfarerTexturedWell(UTexture2D* Texture,const FIntRect& Source,const TArray<FVector2D>& Contour,FLinearColor Tint,float Fraction=1.f);
+    float ObjectiveHeaderOffset(const ARogueGameMode* Game) const;
+    FBox2D ObjectiveHUDRect=FBox2D(ForceInit);
+    void WayfarerRegion(const FIntRect& Region,float X,float Y,float W,float H,FLinearColor Tint=FLinearColor::White);
+    void DrawOverheadHealthBars(ARogueGameMode* Game);
+    void DrawWardenWarnings(ARogueGameMode* Game);
+    void DrawRunOverview(ARogueGameMode* Game, URogueProgression* Progression);
+    void DrawRunPowers(ARogueGameMode* Game);
+    void DrawRunEquipment(ARogueGameMode* Game, URogueProgression* Progression);
+    void DrawBoons(ARogueGameMode* Game);
+    void DrawWorldInteraction(ARogueGameMode* Game);
+    void DrawPause();
+    void DrawResults(ARogueGameMode* Game);
+    void DrawItemDetails(const FRogueItem& Item, float X, float Y, float W, const FString& Caption);
+    void DrawCornerOrnament(float X, float Y, float W, float H);
+};

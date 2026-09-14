@@ -1,0 +1,89 @@
+#include "RogueHUD.h"
+#include "RogueGameMode.h"
+#include "RoguePlayerController.h"
+#include "RogueWorldInteraction.h"
+#include "RogueEnemy.h"
+#include "RogueDivinity.h"
+#include "Engine/Canvas.h"
+
+void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
+{
+    if(!Game || !Canvas || !PlayerOwner || UIScale<=0.f || Game->bSanctuaryMenuOpen || Game->bRunOverviewOpen) return;
+    if(Game->Phase!=ERoguePhase::Playing && !(Game->Phase==ERoguePhase::Preparation && Game->bInSanctuary)) return;
+    Game->RefreshInteractionFocus();
+    FRogueInteractionPrompt Prompt;
+    if(!Game->GetFocusedInteraction(Prompt)) return;
+    FVector2D FootPixel,AnchorPixel;
+    if(!PlayerOwner->ProjectWorldLocationToScreen(Prompt.WorldPosition,FootPixel,false) ||
+        !PlayerOwner->ProjectWorldLocationToScreen(Prompt.WorldAnchor,AnchorPixel,false)) return;
+    // A partially visible tall prop can keep its label inside the safe viewport,
+    // but an offscreen object must not leave a detached interaction instruction.
+    if(FootPixel.X<0 || FootPixel.Y<0 || FootPixel.X>Canvas->SizeX || FootPixel.Y>Canvas->SizeY) return;
+    const FVector2D Anchor=(AnchorPixel-UIOrigin)/UIScale;
+    const FString Key=ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
+    const FString Action=TEXT("[")+Key+TEXT("]  ")+Prompt.Action;
+    float NameSize=15.f,ActionSize=14.f;
+    constexpr float Padding=16.f,MinimumWidth=230.f,MaximumWidth=380.f;
+    while(NameSize>10.f && MeasureLabel(Prompt.ObjectName,NameSize,true)>MaximumWidth-Padding*2.f) NameSize-=.5f;
+    while(ActionSize>10.f && MeasureLabel(Action,ActionSize)>MaximumWidth-Padding*2.f) ActionSize-=.5f;
+    const float NameHeight=MeasureLineHeight(NameSize,true),ActionHeight=MeasureLineHeight(ActionSize);
+    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),MeasureLabel(Action,ActionSize))+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
+    const float Height=NameHeight+ActionHeight+28.f;
+    const bool bPlaying=Game->Phase==ERoguePhase::Playing;
+    const float SafeTop=bPlaying?18.f:90.f,SafeBottom=bPlaying?882.f:832.f;
+    const FVector2D Preferred(FMath::Clamp(float(Anchor.X)-Width*.5f,18.f,1422.f-Width),
+        FMath::Clamp(float(Anchor.Y)-Height-10.f,SafeTop,SafeBottom-Height));
+    FVector2D Position=Preferred;
+    if(bPlaying)
+    {
+        // Nearby tall objects can project their labels into the timer or an
+        // active announcement. Choose the nearest clear placement around those
+        // actual HUD regions instead of drawing over existing text.
+        const bool bBoss=IsValid(Game->Boss)&&Game->Boss->Health>0;
+        const float HeaderOffset=ObjectiveHeaderOffset(Game);
+        TArray<FBox2D> Reserved;
+        // Bounds use the 1440x900 reference canvas and include a small visual gutter.
+        Reserved.Add(GetTimerHUDRect().ExpandBy(8.f));
+        if(bBoss||Game->HasActiveMiniboss()) Reserved.Emplace(FVector2D(367,50+HeaderOffset),FVector2D(1073,140+HeaderOffset+32*FMath::Max(0.f,ReadingScale-1.f)));
+        Reserved.Emplace(FVector2D(1199,10),FVector2D(1405,216)); // Minimap circle + frame.
+        Reserved.Add(GetRunObolsHUDRect().ExpandBy(6.f));
+        Reserved.Emplace(FVector2D(374,748),FVector2D(1066,899)); // Centered health, charges and portrait.
+        Reserved.Emplace(FVector2D(92,879),FVector2D(1348,900)); // Framed XP track.
+        Reserved.Emplace(FVector2D(26,856),FVector2D(194,896)); // Tab hint.
+        Reserved.Emplace(FVector2D(1188,856),FVector2D(1422,896)); // Manual-aim hint.
+        if(Game->Divinity && Game->Divinity->GetRank(TEXT("RimeWard")))
+            Reserved.Emplace(FVector2D(1070,786),FVector2D(1144,864));
+        if(Game->AnnouncementRemaining>0&&!Game->Announcement.IsEmpty())
+            Reserved.Emplace(FVector2D(358,132+HeaderOffset),FVector2D(1082,230+HeaderOffset+32*FMath::Max(0.f,ReadingScale-1.f)));
+        if(ObjectiveHUDRect.bIsValid) Reserved.Add(ObjectiveHUDRect);
+        if(!Game->GetWorldBlessingText().IsEmpty())
+            Reserved.Emplace(FVector2D(477,719),FVector2D(963,760));
+        TArray<FVector2D> Candidates={Preferred,FVector2D(Preferred.X,(FootPixel.Y-UIOrigin.Y)/UIScale+18)};
+        for(const FBox2D& Region:Reserved)
+        {
+            Candidates.Add(FVector2D(Region.Min.X-Width-12,Preferred.Y));
+            Candidates.Add(FVector2D(Region.Max.X+12,Preferred.Y));
+            Candidates.Add(FVector2D(Preferred.X,Region.Min.Y-Height-12));
+            Candidates.Add(FVector2D(Preferred.X,Region.Max.Y+12));
+        }
+        Candidates.Add(FVector2D(720-Width*.5f,480));
+        double BestDistance=TNumericLimits<double>::Max();
+        for(FVector2D Candidate:Candidates)
+        {
+            Candidate.X=FMath::Clamp(Candidate.X,18.,1422.-Width);
+            Candidate.Y=FMath::Clamp(Candidate.Y,double(SafeTop),double(SafeBottom-Height));
+            const FBox2D Bounds(Candidate,Candidate+FVector2D(Width,Height));
+            if(Reserved.ContainsByPredicate([&](const FBox2D& Region){return Region.Intersect(Bounds);})) continue;
+            const double Distance=(Candidate-Preferred).SizeSquared();
+            if(Distance<BestDistance) {BestDistance=Distance;Position=Candidate;}
+        }
+        if(BestDistance==TNumericLimits<double>::Max()) return;
+    }
+    const float X=Position.X,Y=Position.Y;
+    // A compact dark center and the existing thin stone frame preserve contrast
+    // against marble and spell flashes without adding another screen-wide footer.
+    Rect(X+3.f,Y+3.f,Width-6.f,Height-6.f,FLinearColor(.008f,.011f,.010f,.96f));
+    ArtFrame(TEXT("StonePanel"),96.f,7.f,X,Y,Width,Height,FLinearColor(1.05f,1.f,.88f,1.f));
+    Label(Prompt.ObjectName,X+Width*.5f,Y+11.f,NameSize,FLinearColor(.94f,.88f,.74f),Width-Padding*2.f,true,NameHeight+1.f,true);
+    Label(Action,X+Width*.5f,Y+NameHeight+16.f,ActionSize,FLinearColor(.95f,.72f,.35f),Width-Padding*2.f,true,ActionHeight+1.f);
+}

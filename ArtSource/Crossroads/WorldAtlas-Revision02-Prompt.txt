@@ -1,0 +1,14 @@
+Built-in image generation, September 13, 2026. Final regenerated RGBA source.
+Rejected intermediate edits produced opaque checkerboards and are not imported.
+
+Create a TRANSPARENT PNG SPRITE SHEET: true RGBA alpha zero outside all sprites. Background: transparent. Three equal square cells side by side in a wide 3:1 canvas. This is game production artwork, not a sheet printed on paper. No visible checkerboard, backdrop, floor, grid or labels.
+
+Art style: original coarse pixel art dark Greek-underworld environment sprites, native roughly80px-tall silhouettes crisply enlarged, broad flat clusters, stepped outlines, charcoal stone, olive moss, aged bronze and small violet/amber light accents. No smooth gradients or fine texture noise. Upper-left highlights. Three fully separate objects with8percent transparent padding and feet/base at90percentcellheight.
+
+Crucial camera projection: steep high-angle orthographic view at50degrees down,45degree azimuth. Draw every tabletop/plinth as a DEEP DIAMOND, not a shallow isometric lozenge. Both ground-edge directions have slopes ±0.766; for every100pixels across the edge rises/falls77pixels. Thus a200pixelwide square top is153pixelstall. Near vertical edge faces camera in center, equal left and right face angles. Vertical supports stay upright. Large visible top faces, shortened vertical bodies from looking down. Give all three the same perspective.
+
+Left third: a compact QUEST PEDESTAL, waist-high worn charcoal Greek stone block with a square stepped diamond base, bronze laurel on the front-leftface, open ivory chronicle laid on its broad horizontal diamond tabletop, and tiny violet candle either side. Top and base both clear symmetric±37.45degree diagonal edges.
+Middle third: a pomegranate FRUIT TREE, gnarled twisted dark trunk, dense coarse olive foliage seen substantially from above, eight red fruits, small roots, no soil plate.
+Right third: a SHADY DEALER, adult hooded person in violet cloak behind a compact square stone-and-wood counter with indigo drape, one amber lamp, a bronze helmet and coins. Counter square top and base form the same DEEP DIAMOND as pedestal:153pixelstall per200pixelswidth. Hood/shoulders also viewed from above. No wide frontal desk or shallow horizontal tabletop. Body upright, just this compact single merchant/counter silhouette.
+
+Absolutely genuine transparent alpha background, including gaps betweenbranches and around sprites. Do not show a checkerboard representation of transparency. No cast shadow, no captions, no UI. Strong dimensional pixel game art that aligns with a steep diamond tiled floor.

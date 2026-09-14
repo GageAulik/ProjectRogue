@@ -1,0 +1,27 @@
+Built-in image generation, September 13, 2026. Original generated source images retained without pixel modification.
+
+WorldAtlas.png now uses the corrected 50-degree source described in
+WorldAtlas-Revision02-Prompt.txt. The WORLD ATLAS prompt below belongs to the
+rejected first version, retained as WorldAtlas-Revision01.png. MenuAtlas.png
+continues to use the MENU ATLAS prompt below.
+
+MENU ATLAS
+Use case: stylized-concept. Asset type: a production game UI background atlas, eight original illustrated menu backdrops in a precise 2-column by 4-row grid. Output landscape panels in an overall 4:5 portrait canvas, each cell exactly 8:5 landscape. No gutters, no text, no lettering, no icons, no UI controls, no watermarks. Every panel must be a complete rectangular illustrated scene, strong coarse pixel art in the style of a dark Greek-underworld action RPG, large visible square pixel clusters and crisp stepped contours, limited bronze/charcoal jewel palettes, absolutely no blur or smooth gradients. Original artwork.
+Reading order cells:
+1 top left: ominous temple of trials, black stone, scarlet banners and braziers with muted gold carved borders.
+2 top right: Hephaestus forge, bronze anvil, embers, hammer, chains and workshop columns framing the edges.
+3 second row left: divine ritual shrine, moonlit marble, small violet candles, laurel and celestial motifs around edges.
+4 second row right: Shores of Styx embark scene, dark teal river and distant broken Greek bridge, dramatic shore temple silhouettes framing edges.
+5 third row left: heroic Greek sanctuary gallery, four alcoves with dark statues, muted purple/bronze.
+6 third row right: ancient chronicle, engraved charcoal stone and an open parchment book at lower right, carved laurel columns framing edges.
+7 bottom left: mythic fruit grove, twisted dark tree branches framing edges, red pomegranates, olive foliage, warm dappled muted light, organic ornate frame.
+8 bottom right: shady dealer night stall, indigo cloth canopy, glowing amber candles, mysterious hooded merchant to the far right, relics at edges.
+Composition for EVERY cell: fully illustrated environment across entire image, darker low-contrast but visible detailed middle 70 percent provides space for overlaid readable text. Dense artwork primarily side margins and corners, central art subdued naturally through light and shadow, never use a flat gray rectangle. Each scene has its own matching original ornate pixelated edge frame, same visual family with differing silhouettes. All the panels fill their cells edge to edge. Request full resolution 1536x1920.
+
+WORLD ATLAS
+Use case: stylized-concept. Production game sprite atlas with true transparent background, 3 equal square cells arranged horizontally, no text, no ground rectangle, no painted backdrop, no cast shadows (game renders shadows).
+Original very coarse pixel art for dark Greek-underworld action RPG. Clearly visible big square pixel clusters like native 64px-tall sprites enlarged crisply, limited color palettes, sharp stepped silhouettes, no fine noise/no blur/antialiasing. Three complete separate props centered in their own equal third, consistent orthographic oblique view from high above, looking down 50 degrees, ground axes rising diagonally left and right, bases perfectly align at 85 percent image height:
+left: QUEST PEDESTAL of dark Greek stone with bronze trim and an open ivory chronicle book and two tiny violet candles, laurel crest;
+middle: FRUIT TREE twisted olive trunk with dense dark green canopy, 8 vividly red pomegranates, exposed small root base, broad canopy not obscuring trunk;
+right: SHADY DEALER adult mysterious hooded figure wearing dark violet cloak standing behind small bronze wooden counter covered in indigo cloth, few gold relics and amber lamp, single compact silhouette.
+Keep each object fully inside its third with transparent padding, do not connect objects, no grids or labels. All shapes must match dimensional sprite perspective, no modern objects. Output wide 3:1 transparent atlas.

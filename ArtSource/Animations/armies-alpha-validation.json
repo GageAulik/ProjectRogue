@@ -1,0 +1,44 @@
+{
+  "AtalantaBow": {
+    "size": [
+      1122,
+      1402
+    ],
+    "mode": "RGBA",
+    "sha256": "dd07e4daa7d4857afe197c819eaa73272f611da275d56af14c7d704f0d8e999f",
+    "fully_transparent_pixels": 963955,
+    "alpha_below_64_pixels": 1190880,
+    "alpha_at_least_200_pixels": 344528,
+    "pixel_count": 1573044,
+    "raster_processing": "none; original PNG copied unchanged",
+    "pose_edge_touch_count": 0
+  },
+  "SkeletonWarriorArcher": {
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "sha256": "9933971fe06e79d3353be37073ecbdb96743de3d5c4e50b335bf4d41d8a1c25d",
+    "fully_transparent_pixels": 1001963,
+    "alpha_below_64_pixels": 1204374,
+    "alpha_at_least_200_pixels": 326968,
+    "pixel_count": 1573538,
+    "raster_processing": "none; original PNG copied unchanged",
+    "pose_edge_touch_count": 0
+  },
+  "GhostGraveCaptain": {
+    "size": [
+      887,
+      1774
+    ],
+    "mode": "RGBA",
+    "sha256": "0692896203c6c0f6f767ba0b2b969aa1a76605d0f074a2a125fa604bcfde1a05",
+    "fully_transparent_pixels": 816328,
+    "alpha_below_64_pixels": 1084465,
+    "alpha_at_least_200_pixels": 431432,
+    "pixel_count": 1573538,
+    "raster_processing": "none; original PNG copied unchanged",
+    "pose_edge_touch_count": 0
+  }
+}

@@ -1,0 +1,119 @@
+#include "RogueHUD.h"
+#include "RogueSettings.h"
+#include "RogueGameMode.h"
+#include "RogueAudio.h"
+#include "Engine/Canvas.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+
+namespace RogueOptionsUI
+{
+    const FLinearColor Ivory(.93f,.88f,.77f,1),Gold(.86f,.66f,.31f,1),Muted(.57f,.60f,.56f,1);
+    constexpr float TrackX=858.f,TrackWidth=300.f;
+    const FName Keys[]={TEXT("MasterVolume"),TEXT("SoundEffects"),TEXT("CameraZoom"),TEXT("InterfaceText"),TEXT("ImpactFlashes"),TEXT("CameraShake")};
+    float Fraction(const URogueSettings* P,int32 Index)
+    {
+        switch(Index){case 0:return P->MasterVolume;case 1:return P->SoundEffectsVolume;case 2:return (1500.f-P->CameraWidth)/740.f;
+            case 3:return (P->InterfaceScale-1.f)/.35f;case 4:return P->CombatEffectsScale;default:return P->CameraShakeScale;}
+    }
+    void SetFraction(URogueSettings* P,int32 Index,float Value)
+    {
+        Value=FMath::Clamp(Value,0.f,1.f);
+        switch(Index){case 0:P->SetMasterVolume(Value);break;case 1:P->SetSoundEffectsVolume(Value);break;
+            case 2:P->SetCameraWidth(1500.f-Value*740.f);break;case 3:P->SetInterfaceScale(1.f+Value*.35f);break;
+            case 4:P->SetCombatEffectsScale(Value);break;default:P->SetCameraShakeScale(Value);break;}
+    }
+}
+
+void ARogueHUD::DrawSettings(bool bFromPause)
+{
+    using namespace RogueOptionsUI;
+    if(bFromPause)
+    {
+        DrawRect(FLinearColor(.006f,.011f,.010f,.88f),0,0,Canvas->SizeX,Canvas->SizeY);
+        DrawMenuBackdrop(4);
+        Label(TEXT("OPTIONS"),105,109,32,Ivory,840,false,48,true);
+        Button(TEXT("BackPauseSettings"),TEXT("BACK  [ESC]"),1108,111,238,40);
+    }
+    auto* P=Settings();if(!P)return;
+    Panel(150,190,1140,628,true);
+    Art(TEXT("MenuOptions"),175,208,82,82);
+    Label(TEXT("Make yourself at home"),278,219,24,Ivory,904,false,45,true);
+    Label(TEXT("Audio and display preferences save automatically."),280,262,13,Muted,887,false,29);
+    const TCHAR* Names[]={TEXT("Master volume"),TEXT("Sound effects"),TEXT("Camera zoom"),TEXT("Interface text"),TEXT("Impact flashes"),TEXT("Camera shake")};
+    const TCHAR* Details[]={TEXT("All game audio."),TEXT("Combat, warnings, pickups and interface sounds."),TEXT("Farther view to closer view."),TEXT("Adjust reading size."),TEXT("Decorative flashes; zero turns them off."),TEXT("Impact motion; zero keeps the view still.")};
+    for(int32 I=0;I<6;++I)
+    {
+        const float Y=304.f+I*55.f;const FName Id=Keys[I];const float FractionValue=Fraction(P,I);
+        if(I==2) Line(180,Y-3,1260,Y-3,FLinearColor(.40f,.33f,.19f,.7f));
+        Label(Names[I],185,Y,16,Ivory,450,false,27);
+        Label(Details[I],185,Y+28,11,Muted,587,false,23);
+        const float TrackY=Y+17;
+        ArtFrame(TEXT("Button"),24,7,TrackX,TrackY,TrackWidth,16,FLinearColor(.65f,.65f,.55f,1));
+        Rect(TrackX+4,TrackY+5,(TrackWidth-8)*FractionValue,6,FLinearColor(.58f,.39f,.12f,1));
+        const float ThumbX=TrackX+4+(TrackWidth-8)*FractionValue;
+        ArtFrame(TEXT("Button"),24,5,ThumbX-8,TrackY-7,16,30,FocusedSetting==Id?FLinearColor(1.6f,1.3f,.7f,1):FLinearColor(1.3f,1.1f,.75f,1));
+        AddHitBox(UIOrigin+FVector2D(TrackX-9,Y+3)*UIScale,FVector2D(TrackWidth+18,45)*UIScale,FName(*(TEXT("Slider_")+Id.ToString())),true);
+        const FString Value=I==2?FString::Printf(TEXT("%.2fx"),1800.f/P->CameraWidth):I==3?FString::Printf(TEXT("%.0f%%"),P->InterfaceScale*100):FString::Printf(TEXT("%.0f%%"),FractionValue*100);
+        Label(Value,1210,Y+12,17,Ivory,90,true,31);
+        Button(FName(*(TEXT("SettingDown_")+Id.ToString())),TEXT("−"),784,Y+8,42,37,FractionValue>0);
+        Button(FName(*(TEXT("SettingUp_")+Id.ToString())),TEXT("+"),1240,Y+8,38,37,FractionValue<1);
+    }
+    Label(TEXT("Combat numbers"),185,644,17,Ivory,450,false,29);
+    const TCHAR* ToggleIds[]={TEXT("ToggleDamageNumbers"),TEXT("ToggleCriticalNumbers"),TEXT("ToggleHealingNumbers")};
+    const TCHAR* ToggleNames[]={TEXT("Normal damage"),TEXT("Critical hits"),TEXT("Healing")};
+    const bool ToggleValues[]={P->bShowDamageNumbers,P->bShowCriticalNumbers,P->bShowHealingNumbers};
+    for(int32 I=0;I<3;++I)
+        Button(FName(ToggleIds[I]),FString::Printf(TEXT("%s: %s"),ToggleNames[I],ToggleValues[I]?TEXT("ON"):TEXT("OFF")),184+I*370,679,338,43,true,ToggleValues[I]);
+    Label(TEXT("White damage, red critical hits, green healing."),185,733,12,Muted,1050,false,28);
+    Button(TEXT("ResetView"),TEXT("RESTORE DEFAULTS"),184,773,330,36);
+    Label(TEXT("Drag a slider. Arrow keys adjust the selected setting."),880,778,11,Muted,688,true,27);
+}
+
+void ARogueHUD::SetSettingFromPointer(FName Id)
+{
+    auto* P=Settings();if(!P)return;
+    for(int32 I=0;I<6;++I)if(RogueOptionsUI::Keys[I]==Id)
+    {
+        const float Value=FMath::RoundToFloat(FMath::Clamp(float((Pointer.X-RogueOptionsUI::TrackX-4)/(RogueOptionsUI::TrackWidth-8)),0.f,1.f)*100.f)/100.f;
+        RogueOptionsUI::SetFraction(P,I,Value);return;
+    }
+}
+
+bool ARogueHUD::HandleSettingClick(FName Id)
+{
+    if(IsKeywordInputBlocked())return false;
+    auto* P=Settings();if(!P)return false;
+    const FString Name=Id.ToString();
+    if(Id==TEXT("ResetView")){DraggedSetting=NAME_None;P->RestoreDefaults();FRogueAudio::Play(this,TEXT("Menu"));return true;}
+    if(Id==TEXT("ToggleDamageNumbers")||Id==TEXT("ToggleCriticalNumbers")||Id==TEXT("ToggleHealingNumbers"))
+    {
+        DraggedSetting=FocusedSetting=NAME_None;
+        if(Id==TEXT("ToggleDamageNumbers"))P->SetShowDamageNumbers(!P->bShowDamageNumbers);
+        else if(Id==TEXT("ToggleCriticalNumbers"))P->SetShowCriticalNumbers(!P->bShowCriticalNumbers);
+        else P->SetShowHealingNumbers(!P->bShowHealingNumbers);
+        FRogueAudio::Play(this,TEXT("Menu"));return true;
+    }
+    if(Name.StartsWith(TEXT("Slider_")))
+    {DraggedSetting=FocusedSetting=FName(*Name.Mid(7));SetSettingFromPointer(DraggedSetting);FRogueAudio::Play(this,TEXT("Menu"));return true;}
+    const bool Down=Name.StartsWith(TEXT("SettingDown_")),Up=Name.StartsWith(TEXT("SettingUp_"));
+    if(!Down&&!Up)return false;
+    FocusedSetting=FName(*Name.Mid(Down?12:10));
+    for(int32 I=0;I<6;++I)if(RogueOptionsUI::Keys[I]==FocusedSetting)
+    {RogueOptionsUI::SetFraction(P,I,RogueOptionsUI::Fraction(P,I)+(Down?-.05f:.05f));FRogueAudio::Play(this,TEXT("Menu"));return true;}
+    return false;
+}
+
+void ARogueHUD::HandleSettingsDrag()
+{
+    auto* G=Mode();auto* PC=GetOwningPlayerController();
+    const bool Visible=G&&((G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&PreparationTab==3)||(G->Phase==ERoguePhase::Paused&&bPauseSettings));
+    if(!PC||!Visible||IsKeywordInputBlocked()){DraggedSetting=NAME_None;return;}
+    if(!DraggedSetting.IsNone())
+    {
+        if(PC->IsInputKeyDown(EKeys::LeftMouseButton))SetSettingFromPointer(DraggedSetting);
+        else {DraggedSetting=NAME_None;FRogueAudio::Play(this,TEXT("Menu"));}
+    }
+    if(PC->WasInputKeyJustPressed(EKeys::Left))HandleSettingClick(FName(*(TEXT("SettingDown_")+FocusedSetting.ToString())));
+    if(PC->WasInputKeyJustPressed(EKeys::Right))HandleSettingClick(FName(*(TEXT("SettingUp_")+FocusedSetting.ToString())));
+}

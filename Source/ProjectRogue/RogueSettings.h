@@ -1,0 +1,47 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "RogueSettings.generated.h"
+
+/** Local audio and viewing preferences, independent of character progression. */
+UCLASS()
+class PROJECTROGUE_API URogueSettings : public UGameInstanceSubsystem
+{
+    GENERATED_BODY()
+public:
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    UPROPERTY(BlueprintReadOnly) float CameraWidth = 1030.f;
+    UPROPERTY(BlueprintReadOnly) float InterfaceScale = 1.f;
+    UPROPERTY(BlueprintReadOnly) float CombatEffectsScale = .45f;
+    UPROPERTY(BlueprintReadOnly) float CameraShakeScale = .35f;
+    UPROPERTY(BlueprintReadOnly) float MasterVolume = 1.f;
+    UPROPERTY(BlueprintReadOnly) float SoundEffectsVolume = 1.f;
+    UPROPERTY(BlueprintReadOnly) bool bShowDamageNumbers = true;
+    UPROPERTY(BlueprintReadOnly) bool bShowCriticalNumbers = true;
+    UPROPERTY(BlueprintReadOnly) bool bShowHealingNumbers = true;
+    UFUNCTION(BlueprintCallable) void SetCameraWidth(float Value);
+    UFUNCTION(BlueprintCallable) void SetInterfaceScale(float Value);
+    UFUNCTION(BlueprintCallable) void SetCombatEffectsScale(float Value);
+    UFUNCTION(BlueprintCallable) void SetCameraShakeScale(float Value);
+    UFUNCTION(BlueprintCallable) void SetMasterVolume(float Value);
+    UFUNCTION(BlueprintCallable) void SetSoundEffectsVolume(float Value);
+    UFUNCTION(BlueprintCallable) void SetShowDamageNumbers(bool bShow);
+    UFUNCTION(BlueprintCallable) void SetShowCriticalNumbers(bool bShow);
+    UFUNCTION(BlueprintCallable) void SetShowHealingNumbers(bool bShow);
+    UFUNCTION(BlueprintPure) float GetEffectsGain() const { return MasterVolume * SoundEffectsVolume; }
+    UFUNCTION(BlueprintCallable) void RestoreDefaults();
+private:
+    friend class URogueCrossroadsAudit;
+    friend class URogueFormationAudit;
+    friend class URogueWaterAudit;
+    friend class URogueWardenAudit;
+    friend class URogueLightingValidationSubsystem;
+    friend class URogueCombatWavesAuditSubsystem;
+    friend class FRogueAudioPreferencesTest;
+    friend class FRogueCombatTextPreferencesTest;
+    bool bPersistent = false;
+    FString PreferencesPath;
+    void Load();
+    void Save();
+};

@@ -1,0 +1,32 @@
+{
+  "method": "Built-in image generation, authorized local background cleanup and uniform padded packing; no perspective warping",
+  "sources": [
+    {
+      "file": "Revision02\\Stations-Perspective-Generated.png",
+      "sha256": "87eb15cda6cb7273c61bef45e72c7f2f34dc833ba6c1d5fb353014b5580bc999"
+    },
+    {
+      "file": "Revision02\\Architecture-Perspective-Generated.png",
+      "sha256": "d63f2b3fb65ccabd8d1555bb54db65ec7c95e9dbd54ffe2b91e5e6ed706251a2"
+    },
+    {
+      "file": "Revision02\\Geometry-Corrected-Generated.png",
+      "sha256": "ddde43d09a138abecc2a79373a04ec80b36e5800ad2407b59c576c5171fabc44"
+    },
+    {
+      "file": "Revision02\\Nature-Clean.png",
+      "sha256": "7d01360a54b53e91beda0991d39dd2e230aaa6a0a4e6b30a020754d43e4433d0"
+    }
+  ],
+  "unchanged_architecture_cells": [
+    0,
+    5,
+    7,
+    8,
+    10,
+    11,
+    12,
+    15
+  ],
+  "foliage_cleanup": "Revision02/Nature-Edge-Cleanup.json"
+}

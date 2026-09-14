@@ -1,0 +1,380 @@
+{
+  "columns": 8,
+  "rows": 8,
+  "power_icons": [
+    {
+      "index": 0,
+      "id": "Thunderbolt",
+      "name": "Thunderbolt",
+      "school_index": 0,
+      "description": "Lightning strikes the nearest foe every 3 seconds."
+    },
+    {
+      "index": 1,
+      "id": "Stormchain",
+      "name": "Stormchain",
+      "school_index": 0,
+      "description": "Thunderbolt leaps between distinct nearby foes."
+    },
+    {
+      "index": 2,
+      "id": "StaticField",
+      "name": "Static Field",
+      "school_index": 0,
+      "description": "A close electric discharge damages and slows surrounding foes every 4 seconds."
+    },
+    {
+      "index": 3,
+      "id": "IonSparks",
+      "name": "Ion Sparks",
+      "school_index": 0,
+      "description": "Critical weapon hits arc to another foe. Has a shared 0.6 second recovery."
+    },
+    {
+      "index": 4,
+      "id": "HighVoltage",
+      "name": "High Voltage",
+      "school_index": 0,
+      "description": "Increases Thunderbolt damage and its jump search radius."
+    },
+    {
+      "index": 5,
+      "id": "OlympianTempest",
+      "name": "Olympian Tempest",
+      "school_index": 0,
+      "description": "An eight-target storm strikes every 6 seconds."
+    },
+    {
+      "index": 6,
+      "id": "Rend",
+      "name": "Rend",
+      "school_index": 1,
+      "description": "Primary weapons inflict a 3 second bleed. Refreshes the strongest bleed, never stacks infinitely."
+    },
+    {
+      "index": 7,
+      "id": "BloodNova",
+      "name": "Blood Nova",
+      "school_index": 1,
+      "description": "A crimson nova damages and bleeds nearby foes every 5 seconds."
+    },
+    {
+      "index": 8,
+      "id": "ExecutionersDue",
+      "name": "Executioner's Due",
+      "school_index": 1,
+      "description": "Increases weapon damage against enemies below 35% health."
+    },
+    {
+      "index": 9,
+      "id": "CrimsonFeast",
+      "name": "Crimson Feast",
+      "school_index": 1,
+      "description": "Heal when a bleeding enemy dies. Limited to one heal per second."
+    },
+    {
+      "index": 10,
+      "id": "WarCry",
+      "name": "War Cry",
+      "school_index": 1,
+      "description": "Every 9 seconds gain a 4 second burst of attack speed and weapon damage."
+    },
+    {
+      "index": 11,
+      "id": "WrathOfAres",
+      "name": "Wrath of Ares",
+      "school_index": 1,
+      "description": "Bleeding foes explode on death. Each explosion has a 0.3 second recovery and cannot trigger another."
+    },
+    {
+      "index": 12,
+      "id": "FrostNova",
+      "name": "Frost Nova",
+      "school_index": 2,
+      "description": "A cold pulse damages and chills nearby foes every 4.5 seconds."
+    },
+    {
+      "index": 13,
+      "id": "Winterbite",
+      "name": "Winterbite",
+      "school_index": 2,
+      "description": "Weapon hits chill enemies for 2 seconds."
+    },
+    {
+      "index": 14,
+      "id": "GlacialTrail",
+      "name": "Glacial Trail",
+      "school_index": 2,
+      "description": "Dodging releases frost at the start and end of the dodge. Each foe is hit once."
+    },
+    {
+      "index": 15,
+      "id": "DeepFreeze",
+      "name": "Deep Freeze",
+      "school_index": 2,
+      "description": "Strengthens Frost Nova's chill and extends its radius."
+    },
+    {
+      "index": 16,
+      "id": "RimeWard",
+      "name": "Rime Ward",
+      "school_index": 2,
+      "description": "After avoiding damage for 4 seconds, incoming damage is reduced."
+    },
+    {
+      "index": 17,
+      "id": "EternalWinter",
+      "name": "Eternal Winter",
+      "school_index": 2,
+      "description": "A wide blizzard every 7 seconds deals damage and heavily slows up to 40 foes."
+    },
+    {
+      "index": 18,
+      "id": "TidalWave",
+      "name": "Tidal Wave",
+      "school_index": 3,
+      "description": "A wave around the nearest foe deals damage every 4 seconds."
+    },
+    {
+      "index": 19,
+      "id": "Undertow",
+      "name": "Undertow",
+      "school_index": 3,
+      "description": "Every 5 seconds pull nearby ordinary foes toward you. Elites and bosses resist displacement but take damage and slow."
+    },
+    {
+      "index": 20,
+      "id": "Seafoam",
+      "name": "Seafoam",
+      "school_index": 3,
+      "description": "Recover health every 8 seconds, even during a boss fight."
+    },
+    {
+      "index": 21,
+      "id": "Breakwater",
+      "name": "Breakwater",
+      "school_index": 3,
+      "description": "Dodging grants 2 seconds of damage reduction."
+    },
+    {
+      "index": 22,
+      "id": "Riptide",
+      "name": "Riptide",
+      "school_index": 3,
+      "description": "Every fifth volley sends a wider secondary wave along your attack direction."
+    },
+    {
+      "index": 23,
+      "id": "Deluge",
+      "name": "Deluge",
+      "school_index": 3,
+      "description": "A great surge every 8 seconds damages and slows foes over a wide area, then heals you."
+    },
+    {
+      "index": 24,
+      "id": "Aegis",
+      "name": "Aegis",
+      "school_index": 4,
+      "description": "Reduce incoming damage. Total divine reduction is capped at 65%."
+    },
+    {
+      "index": 25,
+      "id": "Retaliation",
+      "name": "Retaliation",
+      "school_index": 4,
+      "description": "Taking damage releases a close golden strike. Shared 1 second recovery."
+    },
+    {
+      "index": 26,
+      "id": "SacredGround",
+      "name": "Sacred Ground",
+      "school_index": 4,
+      "description": "Every 6 seconds consecrate your position: damage nearby foes and restore health."
+    },
+    {
+      "index": 27,
+      "id": "Bulwark",
+      "name": "Bulwark",
+      "school_index": 4,
+      "description": "Increase maximum health and reduce damage further while below half health."
+    },
+    {
+      "index": 28,
+      "id": "DivineReprisal",
+      "name": "Divine Reprisal",
+      "school_index": 4,
+      "description": "Every fourth volley launches two short sacred strikes beside your attack direction."
+    },
+    {
+      "index": 29,
+      "id": "UnbrokenOath",
+      "name": "Unbroken Oath",
+      "school_index": 4,
+      "description": "While below 35% health, once every 30 seconds recover 30% health and unleash a protective nova."
+    },
+    {
+      "index": 30,
+      "id": "HuntersMark",
+      "name": "Hunter's Mark",
+      "school_index": 5,
+      "description": "Critical weapon hits mark their target for 4 seconds, increasing damage it takes."
+    },
+    {
+      "index": 31,
+      "id": "Ricochet",
+      "name": "Ricochet",
+      "school_index": 5,
+      "description": "Primary projectiles jump to additional unhit enemies after exhausting their pierce. Available from the first level-up."
+    },
+    {
+      "index": 32,
+      "id": "Farsight",
+      "name": "Farsight",
+      "school_index": 5,
+      "description": "Increase projectile speed, chain range and damage retained on each jump."
+    },
+    {
+      "index": 33,
+      "id": "SilverVolley",
+      "name": "Silver Volley",
+      "school_index": 5,
+      "description": "Add a primary projectile. Quality also increases projectile damage."
+    },
+    {
+      "index": 34,
+      "id": "PredatorsFocus",
+      "name": "Predator's Focus",
+      "school_index": 5,
+      "description": "Increase critical chance and critical damage; useful against solitary bosses."
+    },
+    {
+      "index": 35,
+      "id": "WildHunt",
+      "name": "Wild Hunt",
+      "school_index": 5,
+      "description": "Every third volley calls a fan of five hunting arrows with finite chains. Secondary arrows cannot trigger weapon powers."
+    },
+    {
+      "index": 36,
+      "id": "AsphodelLegion",
+      "name": "Asphodel Legion",
+      "school_index": 6,
+      "description": "Maintain an army of skeleton warriors. First summons and replacements need no kills."
+    },
+    {
+      "index": 37,
+      "id": "ShadesOfStyx",
+      "name": "Shades of Styx",
+      "school_index": 6,
+      "description": "Maintain a ghost army. Ghosts phase through crowds and curse foes in melee."
+    },
+    {
+      "index": 38,
+      "id": "OssuaryArchers",
+      "name": "Ossuary Archers",
+      "school_index": 6,
+      "description": "Maintain skeleton archers that follow at range and fire physical bone arrows."
+    },
+    {
+      "index": 39,
+      "id": "GraveCaptain",
+      "name": "Grave Captain",
+      "school_index": 6,
+      "description": "Maintain an armored skeleton captain with a heavier sweeping attack. One captain maximum."
+    },
+    {
+      "index": 40,
+      "id": "GravePact",
+      "name": "Grave Pact",
+      "school_index": 6,
+      "description": "Increase all summon damage, attack speed and army capacity. Requires an army power."
+    },
+    {
+      "index": 41,
+      "id": "SoulHarvest",
+      "name": "Soul Harvest",
+      "school_index": 6,
+      "description": "Gain a soul every 4 enemy kills. At 3 souls call temporary ghosts; passive soul income prevents boss starvation."
+    },
+    {
+      "index": 42,
+      "id": "UnfinishedBusiness",
+      "name": "Unfinished Business",
+      "school_index": 6,
+      "description": "Summons last longer and have more health. Requires an army power."
+    },
+    {
+      "index": 43,
+      "id": "FuneralRites",
+      "name": "Funeral Rites",
+      "school_index": 6,
+      "description": "A summon kill releases a grave nova at most once every 2 seconds. Its kills cannot retrigger it."
+    },
+    {
+      "index": 44,
+      "id": "ArmyOfForgotten",
+      "name": "Army of the Forgotten",
+      "school_index": 6,
+      "description": "Raise an additional maintained legion of six veteran skeletons and expand army capacity."
+    },
+    {
+      "index": 45,
+      "id": "ProcessionOfStyx",
+      "name": "Procession of Styx",
+      "school_index": 6,
+      "description": "Raise six enduring shades, expand capacity and improve all ghost damage."
+    },
+    {
+      "index": 46,
+      "id": "FleetFoot",
+      "name": "Fleet Foot",
+      "school_index": 7,
+      "description": "Increase movement speed."
+    },
+    {
+      "index": 47,
+      "id": "QuickHands",
+      "name": "Quick Hands",
+      "school_index": 7,
+      "description": "Increase primary attack speed."
+    },
+    {
+      "index": 48,
+      "id": "Slipstream",
+      "name": "Slipstream",
+      "school_index": 7,
+      "description": "After dodging gain 3 seconds of movement and attack speed."
+    },
+    {
+      "index": 49,
+      "id": "SecondWind",
+      "name": "Second Wind",
+      "school_index": 7,
+      "description": "Dodging restores health and costs less stamina."
+    },
+    {
+      "index": 50,
+      "id": "MessengerWings",
+      "name": "Messenger Wings",
+      "school_index": 7,
+      "description": "Increase pickup reach and experience earned."
+    },
+    {
+      "index": 51,
+      "id": "StolenTime",
+      "name": "Stolen Time",
+      "school_index": 7,
+      "description": "Reduce divine cooldowns. Every 6 seconds a time pulse damages and slows nearby enemies."
+    }
+  ],
+  "school_icons": {
+    "52": "Zeus",
+    "53": "Ares",
+    "54": "Demeter",
+    "55": "Poseidon",
+    "56": "Athena",
+    "57": "Artemis",
+    "58": "Hades",
+    "59": "Hermes"
+  }
+}

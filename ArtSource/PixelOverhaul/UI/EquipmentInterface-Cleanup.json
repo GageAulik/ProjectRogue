@@ -1,0 +1,292 @@
+{
+  "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+  "neutral_min": 104,
+  "neutral_spread": 27,
+  "removed_pixels": 1217031,
+  "retained_pixels": 355485,
+  "darkened_exterior_matte_seam_pixels": 2486,
+  "regions": [
+    {
+      "index": 0,
+      "source_region": [
+        0,
+        0,
+        314,
+        420
+      ],
+      "source_content": [
+        34,
+        148,
+        319,
+        380
+      ],
+      "target_region": [
+        26,
+        56,
+        299,
+        299
+      ],
+      "packed_bounds": [
+        32,
+        88,
+        319,
+        322
+      ],
+      "uniform_scale": 1.0070175438596491
+    },
+    {
+      "index": 1,
+      "source_region": [
+        314,
+        0,
+        627,
+        420
+      ],
+      "source_content": [
+        334,
+        81,
+        624,
+        394
+      ],
+      "target_region": [
+        326,
+        33,
+        294,
+        294
+      ],
+      "packed_bounds": [
+        342,
+        39,
+        603,
+        321
+      ],
+      "uniform_scale": 0.9009584664536742
+    },
+    {
+      "index": 2,
+      "source_region": [
+        627,
+        0,
+        940,
+        420
+      ],
+      "source_content": [
+        655,
+        77,
+        910,
+        396
+      ],
+      "target_region": [
+        652,
+        46,
+        269,
+        269
+      ],
+      "packed_bounds": [
+        684,
+        52,
+        889,
+        309
+      ],
+      "uniform_scale": 0.8056426332288401
+    },
+    {
+      "index": 3,
+      "source_region": [
+        940,
+        0,
+        1254,
+        420
+      ],
+      "source_content": [
+        971,
+        107,
+        1175,
+        388
+      ],
+      "target_region": [
+        962,
+        57,
+        259,
+        259
+      ],
+      "packed_bounds": [
+        1002,
+        63,
+        1181,
+        310
+      ],
+      "uniform_scale": 0.8790035587188612
+    },
+    {
+      "index": 4,
+      "source_region": [
+        0,
+        420,
+        314,
+        780
+      ],
+      "source_content": [
+        39,
+        490,
+        293,
+        728
+      ],
+      "target_region": [
+        56,
+        374,
+        228,
+        228
+      ],
+      "packed_bounds": [
+        62,
+        387,
+        278,
+        589
+      ],
+      "uniform_scale": 0.8503937007874016
+    },
+    {
+      "index": 5,
+      "source_region": [
+        314,
+        420,
+        627,
+        780
+      ],
+      "source_content": [
+        370,
+        466,
+        587,
+        747
+      ],
+      "target_region": [
+        346,
+        358,
+        251,
+        251
+      ],
+      "packed_bounds": [
+        379,
+        364,
+        564,
+        603
+      ],
+      "uniform_scale": 0.8505338078291815
+    },
+    {
+      "index": 6,
+      "source_region": [
+        627,
+        420,
+        940,
+        780
+      ],
+      "source_content": [
+        632,
+        565,
+        921,
+        694
+      ],
+      "target_region": [
+        648,
+        354,
+        269,
+        269
+      ],
+      "packed_bounds": [
+        654,
+        431,
+        911,
+        546
+      ],
+      "uniform_scale": 0.889273356401384
+    },
+    {
+      "index": 7,
+      "source_region": [
+        940,
+        420,
+        1254,
+        780
+      ],
+      "source_content": [
+        956,
+        490,
+        1213,
+        718
+      ],
+      "target_region": [
+        977,
+        368,
+        226,
+        226
+      ],
+      "packed_bounds": [
+        983,
+        386,
+        1197,
+        576
+      ],
+      "uniform_scale": 0.8326848249027238
+    },
+    {
+      "index": 8,
+      "source_region": [
+        0,
+        780,
+        314,
+        1254
+      ],
+      "source_content": [
+        61,
+        855,
+        263,
+        1088
+      ],
+      "target_region": [
+        70,
+        685,
+        198,
+        198
+      ],
+      "packed_bounds": [
+        88,
+        691,
+        249,
+        877
+      ],
+      "uniform_scale": 0.7982832618025751
+    },
+    {
+      "index": 9,
+      "source_region": [
+        314,
+        780,
+        627,
+        1254
+      ],
+      "source_content": [
+        384,
+        843,
+        572,
+        1088
+      ],
+      "target_region": [
+        368,
+        678,
+        209,
+        209
+      ],
+      "packed_bounds": [
+        397,
+        684,
+        548,
+        881
+      ],
+      "uniform_scale": 0.8040816326530612
+    }
+  ],
+  "all_content_inside_consumer_regions": true,
+  "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+}

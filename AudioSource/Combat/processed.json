@@ -1,0 +1,704 @@
+{
+  "sample_rate": 44100,
+  "format": "mono PCM16 WAV",
+  "recipes": [
+    {
+      "name": "S_Sword_01",
+      "file": "Processed/S_Sword_01.wav",
+      "asset": "/Game/Audio/Combat/S_Sword_01",
+      "duration": 0.6,
+      "peak": 0.7,
+      "rms": 0.0781,
+      "sha256": "e9afe07f27e814fff51f3a23e28d80a88d5adbf35c2790a07f9f1a31c34eeca7",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_-_starninjas_1/sword - StarNinjas/sword.1.ogg",
+          "source_sha256": "4a3e80705619cbd7500682ab51004011ddf67e14ccf1818ceb9e5b539fe42b75",
+          "crop": null,
+          "speed": 1.2,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Sword_02",
+      "file": "Processed/S_Sword_02.wav",
+      "asset": "/Game/Audio/Combat/S_Sword_02",
+      "duration": 0.5191,
+      "peak": 0.7,
+      "rms": 0.0447,
+      "sha256": "3f4c7d22e2fd1ed660d25044caa6898022d4912bb118753fb2d59a2975c74ad9",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_-_starninjas_1/sword - StarNinjas/sword.3.ogg",
+          "source_sha256": "ce09eb2987531d1323415065d7811a9cf0ea8639766d9fa77655d602e7e14989",
+          "crop": null,
+          "speed": 1.2,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Sword_03",
+      "file": "Processed/S_Sword_03.wav",
+      "asset": "/Game/Audio/Combat/S_Sword_03",
+      "duration": 0.6,
+      "peak": 0.7,
+      "rms": 0.0763,
+      "sha256": "98def03cc91b5e3af3350eb8514608e9630ec46cfb01923db5a0c1e470c0ec88",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_-_starninjas_1/sword - StarNinjas/sword.7.ogg",
+          "source_sha256": "66f2a2e63182fa14470a63fc4a862ff77fa861f69a6a41d8e9874c9853c2d9dd",
+          "crop": null,
+          "speed": 1.2,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Spear_01",
+      "file": "Processed/S_Spear_01.wav",
+      "asset": "/Game/Audio/Combat/S_Spear_01",
+      "duration": 0.2278,
+      "peak": 0.7,
+      "rms": 0.0594,
+      "sha256": "039067ce7740d9d682a179d5b7a28d1dd1a0b41d3de34e985cf8815f3a0c5795",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Battle/battle_sound_effects_0/battle_sound_effects/swish_2.wav",
+          "source_sha256": "690725fd44a99a4abd32d59c0efe8e28486afb564d3f5710cca75a2c786cf0f1",
+          "crop": null,
+          "speed": 1.15,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Spear_02",
+      "file": "Processed/S_Spear_02.wav",
+      "asset": "/Game/Audio/Combat/S_Spear_02",
+      "duration": 0.45,
+      "peak": 0.7,
+      "rms": 0.0786,
+      "sha256": "ec511b704ec52356ef16eb7d93776e86557d0044807aca1a5fbadd0bdf8f4e10",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Battle/battle_sound_effects_0/battle_sound_effects/swish_3.wav",
+          "source_sha256": "7767c7b6ba063d8d5de6e05ba29c037af5c4a19d02b00b6b5ff398f72732e1c9",
+          "crop": null,
+          "speed": 1.15,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Bow_01",
+      "file": "Processed/S_Bow_01.wav",
+      "asset": "/Game/Audio/Combat/S_Bow_01",
+      "duration": 0.3294,
+      "peak": 0.7,
+      "rms": 0.0559,
+      "sha256": "aef4f834c531626fbe4a4ce72ecb7f42034b92a44854876a6cd0e7d026e9cf38",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Battle/battle_sound_effects_0/battle_sound_effects/Bow.wav",
+          "source_sha256": "0dc8cf132cf583563936ac3a4d776e196210d5f6703b4ebdd7c68e8f35b9f3e3",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_SwordImpact_01",
+      "file": "Processed/S_SwordImpact_01.wav",
+      "asset": "/Game/Audio/Combat/S_SwordImpact_01",
+      "duration": 0.45,
+      "peak": 0.7,
+      "rms": 0.0825,
+      "sha256": "4052af58f8b80622c52d6621139597f4ea4c35e1a7bbb4a79a24c8816a32d3e5",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_clash_-_starninjas_0/sword_clash.1.ogg",
+          "source_sha256": "5c5e78e466ba78fe2414f2b7a2a6eb674822ccfc8a8bc9fda32be22f5dde5e69",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.45,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyRPG/kenney_rpg-audio/Audio/chop.ogg",
+          "source_sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.7,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_SwordImpact_02",
+      "file": "Processed/S_SwordImpact_02.wav",
+      "asset": "/Game/Audio/Combat/S_SwordImpact_02",
+      "duration": 0.45,
+      "peak": 0.7,
+      "rms": 0.078,
+      "sha256": "b53ee5b5de7101ef808d9ed5911668b7a79cf46e9b1df3b420302bd5daa38842",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_clash_-_starninjas_0/sword_clash.3.ogg",
+          "source_sha256": "6c588bc79b7e4fe202e3b65fa849954d684d2d2342f6ad04813540854c421663",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.45,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyRPG/kenney_rpg-audio/Audio/chop.ogg",
+          "source_sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.7,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_SwordImpact_03",
+      "file": "Processed/S_SwordImpact_03.wav",
+      "asset": "/Game/Audio/Combat/S_SwordImpact_03",
+      "duration": 0.45,
+      "peak": 0.7,
+      "rms": 0.0522,
+      "sha256": "a177fcf1349e162fd024927098df7992fc97473090936f99bb26945bfa0cc795",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_clash_-_starninjas_0/sword_clash.5.ogg",
+          "source_sha256": "09e36369f2556e6a234ce78ec797447518ef7671f8224fc64747a7fa66ea229a",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.45,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyRPG/kenney_rpg-audio/Audio/chop.ogg",
+          "source_sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.7,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_SpearImpact_01",
+      "file": "Processed/S_SpearImpact_01.wav",
+      "asset": "/Game/Audio/Combat/S_SpearImpact_01",
+      "duration": 0.35,
+      "peak": 0.7,
+      "rms": 0.1028,
+      "sha256": "00415c42bad45497fe5ec018e9e08d13ec91b4e02588a2f6ddde2533aa443c88",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactWood_medium_001.ogg",
+          "source_sha256": "15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyRPG/kenney_rpg-audio/Audio/knifeSlice.ogg",
+          "source_sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.25,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_ArrowImpact_01",
+      "file": "Processed/S_ArrowImpact_01.wav",
+      "asset": "/Game/Audio/Combat/S_ArrowImpact_01",
+      "duration": 0.1518,
+      "peak": 0.7,
+      "rms": 0.1359,
+      "sha256": "73298d7e0688655d9d7d3a8b4bd4325403c0fe3447b1ceafdbbdcc365030e060",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactWood_light_000.ogg",
+          "source_sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_Staff_01",
+      "file": "Processed/S_Staff_01.wav",
+      "asset": "/Game/Audio/Combat/S_Staff_01",
+      "duration": 0.7,
+      "peak": 0.7,
+      "rms": 0.1669,
+      "sha256": "9ea8538f36ed04a836c7b02f4e1729e4f396f48bb4e7e5b280dc01ca773ec4da",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_6_0.ogg",
+          "source_sha256": "0a18ee3460cf3fd79c3771bbf94c20c26d34b65ab60d0b0e15694ffcad815955",
+          "crop": null,
+          "speed": 1.25,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_ArcaneImpact_01",
+      "file": "Processed/S_ArcaneImpact_01.wav",
+      "asset": "/Game/Audio/Combat/S_ArcaneImpact_01",
+      "duration": 0.6,
+      "peak": 0.7,
+      "rms": 0.1512,
+      "sha256": "fba525c5cad36ae1f58517d8023b66a392b9d9fa96c60825c57054545cb9eab1",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_2.ogg",
+          "source_sha256": "84a70f63f3f21e5ba4a48285b760a663d422ad3feddba2f3cbadd94b76cdc52e",
+          "crop": null,
+          "speed": 1.7,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WolfBite_01",
+      "file": "Processed/S_WolfBite_01.wav",
+      "asset": "/Game/Audio/Combat/S_WolfBite_01",
+      "duration": 0.3826,
+      "peak": 0.7,
+      "rms": 0.1354,
+      "sha256": "327ed06891a5683d4dd38b0f40d350ad33580564b0acb5523a33a22cc081d193",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/WolfMonster/wolf_monster_6.mp3",
+          "source_sha256": "ae5fe120c3e6e39f77af6f340e0ca2a93b27eb62884959e47eae9357c3556252",
+          "crop": [
+            0.08,
+            0.52
+          ],
+          "speed": 1.15,
+          "gain": 0.4,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyRPG/kenney_rpg-audio/Audio/chop.ogg",
+          "source_sha256": "d00c2b3c9fff07e376145c8c8c45c90e5084ec192f6ce0387db233f7b86f1486",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.75,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_PackwardenArrival",
+      "file": "Processed/S_PackwardenArrival.wav",
+      "asset": "/Game/Audio/Combat/S_PackwardenArrival",
+      "duration": 1.5,
+      "peak": 0.7,
+      "rms": 0.1401,
+      "sha256": "835a19042d8f10a4aae931f59d5bd62f75ef3b94cd2cb55479c654fee965259b",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/WolfMonster/wolf_monster_6.mp3",
+          "source_sha256": "ae5fe120c3e6e39f77af6f340e0ca2a93b27eb62884959e47eae9357c3556252",
+          "crop": null,
+          "speed": 0.9,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_EarthsplitterImpact",
+      "file": "Processed/S_EarthsplitterImpact.wav",
+      "asset": "/Game/Audio/Combat/S_EarthsplitterImpact",
+      "duration": 0.8,
+      "peak": 0.7,
+      "rms": 0.0806,
+      "sha256": "a0cf44f665f32aa66f5b3778435ed019e60e1a67f5cab4c83f53e501d9a1f615",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMining_002.ogg",
+          "source_sha256": "059558ec751115ca6b1441e00f0adc837c1a3eeb0a066b109e0fd879fc5d0b0c",
+          "crop": null,
+          "speed": 0.78,
+          "gain": 1,
+          "reverse": false
+        },
+        {
+          "delay": 0.035,
+          "source": "Originals/EarthElement/Earth Element Magic Spell_3.ogg",
+          "source_sha256": "8cd4f45a8e0ddeee0b9f9f576a560e4cd25b5533b555ee9968c554c2d0d3494f",
+          "crop": null,
+          "speed": 1.5,
+          "gain": 0.48,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMetal_heavy_001.ogg",
+          "source_sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+          "crop": null,
+          "speed": 0.85,
+          "gain": 0.45,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_EliteBulwarkWarn",
+      "file": "Processed/S_EliteBulwarkWarn.wav",
+      "asset": "/Game/Audio/Combat/S_EliteBulwarkWarn",
+      "duration": 0.75,
+      "peak": 0.7,
+      "rms": 0.0601,
+      "sha256": "9a8bee75ab196d88a9c28c4f73ad8e6c93ed2d64961ebe5066c5d7728b5bc22f",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/StarNinjasSword/sword_clash_-_starninjas_0/sword_clash.9.ogg",
+          "source_sha256": "aabd55ad99a1d171b50d741923077488a1021460fab35adf4fb7f36def49adc0",
+          "crop": null,
+          "speed": 0.75,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0.14,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMetal_heavy_000.ogg",
+          "source_sha256": "e07045693e4a2b3d165c424e3dab4c781d9ff8880a386880ac89a51315d7f831",
+          "crop": null,
+          "speed": 1.0,
+          "gain": 0.6,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_EliteFissureWarn",
+      "file": "Processed/S_EliteFissureWarn.wav",
+      "asset": "/Game/Audio/Combat/S_EliteFissureWarn",
+      "duration": 0.85,
+      "peak": 0.7,
+      "rms": 0.1423,
+      "sha256": "3d8e32d7ab2dc8db6a41bc5eb3ab0b2bb127430080ec81365702cf479b655f58",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/EarthElement/Earth Element Magic Spell_3.ogg",
+          "source_sha256": "8cd4f45a8e0ddeee0b9f9f576a560e4cd25b5533b555ee9968c554c2d0d3494f",
+          "crop": null,
+          "speed": 2.2,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMining_000.ogg",
+          "source_sha256": "36b4ea107222d073c67ca64dde26944975609202d5090b2f2021213c1a7e35cd",
+          "crop": null,
+          "speed": 0.8,
+          "gain": 0.8,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_EliteRallyWarn",
+      "file": "Processed/S_EliteRallyWarn.wav",
+      "asset": "/Game/Audio/Combat/S_EliteRallyWarn",
+      "duration": 1.0,
+      "peak": 0.7,
+      "rms": 0.1127,
+      "sha256": "9eba28a2b6819d8ea1d63cf9e4c395676483473ba263f10a0d03d268beca771a",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactBell_heavy_000.ogg",
+          "source_sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+          "crop": null,
+          "speed": 1.05,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0.22,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactBell_heavy_000.ogg",
+          "source_sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+          "crop": null,
+          "speed": 1.18,
+          "gain": 0.8,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WardenArrival",
+      "file": "Processed/S_WardenArrival.wav",
+      "asset": "/Game/Audio/Combat/S_WardenArrival",
+      "duration": 1.9,
+      "peak": 0.7,
+      "rms": 0.1074,
+      "sha256": "74ac6fff241bad3599e272b2e568ef45d064e766ac795cca2bdaf69c57e5a20c",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_4.ogg",
+          "source_sha256": "b7862d109b4013dfb2a389a10f8917203beb0efc458444bc5a1b8ada605cc118",
+          "crop": null,
+          "speed": 0.72,
+          "gain": 0.65,
+          "reverse": false
+        },
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactBell_heavy_003.ogg",
+          "source_sha256": "5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514",
+          "crop": null,
+          "speed": 0.7,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WardenPhase",
+      "file": "Processed/S_WardenPhase.wav",
+      "asset": "/Game/Audio/Combat/S_WardenPhase",
+      "duration": 1.2,
+      "peak": 0.7,
+      "rms": 0.1074,
+      "sha256": "e90630534853c81b985efd490c4471ec1646317b3bf743bdb24195d8156ac226",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_7_0.ogg",
+          "source_sha256": "2817da4f5df69ff993baffd6594a2f2a069f85ee2a02019f97db2246e350a76b",
+          "crop": null,
+          "speed": 0.82,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WardenSealWarn",
+      "file": "Processed/S_WardenSealWarn.wav",
+      "asset": "/Game/Audio/Combat/S_WardenSealWarn",
+      "duration": 0.85,
+      "peak": 0.7,
+      "rms": 0.1557,
+      "sha256": "30f1f4955e0a3a8e87ceed7dbbf6e440c2fb22d03c572735b9c89a6f0fd1160b",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_1_0.ogg",
+          "source_sha256": "119f9061a566c72c1c58444b03f8685b833079ef268dda02fe742eb34d3bc68f",
+          "crop": null,
+          "speed": 1.4,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WardenTitheWarn",
+      "file": "Processed/S_WardenTitheWarn.wav",
+      "asset": "/Game/Audio/Combat/S_WardenTitheWarn",
+      "duration": 0.85,
+      "peak": 0.7,
+      "rms": 0.2045,
+      "sha256": "4369c484174450f65716f0f5aaf7ca494888a71f8f2b1e55823a8aabb5ea3ddf",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_3.ogg",
+          "source_sha256": "9fac648a1de869cf9ca2f4b3f1cd47f1766a3ee9d2fdec45831234401d7b2392",
+          "crop": null,
+          "speed": 1.5,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_WardenWakeWarn",
+      "file": "Processed/S_WardenWakeWarn.wav",
+      "asset": "/Game/Audio/Combat/S_WardenWakeWarn",
+      "duration": 0.85,
+      "peak": 0.7,
+      "rms": 0.1028,
+      "sha256": "c835842df729a533ffdb44e5a0255db6aa14a89c103de42bb469a7d99b9077d8",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/MagicSpell/magical_5.ogg",
+          "source_sha256": "69aaaaed729cacb518005a5d24074196db3c5fffc0ed2cd01ad864fbed4a62be",
+          "crop": null,
+          "speed": 1.35,
+          "gain": 1.0,
+          "reverse": true
+        }
+      ]
+    },
+    {
+      "name": "S_AsterionArrival",
+      "file": "Processed/S_AsterionArrival.wav",
+      "asset": "/Game/Audio/Combat/S_AsterionArrival",
+      "duration": 0.9403,
+      "peak": 0.7,
+      "rms": 0.1332,
+      "sha256": "7ca4387b9d80d4136c8a909e6e247446a91ce5787cdff259b7ee9663cc40f50b",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Minotaur/mino1.wav",
+          "source_sha256": "52ed3abed36e89544901245e18a0c7ea98482389e7e46a5e422ab5ea14ed8626",
+          "crop": [
+            0.55,
+            1.25
+          ],
+          "speed": 0.8,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0.12,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactBell_heavy_002.ogg",
+          "source_sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5",
+          "crop": null,
+          "speed": 0.85,
+          "gain": 0.5,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_AsterionChargeWarn",
+      "file": "Processed/S_AsterionChargeWarn.wav",
+      "asset": "/Game/Audio/Combat/S_AsterionChargeWarn",
+      "duration": 0.6053,
+      "peak": 0.7,
+      "rms": 0.1493,
+      "sha256": "fc7dfb1782bd1fa5e1a04eb314b6320779156db9ec12ec3d7de89c8b9cf1960d",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Minotaur/mino1.wav",
+          "source_sha256": "52ed3abed36e89544901245e18a0c7ea98482389e7e46a5e422ab5ea14ed8626",
+          "crop": [
+            3.65,
+            4.45
+          ],
+          "speed": 0.9,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_AsterionStompWarn",
+      "file": "Processed/S_AsterionStompWarn.wav",
+      "asset": "/Game/Audio/Combat/S_AsterionStompWarn",
+      "duration": 0.8,
+      "peak": 0.7,
+      "rms": 0.0979,
+      "sha256": "065fb7232110d0e1c96112068d82ff8e7effd065c155b61df1f11dd9f2fa3156",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMining_003.ogg",
+          "source_sha256": "4237fa2cd80364ad81cd0af44f67d7497f1c5edcc7bdb02cd22be2ba4580c83d",
+          "crop": null,
+          "speed": 0.65,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0.22,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactMining_003.ogg",
+          "source_sha256": "4237fa2cd80364ad81cd0af44f67d7497f1c5edcc7bdb02cd22be2ba4580c83d",
+          "crop": null,
+          "speed": 0.65,
+          "gain": 1.0,
+          "reverse": false
+        }
+      ]
+    },
+    {
+      "name": "S_AsterionDefeated",
+      "file": "Processed/S_AsterionDefeated.wav",
+      "asset": "/Game/Audio/Combat/S_AsterionDefeated",
+      "duration": 1.1595,
+      "peak": 0.7,
+      "rms": 0.1319,
+      "sha256": "e3a7badacba54b8cbfad31dd29645a3c8a5dbc6a721be5c7e72e2868ba769a7d",
+      "layers": [
+        {
+          "delay": 0,
+          "source": "Originals/Minotaur/mino1.wav",
+          "source_sha256": "52ed3abed36e89544901245e18a0c7ea98482389e7e46a5e422ab5ea14ed8626",
+          "crop": [
+            1.9,
+            2.95
+          ],
+          "speed": 0.75,
+          "gain": 1.0,
+          "reverse": false
+        },
+        {
+          "delay": 0.2,
+          "source": "Originals/KenneyImpact/kenney_impact-sounds/Audio/impactWood_heavy_003.ogg",
+          "source_sha256": "af07511902b309b3f6d8f0e1fafbe93869127fb88099ebdc0aa6a00a98dc3cb0",
+          "crop": null,
+          "speed": 0.75,
+          "gain": 0.6,
+          "reverse": false
+        }
+      ]
+    }
+  ]
+}

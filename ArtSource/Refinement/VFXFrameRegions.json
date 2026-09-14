@@ -1,0 +1,693 @@
+{
+  "version": 1,
+  "layout": {
+    "columns": 8,
+    "rows": 4
+  },
+  "method": "Read-only RGBA analysis plus full-sheet visual inspection. Symmetric per-row inset preserves consistent pivots. Source PNGs are never modified. Runtime plane dimensions are multiplied by cropped UV fraction / nominal cell fraction, preventing art enlargement.",
+  "runtimeAPI": "ARogueVFXSystem::GetFrameRegion(School, Row, Frame, UV, UVSize)",
+  "coreAlphaThreshold": 192,
+  "note": "Core retention measures alpha>=192 pixels within nominal source cells; excluded fringe pixels can include neighbor glow. This is a source-grid check, not rendered verification.",
+  "sheets": [
+    {
+      "school": "Zeus",
+      "sourceFile": "exec-9235fa3f-45a4-4a40-b2f4-1cba889ebf24.png",
+      "sourceSha256": "0b685d3ca9e8332153b50ef21a6aa94efa63852de1101118f097c0e58882f75e",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 41.878,
+      "partiallyTransparentPercent": 58.122,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            3,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        }
+      ]
+    },
+    {
+      "school": "Ares",
+      "sourceFile": "exec-b6bee0d4-2eac-4b00-a3ea-ef831e2b5f18.png",
+      "sourceSha256": "485a196668be63d0f88b2e5b3e9877051fdb6f4a40b3d4a0ba25f51a6b294734",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 58.264,
+      "partiallyTransparentPercent": 41.734,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.8161,
+            99.6256,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.6256
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            6,
+            2
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            99.2955,
+            99.6235,
+            99.5695,
+            99.9556,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.2955
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            2
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            99.6904,
+            99.8467,
+            99.8025,
+            99.9334,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.6904
+        }
+      ]
+    },
+    {
+      "school": "Demeter",
+      "sourceFile": "exec-4ae97e47-9591-4577-8b18-e036a2f12694.png",
+      "sourceSha256": "e2453ead4e40df9afda6bb9de52b21ff201e797f137dda06a279a96f3176cb57",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 33.979,
+      "partiallyTransparentPercent": 66.021,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            99.8872,
+            99.5621,
+            99.6443,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.5621
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.8593,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.8593
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.8081,
+            99.8107,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.8081
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            2
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            99.8627,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.8627
+        }
+      ]
+    },
+    {
+      "school": "Poseidon",
+      "sourceFile": "exec-f32aaf70-4e0b-40c8-ad82-dc9c58d4f642.png",
+      "sourceSha256": "d61f4ba0579afad50f0b35d8d1359da49a0e6d93bcf59c344d6a636fd22260d8",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 42.696,
+      "partiallyTransparentPercent": 57.303,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.2879,
+            98.4698,
+            98.5842,
+            99.5071
+          ],
+          "minimumCoreRetentionPercent": 98.4698
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            99.8338,
+            100.0,
+            99.8346,
+            99.6509,
+            99.1972,
+            99.4287
+          ],
+          "minimumCoreRetentionPercent": 99.1972
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            2,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            99.7564,
+            99.453,
+            99.0553,
+            99.5467,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.0553
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            3
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        }
+      ]
+    },
+    {
+      "school": "Athena",
+      "sourceFile": "exec-171e1f99-ad11-49f5-ae90-48eea2a174c3.png",
+      "sourceSha256": "9cc67da56879ec7ce943c61cc01fc94fd5592a07c68c24338bd72c140ca8b18f",
+      "dimensions": [
+        1773,
+        887
+      ],
+      "fullyTransparentPercent": 38.489,
+      "partiallyTransparentPercent": 61.511,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.966,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.966
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        }
+      ]
+    },
+    {
+      "school": "Artemis",
+      "sourceFile": "exec-82c165f8-ce01-493b-a4cb-56b9f145fa75.png",
+      "sourceSha256": "d73261d5234794e8a663ad86ba739528ee05e4daca158e4f34eb6f7bef53b45e",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 65.734,
+      "partiallyTransparentPercent": 34.266,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            3,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.9664,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.9664
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        }
+      ]
+    },
+    {
+      "school": "Hades",
+      "sourceFile": "exec-cc739b52-b716-4680-8b53-4ec4703950ed.png",
+      "sourceSha256": "7facd0c408f6f70a417acfba3b948f977cc144cd1be73c76c1276d0f652fa63e",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 49.391,
+      "partiallyTransparentPercent": 50.608,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            3,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.9462,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.9462
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            3,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.8897,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.8897
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            2
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            99.7713,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 99.7713
+        }
+      ]
+    },
+    {
+      "school": "Hermes",
+      "sourceFile": "exec-6e053562-f61c-4b41-a31b-608d7f669857.png",
+      "sourceSha256": "1689fe503ac2d7489c52a5f01bd7fb667f1e4a9527fce12775bd1c60d29351fd",
+      "dimensions": [
+        1774,
+        887
+      ],
+      "fullyTransparentPercent": 34.284,
+      "partiallyTransparentPercent": 65.716,
+      "rows": [
+        {
+          "row": 0,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 1,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 2,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        },
+        {
+          "row": 3,
+          "insetPixels": [
+            6,
+            6
+          ],
+          "coreRetentionPercentByFrame": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "minimumCoreRetentionPercent": 100.0
+        }
+      ]
+    }
+  ]
+}

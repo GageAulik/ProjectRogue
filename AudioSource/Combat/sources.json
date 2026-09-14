@@ -1,0 +1,152 @@
+{
+  "acquired_utc": "2026-09-12T16:49:00.530553+00:00",
+  "sources": [
+    {
+      "id": "Battle",
+      "author": "artisticdude (Ogrebane)",
+      "source": "https://opengameart.org/content/battle-sound-effects",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/battle_sound_effects_0.zip",
+          "file": "Originals\\Battle\\battle_sound_effects_0.zip",
+          "sha256": "44e3d26b2378d2eb3a4f28b4c5cbc71908ad13c7389038348dbe9b8cde4f4c05"
+        }
+      ]
+    },
+    {
+      "id": "Minotaur",
+      "author": "Brandon Morris (HaelDB)",
+      "source": "https://opengameart.org/content/osare-minotaur-sounds",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/mino1.wav",
+          "file": "Originals\\Minotaur\\mino1.wav",
+          "sha256": "52ed3abed36e89544901245e18a0c7ea98482389e7e46a5e422ab5ea14ed8626"
+        }
+      ]
+    },
+    {
+      "id": "KenneyRPG",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/rpg-audio",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip",
+          "file": "Originals\\KenneyRPG\\kenney_rpg-audio.zip",
+          "sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b"
+        }
+      ]
+    },
+    {
+      "id": "KenneyImpact",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+          "file": "Originals\\KenneyImpact\\kenney_impact-sounds.zip",
+          "sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8"
+        }
+      ]
+    },
+    {
+      "id": "StarNinjasSword",
+      "author": "StarNinjas",
+      "source": "https://opengameart.org/node/122900",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip",
+          "file": "Originals\\StarNinjasSword\\sword_-_starninjas_1.zip",
+          "sha256": "87a1fe1cfeee5f282fe06a7a9c25ab9ebf24b7674fe19171b7f2762dffb628c1"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip",
+          "file": "Originals\\StarNinjasSword\\sword_clash_-_starninjas_0.zip",
+          "sha256": "f363c80ea1627548d336370750651b0d2d092978148ecfb3642717c2efb54b6b"
+        }
+      ]
+    },
+    {
+      "id": "WolfMonster",
+      "author": "CaveboyTup",
+      "source": "https://opengameart.org/content/wolf-monster-sound",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/wolf_monster_6.mp3",
+          "file": "Originals\\WolfMonster\\wolf_monster_6.mp3",
+          "sha256": "ae5fe120c3e6e39f77af6f340e0ca2a93b27eb62884959e47eae9357c3556252"
+        }
+      ]
+    },
+    {
+      "id": "EarthElement",
+      "author": "qubodup",
+      "source": "https://opengameart.org/content/earth-element-magic-spell",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Earth%20Element%20Magic%20Spell_3.ogg",
+          "file": "Originals\\EarthElement\\Earth Element Magic Spell_3.ogg",
+          "sha256": "8cd4f45a8e0ddeee0b9f9f576a560e4cd25b5533b555ee9968c554c2d0d3494f"
+        }
+      ]
+    },
+    {
+      "id": "MagicSpell",
+      "author": "JaggedStone",
+      "source": "https://opengameart.org/content/magic-spell-sfx",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "files": [
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_1_0.ogg",
+          "file": "Originals\\MagicSpell\\magical_1_0.ogg",
+          "sha256": "119f9061a566c72c1c58444b03f8685b833079ef268dda02fe742eb34d3bc68f"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_2.ogg",
+          "file": "Originals\\MagicSpell\\magical_2.ogg",
+          "sha256": "84a70f63f3f21e5ba4a48285b760a663d422ad3feddba2f3cbadd94b76cdc52e"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_3.ogg",
+          "file": "Originals\\MagicSpell\\magical_3.ogg",
+          "sha256": "9fac648a1de869cf9ca2f4b3f1cd47f1766a3ee9d2fdec45831234401d7b2392"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_4.ogg",
+          "file": "Originals\\MagicSpell\\magical_4.ogg",
+          "sha256": "b7862d109b4013dfb2a389a10f8917203beb0efc458444bc5a1b8ada605cc118"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_5.ogg",
+          "file": "Originals\\MagicSpell\\magical_5.ogg",
+          "sha256": "69aaaaed729cacb518005a5d24074196db3c5fffc0ed2cd01ad864fbed4a62be"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_6_0.ogg",
+          "file": "Originals\\MagicSpell\\magical_6_0.ogg",
+          "sha256": "0a18ee3460cf3fd79c3771bbf94c20c26d34b65ab60d0b0e15694ffcad815955"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/magical_7_0.ogg",
+          "file": "Originals\\MagicSpell\\magical_7_0.ogg",
+          "sha256": "2817da4f5df69ff993baffd6594a2f2a069f85ee2a02019f97db2246e350a76b"
+        }
+      ]
+    }
+  ]
+}

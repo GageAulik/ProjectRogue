@@ -1,0 +1,169 @@
+#include "RogueHUD.h"
+#include "RogueProgression.h"
+#include "RogueGameMode.h"
+#include "RogueCharacterDefinition.h"
+#include "RogueEquipmentArtRegions.h"
+
+namespace RogueEquipmentUI
+{
+    const FLinearColor Ivory(.93f,.86f,.69f,1), Muted(.54f,.56f,.50f,1), Gold(.83f,.58f,.25f,1);
+    const FLinearColor Teal(.23f,.8f,.47f,1), Red(.88f,.25f,.22f,1);
+}
+
+const TArray<int32>& ARogueHUD::VisibleInventory(URogueProgression* Progression) const
+{
+    if(!Progression) { CachedVisibleItems.Reset(); CachedInventoryCount=INDEX_NONE; return CachedVisibleItems; }
+    if(CachedInventoryCount==Progression->Inventory.Num()&&CachedFilter==InventoryFilter&&CachedSort==InventorySort
+        &&CachedRarity==InventoryRarity&&bCachedFavorites==bFavoritesOnly) return CachedVisibleItems;
+    CachedInventoryCount=Progression->Inventory.Num(); CachedFilter=InventoryFilter; CachedSort=InventorySort;
+    CachedRarity=InventoryRarity; bCachedFavorites=bFavoritesOnly;
+    CachedVisibleItems=Progression->GetInventoryView(static_cast<ERogueInventorySort>(InventorySort),InventoryFilter-1,InventoryRarity-1,bFavoritesOnly);
+    return CachedVisibleItems;
+}
+
+void ARogueHUD::EquipmentSymbol(int32 Index,float X,float Y,float W,float H,FLinearColor Tint)
+{
+    FVector2D UV,Span; if(!RogueEquipmentArt::InterfaceUV(Index,UV,Span)) return;
+    const float Size=FMath::Min(W,H);
+    ArtRegion(TEXT("EquipmentInterface"),UV,Span,X+(W-Size)*.5f,Y+(H-Size)*.5f,Size,Size,Tint);
+}
+
+void ARogueHUD::DrawItemDetails(const FRogueItem& Item,float X,float Y,float W,const FString& Caption)
+{
+    Label(Caption,X,Y,12,RogueEquipmentUI::Muted,W,false,28,true);
+    Icon(URogueProgression::GetItemIconName(Item),X,Y+30,72);
+    Label(Item.Name,X+88,Y+34,20,URogueProgression::RarityColor(Item.Rarity),W-88,false,70,true);
+    const URogueProgression* View=EquipmentView();
+    Label(View?URogueProgression::DescribeItem(Item,View->GetPrimaryWeapon()):URogueProgression::DescribeItem(Item),X,Y+120,15,RogueEquipmentUI::Ivory,W,false,220);
+}
+
+void ARogueHUD::DrawGearCollection(URogueProgression* View)
+{
+    using namespace RogueEquipmentUI;
+    ArtFrame(TEXT("StonePanel"),96,13,72,192,718,623);
+    Label(TEXT("SHARED COLLECTION"),104,213,21,Gold,410,false,34,true);
+    const auto& Visible=VisibleInventory(View);
+    Label(FString::Printf(TEXT("%d items"),Visible.Num()),710,218,13,Muted,108,true,25);
+    static const TCHAR* Filters[]={TEXT("All gear"),TEXT("Weapons"),TEXT("Armor"),TEXT("Boots"),TEXT("Necklaces"),TEXT("Belts"),TEXT("Gloves"),TEXT("Rings")};
+    static const TCHAR* Rarities[]={TEXT("All rarities"),TEXT("Common"),TEXT("Magic"),TEXT("Rare"),TEXT("Unique"),TEXT("Legendary")};
+    static const TCHAR* Sorts[]={TEXT("Newest"),TEXT("Rarity"),TEXT("Slot"),TEXT("Name"),TEXT("Level")};
+    Button(TEXT("FilterItems"),Filters[FMath::Clamp(InventoryFilter,0,7)],104,253,155,31,true,InventoryFilter!=0);
+    Button(TEXT("RarityItems"),Rarities[FMath::Clamp(InventoryRarity,0,5)],267,253,159,31,true,InventoryRarity!=0);
+    Button(TEXT("SortItems"),Sorts[FMath::Clamp(InventorySort,0,4)],434,253,153,31);
+    Button(TEXT("FavoritesOnly"),bFavoritesOnly?TEXT("Favorites"):TEXT("All / favorites"),595,253,161,31,true,bFavoritesOnly);
+    const int32 Pages=FMath::Max(1,FMath::DivideAndRoundUp(Visible.Num(),RogueGearLayout::PerPage));
+    ItemPage=FMath::Clamp(ItemPage,0,Pages-1);
+    for(int32 Cell=0;Cell<RogueGearLayout::PerPage;++Cell)
+    {
+        const FBox2D B=RogueGearLayout::Cell(Cell); const FVector2D P=B.Min;
+        Rect(P.X,P.Y,74,74,FLinearColor(.008f,.012f,.014f,.94f));
+        ArtFrame(TEXT("Button"),24,7,P.X,P.Y,74,74,FLinearColor(.39f,.39f,.37f,1));
+        const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell; if(!Visible.IsValidIndex(Position)) continue;
+        const int32 Index=Visible[Position]; const FRogueItem& Item=View->Inventory[Index];
+        const bool bCompatible=View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
+        Icon(URogueProgression::GetItemIconName(Item),P.X+6,P.Y+6,62,bCompatible?FLinearColor::White:FLinearColor(.17f,.17f,.17f,.70f));
+        Border(P.X+2,P.Y+2,70,70,bCompatible?URogueProgression::RarityColor(Item.Rarity)*.68f:Muted*.22f,1.2f);
+        if(bHover||SelectedItemId==Item.Id) Border(P.X-1,P.Y-1,76,76,bHover?Gold:Ivory,1.5f);
+        if(View->IsItemEquipped(Index))
+        { Rect(P.X+5,P.Y+48,20,23,FLinearColor(0,0,0,.88f)); Label(TEXT("E"),P.X+15,P.Y+48,10,Teal,18,true,23); }
+        if(Item.bFavorite) Label(TEXT("*"),P.X+9,P.Y+2,16,Gold,16,true,22);
+        if(Item.bLocked) { Rect(P.X+49,P.Y+49,22,22,FLinearColor(0,0,0,.8f)); EquipmentSymbol(9,P.X+49,P.Y+49,22,22); }
+        const FName Hit(*FString::Printf(TEXT("GearItem%d"),Index));
+        GearRegions.Add({B,Item.Id,INDEX_NONE,Hit});
+        AddHitBox(UIOrigin+P*UIScale,FVector2D(74,74)*UIScale,Hit,true);
+    }
+    if(Visible.IsEmpty()) Label(TEXT("No items match these filters."),432,477,22,Muted,560,true,70,true);
+    Button(TEXT("PrevItems"),TEXT("<"),108,716,44,31,ItemPage>0);
+    Label(FString::Printf(TEXT("%d / %d"),ItemPage+1,Pages),220,720,13,Muted,120,true,26);
+    Button(TEXT("NextItems"),TEXT(">"),286,716,44,31,ItemPage+1<Pages);
+    Label(bGearReadOnly?TEXT("Hover to inspect  /  Wheel to browse"):TEXT("Right-click equip  /  Drag to a slot\nL lock  /  F favorite"),352,711,11,Muted,406,false,42);
+    SelectedItem=View->FindItemIndex(SelectedItemId);
+    const FRogueItem* Selected=View->Inventory.IsValidIndex(SelectedItem)?&View->Inventory[SelectedItem]:nullptr;
+    Label(Selected?Selected->Name:TEXT("Hover an item to inspect it"),108,762,14,Selected?URogueProgression::RarityColor(Selected->Rarity):Muted,bGearReadOnly?640:276,false,36,true);
+    if(!bGearReadOnly)
+    {
+        Button(TEXT("GoForge"),TEXT("TO FORGE"),400,762,126,33,Selected&&!Selected->bLocked&&!Selected->Affixes.IsEmpty()&&!View->HasPendingReroll());
+        Button(TEXT("Salvage"),FString::Printf(TEXT("%s  +%d"),ConfirmSalvage==SelectedItem&&Selected?TEXT("CONFIRM"):TEXT("SALVAGE"),View->GetSalvageValue(SelectedItem)),544,762,212,33,Selected&&View->CanSalvageItem(SelectedItem));
+    }
+}
+
+void ARogueHUD::DrawGearCharacterHeader(URogueProgression* View,float X,float W,bool bCompact)
+{
+    using namespace RogueEquipmentUI;
+    const float C=X+W*.5f; const URogueCharacterDefinition* Character=View->GetCharacterDefinition();
+    Label(bCompact?TEXT("HEPHAESTUS' FORGE"):TEXT("EQUIPMENT"),C,211,17,Gold,W-56,true,31,true);
+    Button(TEXT("GearPrevHero"),TEXT("<"),X+24,251,36,40);
+    Button(TEXT("GearNextHero"),TEXT(">"),X+W-60,251,36,40);
+    if(bCompact)
+    {
+        CharacterPortrait(InspectedCharacterId,X+72,246,54,48);
+        Label(Character?Character->DisplayName.ToString():TEXT("The exile"),C+18,249,21,Ivory,W-205,true,38,true);
+    }
+    else
+    {
+        CharacterPortrait(InspectedCharacterId,C-52,231,104,90);
+        Label(Character?Character->DisplayName.ToString():TEXT("The exile"),C,324,24,Ivory,W-58,true,40,true);
+        Label(Profile()->GetActiveCharacterId()==InspectedCharacterId?TEXT("PLAYING AS THIS HERO"):TEXT("BROWSING THIS HERO'S LOADOUT"),C,363,10,Muted,W-40,true,20);
+    }
+}
+
+void ARogueHUD::DrawGearSlots(URogueProgression* View)
+{
+    using namespace RogueEquipmentUI;
+    ArtFrame(TEXT("StonePanel"),96,13,986,192,382,623);
+    DrawGearCharacterHeader(View,986,382,false);
+    EquipmentSymbol(1,1025,412,302,302,FLinearColor(.45f,.43f,.38f,.65f));
+    for(int32 S=0;S<8;++S)
+    {
+        const FBox2D B=RogueGearLayout::Slot(S); const FVector2D P=B.Min;
+        const FRogueItem* Item=View->GetEquippedItemAtSlot(S); const bool bHover=RogueGearLayout::Contains(B,Pointer);
+        Rect(P.X,P.Y,72,72,FLinearColor(.006f,.01f,.012f,.94f)); ArtFrame(TEXT("Button"),24,8,P.X,P.Y,72,72);
+        if(Item) Icon(URogueProgression::GetItemIconName(*Item),P.X+4,P.Y+4,64);
+        else EquipmentSymbol(S>=6?8:S+2,P.X+10,P.Y+10,52,52,FLinearColor(.45f,.45f,.42f,.8f));
+        FLinearColor Frame=Item?URogueProgression::RarityColor(Item->Rarity):Gold*.55f;
+        if(bGearDragging)
+        {
+            const int32 Index=View->FindItemIndex(GearDragItem);
+            if(View->CanEquipItem(Index,S)) Frame=Teal; else if(bHover) Frame=Red;
+        }
+        else if(bHover) Frame=Gold;
+        Border(P.X+2,P.Y+2,68,68,Frame,1.4f);
+        if(Item&&Item->bLocked) EquipmentSymbol(9,P.X+47,P.Y+47,22,22);
+        Label(URogueProgression::EquipmentSlotName(S),P.X+36,P.Y+75,10,S>=6&&RingReplacementSlot==S?Gold:Muted,91,true,22);
+        const FName Hit(*FString::Printf(TEXT("GearSlot%d"),S));
+        GearRegions.Add({B,Item?Item->Id:FGuid(),S,Hit}); AddHitBox(UIOrigin+P*UIScale,FVector2D(72,72)*UIScale,Hit,true);
+    }
+    Label(TEXT("Select a ring slot to choose its replacement."),1177,787,9,Muted,325,true,18);
+}
+
+void ARogueHUD::DrawInventory(URogueProgression* Progression)
+{
+    bGearReadOnly=Mode()&&Mode()->bRunOverviewOpen; bGearForge=false;
+    URogueProgression* View=EquipmentView(); if(!View) return; DrawGearCollection(View); DrawGearSlots(View);
+}
+
+void ARogueHUD::DrawGearOverlay()
+{
+    if(!IsGearOpen()) { GearTooltipBounds=FBox2D(ForceInit); return; }
+    URogueProgression* View=EquipmentView(); if(!View) return;
+    if(bKeywordInspect&&!bKeywordAwaitingSource)
+    {
+        if(FrozenKeywordGearRegion.ItemId.IsValid())DrawGearTooltip(View,FrozenKeywordGearRegion);
+        return;
+    }
+    if(GearStatusTime>0)
+    { Rect(330,820,780,31,FLinearColor(0,0,0,.92f)); Label(GearStatus,720,824,13,RogueEquipmentUI::Gold,744,true,25); }
+    if(bGearDragging)
+    {
+        GearTooltipBounds=FBox2D(ForceInit); const int32 I=View->FindItemIndex(GearDragItem);
+        if(View->Inventory.IsValidIndex(I))
+        { Rect(Pointer.X-31,Pointer.Y-31,62,62,FLinearColor(0,0,0,.76f)); Icon(URogueProgression::GetItemIconName(View->Inventory[I]),Pointer.X-30,Pointer.Y-30,60,FLinearColor(1,1,1,.85f)); }
+        return;
+    }
+    if(RogueGearLayout::Contains(GearTooltipBounds,Pointer)&&TooltipItemId.IsValid())
+        if(const FRogueGearRegion* Region=GearRegions.FindByPredicate([&](const FRogueGearRegion& R){return R.ItemId==TooltipItemId;}))
+        { DrawGearTooltip(View,*Region); AddHitBox(UIOrigin+GearTooltipBounds.Min*UIScale,GearTooltipBounds.GetSize()*UIScale,TEXT("GearTooltip"),true,50); return; }
+    if(const FRogueGearRegion* Region=GearRegionAt(Pointer); Region&&Region->ItemId.IsValid())
+    { DrawGearTooltip(View,*Region); AddHitBox(UIOrigin+GearTooltipBounds.Min*UIScale,GearTooltipBounds.GetSize()*UIScale,TEXT("GearTooltip"),true,50); return; }
+    GearTooltipBounds=FBox2D(ForceInit); TooltipItemId.Invalidate(); TooltipScroll=0; TooltipMaxScroll=0;
+}

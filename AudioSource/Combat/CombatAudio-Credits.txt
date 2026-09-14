@@ -1,0 +1,38 @@
+CHRONICLES OF STYX - COMBAT SOUND CREDITS
+Selected sounds are used under the CC0 1.0 Universal public-domain dedication.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Credits are retained voluntarily. Source audio was trimmed, converted to mono PCM16, level-adjusted, and in some cues layered or pitch-adjusted.
+For multi-licensed source pages, the offered CC0 license is the selected license.
+
+artisticdude (Ogrebane) - Battle
+https://opengameart.org/content/battle-sound-effects
+CC0-1.0
+
+Brandon Morris (HaelDB) - Minotaur
+https://opengameart.org/content/osare-minotaur-sounds
+CC0-1.0
+
+Kenney - KenneyRPG
+https://kenney.nl/assets/rpg-audio
+CC0-1.0
+
+Kenney - KenneyImpact
+https://kenney.nl/assets/impact-sounds
+CC0-1.0
+
+StarNinjas - StarNinjasSword
+https://opengameart.org/node/122900
+CC0-1.0
+
+CaveboyTup - WolfMonster
+https://opengameart.org/content/wolf-monster-sound
+CC0-1.0
+
+qubodup - EarthElement
+https://opengameart.org/content/earth-element-magic-spell
+CC0-1.0
+
+JaggedStone - MagicSpell
+https://opengameart.org/content/magic-spell-sfx
+CC0-1.0

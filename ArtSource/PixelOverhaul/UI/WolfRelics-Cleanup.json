@@ -1,0 +1,124 @@
+{
+  "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+  "neutral_min": 174,
+  "neutral_spread": 27,
+  "removed_pixels": 1259538,
+  "retained_pixels": 312978,
+  "darkened_exterior_matte_seam_pixels": 4519,
+  "regions": [
+    {
+      "index": 0,
+      "source_region": [
+        0,
+        0,
+        627,
+        601
+      ],
+      "source_content": [
+        34,
+        12,
+        653,
+        584
+      ],
+      "target_region": [
+        20,
+        0,
+        609,
+        609
+      ],
+      "packed_bounds": [
+        20,
+        0,
+        629,
+        609
+      ],
+      "uniform_scale": 0.9644588045234249
+    },
+    {
+      "index": 1,
+      "source_region": [
+        627,
+        0,
+        1254,
+        601
+      ],
+      "source_content": [
+        900,
+        9,
+        1082,
+        594
+      ],
+      "target_region": [
+        663,
+        5,
+        591,
+        591
+      ],
+      "packed_bounds": [
+        868,
+        11,
+        1048,
+        590
+      ],
+      "uniform_scale": 0.9897435897435898
+    },
+    {
+      "index": 2,
+      "source_region": [
+        0,
+        601,
+        627,
+        1254
+      ],
+      "source_content": [
+        214,
+        610,
+        424,
+        1242
+      ],
+      "target_region": [
+        0,
+        607,
+        647,
+        647
+      ],
+      "packed_bounds": [
+        218,
+        613,
+        429,
+        1248
+      ],
+      "uniform_scale": 1.004746835443038
+    },
+    {
+      "index": 3,
+      "source_region": [
+        627,
+        601,
+        1254,
+        1254
+      ],
+      "source_content": [
+        882,
+        609,
+        1099,
+        1242
+      ],
+      "target_region": [
+        621,
+        615,
+        633,
+        633
+      ],
+      "packed_bounds": [
+        831,
+        621,
+        1044,
+        1242
+      ],
+      "uniform_scale": 0.981042654028436
+    }
+  ],
+  "all_content_inside_consumer_regions": true,
+  "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+}

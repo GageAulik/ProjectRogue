@@ -1,0 +1,1139 @@
+{
+  "passed": 283,
+  "failed": 0,
+  "checks": [
+    {
+      "passed": true,
+      "message": "All 31 owned production and compatibility textures are staged"
+    },
+    {
+      "passed": true,
+      "message": "Stable asset paths are unique"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "WayfarerSymbols preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "ChronicleMeters preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "StonePanel preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "Button source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Button raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Button original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Button preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "Button canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "Button preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "PowerIcons preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "PanIcons preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TalentHoplite preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TalentHecate preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TalentAtalanta preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TalentWolf preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TreeHoplite preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TreeHecate preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TreeAtalanta preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TreeWolf preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "BlessingNeutral preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHeader preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "BlessingCard preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "CharacterPortraits preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "Earthsplitter preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "RogueRelics preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "GodCards source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "GodCards raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "GodCards original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "GodCards preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "GodCards canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "GodCards preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "WolfRelics preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentExpansion preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentInterface preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "EquipmentVariants preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover source hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover raw hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover original hash is current"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover preserves generation prompt"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover canvas and RGBA format match manifest"
+    },
+    {
+      "passed": true,
+      "message": "BlessingHover preserves original canvas dimensions"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 0 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 0 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 1 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 1 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 2 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 2 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 3 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 3 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 4 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 4 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 5 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 5 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 6 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 6 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 7 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 7 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 8 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 8 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 9 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 9 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 10 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 10 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 11 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 11 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 12 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 12 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 13 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 13 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 14 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 14 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 15 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments cell 15 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 0 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 0 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 1 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 1 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 2 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 2 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 3 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 3 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 4 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 4 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 5 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 5 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 6 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 6 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 7 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 7 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 8 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 8 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 9 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 9 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 10 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 10 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 11 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 11 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 12 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 12 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 13 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 13 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 14 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 14 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 15 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "RogueExpansion cell 15 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 0 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 0 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 1 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 1 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 2 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 2 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 3 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 3 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 4 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 4 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 5 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 5 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 6 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 6 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 7 contains its subject"
+    },
+    {
+      "passed": true,
+      "message": "GodCards cell 7 retains a clear gutter"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (157, 200)"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (470, 200)"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (784, 200)"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (1097, 200)"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (470, 1100)"
+    },
+    {
+      "passed": true,
+      "message": "RefinementUI empty well has true alpha at (780, 1110)"
+    },
+    {
+      "passed": true,
+      "message": "TalentConnections empty well has true alpha at (310, 925)"
+    },
+    {
+      "passed": true,
+      "message": "PackwardensBond empty well has true alpha at (620, 340)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (784, 157)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (1097, 157)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (157, 470)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (470, 470)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (784, 400)"
+    },
+    {
+      "passed": true,
+      "message": "Ornaments empty well has true alpha at (1097, 1097)"
+    },
+    {
+      "passed": true,
+      "message": "Blessing focus shares exact frame pixels and geometry"
+    }
+  ],
+  "scope": "Source hashes, canvas/alpha, UV cell gutters, empty wells and focus geometry. Runtime rendering is validated separately by root integration audits."
+}

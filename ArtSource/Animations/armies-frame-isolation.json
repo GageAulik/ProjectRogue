@@ -1,0 +1,17 @@
+{
+  "AtalantaBow": {
+    "visible_alpha_pixels": 371617,
+    "pixels_visible_in_multiple_frames": 0,
+    "unassigned_small_alpha_fragments": 0
+  },
+  "SkeletonWarriorArcher": {
+    "visible_alpha_pixels": 358066,
+    "pixels_visible_in_multiple_frames": 0,
+    "unassigned_small_alpha_fragments": 42
+  },
+  "GhostGraveCaptain": {
+    "visible_alpha_pixels": 474441,
+    "pixels_visible_in_multiple_frames": 7,
+    "unassigned_small_alpha_fragments": 36
+  }
+}

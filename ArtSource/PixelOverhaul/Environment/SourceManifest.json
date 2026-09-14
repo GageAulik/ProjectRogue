@@ -1,0 +1,81 @@
+{
+  "phase": "staging-only",
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "reference": "ArtSource/ArtDirection/Keiana-Pixel-Style-Approved.png",
+  "sources": [
+    {
+      "source": "Environment/Architecture.png",
+      "sha256": "78670c75ae76aa8670c899ff0cc18221ac36bac2e930868ef304894de5bcfeb3",
+      "bytes": 2624949
+    },
+    {
+      "source": "Environment/Nature.png",
+      "sha256": "7d01360a54b53e91beda0991d39dd2e230aaa6a0a4e6b30a020754d43e4433d0",
+      "bytes": 1915987
+    },
+    {
+      "source": "Environment/Stations.png",
+      "sha256": "b0b6261283a511708714d27b90648350bafea1ecb8ad56a2cd32445cb8a8ac5c",
+      "bytes": 2356441
+    },
+    {
+      "source": "Environment/Paving.png",
+      "sha256": "b308fcfad5015e9dae54fd9450eb3fa54e790006c8ce4c154313db0660e6da75",
+      "bytes": 3039272
+    },
+    {
+      "source": "Environment/Court.png",
+      "sha256": "25dd430c0f219a311a1ae967c553abbd48c9402482f0a7c22d5451d27a87db9e",
+      "bytes": 828843
+    },
+    {
+      "source": "Environment/Earth.png",
+      "sha256": "82a76acc97b67f5ccb6ec50aae09955991147b2124019423d8e13f52313ce62e",
+      "bytes": 808121
+    },
+    {
+      "source": "Environment/Path.png",
+      "sha256": "de260058f06906352c32b4fe8cba4740ee2e9f256f561cfdc457572e1328b109",
+      "bytes": 862468
+    },
+    {
+      "source": "Environment/Riverbed.png",
+      "sha256": "a1065e0ea439634f9a1afe10a4185a3a47b769ed93ff01bd5cdb1b496575b9b2",
+      "bytes": 628540
+    },
+    {
+      "source": "ArtPreview/ObliqueArch.png",
+      "sha256": "abb9e3f1f96b70c87d55a59cbf484ce48a61d9838dc828301868b07fb3dcb333",
+      "bytes": 2615077
+    },
+    {
+      "source": "SanctuaryUpgrades/BlessingAltar.png",
+      "sha256": "2213e2ea09eea56190e692f80165db457ba8d5ea1e25bd7ae67adf0cba499b6a",
+      "bytes": 355357
+    },
+    {
+      "source": "Refinement/EnvironmentMotion.png",
+      "sha256": "6e18e5b51f55471c59b2b18268fedaca320aa1c5f1bcad476ef4b6412f27eb98",
+      "bytes": 1635606
+    }
+  ],
+  "invariants": [
+    "Preserve world geometry, collision, routes and stable identifiers",
+    "Keep current production UV extents and visual foot anchors unless root approves replacement metadata",
+    "Original sheets stay archived; generated replacements use separate staging paths",
+    "Production adoption after representative scene review"
+  ],
+  "region_files": [
+    "Source/ProjectRogue/RogueEnvironmentRegions.inl",
+    "Source/ProjectRogue/RogueBlessingAltarRegion.inl",
+    "ArtSource/ArtPreview/ObliqueArchMetadata.json",
+    "Source/ProjectRogue/RogueArtSpriteComponent.cpp:EnvironmentFrameRegion"
+  ],
+  "analytic_materials": [
+    "/Game/Art/Environment/M_SiteHalo",
+    "/Game/Art/Environment/M_StyxWater",
+    "/Game/Art/SanctuaryUpgrades/M_GoldenDescent",
+    "/Game/Art/SanctuaryUpgrades/M_GoldenGround"
+  ]
+}

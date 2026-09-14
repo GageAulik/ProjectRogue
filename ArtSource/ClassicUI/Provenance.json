@@ -1,0 +1,28 @@
+{
+  "generator": "built-in image_gen",
+  "mode": "reference-guided edit; whole original PNG imported without pixel edits",
+  "design": "Original Greek bronze, meander and laurel details; restrained dark cards and amber hover highlight.",
+  "sources": [
+    {
+      "key": "BlessingNeutralGreek",
+      "path": "C:/Users/Gage/.codex/generated_images/01a08d71-818d-7942-a493-1ec4cfa72490/exec-596a2ec6-2893-485d-b112-5100e4455cd0.png",
+      "prompt": "Edit this existing whole game card with a SMALL original Greek-underworld stylistic change, retaining its exact pixel dimensions948x1659, positions and geometry. Preserve the entire thin rectangular frame, diamond, all writing space and solid pure-black exterior/interior. Change only metal decoration: subtly aged dark bronze with restrained desaturated teal patina, delicate small Greek-key meander engravings along narrow rails; replace the silver thread-like fan below diamond with two very faint, delicate etched bronze laurel sprigs confined to the SAME small upper area. Corners remain small angular Greek keys. Do not enlarge any border or ornament, do not change diamond or rectangle positions, no heads or figures or gods, no curls protruding into reading area. The frame must remain DARK, understated UNHOVERED. No text or icons. This should feel like our original Greek mythos game rather than copied gothic UI, but change the design only slightly. Absolutely maintain whole artwork without stretch, no crop, all backgrounds pureblack #000000, no checkerboard.",
+      "output": "exec-0fa78db8-eabb-42ac-9b3a-065f2cb08dbe.png",
+      "project_file": "BlessingNeutral.png"
+    },
+    {
+      "key": "BlessingHoverGreek",
+      "path": "C:/Users/Gage/.codex/generated_images/01a08d71-818d-7942-a493-1ec4cfa72490/exec-33cf3657-2ea0-4177-81d0-f8bbe18bde4a.png",
+      "prompt": "Edit this existing HOVERED whole game card with a SMALL original Greek-underworld stylistic change, retaining exact pixel dimensions948x1659, positions and geometry. Preserve thin rectangular frame, diamond, black writing space and pureblack exterior. Change only decorative details to aged dark bronze with small Greek-key meander engravings in the narrow rails; replace silver fan thread decoration belowdiamond with two faint delicate etched bronze laurel sprigs confined to SAMEupperarea. Keep bright amber-orange hoverglow along ONLY outer rails and diamond edging. Keep corners small angular Greek keys. Never enlarge border or ornaments, no heads/gods/figures, no ornaments crossing writingarea. All diamond and rectangle pixelpositions unchanged. This is the glowing variant of a restrained original Greek mythos UI. No text, no icons, no crop, no stretch, pureblack background #000000, no checkerboard.",
+      "output": "exec-5e5f69be-b11d-456c-8049-ab0f08d8d422.png",
+      "project_file": "BlessingHover.png"
+    },
+    {
+      "key": "BlessingHeaderGreek",
+      "path": "C:/Users/Gage/.codex/generated_images/01a08d71-818d-7942-a493-1ec4cfa72490/exec-1e7048f1-4f33-44af-bf21-a22713e0c93c.png",
+      "prompt": "Edit this blank dark-fantasy title header into our ORIGINAL Greek-underworld game style. Preserve its exact2172x724canvas, complete verywide low silhouette, all frame positions, broad empty burgundy-black title recess and smaller subtitleplaque below. Change decorative endcaps from gothic curled dragonbeasts to restrained aged-bronze LAUREL LEAVES and small classical carved scroll terminals, with a subtle Greek meander engraving along thin darkmetal rails. Dark bronze, desaturated teal oxidation, tiny oldgold edge highlights. Keep same width/height and modestlowprofile; no crowns, no skulls, no faces, no gods, no massivewings, noextra ornaments. The title and subtitlewritingrecesses stay entirelyclear and empty. SlightlyourGreekstyle, notoverdecorated. All exterior and gaps PUREBLACK #000000, no checkerboard, no text, no letters, no cropping, no stretching.",
+      "output": "exec-9d687241-38ff-4c4e-8cea-0c3775ecb7b4.png",
+      "project_file": "BlessingHeader.png"
+    }
+  ]
+}

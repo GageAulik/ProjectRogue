@@ -1,0 +1,94 @@
+{
+  "textures": [
+    {
+      "name": "AscensionGoddessLeft",
+      "source": "ArtSource/AscensionMenus/AscensionGoddessLeft.png",
+      "asset": "/Game/Art/AscensionMenus/T_AscensionGoddessLeft",
+      "native_size": [
+        104,
+        208
+      ],
+      "source_sha256": "8e089903412fc31b5112ba185e0fc99000c6804208e3f4e24473ad206e654798"
+    },
+    {
+      "name": "AscensionGoddessRight",
+      "source": "ArtSource/AscensionMenus/AscensionGoddessRight.png",
+      "asset": "/Game/Art/AscensionMenus/T_AscensionGoddessRight",
+      "native_size": [
+        104,
+        208
+      ],
+      "source_sha256": "811bba0f0f4a1a5fda96253dfbc57965d1cbe15b961df851bacf7d69e001ada4"
+    },
+    {
+      "name": "MenuShrine",
+      "source": "ArtSource/AscensionMenus/MenuShrine.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuShrine",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "d99396492d3f77f67b1d1f32e9da89468138f5312f7b5ecfe802bb9339611f19"
+    },
+    {
+      "name": "MenuOptions",
+      "source": "ArtSource/AscensionMenus/MenuOptions.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuOptions",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "8373df63cd3ab3cf2e19c20992776b7fe96fa2da3ddd581424d2e436038985a2"
+    },
+    {
+      "name": "MenuReroll",
+      "source": "ArtSource/AscensionMenus/MenuReroll.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuReroll",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "90f8e4a93e2faee2c60710982c2d3b35c62c161364a3c7df2bc45338dec94a73"
+    },
+    {
+      "name": "MenuBanish",
+      "source": "ArtSource/AscensionMenus/MenuBanish.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuBanish",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "6125a611b53ee74884612621e215bd0a0419b35e0083ab2b2a266bd0d95a5790"
+    },
+    {
+      "name": "MenuLock",
+      "source": "ArtSource/AscensionMenus/MenuLock.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuLock",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "1c312b82a0301f3821dfc808c829baea8c64902d372a4cae1715efdfc59ed95d"
+    },
+    {
+      "name": "MenuCrest",
+      "source": "ArtSource/AscensionMenus/MenuCrest.png",
+      "asset": "/Game/Art/AscensionMenus/T_MenuCrest",
+      "native_size": [
+        64,
+        64
+      ],
+      "source_sha256": "a11831859ae7019fa7559f3c5a5ab354d354ca382bd50b28a2ab13418dc0c1fe"
+    },
+    {
+      "name": "AscensionTreeScene",
+      "source": "ArtSource/AscensionMenus/AscensionTreeScene.png",
+      "asset": "/Game/Art/AscensionMenus/T_AscensionTreeScene",
+      "native_size": [
+        480,
+        300
+      ],
+      "source_sha256": "a1947b9353a34e587f3acc2d762a2f64b824d8d289e2891bcea5150b62c6c9de"
+    }
+  ]
+}

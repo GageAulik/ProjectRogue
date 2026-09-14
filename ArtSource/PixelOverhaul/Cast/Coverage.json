@@ -1,0 +1,427 @@
+{
+  "animation_sheets": 17,
+  "frames": 432,
+  "all_anchors_inside_measured_bounds": true,
+  "all_original_world_pixel_ratios_preserved": true,
+  "all_retained_alpha_pixels_assigned_once": true,
+  "sheets": [
+    {
+      "name": "AlphaWolf",
+      "source": "AlphaWolf.png",
+      "raw_source": "AlphaWolf-Generated.png",
+      "sha256": "6581ef9dfc67519349d399dd9959c10c744b2c665806ba74ec73319e92791584",
+      "frames": 16,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.003189792663476874,
+        0.003189792663476874
+      ],
+      "world_pixel_ratio": [
+        0.003189792663476874,
+        0.003189792663476874
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "AtalantaBow",
+      "source": "AtalantaBow.png",
+      "raw_source": "AtalantaBow-Generated.png",
+      "sha256": "22f27d3e8b350215873086abf683a53ffc9f11e0e063750b18e4e6f2275eebcc",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "EliteBoss",
+      "source": "EliteBoss.png",
+      "raw_source": "EliteBoss-Matte.png",
+      "sha256": "66eb320499e79e1987e505017b8b95839a783ff681249a2c157c3c5689bb6c87",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "GhostGraveCaptain",
+      "source": "GhostGraveCaptain.png",
+      "raw_source": "GhostGraveCaptain-Generated.png",
+      "sha256": "7ac6f5628473abcef881604a1ad70a94bcc5c317e0f8069fb4b07f544b06a8d9",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "GorgonHound",
+      "source": "GorgonHound.png",
+      "raw_source": "GorgonHound-Generated.png",
+      "sha256": "615de5d2ff247d8595a68d6e9ee5be651f60c7085ad64696ad1044460d1262ae",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HarpyArcher",
+      "source": "HarpyArcher.png",
+      "raw_source": "HarpyArcher-Generated.png",
+      "sha256": "a6d7b12eab0b2edf47462eabc95ada95a4081480e060942182301b4cc2356419",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HecateBow",
+      "source": "HecateBow.png",
+      "raw_source": "HecateBow-Generated.png",
+      "sha256": "05b50763826b36823a87aea35c2b6a0926b7864b026159383b1412a99d4ea6ee",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HecateSpear",
+      "source": "HecateSpear.png",
+      "raw_source": "HecateSpear-Generated.png",
+      "sha256": "a457d22da1b1328843811f80585b9dba5a1de03ede91c08ff1ff9a2f903888e7",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HecateStaff",
+      "source": "HecateStaff.png",
+      "raw_source": "HecateStaff-Generated.png",
+      "sha256": "cf6203254bee6d995224e6f2e7c371128ab2cf145bf84813dd112961a6dfa93c",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HeroBow",
+      "source": "HeroBow.png",
+      "raw_source": "HeroBow-Generated.png",
+      "sha256": "a093676594cd6014111786ee20a16bcdf5bf19a371ba88143934388521a6206d",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HeroSpear",
+      "source": "HeroSpear.png",
+      "raw_source": "HeroSpear-Matte.png",
+      "sha256": "44c1615a4bccfb9210e261187cf001cd45be38b0f4c8456f74bab13871479dbf",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "HeroStaff",
+      "source": "HeroStaff.png",
+      "raw_source": "HeroStaff-Generated.png",
+      "sha256": "2c15b303186a3b817bf373e33528928d16808ef51a7c2d3702b712037968af59",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "MinotaurOracle",
+      "source": "MinotaurOracle.png",
+      "raw_source": "MinotaurOracle-Generated.png",
+      "sha256": "03fa1cad585d88cb12719c8edacb107d2346b4a2f0dfed2fdefeb6ad1255aa4c",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "ShadeShield",
+      "source": "ShadeShield.png",
+      "raw_source": "ShadeShield-Matte.png",
+      "sha256": "56f6f5284d60a8fc6df1d3eb3be20274db7220d3b676b07ae0aac626c9ec9440",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "SkeletonWarriorArcher",
+      "source": "SkeletonWarriorArcher.png",
+      "raw_source": "SkeletonWarriorArcher-Generated.png",
+      "sha256": "c2aa525a75b7291866c8b228c1a46f3c4f1846770cd88f696deff210c11f847d",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "SpiritBeast",
+      "source": "SpiritBeast.png",
+      "raw_source": "SpiritBeast-Separated.png",
+      "sha256": "40cfaa37eb5bfab2a81e353cd3b12b19441b0296c0119e961b7319df91eff343",
+      "frames": 32,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "world_pixel_ratio": [
+        0.004509582863585118,
+        0.004509582863585118
+      ],
+      "matte": "imagegen chroma green"
+    },
+    {
+      "name": "WolfMotion",
+      "source": "WolfMotion.png",
+      "raw_source": "WolfMotion-Matte.png",
+      "sha256": "ed0a655b56e280b72b562ad86e43273f78ef6c03004e86040e88d0c89255f329",
+      "frames": 20,
+      "anchors_inside_bounds": true,
+      "neighbor_pixels": 0,
+      "original_world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "world_pixel_ratio": [
+        0.0035650623885918,
+        0.003566333808844508
+      ],
+      "matte": "imagegen chroma green"
+    }
+  ],
+  "main_portraits": {
+    "source": "CombatPortraits.png",
+    "raw_source": "CombatPortraits-Matte.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "9038ed8a265fd6bed70557f6dc6824a35bd17eda619204222447cd0f19e889df",
+    "raw_sha256": "89c2678ea012bf6dad9f09fceee331c11872439b188192811dd1fcea0cbb1c49",
+    "cleanup": {
+      "removed_matte_pixels": 761589,
+      "despilled_edge_pixels": 7793,
+      "original_mode": "RGB",
+      "matte": "imagegen chroma green"
+    },
+    "portraits": [
+      {
+        "id": "Hoplite",
+        "source_bounds": [
+          51,
+          43,
+          610,
+          646
+        ],
+        "ui_region": [
+          51,
+          10,
+          577,
+          631
+        ],
+        "packed_bounds": [
+          54,
+          67,
+          574,
+          628
+        ],
+        "scale": 0.9302325581395349
+      },
+      {
+        "id": "Hecate",
+        "source_bounds": [
+          653,
+          115,
+          1204,
+          654
+        ],
+        "ui_region": [
+          663,
+          97,
+          1250,
+          632
+        ],
+        "packed_bounds": [
+          686,
+          100,
+          1227,
+          629
+        ],
+        "scale": 0.9814471243042672
+      },
+      {
+        "id": "Atalanta",
+        "source_bounds": [
+          35,
+          653,
+          619,
+          1229
+        ],
+        "ui_region": [
+          39,
+          656,
+          599,
+          1237
+        ],
+        "packed_bounds": [
+          42,
+          688,
+          596,
+          1234
+        ],
+        "scale": 0.9486301369863014
+      },
+      {
+        "id": "StyxWolf",
+        "source_bounds": [
+          662,
+          670,
+          1133,
+          1220
+        ],
+        "ui_region": [
+          609,
+          660,
+          1230,
+          1227
+        ],
+        "packed_bounds": [
+          712,
+          674,
+          1183,
+          1224
+        ],
+        "scale": 1.0
+      }
+    ],
+    "hud_wolf_region": [
+      790,
+      650,
+      1235,
+      1221
+    ]
+  }
+}

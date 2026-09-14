@@ -1,0 +1,158 @@
+{
+  "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\Environment\\Revision02\\Nature.png",
+  "source_sha256": "abacc5474ae5e263e92f00398b2fa58c188e3a14f52e7427c2c7dcd58992a47d",
+  "result": "B:\\Rogue\\ProjectRogue\\ArtSource\\Environment\\Revision02\\Nature-Clean.png",
+  "result_sha256": "7d01360a54b53e91beda0991d39dd2e230aaa6a0a4e6b30a020754d43e4433d0",
+  "method": "Local edge cleanup followed by the explicit user-requested global darkening of all white/pale pixels in affected foliage. RGB bleeds four pixels into transparent padding for bilinear sampling; its alpha remains zero.",
+  "bright_low_chroma_metric": "Original nonzero alpha boundary within 3.1 pixels of zero alpha, RGB mean > 130, max(RGB)-min(RGB) < 65.",
+  "global_white_or_pale_metric": "Every nonzero alpha pixel with (RGB mean > 130 and max-min < 90) OR (min > 110 and max > 160). Darkened to mean 72..98, maximum channel <= 120.",
+  "cells": [
+    {
+      "index": 0,
+      "name": "Olive tree",
+      "visible_pixels_changed": 11018,
+      "edge_pixels_changed": 7170,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 4845,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 1990,
+        "global_pale_before": 8914,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 4299
+      },
+      "transparent_padding_rgb_pixels_changed": 15049,
+      "opaque_edge_pixels_changed": 2293,
+      "interior_pixels_changed": 3848,
+      "alpha_coverage_before": 68312.23529411765,
+      "alpha_coverage_after": 66669.34117647058
+    },
+    {
+      "index": 1,
+      "name": "Cypress",
+      "visible_pixels_changed": 2474,
+      "edge_pixels_changed": 1749,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 1155,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 541,
+        "global_pale_before": 1942,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 820
+      },
+      "transparent_padding_rgb_pixels_changed": 4964,
+      "opaque_edge_pixels_changed": 549,
+      "interior_pixels_changed": 725,
+      "alpha_coverage_before": 27873.058823529413,
+      "alpha_coverage_after": 27441.87843137255
+    },
+    {
+      "index": 6,
+      "name": "Shrub",
+      "visible_pixels_changed": 4101,
+      "edge_pixels_changed": 3226,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 1918,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 588,
+        "global_pale_before": 2850,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 939
+      },
+      "transparent_padding_rgb_pixels_changed": 7620,
+      "opaque_edge_pixels_changed": 780,
+      "interior_pixels_changed": 875,
+      "alpha_coverage_before": 31183.235294117647,
+      "alpha_coverage_after": 30477.21568627451
+    },
+    {
+      "index": 10,
+      "name": "Left branch",
+      "visible_pixels_changed": 4693,
+      "edge_pixels_changed": 3617,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 2054,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 471,
+        "global_pale_before": 3190,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 1140
+      },
+      "transparent_padding_rgb_pixels_changed": 9357,
+      "opaque_edge_pixels_changed": 720,
+      "interior_pixels_changed": 1076,
+      "alpha_coverage_before": 32872.23529411765,
+      "alpha_coverage_after": 32117.745098039217
+    },
+    {
+      "index": 11,
+      "name": "Right branch",
+      "visible_pixels_changed": 4291,
+      "edge_pixels_changed": 3381,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 1807,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 373,
+        "global_pale_before": 2767,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 974
+      },
+      "transparent_padding_rgb_pixels_changed": 9639,
+      "opaque_edge_pixels_changed": 646,
+      "interior_pixels_changed": 910,
+      "alpha_coverage_before": 30388.058823529413,
+      "alpha_coverage_after": 29727.933333333334
+    },
+    {
+      "index": 12,
+      "name": "Ivy",
+      "visible_pixels_changed": 4272,
+      "edge_pixels_changed": 3738,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 2035,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 384,
+        "global_pale_before": 2615,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 581
+      },
+      "transparent_padding_rgb_pixels_changed": 12530,
+      "opaque_edge_pixels_changed": 662,
+      "interior_pixels_changed": 534,
+      "alpha_coverage_before": 29901.529411764706,
+      "alpha_coverage_after": 29179.13725490196
+    },
+    {
+      "index": 13,
+      "name": "Canopy",
+      "visible_pixels_changed": 5519,
+      "edge_pixels_changed": 4772,
+      "bright_low_chroma_boundary_pixels": {
+        "boundary_before": 2510,
+        "boundary_after": 0,
+        "edge_flecks_replaced": 520,
+        "global_pale_before": 3320,
+        "global_pale_after": 0,
+        "global_pixels_darkened": 829
+      },
+      "transparent_padding_rgb_pixels_changed": 12194,
+      "opaque_edge_pixels_changed": 932,
+      "interior_pixels_changed": 747,
+      "alpha_coverage_before": 43618.35294117647,
+      "alpha_coverage_after": 42667.49411764706
+    }
+  ],
+  "untouched_cells": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    14,
+    15
+  ],
+  "pixels_changed": 107721,
+  "silhouette_pixels_added_or_removed": 0,
+  "interior_pixels_intentionally_darkened": 8715
+}

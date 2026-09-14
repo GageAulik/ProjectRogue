@@ -1,0 +1,2438 @@
+{
+  "schema": 1,
+  "method": "Built-in image re-authoring plus authorized alpha cleanup/packing",
+  "textures": [
+    {
+      "name": "WayfarerSymbols",
+      "source": "ArtSource\\PixelOverhaul\\UI\\WayfarerSymbols.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\WayfarerSymbols-Generated.png",
+      "original": "ArtSource\\Wayfarer\\WayfarerSymbols.png",
+      "asset": "/Game/Art/Wayfarer/T_WayfarerSymbols",
+      "width": 1536,
+      "height": 1024,
+      "source_sha256": "940a83c5b45311e8d0a98d4ab6ea3c3515e0c133dbb3330744c79473409d0296",
+      "raw_sha256": "c044acff60a7b043fadab9d2dda229f783334385b38387316f659d3c03a8b342",
+      "original_sha256": "e0848b6aa4b95d025be2f31a276387baba692180bbc9497b6f3263667515e454",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\WayfarerSymbols-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 104,
+        "neutral_spread": 27,
+        "removed_pixels": 1062083,
+        "retained_pixels": 510781,
+        "darkened_exterior_matte_seam_pixels": 2245
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "ChronicleMeters",
+      "source": "ArtSource\\PixelOverhaul\\UI\\ChronicleMeters.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\ChronicleMeters-Generated.png",
+      "original": "ArtSource\\ChronicleUI\\ChronicleMeters.png",
+      "asset": "/Game/Art/ChronicleUI/T_ChronicleMeters",
+      "width": 1536,
+      "height": 1024,
+      "source_sha256": "b2da03354f9c12e7b610784c6b47f4b75797eb05bb28303ca502b0c4c6770b99",
+      "raw_sha256": "066ff79fbf4c5d334dad8015302ebca3989576e4a077c80c0ec8ba1f5b64a250",
+      "original_sha256": "112630c06d2cd1fbff59dab49aa029e57fac94fb859f77a56a77f6d0e0c67c95",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\ChronicleMeters-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 155,
+        "neutral_spread": 27,
+        "removed_pixels": 1114082,
+        "retained_pixels": 458782,
+        "darkened_exterior_matte_seam_pixels": 3697
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "StonePanel",
+      "source": "ArtSource\\PixelOverhaul\\UI\\StonePanel.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\StonePanel-Generated.png",
+      "original": "ArtSource\\UI\\StonePanel.png",
+      "asset": "/Game/Art/UI/T_UIStonePanel",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "d9afd9f632ac83b2b949c65862d8406bb1cf0d6ddaec86faac829d2792c88c18",
+      "raw_sha256": "33888ba950cb2710b49269ef6412e26ad46d1fa06a3f9986498d1086f55a2b0b",
+      "original_sha256": "0203cdac667e4a31b0bee15c46a1883afd76a04d0c5394d2a7987005929a37da",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\StonePanel-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 178,
+        "neutral_spread": 25,
+        "removed_pixels": 201157,
+        "retained_pixels": 1371359,
+        "darkened_exterior_matte_seam_pixels": 2700
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "Button",
+      "source": "ArtSource\\PixelOverhaul\\UI\\Button.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\Button-Generated.png",
+      "original": "ArtSource\\UI\\Button.png",
+      "asset": "/Game/Art/UI/T_UIButton",
+      "width": 1983,
+      "height": 793,
+      "source_sha256": "fcbe130155b53710c3c99d50e5ab56e38199781c423ed756d3fff6d9f4aa0dda",
+      "raw_sha256": "6ad370287f68ddc0746653182a261cbd966d0449f59667e4b88d17eaa181cda5",
+      "original_sha256": "f37223c5393e88fb251d23786f5f93aad4c23c664552a4984c6bf9528266f0cb",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\Button-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 112,
+        "neutral_spread": 27,
+        "removed_pixels": 675163,
+        "retained_pixels": 897356,
+        "darkened_exterior_matte_seam_pixels": 3125
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "Ornaments",
+      "source": "ArtSource\\PixelOverhaul\\UI\\Ornaments.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\Ornaments-Generated.png",
+      "original": "ArtSource\\UI\\Ornaments.png",
+      "asset": "/Game/Art/UI/T_UIOrnaments",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "a9af217416c61cfcb043680976d44499a46fb4ac6bf120192292b5d3b9d35144",
+      "raw_sha256": "dcde88796eb2c36824a5fd771cfd41f7409b5102c369b7cf8443c29da47e542d",
+      "original_sha256": "101f8cc525bec69e95f7bb8d2bca78ca4fb3f6700b24c51efb13e4a9d139f6a4",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\Ornaments-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 937794,
+        "retained_pixels": 634722,
+        "darkened_exterior_matte_seam_pixels": 9706
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "PowerIcons",
+      "source": "ArtSource\\PixelOverhaul\\UI\\PowerIcons.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\PowerIcons-Generated.png",
+      "original": "ArtSource\\UI\\PowerIcons.png",
+      "asset": "/Game/Art/UI/T_UIPowerIcons",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "14e9e97b2e19bc83b47609fb3fb0f0e2e50f3f6e658a958b64eebda6d26d72db",
+      "raw_sha256": "42455f84a56cd16d028c0ddbf2edb34aa51a2102de849078f84e5c6b6a4bc11b",
+      "original_sha256": "0603eae3f83a2b890f7fc483fc1f7683524f0a2fad6408a0e83dd398a049aa50",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\PowerIcons-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "PanIcons",
+      "source": "ArtSource\\PixelOverhaul\\UI\\PanIcons.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\PanIcons-Generated.png",
+      "original": "ArtSource\\Pan\\PanIcons.png",
+      "asset": "/Game/Art/Pan/T_PanIcons",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "5cf74b2cb86d7615e51c2c36224b58e9f0ecdfaf49df0bc3cbce4e3083857817",
+      "raw_sha256": "e135c16b0f18598a6b39264452d9ead95746b7caad7475361273a894b739ed95",
+      "original_sha256": "41bcfb33d30f72108c025a9220d35cfdd4b89c9d1596b608f5fd1e149cd41374",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\PanIcons-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TalentHoplite",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TalentHoplite.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TalentHoplite-Generated.png",
+      "original": "ArtSource\\UI\\TalentHoplite.png",
+      "asset": "/Game/Art/UI/T_UITalentHoplite",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "f8e012caea27da41dc87652e46f70ce304330b6cd65a5d6b212c08f84bfbc63b",
+      "raw_sha256": "192ac179d07cf8fa582005f5f799b334c332b4a6843920694e849298ea9dc640",
+      "original_sha256": "366116b98ccb7ad031b4f47ff98ffb48557989d5ab715ff37e3ee8b513da606c",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TalentHoplite-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TalentHecate",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TalentHecate.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TalentHecate-Generated.png",
+      "original": "ArtSource\\UI\\TalentHecate.png",
+      "asset": "/Game/Art/UI/T_UITalentHecate",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "7f18ee5ecca98f897dcb335b80fdfe3e59bb1217b514db6fdcf3197972da2f89",
+      "raw_sha256": "206d481da493045698dd6a8b73f3c54006f59df4a5540b9f9d514ed513955980",
+      "original_sha256": "38d1719d8da4e2f971b403609202b4bdcf3edd418282ad29425adfa3d9816a44",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TalentHecate-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TalentAtalanta",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TalentAtalanta.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TalentAtalanta-Generated.png",
+      "original": "ArtSource\\UI\\TalentAtalanta.png",
+      "asset": "/Game/Art/UI/T_UITalentAtalanta",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "0134582dce798328a4342988f1ba72cf491d67d55c97c9e1066a3f70c18f920e",
+      "raw_sha256": "09b902e7775dee0f92be0d9d1a5cd1d62285e822faa8750d2672004e1357eb10",
+      "original_sha256": "e6f842aa1531340e8dfb53c4e2ecb5c96f122d5bd7e626c2ca0a058a94aced30",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TalentAtalanta-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TalentWolf",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TalentWolf.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TalentWolf-Generated.png",
+      "original": "ArtSource\\Wayfarer\\TalentWolf.png",
+      "asset": "/Game/Art/Wayfarer/T_TalentWolf",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "020f099be32050380d1a11fa19a51fc3965439ff471d96a271d6f3c19206af24",
+      "raw_sha256": "f88d2485a970358f56bc6d4e92302428d89d017abcb4f2281d9a7e27f54de616",
+      "original_sha256": "7cd5b357b933e625ffc9df4fe280d761d15cc552125cd590e4a4f6862252a7e9",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TalentWolf-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TreeHoplite",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TreeHoplite.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TreeHoplite-Generated.png",
+      "original": "ArtSource\\UI\\TreeHoplite.png",
+      "asset": "/Game/Art/UI/T_UITreeHoplite",
+      "width": 1672,
+      "height": 941,
+      "source_sha256": "a8472d38bf0554fca3b452c16026586f60a617b9b5796746df508e262ea58a9e",
+      "raw_sha256": "423fd799db2c3a8d691c14b4afb97849dfef328da689ed46dd75c1842664d54f",
+      "original_sha256": "773af550d5850e7ea341b8ec8232e9a4c4f82b57f3091438b9e8fd617c7ca87f",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TreeHoplite-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TreeHecate",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TreeHecate.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TreeHecate-Generated.png",
+      "original": "ArtSource\\UI\\TreeHecate.png",
+      "asset": "/Game/Art/UI/T_UITreeHecate",
+      "width": 1672,
+      "height": 941,
+      "source_sha256": "fc39ec93be945d076962da12c63318d7c238f490140ccc037577f069729a5cb7",
+      "raw_sha256": "407c5b2a7dcffc920d0a3b92f0c67fbf3245948a5e68751dacf0f89c749766da",
+      "original_sha256": "fb513eed9493804fb4c56599fa27bf2497741073a44f01ede3ab3da2e38ba504",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TreeHecate-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TreeAtalanta",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TreeAtalanta.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TreeAtalanta-Generated.png",
+      "original": "ArtSource\\UI\\TreeAtalanta.png",
+      "asset": "/Game/Art/UI/T_UITreeAtalanta",
+      "width": 1672,
+      "height": 941,
+      "source_sha256": "a0c59175435cef501d2a465e97253f925fcd8e478deb0084d655870ac6ba7981",
+      "raw_sha256": "2d43f443d0c6f6f47bda587929e4c3fece78f2ba6c695d97cb1bfe1c40b53231",
+      "original_sha256": "516900bd235c85d134cb7202352c7507bb529cf2f6e3d5cff2b6ce409e9b2338",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TreeAtalanta-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TreeWolf",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TreeWolf.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TreeWolf-Generated.png",
+      "original": "ArtSource\\Wayfarer\\TreeWolf.png",
+      "asset": "/Game/Art/Wayfarer/T_TreeWolf",
+      "width": 1536,
+      "height": 1024,
+      "source_sha256": "367d17532f165469f48f9928cae0cfc7a0451a828e0ce6ac7eec420ece475fc2",
+      "raw_sha256": "c63ba90b8bb7baec9c1be0407b4b639fc5cf3d27f723105f233b75f05e4cff7a",
+      "original_sha256": "2eaff956d1df5be3f4aff355fc6c409ef5070284850512d3f17f007934c02db5",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TreeWolf-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "BlessingNeutral",
+      "source": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral-Generated.png",
+      "original": "ArtSource\\ClassicUI\\BlessingNeutral.png",
+      "asset": "/Game/Art/ClassicUI/T_BlessingNeutral",
+      "width": 948,
+      "height": 1659,
+      "source_sha256": "e2bb85b645c7c084843233b4d2740bcb8288732d0080b11a6b9b91fa71e54a1f",
+      "raw_sha256": "b32d123b4b9ae9e6c4d78b77c82ed8d532f1475d6559d8fd85d0ea09ab59b409",
+      "original_sha256": "115252d0adfaf91291653c7f25a04534c867cedeff137bca08d3fa18b5fd8fac",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 416481,
+        "retained_pixels": 1156251,
+        "darkened_exterior_matte_seam_pixels": 3298
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "BlessingHeader",
+      "source": "ArtSource\\PixelOverhaul\\UI\\BlessingHeader.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\BlessingHeader-Generated.png",
+      "original": "ArtSource\\ClassicUI\\BlessingHeader.png",
+      "asset": "/Game/Art/ClassicUI/T_BlessingHeader",
+      "width": 2171,
+      "height": 724,
+      "source_sha256": "bf04af8b4407def248a0f3366ff1b72e045bf165c56836bf9872840102631fc6",
+      "raw_sha256": "81c0af99cd15c149472140c0d8361cc8eb48dba2b1063bba2868a8d4a8921c8a",
+      "original_sha256": "91fc22981a1c78296e8ddea6892545bd98de59166d7b57cfc97bbbc75d0c711c",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\BlessingHeader-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 960222,
+        "retained_pixels": 612306,
+        "darkened_exterior_matte_seam_pixels": 2763
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "BlessingCard",
+      "source": "ArtSource\\PixelOverhaul\\UI\\BlessingCard.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\BlessingCard-Generated.png",
+      "original": "ArtSource\\UI\\BlessingCard.png",
+      "asset": "/Game/Art/UI/T_UIBlessingCard",
+      "width": 948,
+      "height": 1659,
+      "source_sha256": "61aed16a16853c5f004ecd085686d259d631c4e2f9a01e9b69fc40609bcfb8ab",
+      "raw_sha256": "0d003eca79c89aa27749355a2950715759d8efbaa6d73f8fd4d7d800a569c0fd",
+      "original_sha256": "24a1796fb7ced952bcf85d953a214200d16f444de26bf328c5e2b216e358d7bf",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\BlessingCard-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 259161,
+        "retained_pixels": 1313571,
+        "darkened_exterior_matte_seam_pixels": 2714
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "CharacterPortraits",
+      "source": "ArtSource\\PixelOverhaul\\UI\\CharacterPortraits.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\CharacterPortraits-Generated.png",
+      "original": "ArtSource\\UI\\CharacterPortraits.png",
+      "asset": "/Game/Art/UI/T_UICharacterPortraits",
+      "width": 2172,
+      "height": 724,
+      "source_sha256": "d451ad07fa9cc54dcec76900364553b06e5932c40a1983605aebd3d67a85c96a",
+      "raw_sha256": "73efca0de4ef296e7e8f11caf20f0af23d421a8e14796a293380c5663d6ded8f",
+      "original_sha256": "14f761a0a34bb2f1fb321f407d2ea9a0176601585afa00385841572ca7930338",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\CharacterPortraits-Prompt.txt",
+      "cleanup": {
+        "method": "Opaque generated cell backgrounds retained",
+        "removed_pixels": 0
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "RefinementUI",
+      "source": "ArtSource\\PixelOverhaul\\UI\\RefinementUI.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\RefinementUI-Generated.png",
+      "original": "ArtSource\\Refinement\\RefinementUI.png",
+      "asset": "/Game/Art/Refinement/T_RefinementUI",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "4a3c710600207c9d84a35a02c6a2ff0fa12c32f995aabcd128866720a58035c6",
+      "raw_sha256": "8239d4e0d37da7c69e8f1cb1c3ec4fe7c08f6b07a938f4d55218b24f67759467",
+      "original_sha256": "d91e7ed77b30fadabb1a43b7bb852f4afff28b4d1e5efbd7aa20226827ef76a0",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\RefinementUI-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 864022,
+        "retained_pixels": 708494,
+        "darkened_exterior_matte_seam_pixels": 10148
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "TalentConnections",
+      "source": "ArtSource\\PixelOverhaul\\UI\\TalentConnections.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\TalentConnections-Generated.png",
+      "original": "ArtSource\\TalentUI\\TalentConnections.png",
+      "asset": "/Game/Art/TalentUI/T_TalentConnections",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "ce4a894d13ea5384772f74a4005daacb49ba6147752eae053b35590740ecd1c0",
+      "raw_sha256": "9cb0b41c7dd021821c961e34c001d3bb103c8a5786171b00c732f261d7c9b80b",
+      "original_sha256": "2bd227bb492b7e6452f77d756bc1a302c417cb18064addbe7359b099f3c52585",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\TalentConnections-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 1307031,
+        "retained_pixels": 265485,
+        "darkened_exterior_matte_seam_pixels": 2928
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "Earthsplitter",
+      "source": "ArtSource\\PixelOverhaul\\UI\\Earthsplitter.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\Earthsplitter-Generated.png",
+      "original": "ArtSource\\Ascendant\\Earthsplitter.png",
+      "asset": "/Game/Art/Ascendant/T_Earthsplitter",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "213d8474e9ed8c89a8079315ec5feb648279da221dbf9328846490cf03b6ffda",
+      "raw_sha256": "9dae6b6be821d6606f5c63ac6adf5ae11f01792ccdee2f3c043568f6c89eb108",
+      "original_sha256": "435fd5355aa6788be88afae2b5b0b2c40ebdb812af2934ae94d37b23268fa44b",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\Earthsplitter-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 1181923,
+        "retained_pixels": 390593,
+        "darkened_exterior_matte_seam_pixels": 2526
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "PackwardensBond",
+      "source": "ArtSource\\PixelOverhaul\\UI\\PackwardensBond.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\PackwardensBond-Generated.png",
+      "original": "ArtSource\\Ascendant\\PackwardensBond.png",
+      "asset": "/Game/Art/Ascendant/T_PackwardensBond",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "93f9d459498e05ebbd069442cd36edb2f318b5171881d7e25801b2a51b0e1be7",
+      "raw_sha256": "9642c4e0a366718cfe7c64bae4e8aa0bf4d590afb392357e3ea561e4c8971cf7",
+      "original_sha256": "fcf3866288dc26ac458c8414de4c94a2c6aa920eace739d683fc24da2ed7d38c",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\PackwardensBond-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 1155453,
+        "retained_pixels": 417063,
+        "darkened_exterior_matte_seam_pixels": 3924
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "RogueRelics",
+      "source": "ArtSource\\PixelOverhaul\\UI\\RogueRelics.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\RogueRelics-Generated.png",
+      "original": "ArtSource\\RogueRelics.png",
+      "asset": "/Game/Art/T_RogueRelics",
+      "width": 1536,
+      "height": 1024,
+      "source_sha256": "e1bd7fe3aa15036890d5fcc87f1b9b031b0ccbeeb9b4f6874b8c15c751acbef2",
+      "raw_sha256": "c9d67608b598069d664e2640587c84cacacf652871921e24b5ef1e4cee85eb93",
+      "original_sha256": "2149814a470a93445b3032212fea7d1632ce99e174d7fa27d4e64fa996fd37e9",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\RogueRelics-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 0,
+        "neutral_spread": 12,
+        "removed_pixels": 1311410,
+        "retained_pixels": 261454,
+        "darkened_exterior_matte_seam_pixels": 91
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "GodCards",
+      "source": "ArtSource\\PixelOverhaul\\UI\\GodCards.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\GodCards-Generated.png",
+      "original": "ArtSource\\Refinement\\GodCards.png",
+      "asset": "/Game/Art/Refinement/T_GodCards",
+      "width": 1340,
+      "height": 1174,
+      "source_sha256": "19d81a7455bf3f6eabc6e5d1fc5a57a1b9efdf9739e58bea966f409e2eb37be8",
+      "raw_sha256": "382d4f5b42ed4143d3e0b9674ff773969e7cb300b217c7c689d5b3af1f2c4401",
+      "original_sha256": "703c3665a37834918590556a316f93e19f4d2deaa275961d548c13385cc01008",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\GodCards-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 267192,
+        "retained_pixels": 1305968,
+        "darkened_exterior_matte_seam_pixels": 6276
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "WolfRelics",
+      "source": "ArtSource\\PixelOverhaul\\UI\\WolfRelics.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\WolfRelics-Generated.png",
+      "original": "ArtSource\\Wayfarer\\WolfRelics.png",
+      "asset": "/Game/Art/Wayfarer/T_WolfRelics",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "190c4ea3e9b4ce5bd32449efa810f6107bed979174024371c0cef2ed4442ea18",
+      "raw_sha256": "d1c3d7f3b69040869ff37a01a3592e29049475c43dc4bd3219d07164fa60313f",
+      "original_sha256": "911ae2999f639b13f1d3436814827db90dc2978ec0af4f0829883174cd889d4e",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\WolfRelics-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 1259538,
+        "retained_pixels": 312978,
+        "darkened_exterior_matte_seam_pixels": 4519,
+        "regions": [
+          {
+            "index": 0,
+            "source_region": [
+              0,
+              0,
+              627,
+              601
+            ],
+            "source_content": [
+              34,
+              12,
+              653,
+              584
+            ],
+            "target_region": [
+              20,
+              0,
+              609,
+              609
+            ],
+            "packed_bounds": [
+              20,
+              0,
+              629,
+              609
+            ],
+            "uniform_scale": 0.9644588045234249
+          },
+          {
+            "index": 1,
+            "source_region": [
+              627,
+              0,
+              1254,
+              601
+            ],
+            "source_content": [
+              900,
+              9,
+              1082,
+              594
+            ],
+            "target_region": [
+              663,
+              5,
+              591,
+              591
+            ],
+            "packed_bounds": [
+              868,
+              11,
+              1048,
+              590
+            ],
+            "uniform_scale": 0.9897435897435898
+          },
+          {
+            "index": 2,
+            "source_region": [
+              0,
+              601,
+              627,
+              1254
+            ],
+            "source_content": [
+              214,
+              610,
+              424,
+              1242
+            ],
+            "target_region": [
+              0,
+              607,
+              647,
+              647
+            ],
+            "packed_bounds": [
+              218,
+              613,
+              429,
+              1248
+            ],
+            "uniform_scale": 1.004746835443038
+          },
+          {
+            "index": 3,
+            "source_region": [
+              627,
+              601,
+              1254,
+              1254
+            ],
+            "source_content": [
+              882,
+              609,
+              1099,
+              1242
+            ],
+            "target_region": [
+              621,
+              615,
+              633,
+              633
+            ],
+            "packed_bounds": [
+              831,
+              621,
+              1044,
+              1242
+            ],
+            "uniform_scale": 0.981042654028436
+          }
+        ],
+        "all_content_inside_consumer_regions": true,
+        "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "EquipmentExpansion",
+      "source": "ArtSource\\PixelOverhaul\\UI\\EquipmentExpansion.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\EquipmentExpansion-Generated.png",
+      "original": "ArtSource\\GearUI\\EquipmentExpansion.png",
+      "asset": "/Game/Art/GearUI/T_EquipmentExpansion",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "986bd4bb0b596d385ecefa97212b9a878c413f8cc5294a560de6f6471863abe1",
+      "raw_sha256": "61706184c7bf5a4fc651ef5dc62fc46730e85a11250bfac18be3e14e061cf321",
+      "original_sha256": "1afb514c1b205ca7abacb18db394dd193c4c76bebdacc135f3dae495a53f150c",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\EquipmentExpansion-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 805395,
+        "retained_pixels": 767121,
+        "darkened_exterior_matte_seam_pixels": 9803,
+        "regions": [
+          {
+            "index": 0,
+            "source_region": [
+              0,
+              0,
+              314,
+              325
+            ],
+            "source_content": [
+              19,
+              77,
+              315,
+              261
+            ],
+            "target_region": [
+              17,
+              9,
+              304,
+              304
+            ],
+            "packed_bounds": [
+              23,
+              70,
+              315,
+              252
+            ],
+            "uniform_scale": 0.9864864864864865
+          },
+          {
+            "index": 1,
+            "source_region": [
+              314,
+              0,
+              627,
+              325
+            ],
+            "source_content": [
+              334,
+              58,
+              618,
+              314
+            ],
+            "target_region": [
+              339,
+              40,
+              276,
+              276
+            ],
+            "packed_bounds": [
+              345,
+              59,
+              609,
+              297
+            ],
+            "uniform_scale": 0.9295774647887324
+          },
+          {
+            "index": 2,
+            "source_region": [
+              627,
+              0,
+              940,
+              325
+            ],
+            "source_content": [
+              637,
+              78,
+              941,
+              292
+            ],
+            "target_region": [
+              639,
+              24,
+              294,
+              294
+            ],
+            "packed_bounds": [
+              645,
+              71,
+              927,
+              270
+            ],
+            "uniform_scale": 0.9276315789473685
+          },
+          {
+            "index": 3,
+            "source_region": [
+              940,
+              0,
+              1254,
+              325
+            ],
+            "source_content": [
+              960,
+              48,
+              1235,
+              302
+            ],
+            "target_region": [
+              957,
+              24,
+              272,
+              272
+            ],
+            "packed_bounds": [
+              963,
+              40,
+              1223,
+              280
+            ],
+            "uniform_scale": 0.9454545454545454
+          },
+          {
+            "index": 4,
+            "source_region": [
+              0,
+              325,
+              314,
+              620
+            ],
+            "source_content": [
+              19,
+              342,
+              314,
+              598
+            ],
+            "target_region": [
+              23,
+              312,
+              292,
+              292
+            ],
+            "packed_bounds": [
+              29,
+              336,
+              309,
+              579
+            ],
+            "uniform_scale": 0.9491525423728814
+          },
+          {
+            "index": 5,
+            "source_region": [
+              314,
+              325,
+              627,
+              620
+            ],
+            "source_content": [
+              334,
+              361,
+              618,
+              588
+            ],
+            "target_region": [
+              337,
+              314,
+              283,
+              283
+            ],
+            "packed_bounds": [
+              343,
+              347,
+              614,
+              564
+            ],
+            "uniform_scale": 0.954225352112676
+          },
+          {
+            "index": 6,
+            "source_region": [
+              627,
+              325,
+              940,
+              620
+            ],
+            "source_content": [
+              637,
+              360,
+              932,
+              588
+            ],
+            "target_region": [
+              648,
+              321,
+              277,
+              277
+            ],
+            "packed_bounds": [
+              654,
+              357,
+              919,
+              562
+            ],
+            "uniform_scale": 0.8983050847457628
+          },
+          {
+            "index": 7,
+            "source_region": [
+              940,
+              325,
+              1254,
+              620
+            ],
+            "source_content": [
+              950,
+              362,
+              1235,
+              588
+            ],
+            "target_region": [
+              962,
+              325,
+              270,
+              270
+            ],
+            "packed_bounds": [
+              968,
+              357,
+              1226,
+              562
+            ],
+            "uniform_scale": 0.9052631578947369
+          },
+          {
+            "index": 8,
+            "source_region": [
+              0,
+              620,
+              314,
+              888
+            ],
+            "source_content": [
+              30,
+              636,
+              295,
+              882
+            ],
+            "target_region": [
+              29,
+              622,
+              260,
+              260
+            ],
+            "packed_bounds": [
+              35,
+              637,
+              283,
+              867
+            ],
+            "uniform_scale": 0.9358490566037736
+          },
+          {
+            "index": 9,
+            "source_region": [
+              314,
+              620,
+              627,
+              888
+            ],
+            "source_content": [
+              334,
+              649,
+              609,
+              862
+            ],
+            "target_region": [
+              339,
+              608,
+              270,
+              270
+            ],
+            "packed_bounds": [
+              345,
+              643,
+              603,
+              843
+            ],
+            "uniform_scale": 0.9381818181818182
+          },
+          {
+            "index": 10,
+            "source_region": [
+              627,
+              620,
+              940,
+              888
+            ],
+            "source_content": [
+              637,
+              640,
+              932,
+              873
+            ],
+            "target_region": [
+              643,
+              606,
+              276,
+              276
+            ],
+            "packed_bounds": [
+              649,
+              639,
+              913,
+              848
+            ],
+            "uniform_scale": 0.8949152542372881
+          },
+          {
+            "index": 11,
+            "source_region": [
+              940,
+              620,
+              1254,
+              888
+            ],
+            "source_content": [
+              960,
+              642,
+              1235,
+              881
+            ],
+            "target_region": [
+              962,
+              617,
+              270,
+              270
+            ],
+            "packed_bounds": [
+              968,
+              640,
+              1226,
+              864
+            ],
+            "uniform_scale": 0.9381818181818182
+          },
+          {
+            "index": 12,
+            "source_region": [
+              0,
+              888,
+              314,
+              1254
+            ],
+            "source_content": [
+              49,
+              901,
+              295,
+              1225
+            ],
+            "target_region": [
+              5,
+              891,
+              332,
+              332
+            ],
+            "packed_bounds": [
+              49,
+              897,
+              292,
+              1217
+            ],
+            "uniform_scale": 0.9876543209876543
+          },
+          {
+            "index": 13,
+            "source_region": [
+              314,
+              888,
+              627,
+              1254
+            ],
+            "source_content": [
+              343,
+              888,
+              589,
+              1235
+            ],
+            "target_region": [
+              296,
+              888,
+              339,
+              339
+            ],
+            "packed_bounds": [
+              349,
+              894,
+              581,
+              1221
+            ],
+            "uniform_scale": 0.9423631123919308
+          },
+          {
+            "index": 14,
+            "source_region": [
+              627,
+              888,
+              940,
+              1254
+            ],
+            "source_content": [
+              696,
+              901,
+              873,
+              1225
+            ],
+            "target_region": [
+              618,
+              890,
+              333,
+              333
+            ],
+            "packed_bounds": [
+              697,
+              896,
+              872,
+              1217
+            ],
+            "uniform_scale": 0.9907407407407407
+          },
+          {
+            "index": 15,
+            "source_region": [
+              940,
+              888,
+              1254,
+              1254
+            ],
+            "source_content": [
+              989,
+              901,
+              1215,
+              1214
+            ],
+            "target_region": [
+              942,
+              905,
+              308,
+              308
+            ],
+            "packed_bounds": [
+              989,
+              911,
+              1203,
+              1207
+            ],
+            "uniform_scale": 0.9456869009584664
+          }
+        ],
+        "all_content_inside_consumer_regions": true,
+        "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "EquipmentInterface",
+      "source": "ArtSource\\PixelOverhaul\\UI\\EquipmentInterface.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\EquipmentInterface-Generated.png",
+      "original": "ArtSource\\GearUI\\EquipmentInterface.png",
+      "asset": "/Game/Art/GearUI/T_EquipmentInterface",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "01f7094489ec25e80d589db1575b5e4fc851881dea06be07d420ce476b28ea83",
+      "raw_sha256": "e6d4191cefd6df416752e88cd0b9c19bf59b86b27e9002c45f4dbc00839f22c3",
+      "original_sha256": "2964710673f5837852f48c9dff6f057b68837543b13ad186218b90bb0d410eac",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\EquipmentInterface-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 104,
+        "neutral_spread": 27,
+        "removed_pixels": 1217031,
+        "retained_pixels": 355485,
+        "darkened_exterior_matte_seam_pixels": 2486,
+        "regions": [
+          {
+            "index": 0,
+            "source_region": [
+              0,
+              0,
+              314,
+              420
+            ],
+            "source_content": [
+              34,
+              148,
+              319,
+              380
+            ],
+            "target_region": [
+              26,
+              56,
+              299,
+              299
+            ],
+            "packed_bounds": [
+              32,
+              88,
+              319,
+              322
+            ],
+            "uniform_scale": 1.0070175438596491
+          },
+          {
+            "index": 1,
+            "source_region": [
+              314,
+              0,
+              627,
+              420
+            ],
+            "source_content": [
+              334,
+              81,
+              624,
+              394
+            ],
+            "target_region": [
+              326,
+              33,
+              294,
+              294
+            ],
+            "packed_bounds": [
+              342,
+              39,
+              603,
+              321
+            ],
+            "uniform_scale": 0.9009584664536742
+          },
+          {
+            "index": 2,
+            "source_region": [
+              627,
+              0,
+              940,
+              420
+            ],
+            "source_content": [
+              655,
+              77,
+              910,
+              396
+            ],
+            "target_region": [
+              652,
+              46,
+              269,
+              269
+            ],
+            "packed_bounds": [
+              684,
+              52,
+              889,
+              309
+            ],
+            "uniform_scale": 0.8056426332288401
+          },
+          {
+            "index": 3,
+            "source_region": [
+              940,
+              0,
+              1254,
+              420
+            ],
+            "source_content": [
+              971,
+              107,
+              1175,
+              388
+            ],
+            "target_region": [
+              962,
+              57,
+              259,
+              259
+            ],
+            "packed_bounds": [
+              1002,
+              63,
+              1181,
+              310
+            ],
+            "uniform_scale": 0.8790035587188612
+          },
+          {
+            "index": 4,
+            "source_region": [
+              0,
+              420,
+              314,
+              780
+            ],
+            "source_content": [
+              39,
+              490,
+              293,
+              728
+            ],
+            "target_region": [
+              56,
+              374,
+              228,
+              228
+            ],
+            "packed_bounds": [
+              62,
+              387,
+              278,
+              589
+            ],
+            "uniform_scale": 0.8503937007874016
+          },
+          {
+            "index": 5,
+            "source_region": [
+              314,
+              420,
+              627,
+              780
+            ],
+            "source_content": [
+              370,
+              466,
+              587,
+              747
+            ],
+            "target_region": [
+              346,
+              358,
+              251,
+              251
+            ],
+            "packed_bounds": [
+              379,
+              364,
+              564,
+              603
+            ],
+            "uniform_scale": 0.8505338078291815
+          },
+          {
+            "index": 6,
+            "source_region": [
+              627,
+              420,
+              940,
+              780
+            ],
+            "source_content": [
+              632,
+              565,
+              921,
+              694
+            ],
+            "target_region": [
+              648,
+              354,
+              269,
+              269
+            ],
+            "packed_bounds": [
+              654,
+              431,
+              911,
+              546
+            ],
+            "uniform_scale": 0.889273356401384
+          },
+          {
+            "index": 7,
+            "source_region": [
+              940,
+              420,
+              1254,
+              780
+            ],
+            "source_content": [
+              956,
+              490,
+              1213,
+              718
+            ],
+            "target_region": [
+              977,
+              368,
+              226,
+              226
+            ],
+            "packed_bounds": [
+              983,
+              386,
+              1197,
+              576
+            ],
+            "uniform_scale": 0.8326848249027238
+          },
+          {
+            "index": 8,
+            "source_region": [
+              0,
+              780,
+              314,
+              1254
+            ],
+            "source_content": [
+              61,
+              855,
+              263,
+              1088
+            ],
+            "target_region": [
+              70,
+              685,
+              198,
+              198
+            ],
+            "packed_bounds": [
+              88,
+              691,
+              249,
+              877
+            ],
+            "uniform_scale": 0.7982832618025751
+          },
+          {
+            "index": 9,
+            "source_region": [
+              314,
+              780,
+              627,
+              1254
+            ],
+            "source_content": [
+              384,
+              843,
+              572,
+              1088
+            ],
+            "target_region": [
+              368,
+              678,
+              209,
+              209
+            ],
+            "packed_bounds": [
+              397,
+              684,
+              548,
+              881
+            ],
+            "uniform_scale": 0.8040816326530612
+          }
+        ],
+        "all_content_inside_consumer_regions": true,
+        "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "EquipmentVariants",
+      "source": "ArtSource\\PixelOverhaul\\UI\\EquipmentVariants.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\EquipmentVariants-Generated.png",
+      "original": "ArtSource\\Refinement\\EquipmentVariants.png",
+      "asset": "/Game/Art/Refinement/T_EquipmentVariants",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "839aacbc86380410c372c15d043efcf7a4623e82478c9190a85ea7b46c4b0254",
+      "raw_sha256": "df9e747835988064c85266d3f3e90b56099dd84cf8e4a702e08c1a434f55e3e5",
+      "original_sha256": "80798e9c4d13f11d7ffb97870ccf94e098ffa46f7854b22f62fdc25624bbd54a",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\EquipmentVariants-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 856706,
+        "retained_pixels": 715810,
+        "darkened_exterior_matte_seam_pixels": 11605,
+        "regions": [
+          {
+            "index": 0,
+            "source_region": [
+              0,
+              0,
+              314,
+              318
+            ],
+            "source_content": [
+              40,
+              16,
+              335,
+              314
+            ],
+            "target_region": [
+              0,
+              0,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              7,
+              6,
+              306,
+              308
+            ],
+            "uniform_scale": 1.0134228187919463
+          },
+          {
+            "index": 1,
+            "source_region": [
+              314,
+              0,
+              627,
+              318
+            ],
+            "source_content": [
+              353,
+              12,
+              639,
+              314
+            ],
+            "target_region": [
+              314,
+              0,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              328,
+              6,
+              614,
+              308
+            ],
+            "uniform_scale": 1.0
+          },
+          {
+            "index": 2,
+            "source_region": [
+              627,
+              0,
+              940,
+              318
+            ],
+            "source_content": [
+              636,
+              16,
+              913,
+              314
+            ],
+            "target_region": [
+              627,
+              0,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              643,
+              6,
+              924,
+              308
+            ],
+            "uniform_scale": 1.0134228187919463
+          },
+          {
+            "index": 3,
+            "source_region": [
+              940,
+              0,
+              1254,
+              318
+            ],
+            "source_content": [
+              941,
+              21,
+              1225,
+              314
+            ],
+            "target_region": [
+              940,
+              0,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              950,
+              6,
+              1243,
+              308
+            ],
+            "uniform_scale": 1.030716723549488
+          },
+          {
+            "index": 4,
+            "source_region": [
+              0,
+              318,
+              314,
+              644
+            ],
+            "source_content": [
+              39,
+              321,
+              316,
+              637
+            ],
+            "target_region": [
+              0,
+              314,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              24,
+              320,
+              289,
+              622
+            ],
+            "uniform_scale": 0.9556962025316456
+          },
+          {
+            "index": 5,
+            "source_region": [
+              314,
+              318,
+              627,
+              644
+            ],
+            "source_content": [
+              334,
+              321,
+              618,
+              647
+            ],
+            "target_region": [
+              314,
+              314,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              339,
+              320,
+              602,
+              622
+            ],
+            "uniform_scale": 0.9263803680981595
+          },
+          {
+            "index": 6,
+            "source_region": [
+              627,
+              318,
+              940,
+              644
+            ],
+            "source_content": [
+              646,
+              331,
+              913,
+              637
+            ],
+            "target_region": [
+              627,
+              314,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              652,
+              320,
+              916,
+              622
+            ],
+            "uniform_scale": 0.9869281045751634
+          },
+          {
+            "index": 7,
+            "source_region": [
+              940,
+              318,
+              1254,
+              644
+            ],
+            "source_content": [
+              940,
+              332,
+              1245,
+              637
+            ],
+            "target_region": [
+              940,
+              314,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              946,
+              320,
+              1248,
+              622
+            ],
+            "uniform_scale": 0.9901639344262295
+          },
+          {
+            "index": 8,
+            "source_region": [
+              0,
+              644,
+              314,
+              954
+            ],
+            "source_content": [
+              19,
+              646,
+              314,
+              951
+            ],
+            "target_region": [
+              0,
+              627,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              11,
+              633,
+              303,
+              935
+            ],
+            "uniform_scale": 0.9901639344262295
+          },
+          {
+            "index": 9,
+            "source_region": [
+              314,
+              644,
+              627,
+              954
+            ],
+            "source_content": [
+              323,
+              665,
+              636,
+              941
+            ],
+            "target_region": [
+              314,
+              627,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              320,
+              651,
+              622,
+              917
+            ],
+            "uniform_scale": 0.9648562300319489
+          },
+          {
+            "index": 10,
+            "source_region": [
+              627,
+              644,
+              940,
+              954
+            ],
+            "source_content": [
+              647,
+              665,
+              961,
+              951
+            ],
+            "target_region": [
+              627,
+              627,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              633,
+              646,
+              935,
+              921
+            ],
+            "uniform_scale": 0.9617834394904459
+          },
+          {
+            "index": 11,
+            "source_region": [
+              940,
+              644,
+              1254,
+              954
+            ],
+            "source_content": [
+              979,
+              655,
+              1226,
+              942
+            ],
+            "target_region": [
+              940,
+              627,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              967,
+              633,
+              1227,
+              935
+            ],
+            "uniform_scale": 1.0522648083623694
+          },
+          {
+            "index": 12,
+            "source_region": [
+              0,
+              954,
+              314,
+              1254
+            ],
+            "source_content": [
+              39,
+              959,
+              314,
+              1244
+            ],
+            "target_region": [
+              0,
+              940,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              11,
+              946,
+              302,
+              1248
+            ],
+            "uniform_scale": 1.0596491228070175
+          },
+          {
+            "index": 13,
+            "source_region": [
+              314,
+              954,
+              627,
+              1254
+            ],
+            "source_content": [
+              362,
+              959,
+              599,
+              1254
+            ],
+            "target_region": [
+              314,
+              940,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              349,
+              946,
+              592,
+              1248
+            ],
+            "uniform_scale": 1.023728813559322
+          },
+          {
+            "index": 14,
+            "source_region": [
+              627,
+              954,
+              940,
+              1254
+            ],
+            "source_content": [
+              676,
+              960,
+              903,
+              1244
+            ],
+            "target_region": [
+              627,
+              940,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              663,
+              946,
+              904,
+              1248
+            ],
+            "uniform_scale": 1.0633802816901408
+          },
+          {
+            "index": 15,
+            "source_region": [
+              940,
+              954,
+              1254,
+              1254
+            ],
+            "source_content": [
+              940,
+              979,
+              1235,
+              1244
+            ],
+            "target_region": [
+              940,
+              940,
+              314,
+              314
+            ],
+            "packed_bounds": [
+              946,
+              961,
+              1248,
+              1232
+            ],
+            "uniform_scale": 1.023728813559322
+          }
+        ],
+        "all_content_inside_consumer_regions": true,
+        "packing": "Individual measured regions; aspect preserved; nearest sampling; no old-art pixelation"
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "RogueExpansion",
+      "source": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion-Generated.png",
+      "original": "ArtSource\\RogueExpansion.png",
+      "asset": "/Game/Art/T_RogueExpansion",
+      "width": 1254,
+      "height": 1254,
+      "source_sha256": "bc4db4ec441732d1498d8dbfa7677a569a38b41fc95c774fe0b86776ae0cacae",
+      "raw_sha256": "44a683cac07d5487e6e248732726e694d5c04adf3204d521b597bff7f7d679f5",
+      "original_sha256": "c6e8aca2fea05407901b0febb28c71b065c51e39791fdbe24ca21c945ce81c86",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion-Prompt.txt",
+      "cleanup": {
+        "name": "RogueExpansion",
+        "asset": "/Game/Art/T_RogueExpansion",
+        "source": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion.png",
+        "raw": "ArtSource\\PixelOverhaul\\UI\\RogueExpansion-Generated.png",
+        "original": "ArtSource\\RogueExpansion.png",
+        "source_sha256": "bc4db4ec441732d1498d8dbfa7677a569a38b41fc95c774fe0b86776ae0cacae",
+        "raw_sha256": "44a683cac07d5487e6e248732726e694d5c04adf3204d521b597bff7f7d679f5",
+        "original_sha256": "c6e8aca2fea05407901b0febb28c71b065c51e39791fdbe24ca21c945ce81c86",
+        "prompt": "ArtSource/PixelOverhaul/UI/RogueExpansion-Prompt.txt",
+        "width": 1254,
+        "height": 1254,
+        "frames": [
+          {
+            "index": 0,
+            "name": "Harpy",
+            "components": [
+              4
+            ],
+            "generated_bounds": [
+              20,
+              44,
+              311,
+              346
+            ],
+            "logical_size": [
+              31,
+              32
+            ],
+            "target": [
+              14,
+              19,
+              309,
+              310
+            ],
+            "packed": [
+              20,
+              19,
+              282,
+              291
+            ]
+          },
+          {
+            "index": 1,
+            "name": "Skeleton Archer",
+            "components": [
+              2
+            ],
+            "generated_bounds": [
+              363,
+              29,
+              624,
+              339
+            ],
+            "logical_size": [
+              27,
+              32
+            ],
+            "target": [
+              353,
+              3,
+              619,
+              310
+            ],
+            "packed": [
+              356,
+              3,
+              259,
+              307
+            ]
+          },
+          {
+            "index": 2,
+            "name": "Gorgon",
+            "components": [
+              3
+            ],
+            "generated_bounds": [
+              662,
+              36,
+              920,
+              341
+            ],
+            "logical_size": [
+              27,
+              32
+            ],
+            "target": [
+              638,
+              12,
+              937,
+              310
+            ],
+            "packed": [
+              662,
+              12,
+              251,
+              298
+            ]
+          },
+          {
+            "index": 3,
+            "name": "Hellhound",
+            "components": [
+              1
+            ],
+            "generated_bounds": [
+              963,
+              28,
+              1239,
+              341
+            ],
+            "logical_size": [
+              28,
+              32
+            ],
+            "target": [
+              955,
+              8,
+              1251,
+              310
+            ],
+            "packed": [
+              971,
+              8,
+              264,
+              302
+            ]
+          },
+          {
+            "index": 4,
+            "name": "Minotaur",
+            "components": [
+              9
+            ],
+            "generated_bounds": [
+              15,
+              359,
+              352,
+              677
+            ],
+            "logical_size": [
+              32,
+              30
+            ],
+            "target": [
+              3,
+              317,
+              310,
+              624
+            ],
+            "packed": [
+              3,
+              336,
+              307,
+              288
+            ]
+          },
+          {
+            "index": 5,
+            "name": "Oracle",
+            "components": [
+              6,
+              10
+            ],
+            "generated_bounds": [
+              362,
+              345,
+              612,
+              685
+            ],
+            "logical_size": [
+              24,
+              32
+            ],
+            "target": [
+              317,
+              317,
+              624,
+              624
+            ],
+            "packed": [
+              355,
+              317,
+              230,
+              307
+            ]
+          },
+          {
+            "index": 6,
+            "name": "Portal",
+            "components": [
+              7
+            ],
+            "generated_bounds": [
+              629,
+              353,
+              927,
+              685
+            ],
+            "logical_size": [
+              29,
+              32
+            ],
+            "target": [
+              630,
+              317,
+              937,
+              624
+            ],
+            "packed": [
+              644,
+              317,
+              278,
+              307
+            ]
+          },
+          {
+            "index": 7,
+            "name": "Shrine",
+            "components": [
+              8
+            ],
+            "generated_bounds": [
+              947,
+              353,
+              1239,
+              685
+            ],
+            "logical_size": [
+              28,
+              32
+            ],
+            "target": [
+              954,
+              317,
+              1236,
+              624
+            ],
+            "packed": [
+              960,
+              317,
+              269,
+              307
+            ]
+          },
+          {
+            "index": 8,
+            "name": "Armory",
+            "components": [
+              15
+            ],
+            "generated_bounds": [
+              32,
+              705,
+              295,
+              967
+            ],
+            "logical_size": [
+              32,
+              32
+            ],
+            "target": [
+              3,
+              630,
+              310,
+              937
+            ],
+            "packed": [
+              3,
+              630,
+              307,
+              307
+            ]
+          },
+          {
+            "index": 9,
+            "name": "Spear",
+            "components": [
+              12
+            ],
+            "generated_bounds": [
+              331,
+              690,
+              611,
+              971
+            ],
+            "logical_size": [
+              32,
+              32
+            ],
+            "target": [
+              317,
+              630,
+              613,
+              937
+            ],
+            "packed": [
+              317,
+              635,
+              296,
+              296
+            ]
+          },
+          {
+            "index": 10,
+            "name": "Bow",
+            "components": [
+              13,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "generated_bounds": [
+              644,
+              695,
+              911,
+              967
+            ],
+            "logical_size": [
+              31,
+              32
+            ],
+            "target": [
+              630,
+              630,
+              937,
+              937
+            ],
+            "packed": [
+              635,
+              630,
+              297,
+              307
+            ]
+          },
+          {
+            "index": 11,
+            "name": "Staff",
+            "components": [
+              14
+            ],
+            "generated_bounds": [
+              974,
+              695,
+              1225,
+              986
+            ],
+            "logical_size": [
+              28,
+              32
+            ],
+            "target": [
+              944,
+              630,
+              1232,
+              937
+            ],
+            "packed": [
+              953,
+              630,
+              269,
+              307
+            ]
+          },
+          {
+            "index": 12,
+            "name": "Armor",
+            "components": [
+              24
+            ],
+            "generated_bounds": [
+              24,
+              982,
+              293,
+              1245
+            ],
+            "logical_size": [
+              32,
+              31
+            ],
+            "target": [
+              3,
+              944,
+              310,
+              1251
+            ],
+            "packed": [
+              3,
+              949,
+              307,
+              297
+            ]
+          },
+          {
+            "index": 13,
+            "name": "Winged Sandals",
+            "components": [
+              22
+            ],
+            "generated_bounds": [
+              353,
+              971,
+              613,
+              1234
+            ],
+            "logical_size": [
+              32,
+              32
+            ],
+            "target": [
+              337,
+              944,
+              617,
+              1216
+            ],
+            "packed": [
+              341,
+              944,
+              272,
+              272
+            ]
+          },
+          {
+            "index": 14,
+            "name": "Sun Amulet",
+            "components": [
+              23
+            ],
+            "generated_bounds": [
+              676,
+              971,
+              870,
+              1229
+            ],
+            "logical_size": [
+              24,
+              32
+            ],
+            "target": [
+              644,
+              944,
+              937,
+              1251
+            ],
+            "packed": [
+              675,
+              944,
+              230,
+              307
+            ]
+          },
+          {
+            "index": 15,
+            "name": "Laurel",
+            "components": [
+              25
+            ],
+            "generated_bounds": [
+              950,
+              990,
+              1241,
+              1231
+            ],
+            "logical_size": [
+              32,
+              27
+            ],
+            "target": [
+              944,
+              944,
+              1241,
+              1251
+            ],
+            "packed": [
+              944,
+              972,
+              297,
+              251
+            ]
+          }
+        ],
+        "cleanup": {
+          "matte_pixels": 853532,
+          "enclosed_matte_pixels": 24668,
+          "debris_pixels": 32,
+          "despill_pixels": 1516
+        },
+        "validation": {
+          "passed": 35,
+          "failed": 0
+        },
+        "status": "staged; runtime appearance review pending"
+      },
+      "status": "staged; runtime geometry and appearance review pending"
+    },
+    {
+      "name": "BlessingHover",
+      "source": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral.png",
+      "raw": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral-Generated.png",
+      "original": "ArtSource/ClassicUI/BlessingHover.png",
+      "asset": "/Game/Art/ClassicUI/T_BlessingHover",
+      "width": 948,
+      "height": 1659,
+      "source_sha256": "e2bb85b645c7c084843233b4d2740bcb8288732d0080b11a6b9b91fa71e54a1f",
+      "raw_sha256": "b32d123b4b9ae9e6c4d78b77c82ed8d532f1475d6559d8fd85d0ea09ab59b409",
+      "original_sha256": "eb76c7f5a23359a10968445d6e9efe1c446ffe19886ae5cc7ddcb2275205b76a",
+      "prompt": "ArtSource\\PixelOverhaul\\UI\\BlessingNeutral-Prompt.txt",
+      "cleanup": {
+        "method": "Border/gutter-connected neutral matte removal; explicit empty frame seeds; RGB edge padding",
+        "neutral_min": 174,
+        "neutral_spread": 27,
+        "removed_pixels": 416481,
+        "retained_pixels": 1156251,
+        "darkened_exterior_matte_seam_pixels": 3298
+      },
+      "status": "staged; runtime geometry and appearance review pending",
+      "reuse": "Neutral frame pixels; native bright warm focus tint"
+    }
+  ]
+}

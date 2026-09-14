@@ -1,0 +1,15 @@
+{
+  "source": "WorldAtlas.png",
+  "source_size": [2172, 724],
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "target_ground_edge_degrees": 37.453719557,
+  "method": "Opaque lower-plinth contour fit, pixel stepping retained; independent visual review against the approved geometry guide.",
+  "source_pixels_unchanged": true,
+  "props": [
+    {"name": "Quest Pedestal", "rect_exclusive": [108, 44, 620, 706], "ground_anchor": [363, 505], "measured_base_angles": [38.246, -38.200]},
+    {"name": "Fruit Tree", "rect_exclusive": [710, 0, 1460, 724], "ground_anchor": [1077, 641]},
+    {"name": "Shady Dealer", "rect_exclusive": [1564, 8, 2112, 724], "ground_anchor": [1836, 518], "measured_base_angles": [38.527, -37.764]}
+  ],
+  "notes": "Measured separate regions avoid neighboring foliage and preserve source aspect ratio. Tree foliage reaches the original canvas top. The camera, logical positions, blockers and source pixels are unchanged. Final in-game review is recorded in Docs/Validation-Crossroads.md."
+}

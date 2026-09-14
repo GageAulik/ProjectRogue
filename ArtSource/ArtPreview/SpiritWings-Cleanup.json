@@ -1,0 +1,433 @@
+{
+  "source": "SpiritWings-Generated.png",
+  "source_sha256": "6ad80faa40872f3d5deb075708d7b3de3224a8b4d28911654552d36c3f3f0655",
+  "output": "SpiritWings.png",
+  "output_sha256": "1f07a8b8480d7c6220e942a80c6c8e436c4df860062be6be1757d2c6eaa6300e",
+  "size": [
+    2172,
+    724
+  ],
+  "mode": "RGBA",
+  "transparent_pixels": 1274228,
+  "opaque_pixels": 283989,
+  "partial_pixels": 14311,
+  "method": "Connected jade/dark silhouette extraction, enclosed highlight retention, neutral edge unmatting; no resizing or cell repositioning",
+  "frames": [
+    {
+      "row": 0,
+      "frame": 0,
+      "sample_bounds": [
+        36,
+        27,
+        266,
+        310
+      ],
+      "eye_anchor": [
+        216,
+        194
+      ],
+      "body_anchor": [
+        166,
+        229
+      ],
+      "visible_bounds": [
+        39,
+        30,
+        263,
+        307
+      ],
+      "opaque_pixels": 22714,
+      "partial_pixels": 1008
+    },
+    {
+      "row": 0,
+      "frame": 1,
+      "sample_bounds": [
+        304,
+        77,
+        546,
+        317
+      ],
+      "eye_anchor": [
+        509,
+        188
+      ],
+      "body_anchor": [
+        459,
+        223
+      ],
+      "visible_bounds": [
+        307,
+        80,
+        542,
+        314
+      ],
+      "opaque_pixels": 18539,
+      "partial_pixels": 881
+    },
+    {
+      "row": 0,
+      "frame": 2,
+      "sample_bounds": [
+        570,
+        132,
+        813,
+        316
+      ],
+      "eye_anchor": [
+        777,
+        190
+      ],
+      "body_anchor": [
+        727,
+        225
+      ],
+      "visible_bounds": [
+        573,
+        135,
+        808,
+        313
+      ],
+      "opaque_pixels": 14680,
+      "partial_pixels": 888
+    },
+    {
+      "row": 0,
+      "frame": 3,
+      "sample_bounds": [
+        837,
+        176,
+        1093,
+        348
+      ],
+      "eye_anchor": [
+        1029,
+        188
+      ],
+      "body_anchor": [
+        979,
+        223
+      ],
+      "visible_bounds": [
+        840,
+        179,
+        1090,
+        345
+      ],
+      "opaque_pixels": 16890,
+      "partial_pixels": 823
+    },
+    {
+      "row": 0,
+      "frame": 4,
+      "sample_bounds": [
+        1109,
+        186,
+        1351,
+        372
+      ],
+      "eye_anchor": [
+        1288,
+        200
+      ],
+      "body_anchor": [
+        1238,
+        235
+      ],
+      "visible_bounds": [
+        1112,
+        189,
+        1348,
+        368
+      ],
+      "opaque_pixels": 18656,
+      "partial_pixels": 955
+    },
+    {
+      "row": 0,
+      "frame": 5,
+      "sample_bounds": [
+        1374,
+        189,
+        1625,
+        372
+      ],
+      "eye_anchor": [
+        1556,
+        206
+      ],
+      "body_anchor": [
+        1506,
+        241
+      ],
+      "visible_bounds": [
+        1377,
+        192,
+        1622,
+        369
+      ],
+      "opaque_pixels": 18813,
+      "partial_pixels": 828
+    },
+    {
+      "row": 0,
+      "frame": 6,
+      "sample_bounds": [
+        1644,
+        127,
+        1888,
+        318
+      ],
+      "eye_anchor": [
+        1847,
+        189
+      ],
+      "body_anchor": [
+        1797,
+        224
+      ],
+      "visible_bounds": [
+        1647,
+        130,
+        1884,
+        315
+      ],
+      "opaque_pixels": 15864,
+      "partial_pixels": 819
+    },
+    {
+      "row": 0,
+      "frame": 7,
+      "sample_bounds": [
+        1930,
+        27,
+        2149,
+        310
+      ],
+      "eye_anchor": [
+        2112,
+        192
+      ],
+      "body_anchor": [
+        2062,
+        227
+      ],
+      "visible_bounds": [
+        1933,
+        30,
+        2144,
+        307
+      ],
+      "opaque_pixels": 19568,
+      "partial_pixels": 915
+    },
+    {
+      "row": 1,
+      "frame": 0,
+      "sample_bounds": [
+        46,
+        364,
+        266,
+        645
+      ],
+      "eye_anchor": [
+        217,
+        523
+      ],
+      "body_anchor": [
+        167,
+        558
+      ],
+      "visible_bounds": [
+        49,
+        367,
+        263,
+        642
+      ],
+      "opaque_pixels": 22248,
+      "partial_pixels": 1137
+    },
+    {
+      "row": 1,
+      "frame": 1,
+      "sample_bounds": [
+        304,
+        417,
+        539,
+        650
+      ],
+      "eye_anchor": [
+        505,
+        523
+      ],
+      "body_anchor": [
+        455,
+        558
+      ],
+      "visible_bounds": [
+        307,
+        420,
+        535,
+        647
+      ],
+      "opaque_pixels": 17262,
+      "partial_pixels": 897
+    },
+    {
+      "row": 1,
+      "frame": 2,
+      "sample_bounds": [
+        573,
+        463,
+        806,
+        647
+      ],
+      "eye_anchor": [
+        771,
+        525
+      ],
+      "body_anchor": [
+        721,
+        560
+      ],
+      "visible_bounds": [
+        576,
+        466,
+        802,
+        644
+      ],
+      "opaque_pixels": 14735,
+      "partial_pixels": 829
+    },
+    {
+      "row": 1,
+      "frame": 3,
+      "sample_bounds": [
+        838,
+        506,
+        1085,
+        667
+      ],
+      "eye_anchor": [
+        1022,
+        527
+      ],
+      "body_anchor": [
+        972,
+        562
+      ],
+      "visible_bounds": [
+        841,
+        509,
+        1082,
+        664
+      ],
+      "opaque_pixels": 15648,
+      "partial_pixels": 810
+    },
+    {
+      "row": 1,
+      "frame": 4,
+      "sample_bounds": [
+        1114,
+        520,
+        1349,
+        698
+      ],
+      "eye_anchor": [
+        1284,
+        533
+      ],
+      "body_anchor": [
+        1234,
+        568
+      ],
+      "visible_bounds": [
+        1117,
+        523,
+        1345,
+        695
+      ],
+      "opaque_pixels": 16759,
+      "partial_pixels": 848
+    },
+    {
+      "row": 1,
+      "frame": 5,
+      "sample_bounds": [
+        1377,
+        530,
+        1613,
+        704
+      ],
+      "eye_anchor": [
+        1557,
+        544
+      ],
+      "body_anchor": [
+        1507,
+        579
+      ],
+      "visible_bounds": [
+        1380,
+        533,
+        1610,
+        701
+      ],
+      "opaque_pixels": 16700,
+      "partial_pixels": 846
+    },
+    {
+      "row": 1,
+      "frame": 6,
+      "sample_bounds": [
+        1645,
+        471,
+        1877,
+        638
+      ],
+      "eye_anchor": [
+        1844,
+        533
+      ],
+      "body_anchor": [
+        1794,
+        568
+      ],
+      "visible_bounds": [
+        1648,
+        475,
+        1873,
+        635
+      ],
+      "opaque_pixels": 14164,
+      "partial_pixels": 769
+    },
+    {
+      "row": 1,
+      "frame": 7,
+      "sample_bounds": [
+        1928,
+        377,
+        2140,
+        653
+      ],
+      "eye_anchor": [
+        2096,
+        531
+      ],
+      "body_anchor": [
+        2046,
+        566
+      ],
+      "visible_bounds": [
+        1931,
+        380,
+        2137,
+        650
+      ],
+      "opaque_pixels": 20749,
+      "partial_pixels": 1058
+    }
+  ]
+}

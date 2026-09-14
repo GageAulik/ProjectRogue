@@ -1,0 +1,38 @@
+{
+  "source": "ObliqueArch-Parallel-Generated.png",
+  "source_sha256": "3fff5e527f27cf30ac6799d754ee522cdbcc5c221a4ba6256943c7964636aadd",
+  "result": "ObliqueArch.png",
+  "result_sha256": "abb9e3f1f96b70c87d55a59cbf484ce48a61d9838dc828301868b07fb3dcb333",
+  "size": [
+    1254,
+    1254
+  ],
+  "alpha_bounds": [
+    161,
+    15,
+    1088,
+    1250
+  ],
+  "transparent_pixels": 1093750,
+  "method": "Connected bright-neutral background mask, 0.45px alpha edge; original RGB paint retained",
+  "pillar_foot_centers": [
+    [
+      353,
+      750
+    ],
+    [
+      904,
+      1111
+    ]
+  ],
+  "pillar_lowest_front_contacts": [
+    [
+      377,
+      878
+    ],
+    [
+      944,
+      1245
+    ]
+  ]
+}

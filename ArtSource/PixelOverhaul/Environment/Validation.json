@@ -1,0 +1,495 @@
+{
+  "checks": [
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Architecture.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Nature.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Stations.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Paving.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Court.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Earth.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Path.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Environment/Riverbed.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: ArtPreview/ObliqueArch.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: SanctuaryUpgrades/BlessingAltar.png"
+    },
+    {
+      "passed": true,
+      "check": "Historical source unchanged: Refinement/EnvironmentMotion.png"
+    },
+    {
+      "passed": true,
+      "check": "All fourteen production/fallback texture outputs are recorded"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Architecture"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Architecture"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: Architecture"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: Architecture"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: Architecture"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[0]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[1]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[2]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[3]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[4]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[5]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[6]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[7]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[8]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[9]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[10]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[11]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[12]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[13]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[14]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Architecture[15]"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Nature"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Nature"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: Nature"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: Nature"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: Nature"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[0]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[1]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[2]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[3]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[4]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[5]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[6]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[7]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[8]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[9]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[10]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[11]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[12]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[13]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[14]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Nature[15]"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Stations"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Stations"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: Stations"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: Stations"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: Stations"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[0]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[1]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[2]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[3]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[4]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[5]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[6]"
+    },
+    {
+      "passed": true,
+      "check": "Nonempty region stays in atlas: Stations[7]"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Paving"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Paving"
+    },
+    {
+      "passed": true,
+      "check": "Opaque128px logical terrain tile: Paving"
+    },
+    {
+      "passed": true,
+      "check": "Terrain palette at most20colors: Paving"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: ObliqueArch"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: ObliqueArch"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: ObliqueArch"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: ObliqueArch"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: ObliqueArch"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: BlessingAltar"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: BlessingAltar"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: BlessingAltar"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: BlessingAltar"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: BlessingAltar"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Court"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Court"
+    },
+    {
+      "passed": true,
+      "check": "Opaque128px logical terrain tile: Court"
+    },
+    {
+      "passed": true,
+      "check": "Terrain palette at most20colors: Court"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Earth"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Earth"
+    },
+    {
+      "passed": true,
+      "check": "Opaque128px logical terrain tile: Earth"
+    },
+    {
+      "passed": true,
+      "check": "Terrain palette at most20colors: Earth"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Riverbed"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Riverbed"
+    },
+    {
+      "passed": true,
+      "check": "Opaque128px logical terrain tile: Riverbed"
+    },
+    {
+      "passed": true,
+      "check": "Terrain palette at most20colors: Riverbed"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: Path"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: Path"
+    },
+    {
+      "passed": true,
+      "check": "Opaque128px logical terrain tile: Path"
+    },
+    {
+      "passed": true,
+      "check": "Terrain palette at most20colors: Path"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: EnvironmentMotion"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: EnvironmentMotion"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: EnvironmentMotion"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: EnvironmentMotion"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: EnvironmentMotion"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: RogueAtlas"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: RogueAtlas"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: RogueAtlas"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: RogueAtlas"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: RogueAtlas"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: RogueMinotaur"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: RogueMinotaur"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: RogueMinotaur"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: RogueMinotaur"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: RogueMinotaur"
+    },
+    {
+      "passed": true,
+      "check": "Prepared hash matches manifest: RogueOracle"
+    },
+    {
+      "passed": true,
+      "check": "Prepared file stays inside track output directory: RogueOracle"
+    },
+    {
+      "passed": true,
+      "check": "True nonempty transparent sprite image: RogueOracle"
+    },
+    {
+      "passed": true,
+      "check": "Crisp binary alpha without pale blended fringe: RogueOracle"
+    },
+    {
+      "passed": true,
+      "check": "Transparent RGB contains no matte bleed: RogueOracle"
+    },
+    {
+      "passed": true,
+      "check": "Environment animation retains all32frames"
+    },
+    {
+      "passed": true,
+      "check": "Environment row0 has eight distinct motion frames"
+    },
+    {
+      "passed": true,
+      "check": "Environment row1 has eight distinct motion frames"
+    },
+    {
+      "passed": true,
+      "check": "Environment row2 has eight distinct motion frames"
+    },
+    {
+      "passed": true,
+      "check": "Environment row3 has eight distinct motion frames"
+    }
+  ],
+  "passed": 122,
+  "failed": 0,
+  "scope": "Source staging only. Runtime projection, depth, overlap and material compilation require root rendered validation."
+}

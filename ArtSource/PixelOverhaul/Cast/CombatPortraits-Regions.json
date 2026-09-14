@@ -1,0 +1,112 @@
+{
+  "source": "CombatPortraits.png",
+  "raw_source": "CombatPortraits-Matte.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "sha256": "9038ed8a265fd6bed70557f6dc6824a35bd17eda619204222447cd0f19e889df",
+  "raw_sha256": "89c2678ea012bf6dad9f09fceee331c11872439b188192811dd1fcea0cbb1c49",
+  "cleanup": {
+    "removed_matte_pixels": 761589,
+    "despilled_edge_pixels": 7793,
+    "original_mode": "RGB",
+    "matte": "imagegen chroma green"
+  },
+  "portraits": [
+    {
+      "id": "Hoplite",
+      "source_bounds": [
+        51,
+        43,
+        610,
+        646
+      ],
+      "ui_region": [
+        51,
+        10,
+        577,
+        631
+      ],
+      "packed_bounds": [
+        54,
+        67,
+        574,
+        628
+      ],
+      "scale": 0.9302325581395349
+    },
+    {
+      "id": "Hecate",
+      "source_bounds": [
+        653,
+        115,
+        1204,
+        654
+      ],
+      "ui_region": [
+        663,
+        97,
+        1250,
+        632
+      ],
+      "packed_bounds": [
+        686,
+        100,
+        1227,
+        629
+      ],
+      "scale": 0.9814471243042672
+    },
+    {
+      "id": "Atalanta",
+      "source_bounds": [
+        35,
+        653,
+        619,
+        1229
+      ],
+      "ui_region": [
+        39,
+        656,
+        599,
+        1237
+      ],
+      "packed_bounds": [
+        42,
+        688,
+        596,
+        1234
+      ],
+      "scale": 0.9486301369863014
+    },
+    {
+      "id": "StyxWolf",
+      "source_bounds": [
+        662,
+        670,
+        1133,
+        1220
+      ],
+      "ui_region": [
+        609,
+        660,
+        1230,
+        1227
+      ],
+      "packed_bounds": [
+        712,
+        674,
+        1183,
+        1224
+      ],
+      "scale": 1.0
+    }
+  ],
+  "hud_wolf_region": [
+    790,
+    650,
+    1235,
+    1221
+  ]
+}

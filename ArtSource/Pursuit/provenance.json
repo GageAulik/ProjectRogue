@@ -1,0 +1,16 @@
+{
+  "mode": "built-in image_gen",
+  "processing": "Original RGBA atlases copied unchanged. Read-only alpha bounds measured for runtime UVs; no raster editing.",
+  "assets": [
+    {
+      "source": "ArtSource/Pursuit/ExperienceCrystals.png",
+      "prompt": "Use case: stylized-concept. Asset type: original production pickup sprite atlas for Chronicles of Styx, dark ancient Greek mythology pixel-art action roguelike. Generate a 1536x1024 RGBA PNG with genuine transparent background. Five isolated XP crystal icons arranged LEFT TO RIGHT in one horizontal row at y=512, centered at x=154,461,768,1075,1382. Each icon fits inside a 240x280 rectangle with generous fully transparent separation. Ascending value: cyan single elongated diamond; sapphire blue pair of distinct joined crystals; violet three-point crystal cluster; amber-gold five-facet star-shaped crystal cluster; crimson ruby ornate angular crystal cluster with tiny bronze Greek laurel at its base. Front-facing sprites with a slight top-down perspective consistent with classic dark fantasy pixel games. Crisp readable pixel clusters, high-contrast facets, simple silhouette, small restrained light rim, no broad glow haze. All five have roughly equal visible height so runtime scaling controls size. No frame, no labels, no numbers, no text, no floor, no shadow plate, no checkerboard. Transparent pixels outside each crystal silhouette. This is a usable asset sheet, not a game screenshot.",
+      "original": "C:/Users/Gage/.codex/generated_images/01a08d71-818d-7942-a493-1ec4cfa72490/exec-36e81682-239f-4438-a97e-3c485edae461.png"
+    },
+    {
+      "source": "ArtSource/Pursuit/CombatAccents.png",
+      "prompt": "Use case: stylized-concept. Asset type: original dark Greek mythology pixel-art combat effects sheet for Chronicles of Styx. 1024x1024 transparent RGBA PNG. Four separate assets centered in a strict2x2 grid at (256,256),(768,256),(256,768),(768,768), each fits within400x400 with clear transparent gutters. TOP LEFT: perfect circular ground danger sigil, restrained thin double bronze-orange perimeter with tiny evenly spaced Greek meander notches, radius180pixels, very thin lineabout6pixels, entirely hollow transparent center, no chunky particles, no perspective, EXACT overhead circle. TOP RIGHT: long horizontal silver-and-bronze spear thrust streak pointing RIGHT, thin tapered blade-like light slash, width380height70, crisp leading point and short motion wisps, no shaft/hand/person. BOTTOM LEFT: compact warm gold physical strike impact, crisp8-point star with short metallic sparks, sparse transparent gaps, about220pixelsacross. BOTTOM RIGHT: subtle violet-blue magical impact, sharp crystalstar core with 6 short arcing energy wisps, about220pixelsacross. Crisp detailed pixel clusters, understated glow tightlyhuggingstrokes. True alpha transparency outside eachstroke INCLUDINGcenterofring andbetweensparks. No text, labels, gridlines,checkerboard, scenery, icons, panels, solid background or broad glow haze. Production isolatedsprites, not UI screenshot. Keep ring thinandempty socharactersremainreadableinsideit.",
+      "original": "C:/Users/Gage/.codex/generated_images/01a08d71-818d-7942-a493-1ec4cfa72490/exec-74dd1751-3bdf-4f8f-8e79-2a6d6116fe78.png"
+    }
+  ]
+}

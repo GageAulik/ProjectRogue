@@ -3,7 +3,7 @@
 
 void FRogueAudioSchedule::Register(const FRogueAudioPolicy& Policy)
 {
-    if(Policy.Cue.IsNone())return;
+    if(Policy.Cue.IsNone()||Policy.bImmediate)return;
     if(auto* Existing=Cues.FindByPredicate([&](const FCueState& C){return C.Policy.Cue==Policy.Cue;})){Existing->Policy=Policy;return;}
     FCueState State;State.Policy=Policy;Cues.Add(State);
 }
@@ -16,25 +16,19 @@ bool FRogueAudioSchedule::Request(FName Cue,double Now)
     auto* State=Cues.FindByPredicate([Cue](const FCueState& C){return C.Policy.Cue==Cue;});
     if(!State||!FMath::IsFinite(Now))return false;
     ++RequestedCount;
-    if(State->Policy.bPreserveEvents)
-    {
-        if(State->Pending==0)State->QueuedAt=Now;
-        ++State->Pending;
-    }
-    else
-    {
-        // Combat bursts coalesce to the most recent event, not a growing
-        // delayed pile of hits after the battle has ended.
-        if(State->Pending)++DroppedCount;
-        State->Pending=1;State->QueuedAt=Now;
-    }
+    Advance(Now);
+    if(State->Pending||Now-State->LastStart+1.e-6<State->Policy.Cooldown||AvailableSlot(*State)==INDEX_NONE)
+    {++DroppedCount;return false;}
+    // Only immediate admission is allowed. The caller flushes at this exact
+    // timestamp; unavailable SFX are discarded instead of lining up for later.
+    State->Pending=1;State->QueuedAt=Now;
     return true;
 }
 void FRogueAudioSchedule::Advance(double Now)
 {
     for(auto& Voice:Voices)if(Voice.bActive&&Voice.EndAt<=Now)Voice=FVoice();
     for(auto& Cue:Cues)
-        if(Cue.Pending&&!Cue.Policy.bPreserveEvents&&Now-Cue.QueuedAt>(Cue.Policy.bWarning?.5:.16))
+        if(Cue.Pending&&Now>Cue.QueuedAt)
         {DroppedCount+=Cue.Pending;Cue.Pending=0;}
 }
 int32 FRogueAudioSchedule::AvailableSlot(const FCueState& State) const
@@ -63,8 +57,10 @@ bool FRogueAudioSchedule::TakeNext(double Now,FRogueAudioAdmission& Admission)
     Advance(Now);int32 Chosen=INDEX_NONE,Slot=INDEX_NONE,Priority=MIN_int32;double Oldest=MAX_dbl;
     for(int32 I=0;I<Cues.Num();++I)
     {
-        const auto& State=Cues[I];if(!State.Pending||Now-State.LastStart+1.e-6<State.Policy.Cooldown)continue;
-        const int32 Candidate=AvailableSlot(State);if(Candidate==INDEX_NONE)continue;
+        auto& State=Cues[I];if(!State.Pending)continue;
+        const int32 Candidate=AvailableSlot(State);
+        if(Candidate==INDEX_NONE||Now-State.LastStart+1.e-6<State.Policy.Cooldown)
+        {DroppedCount+=State.Pending;State.Pending=0;continue;}
         if(State.Policy.Priority>Priority||(State.Policy.Priority==Priority&&State.QueuedAt<Oldest))
         {Chosen=I;Slot=Candidate;Priority=State.Policy.Priority;Oldest=State.QueuedAt;}
     }
@@ -79,12 +75,16 @@ void FRogueAudioSchedule::PlaybackFailed(const FRogueAudioAdmission& Admission)
     Release(Admission.Slot);
     auto* State=Cues.FindByPredicate([&](const FCueState& C){return C.Policy.Cue==Admission.Cue;});if(!State)return;
     if(StartedCount)--StartedCount;if(State->Sequence)--State->Sequence;
-    if(State->Policy.bPreserveEvents)++State->Pending;else ++DroppedCount;
-    // Retry protected cues later when a device is available; never busy-loop
-    // an unavailable device within the same flush pass.
+    ++DroppedCount;
+    // An unavailable device cannot create a retry backlog, including important cues.
     State->LastStart=Admission.StartedAt;
 }
 void FRogueAudioSchedule::Release(int32 Slot){if(Slot>=0&&Slot<MaxVoices)Voices[Slot]=FVoice();}
+void FRogueAudioSchedule::DiscardCue(FName Cue)
+{
+    for(auto& State:Cues)if(State.Policy.Cue==Cue){DroppedCount+=State.Pending;State.Pending=0;}
+    for(auto& Voice:Voices)if(Voice.bActive&&Voice.Cue==Cue)Voice=FVoice();
+}
 bool FRogueAudioSchedule::IsActive(int32 Slot) const{return Slot>=0&&Slot<MaxVoices&&Voices[Slot].bActive;}
 FName FRogueAudioSchedule::CueAt(int32 Slot) const{return IsActive(Slot)?Voices[Slot].Cue:NAME_None;}
 int32 FRogueAudioSchedule::ActiveCount() const{int32 Count=0;for(const auto& V:Voices)if(V.bActive)++Count;return Count;}

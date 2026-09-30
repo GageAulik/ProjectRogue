@@ -6,7 +6,9 @@
 
 class URogueArtSpriteComponent;
 class UTexture2D;
+class UMaterialInterface;
 enum class ERogueWeapon : uint8;
+namespace RogueAscensionArt { enum class EForm : uint8; }
 
 enum class ERogueVFXSchool : uint8 { Zeus, Ares, Demeter, Poseidon, Athena, Artemis, Hades, Hermes, Pan };
 enum class ERogueVFXStyle : uint8 { Bolt, Arc, Impact, Field, Shards, Wave, Vortex, Shield, Heal, Gate, Souls, Fan, Wake, Time };
@@ -25,6 +27,7 @@ struct FRogueVFXSpriteSnapshot
     FVector2D Size = FVector2D::ZeroVector;
     FName PersistentId;
     FName VisualId;
+    FVector SegmentStart=FVector::ZeroVector,SegmentEnd=FVector::ZeroVector;
 };
 
 struct FRoguePowerVFXMapping
@@ -88,8 +91,16 @@ public:
     static void WeaponImpact(const UObject* Context, ERogueWeapon Weapon, FVector Position, bool bCritical);
     static void Trail(const UObject* Context, ERogueVFXSchool School, FVector Position, FVector Direction, float Size = 38.f);
     static void ThornVine(const UObject* Context,FVector Start,FVector End,float Width,float Duration);
+    static void SetThornVine(const UObject* Context,FName Key,AActor* Source,AActor* Target,float Width,float Progress,float Age,bool bVisible,float Lifetime=.55f);
+    static void SetThornVineWorld(const UObject* Context,FName Key,FVector Start,FVector End,float Width,float Progress,float Age,bool bVisible,float Lifetime=.55f);
+    static void GetThornVineFrameRegion(int32 Frame,FVector2D& UV,FVector2D& UVSize);
+    static void GetThornVineAnchors(int32 Frame,FVector2D& Start,FVector2D& End);
     static void StoneShatter(const UObject* Context,FVector Position,float Diameter);
     static void SetPanPersistent(const UObject* Context,FName Key,int32 Row,FVector Position,FVector2D Size,bool bVisible,int32 FixedFrame=INDEX_NONE,float Opacity=.75f);
+    static void SetPowerPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,FVector2D Size,FVector Direction,bool bVisible,int32 Row=0,float Opacity=.8f);
+    static void SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge);
+    static UTexture2D* MasteryEffectTexture();
+    static void SetMasteryPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,float Radius,FVector Direction,bool bVisible,float Progress=1.f);
     void Reset();
     FRogueVFXSnapshot GetSnapshot() const;
     bool HasAllSchoolArt() const;
@@ -98,6 +109,7 @@ public:
 private:
     friend class FRogueVFXTest;
     friend class FRogueBuildIdentityVisualTest;
+    friend class FRogueUndertowTest;
     struct FEffect
     {
         bool bActive = false;
@@ -112,6 +124,11 @@ private:
         int32 Row = 1;
         int32 Frame = -1;
         int32 CustomCell = INDEX_NONE;
+        int32 MasteryCell = INDEX_NONE;
+        int32 AscensionForm = INDEX_NONE;
+        float AscensionProgress = 0.f;
+        bool bAscensionMirror = false;
+        float MasteryProgress = 0.f;
         float Age = 0.f;
         float Delay = 0.f;
         float Duration = .35f;
@@ -125,6 +142,11 @@ private:
         FVector FollowOffset = FVector::ZeroVector;
         FVector2D Size = FVector2D(64,64);
         TWeakObjectPtr<AActor> Follow;
+        bool bThornVine=false,bWorldVine=false;
+        TWeakObjectPtr<AActor> VineTarget;
+        FVector VineStart=FVector::ZeroVector,VineEnd=FVector::ZeroVector;
+        FVector VineVisibleStart=FVector::ZeroVector,VineVisibleEnd=FVector::ZeroVector;
+        float VineProgress=1.f,VineAge=0.f,VineLifetime=.55f;
     };
     UPROPERTY(Transient) TArray<TObjectPtr<URogueArtSpriteComponent>> Sprites;
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> Textures;
@@ -134,7 +156,11 @@ private:
     int32 Emit(ERogueVFXSchool School, int32 Row, FVector Position, FVector2D Size, float Duration,
         bool bWorldHeading = true, float Rotation = 0.f, float StartScale = 1.f, float EndScale = 1.f,
         float Spin = 0.f, FVector Velocity = FVector::ZeroVector, float Delay = 0.f,
-        AActor* Follow = nullptr, float Opacity = .85f, bool bLoop = false, int32 CustomCell = INDEX_NONE);
+        AActor* Follow = nullptr, float Opacity = .85f, bool bLoop = false, int32 CustomCell = INDEX_NONE,UMaterialInterface* MaterialParent=nullptr);
     bool Visible(FVector Position, FVector2D Size) const;
     void Release(int32 Index);
+    int32 EmitMastery(FName PowerId,FVector Position,float Radius,FVector Direction,float Duration,AActor* Follow=nullptr);
+    void UpdateMastery(int32 Index,float Strength);
+    void UpdateThornVine(int32 Index,float Strength);
+    void UpdateAscension(int32 Index,float Strength);
 };

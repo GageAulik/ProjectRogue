@@ -4,6 +4,10 @@ September 13, 2026. This milestone implements Rime Ward presentation, illustrate
 menus, the Quest Pedestal, Fruit Tree, and Shady Dealer. The user's follow-up
 corrects world-prop perspective and introduces signed, colored Life offerings.
 
+This is the historical 0.15.0 validation record. The September 16 power-upgrade
+revision reduces each Fruit Tree reward to one run level; the earlier two-level
+checks recorded below do not describe the current reward.
+
 ## Current native result
 
 `Saved/Logs/CrossroadsBuild04.log`: Editor Development build succeeded.

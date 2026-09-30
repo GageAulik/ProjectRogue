@@ -8,9 +8,11 @@
 class URogueSpriteComponent;
 class URogueArtSpriteComponent;
 class ARogueGameMode;
+class UStaticMeshComponent;
+class UMaterialInstanceDynamic;
 
 UENUM(BlueprintType)
-enum class ERoguePickupKind : uint8 { Experience, Equipment, Heart, Magnet, OdynLightning, Obol };
+enum class ERoguePickupKind : uint8 { Experience, Equipment, Heart, Magnet, OdynLightning, Obol, PowerScroll, DivineSpark };
 
 UCLASS()
 class PROJECTROGUE_API ARoguePickup : public AActor
@@ -32,16 +34,24 @@ public:
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> CrystalArt;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Halo;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> RarityBadge;
+    // Owned by this pickup: streaming/rebasing/destruction cannot orphan it.
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> EquipmentBeam;
+    static constexpr float EquipmentBeamWidth=24.f;
+    static constexpr float EquipmentBeamHeight=132.f;
     // Zero identifies manually spawned/test shards; positive IDs belong to the run ledger.
     int64 ExperienceRecordId = 0;
     int64 EquipmentRecordId = 0;
     int64 ObolRecordId = 0;
+    int64 PowerScrollRecordId = 0;
+    int64 DivineSparkRecordId = 0;
     void InitializeExperience(int32 Amount);
     void InitializeObols(int32 Amount);
     void InitializeEquipment(const FRogueItem& InItem);
     void InitializeHeart(float Fraction = .15f);
     void InitializeMagnet();
     void InitializeOdynLightning();
+    void InitializePowerScroll(int64 RewardId);
+    void InitializeDivineSpark(int64 RewardId);
     static bool GetOdynIconUV(FVector2D& Min,FVector2D& Size);
     bool IsConsumed() const { return bConsumed; }
     void AttractGlobally();
@@ -50,11 +60,15 @@ public:
     bool TryCollect();
     bool IsUsingExperienceArt() const;
 private:
+    friend class URoguePowerScrolls;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> EquipmentBeamMaterial;
     bool bMagnetized = false;
     bool bGlobalMagnet = false;
     bool bConsumed = false;
     float AttractionSpeed = 120.f;
     float Age = 0.f;
     void ConfigureHalo(FLinearColor Color, float Size);
+    void ConfigureEquipmentBeam();
+    void UpdateEquipmentBeamVisibility();
 };

@@ -145,7 +145,7 @@ void URogueValidationSubsystem::Tick(float DeltaTime)
     if(Stage==2 && Elapsed>12)
     {
         Check(FVector::Dist2D(MovementStart,Hero->GetActorLocation())>100,TEXT("Movement changes position"));
-        Game->AddExperience(Game->ExperienceForNext);
+        Game->AddExperience(FMath::CeilToInt(Game->ExperienceForNext/.75));
         Check(Game->Phase==ERoguePhase::ChoosingBoon && Game->BoonChoices.Num()>0,TEXT("Experience opens eligible upgrade choices"));
         Stage=3;
     }
@@ -341,8 +341,8 @@ void URogueValidationSubsystem::Tick(float DeltaTime)
     {
         Check(Game->Expedition->GetCollectedShardCount()>=MagnetShardsBefore+400,TEXT("Distant magnet shards physically arrive across level choices"));
         const FRogueXPDiagnostics Audio=FRogueAudio::GetXPDiagnostics(Game);
-        Check(Audio.RequestedEvents>=MagnetAudioBefore+400 && Audio.CompletedEvents>=MagnetAudioBefore+400,
-            TEXT("Every distant shard reaches the overlapping audio mixer and completes its note"));
+        Check(Audio.RequestedEvents>=MagnetAudioBefore+400&&Audio.CompletedEvents+Audio.DiscardedEvents>=MagnetAudioBefore+400&&Audio.QueuedBytes==0,
+            TEXT("Every distant shard requests immediate playback without building a deferred audio backlog"));
         if(Game->Phase==ERoguePhase::ChoosingBoon) Game->ChooseBoon(0);
         Hero->Health=Hero->Stats.MaxHealth;
         ERogueWorldSite Kind; FVector Position;

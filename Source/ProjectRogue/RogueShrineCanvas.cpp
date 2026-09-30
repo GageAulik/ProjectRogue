@@ -16,6 +16,8 @@ void ARogueHUD::DrawWorldInteraction(ARogueGameMode* Game)
     DrawMenuBackdrop(2);
     const TArray<FRogueWorldChoice> Choices=Game->GetRunInteractionChoices();
     const int32 Count=FMath::Min(3,Choices.Num());
+    const bool bSpring=Game->GetRunInteractionTitle()==TEXT("Ambrosial Spring");
+    const auto ChoiceX=[Count](int32 I){return (1440.f-(Count*388.f+FMath::Max(0,Count-1)*26.f))*.5f+I*414.f;};
     TArray<int32> Current;for(const auto& C:Choices)Current.Add(C.ChoiceId);
     if(Current!=PresentedWorldChoices){PresentedWorldChoices=Current;WorldChoiceFocus=0;WorldChoiceKeyboardFocus=false;}
     if(!Pointer.Equals(WorldChoiceLastPointer,.5f))WorldChoiceKeyboardFocus=false;
@@ -23,17 +25,18 @@ void ARogueHUD::DrawWorldInteraction(ARogueGameMode* Game)
     if(!WorldChoiceKeyboardFocus)
         for(int32 I=0;I<Count;++I)
         {
-            const float X=Count==1?526.f:112.f+I*414.f;
+            const float X=ChoiceX(I);
             if(FBox2D(FVector2D(X,221),FVector2D(X+388,767)).IsInside(Pointer))WorldChoiceFocus=I;
         }
     const bool Shrine=Choices.ContainsByPredicate([](const auto& C){return C.SchoolIndex>=0;});
-    Art(TEXT("MenuShrine"),667,16,106,92);
+    if(bSpring)SpringIcon(674,16,92,92);
+    else Art(TEXT("MenuShrine"),667,16,106,92);
     Label(Game->GetRunInteractionTitle(),720,113,29,Ivory,1152,true,51,true);
-    Label(Shrine?TEXT("Three offerings. Choose one."):TEXT("Consider the offering."),720,171,15,Gold,1152,true,32);
+    Label(bSpring?TEXT("Choose one gift for the rest of this run."):Shrine?TEXT("Three offerings. Choose one."):TEXT("Consider the offering."),720,171,15,Gold,1152,true,32);
     for(int32 I=0;I<Count;++I)
     {
         const auto& C=Choices[I];constexpr float W=388,H=546,Y=221;
-        const float X=Count==1?526.f:112.f+I*414.f;
+        const float X=ChoiceX(I);
         const FBox2D Bounds(FVector2D(X,Y),FVector2D(X+W,Y+H));
         const bool Focus=WorldChoiceFocus==I;
         ArtFrame(TEXT("StonePanel"),96,15,X,Y,W,H,C.bAvailable?FLinearColor(1.04f,1.02f,.88f,1):FLinearColor(.65f,.70f,.67f,1));
@@ -48,6 +51,7 @@ void ARogueHUD::DrawWorldInteraction(ARogueGameMode* Game)
             const int32 SchoolIcons[]={52,53,54,55,56,57,58,59,88};
             PowerIcon(SchoolIcons[FMath::Clamp(C.SchoolIndex,0,8)],X+146,Y+23,96);
         }
+        else if(bSpring)SpringIcon(X+146,Y+23,96,96);
         else Art(TEXT("MenuShrine"),X+146,Y+23,96,96);
         Label(FString::Printf(TEXT("OFFERING %d"),I+1),X+W*.5f,Y+131,11,Gold,W-52,true,25,true);
         Label(C.Title,X+W*.5f,Y+164,20,Ivory,W-52,true,79,true);

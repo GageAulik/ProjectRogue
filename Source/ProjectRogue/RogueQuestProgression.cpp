@@ -1,5 +1,19 @@
 #include "RogueProgression.h"
 
+bool URogueProgression::IsExpeditionUnlocked(FName MapId) const
+{
+    return MapId==TEXT("ShoresOfStyx")||(MapId==TEXT("AshenDunes")&&RogueQuests::HasExpeditionVictory(QuestState,TEXT("ShoresOfStyx")));
+}
+
+bool URogueProgression::RecordExpeditionVictory(FName MapId)
+{
+    if(bSaveBlocked||(MapId!=TEXT("ShoresOfStyx")&&MapId!=TEXT("AshenDunes")))return false;
+    if(QuestState.CompletedExpeditions.Contains(MapId))return true;
+    QuestState.CompletedExpeditions.Add(MapId);
+    if(Save())return true;
+    QuestState.CompletedExpeditions.Remove(MapId);return false;
+}
+
 bool URogueProgression::RecordQuestProgress(const FRogueQuestRunSnapshot& Snapshot,bool bFlush)
 {
     if(bSaveBlocked)return false;

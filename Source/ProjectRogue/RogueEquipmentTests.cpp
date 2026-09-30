@@ -35,7 +35,7 @@ bool FRogueEquipmentExpansionTest::RunTest(const FString& Parameters)
     ON_SCOPE_EXIT { UGameplayStatics::DeleteGameInSlot(Slot,0); };
     auto* GI=NewObject<UGameInstance>(); auto* P=URogueProgression::CreateTransientProfile(GI);
     P->SaveSlot=Slot; P->Obols=10000;
-    TestEqual(TEXT("Eight equipment positions exist"),P->Equipped.Num(),8);
+    TestEqual(TEXT("Nine equipment positions exist"),P->Equipped.Num(),9);
     TestTrue(TEXT("Legacy category values are unchanged"),int32(ERogueSlot::Weapon)==0&&int32(ERogueSlot::Armor)==1&&int32(ERogueSlot::Boots)==2&&int32(ERogueSlot::Amulet)==3);
     TestEqual(TEXT("Amulets display as necklaces"),P->SlotName(ERogueSlot::Amulet),FString(TEXT("Necklace")));
     const FRogueItem First=RogueEquipmentTests::Ring(TEXT("SignetOfValor"),A::Strength,20,A::Stamina,40);
@@ -155,9 +155,9 @@ bool FRogueEquipmentMigrationTest::RunTest(const FString& Parameters)
     for(const auto& Old:Legacy->Characters)
     {
         auto* View=Q->CreateCharacterView(Old.CharacterId);
-        TestEqual(TEXT("Every inactive and active loadout expands to eight"),View->Equipped.Num(),8);
+        TestEqual(TEXT("Every inactive and active loadout expands to nine"),View->Equipped.Num(),9);
         for(int32 I=0;I<4;++I) TestEqual(TEXT("Legacy equipment identities stay in place"),View->Equipped[I],Old.Equipped[I]);
-        for(int32 I=4;I<8;++I) TestFalse(TEXT("Migration never grants new worn items"),View->Equipped[I].IsValid());
+        for(int32 I=4;I<9;++I) TestFalse(TEXT("Migration never grants new worn items"),View->Equipped[I].IsValid());
         TestEqual(TEXT("Every migrated character sees the complete shared collection"),View->Inventory.Num(),P->Inventory.Num());
         for(const auto& OldItem:Old.Inventory)
         {

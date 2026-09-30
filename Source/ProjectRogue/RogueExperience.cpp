@@ -1,4 +1,5 @@
 #include "RogueExperience.h"
+#include "RogueEnemy.h"
 
 const TArray<FRogueExperienceTier>& RogueExperience::GetTiers()
 {
@@ -20,8 +21,8 @@ const TArray<FRogueExperienceWeight>& RogueExperience::GetWeights(int32 EnemyKin
     static const TArray<FRogueExperienceWeight> Ordinary={{1,9540},{3,400},{8,55},{25,5},{75,0}};
     static const TArray<FRogueExperienceWeight> Elite={{1,0},{3,1000},{8,6900},{25,1900},{75,200}};
     static const TArray<FRogueExperienceWeight> Boss={{1,0},{3,0},{8,0},{25,6500},{75,3500}};
-    if (EnemyKind == 5) return Boss;
-    return EnemyKind == 4 || EnemyKind == 10 || EnemyKind == 11 || EnemyKind == 12 ? Elite : Ordinary;
+    if (EnemyKind == 5 || EnemyKind == ARogueEnemy::TalosKind) return Boss;
+    return ARogueEnemy::IsEliteKind(EnemyKind) ? Elite : Ordinary;
 }
 
 int32 RogueExperience::TierIndexForAmount(int32 Amount)

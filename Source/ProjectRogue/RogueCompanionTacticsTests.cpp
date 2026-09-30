@@ -8,6 +8,7 @@
 #include "RogueHero.h"
 #include "RogueArena.h"
 #include "RogueProgression.h"
+#include "RogueDivinity.h"
 #include "RogueSpriteComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
@@ -128,21 +129,27 @@ bool FRogueEliteTacticsTest::RunTest(const FString& Parameters)
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueWolfBondTest,"ProjectRogue.Companions.NecklaceCapsOnlyWolvesAndPreservesLifetime",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueWolfBondTest,"ProjectRogue.Companions.NecklaceMaintainsBondedPairAndAllowsOtherWolves",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRogueWolfBondTest::RunTest(const FString& Parameters)
 {
     RogueCompanionTests::FWorld W;auto* P=W.Mode->Progression.Get();FRandomStream Random(61319);const FRogueItem Bond=P->GenerateNamedItem(Random,1,TEXT("PackwardensBond"));P->Inventory.Add(Bond);
     TestTrue(TEXT("The actual named necklace equips through ordinary gear rules"),Bond.NamedId==TEXT("PackwardensBond")&&P->EquipItem(P->FindItemIndex(Bond.Id)));
-    W.Hero->RefreshStats();auto* D=W.Mode->Summons.Get();D->TickComponent(.81f,LEVELTICK_All,nullptr);
-    TestEqual(TEXT("A necklace alone cannot create a wolf army"),D->GetSnapshot().Wolves,0);
+    W.Hero->RefreshStats();auto* D=W.Mode->Summons.Get();W.Mode->Divinity->Tick(.81f);D->TickComponent(.81f,LEVELTICK_All,nullptr);
+    TestEqual(TEXT("The necklace maintains its bonded pair without requiring Alpha Pack"),D->GetSnapshot().Wolves,2);
     FRogueSummonRequest Wolf;Wolf.Kind=ERogueSummonKind::AlphaWolf;Wolf.SourceId=TEXT("AlphaPack");Wolf.Damage=10;Wolf.MaxHealth=40;Wolf.Duration=30;
     FRogueSummonRequest Ghost=Wolf;Ghost.Kind=ERogueSummonKind::Ghost;Ghost.SourceId=TEXT("ShadesOfStyx");
-    D->Maintain(Wolf.SourceId,Wolf,6);D->Maintain(Ghost.SourceId,Ghost,3);D->TickComponent(.81f,LEVELTICK_All,nullptr);
-    TestTrue(TEXT("Wolf necklace caps Alpha formation while Hades keeps its own count"),D->GetSnapshot().Wolves==2&&D->GetSnapshot().Ghosts==3&&D->GetSnapshot().AlphaLeaders==1);
+    D->Maintain(Wolf.SourceId,Wolf,6);D->Maintain(Ghost.SourceId,Ghost,3);
+    D->TickComponent(.81f,LEVELTICK_All,nullptr);D->TickComponent(.81f,LEVELTICK_All,nullptr);
+    TestTrue(TEXT("The bonded pair, a larger Alpha formation and Hades summons all coexist"),D->GetSnapshot().Wolves==8&&D->GetSnapshot().Ghosts==3&&D->GetSnapshot().AlphaLeaders==1);
     bool Stats=true;for(ARogueSummon* Ally:D->GetPool()) if(IsValid(Ally)&&Ally->IsActive())
-    {const bool IsWolf=Ally->GetKind()==ERogueSummonKind::AlphaWolf;Stats&=FMath::IsNearlyEqual(Ally->GetAttackDamage(),IsWolf?20.f:10.f)&&FMath::IsNearlyEqual(Ally->MaxHealth,IsWolf?100.f:40.f)&&FMath::IsNearlyEqual(Ally->GetFullDuration(),30.f);}
-    TestTrue(TEXT("Only wolves gain the real doubled damage and 2.5-times health; lifetime is unchanged"),Stats);
-    TestEqual(TEXT("A second wolf source cannot bypass the total wolf limit"),D->SummonBurst(Wolf,6),0);
+    {
+        const bool Bonded=Ally->GetSourceId()==TEXT("PackwardensBond");const auto& Base=Ally->GetBaseRequest();
+        Stats&=FMath::IsNearlyEqual(Ally->GetAttackDamage(),Base.Damage*(Bonded?2.f:1.f),.01f)&&
+            FMath::IsNearlyEqual(Ally->MaxHealth,Base.MaxHealth*(Bonded?2.5f:1.f),.01f)&&FMath::IsNearlyEqual(Ally->GetFullDuration(),Base.Duration,.01f);
+    }
+    TestTrue(TEXT("Only the bonded pair gains the necklace's damage and health; lifetime and other summons are unchanged"),Stats);
+    TestEqual(TEXT("Another six temporary wolves are accepted with no population limit"),D->SummonBurst(Wolf,6),6);
+    TestEqual(TEXT("Temporary wolves add to every maintained wolf"),D->GetSnapshot().Wolves,14);
     return true;
 }
 #endif

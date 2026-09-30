@@ -1,5 +1,8 @@
 #include "RogueWorldInteraction.h"
 #include "RogueCrossroadsArt.h"
+#include "RogueScarcityArt.h"
+#include "RogueDunesArt.h"
+#include "RogueDunesWorld.h"
 #include "RogueSpriteComponent.h"
 #include "RogueArtSpriteComponent.h"
 #include "RogueEnvironmentArt.h"
@@ -96,6 +99,34 @@ void ARogueWorldInteractable::Initialize(FIntPoint Id, ERogueWorldSite InKind, b
         ShadowUVMin=R.UVMin;ShadowUVSize=R.UVSize;ShadowAnchor=R.Anchor;ShadowArtSize=RogueCrossroadsArt::Dimensions(1,270.f);
         HaloColor=FLinearColor(.38f,.58f,.18f);
     }
+    if(Kind==ERogueWorldSite::AmbrosialSpring)
+    {
+        const float Height=150.f,Width=Height*RogueScarcityArt::SpringAspect();
+        ShadowUVMin=RogueScarcityArt::SpringUVMin();ShadowUVSize=RogueScarcityArt::SpringUVSize();
+        ShadowAnchor=RogueScarcityArt::SpringAnchor();ShadowArtSize=FVector2D(Width,Height);
+        Art->SetMaterialParent(LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Scarcity/M_ItemPixel32.M_ItemPixel32")));
+        Art->SetArt(RogueScarcityArt::SpringTexture(),ShadowUVMin,ShadowUVSize,Width,Height,FLinearColor::White);
+        if(auto* Material=Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0)))
+        {Material->SetScalarParameterValue(TEXT("Grid"),64.f);Material->SetScalarParameterValue(TEXT("Fit"),1.f);
+            Material->SetScalarParameterValue(TEXT("LightingReceive"),1.f);}
+        Art->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Width,Height,ShadowAnchor)+
+            RogueWorldProjection::GroundClearanceOffset(Height,ShadowAnchor));
+    }
+    if(RogueDunesWorld::IsDiscovery(Kind))
+    {
+        const FName Name=Kind==ERogueWorldSite::DuneObelisk?TEXT("DuneObelisk"):
+            Kind==ERogueWorldSite::DuneOracle?TEXT("DuneOracle"):TEXT("DuneTreasury");
+        const auto R=RogueDunesArt::Region(Name);
+        const FVector2D Size=RogueDunesArt::Configure(Art,Name,Kind==ERogueWorldSite::DuneVault?250.f:190.f,
+            Kind==ERogueWorldSite::DuneObelisk?220.f:180.f);
+        if(!Size.IsNearlyZero())
+        {
+            ShadowUVMin=R.UVMin;ShadowUVSize=R.UVSize;ShadowAnchor=R.Anchor;ShadowArtSize=Size;
+            Art->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,R.Anchor)+
+                RogueWorldProjection::GroundClearanceOffset(Size.Y,R.Anchor));
+        }
+        Flame->SetVisibility(false);Flame->StopFlipbook();LocalLightRadius=0.f;
+    }
     // An analytic ring stays thin and antialiased at every zoom. Keep this
     // treatment local to world-site focus; combat and pickup glyphs are unchanged.
     UMaterialInterface* HaloMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Environment/M_SiteHalo.M_SiteHalo"));
@@ -114,7 +145,7 @@ void ARogueWorldInteractable::Initialize(FIntPoint Id, ERogueWorldSite InKind, b
     Halo->SetRelativeLocation(GroundBack*(ArtHeight*PlatformLift/Projection)+FVector(0,0,1));
     Halo->SetTranslucentSortPriority(0);
     Halo->SetComponentTickEnabled(false);
-    HaloColor=Kind == ERogueWorldSite::FruitTree ? FLinearColor(.38f,.58f,.18f) : Kind == ERogueWorldSite::RelicGuardian ? FLinearColor(.9f,.35f,.04f) :
+    HaloColor=Kind==ERogueWorldSite::AmbrosialSpring ? FLinearColor(.55f,.72f,.28f) : Kind == ERogueWorldSite::FruitTree ? FLinearColor(.38f,.58f,.18f) : Kind == ERogueWorldSite::RelicGuardian ? FLinearColor(.9f,.35f,.04f) :
         Kind == ERogueWorldSite::SurvivalTrial ? FLinearColor(.25f,.3f,.7f) : Color;
     Halo->SetTint(HaloColor*.28f);
     Halo->SetVisibility(bHasHaloMaterial);
@@ -254,6 +285,11 @@ FString ARogueWorldInteractable::GetSiteName() const
 {
     switch (Kind)
     {
+    case ERogueWorldSite::AmbrosialSpring: return TEXT("Ambrosial Spring");
+    case ERogueWorldSite::DuneTreasury: return TEXT("Buried Treasury");
+    case ERogueWorldSite::DuneObelisk: return TEXT("Broken Sun Obelisk");
+    case ERogueWorldSite::DuneVault: return TEXT("Vault of the Buried Sun");
+    case ERogueWorldSite::DuneOracle: return TEXT("Oracle of the Dunes");
     case ERogueWorldSite::FruitTree: return TEXT("Fruit Tree");
     case ERogueWorldSite::TempleTrial: return TEXT("Temple of the Bronze Watch");
     case ERogueWorldSite::SurvivalTrial: return TEXT("Hecate's Vigil");
@@ -269,6 +305,11 @@ FString ARogueWorldInteractable::GetInteractionAction() const
 {
     switch(Kind)
     {
+    case ERogueWorldSite::AmbrosialSpring: return TEXT("Choose a lasting gift");
+    case ERogueWorldSite::DuneTreasury: return TEXT("Challenge the buried watch");
+    case ERogueWorldSite::DuneObelisk: return TEXT("Restore the inscription");
+    case ERogueWorldSite::DuneVault: return TEXT("Inspect the buried vault");
+    case ERogueWorldSite::DuneOracle: return TEXT("Choose an offering");
     case ERogueWorldSite::FruitTree: return TEXT("Inspect the fruit");
     case ERogueWorldSite::Treasure: return TEXT("Open reliquary");
     case ERogueWorldSite::Shrine: return TEXT("Choose one of three blessings");

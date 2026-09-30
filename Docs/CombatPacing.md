@@ -1,14 +1,28 @@
 # Combat pacing and manual aiming
 
-This document describes the current source changes. Compilation, native execution and rendered verification are performed by the integrating task; no new test results are claimed here.
+## Current enemy contact rules — 0.21.3
+
+All enemy kinds on both expeditions can strike immediately when a valid target
+enters close range and their independent contact cooldown is ready. A special
+cast, ranged release or recovery does not prevent the hit, and contact does not
+cancel or delay the other ability. Damage, terrain checks, dodge protection and
+repeat cooldowns remain in force; overlap never deals damage every frame.
+
+Released hostile shots own their captured flight and damage. Source death,
+interruption and later casts no longer remove them. Normal impact, lifetime,
+terrain and range rules still end shots; run reset and victory cleanup remove
+remaining hazards. Clean ground indicators retain only their boundary, interior
+and cast-progress fill, matching the actual release and active damage window.
+
+The dodge section below reflects the current rules. The remaining sections retain historical implementation notes; later changes are documented in MobilityMilestone.md, SiegeMilestone.md and ScarcityMilestone.md. Current healing values are in ScarcityHealing.md: level-ups never heal, other repeatable recovery is small and bounded, and hearts retain their 15% Maximum Life restoration with existing modifiers.
 
 ## Dodge charges
 
-Every character begins a run with two dodge charges. One charge recovers at a time, normally in five seconds. The next charge may be used once the current dodge animation finishes; there is no separate stamina gate or additional fixed cooldown. Empty charges recharge sequentially, and menus freeze recovery.
+Every character begins a run with one dodge charge. Base recharge is six seconds, with a 3.5-second minimum after bonuses. There is no separate stamina gate or additional fixed cooldown. Menus freeze recovery. Character cards read the capacity from the hero's gameplay definition rather than a separate fixed label.
 
-Recovery duration is `clamp(5 × CooldownMultiplier × DodgeCostMultiplier × 100 / MaxStamina, 1, 10)` seconds. More stamina improves charge recovery, while the existing dodge-efficiency and cooldown bonuses multiply the recovery time. Earned fractional progress survives changes to these stats. The stamina meter is a derived display: `MaxStamina × (ready charges + current recharge fraction) / 2`.
+RogueMovementBalance::DodgeRecharge supplies the current recovery calculation. More Stamina improves recharge with diminishing returns; dodge recharge bonuses add together. Power cooldown bonuses do not affect dodge recharge. Earned fractional progress survives stat changes. The stamina meter is a derived display: `MaxStamina × (ready charges + current recharge fraction) / capacity`.
 
-`GetDodgeCharges`, `GetMaxDodgeCharges`, `GetDodgeRechargeDuration`, `GetDodgeRechargeRemaining` and `GetDodgeRechargeProgress` expose the authoritative state. Resetting a run restores both charges. Hoplite rolls, Hecate blinks, Atalanta uses Swift Step, and the Exiled Wolf lunges at 1.1 times ordinary dodge speed; all share the charge system.
+`GetDodgeCharges`, `GetMaxDodgeCharges`, `GetDodgeRechargeDuration`, `GetDodgeRechargeRemaining` and `GetDodgeRechargeProgress` expose the authoritative state. Resetting a run restores the single charge. Hoplite rolls, Hecate blinks, Atalanta uses Swift Step, and Keiana lunges; all share the charge system.
 
 ## Aim and movement
 
@@ -24,7 +38,7 @@ Each melee strike has its own short, movement-friendly anticipation and release.
 
 Both weapons start at 180-unit reach. Sword uses a 130-degree forward arc, with 0.90 damage and 0.85 interval weapon multipliers. The wolf carries and swings its sword rather than firing it. Primary attack range and area increase reach and width/arc; chain-jump distance and projectile speed never silently change melee geometry. Pierce adds full-damage victims, and chain count adds reduced-damage cleave victims. Terrain checks reject blocked victims for both weapons. `GetMeleeProfile` accepts already-profiled stats and an optional weapon argument; Sword callers must pass `ERogueWeapon::Sword`.
 
-Primary attack range is a separate additive multiplier: progression bonuses, Titan's Reach (+25% per rank × quality), Farsight (+5% per rank × quality), and applicable temporary bonuses enter once. The final multiplier has a 5× safety bound. Melee reach is `180 × primary range × sqrt(area)`, with a 1,200-unit safety ceiling replacing the former 300-unit limit. Sword angles cap at 178 degrees to prevent rear hits. Projectile flight is `900 × primary range` world units, independent of camera zoom. Its square root also broadens arrows and staff splash; chain search remains separate. Automatic and manual target capture require visible targets within the actual primary travel distance.
+Primary attack range is a separate additive multiplier: progression bonuses, Titan's Reach (+20% per rank × rarity), Farsight (+5% per rank × rarity), and applicable temporary bonuses enter once. The final multiplier has a 5× safety bound. Melee reach is `180 × primary range × sqrt(area)`, with a 1,200-unit safety ceiling replacing the former 300-unit limit. Sword angles cap at 178 degrees to prevent rear hits. Projectile flight is `900 × primary range` world units, independent of camera zoom. Its square root also broadens arrows and staff splash; chain search remains separate. Automatic and manual target capture require visible targets within the actual primary travel distance.
 
 ## Exiled Wolf
 

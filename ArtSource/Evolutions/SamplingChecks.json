@@ -1,0 +1,8 @@
+{
+  "checks": 365,
+  "forms": 18,
+  "frames": 72,
+  "source_hashes_match": true,
+  "all_four_poses_distinct_after_sampling": true,
+  "actual_game_visual_acceptance": false
+}

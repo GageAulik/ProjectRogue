@@ -144,15 +144,15 @@ void FRoguePursuit::Tick(ARogueGameMode* Mode,float DeltaSeconds)
     }
     Candidates.Sort([Origin](const ARogueEnemy& A,const ARogueEnemy& B)
     {
-        const int32 AP=A.Kind==5?2:ARogueEnemy::IsEliteKind(A.Kind)?1:0;
-        const int32 BP=B.Kind==5?2:ARogueEnemy::IsEliteKind(B.Kind)?1:0;
+        const int32 AP=(A.Kind==5||A.Kind==ARogueEnemy::TalosKind)?2:ARogueEnemy::IsEliteKind(A.Kind)?1:0;
+        const int32 BP=(B.Kind==5||B.Kind==ARogueEnemy::TalosKind)?2:ARogueEnemy::IsEliteKind(B.Kind)?1:0;
         return AP!=BP ? AP>BP : FVector::DistSquared2D(A.GetActorLocation(),Origin)>FVector::DistSquared2D(B.GetActorLocation(),Origin);
     });
     bool bMovedMajor=false;
     for (int32 Index=0;Index<FMath::Min(8,Candidates.Num()) && Snapshot.LastBatchSize<MaximumBatch;++Index)
     {
         ARogueEnemy* Enemy=Candidates[Index];
-        const bool bMajor=Enemy->Kind==5 || ARogueEnemy::IsEliteKind(Enemy->Kind);
+        const bool bMajor=ARogueEnemy::IsMajorBossKind(Enemy->Kind) || ARogueEnemy::IsEliteKind(Enemy->Kind);
         if (bMajor && bMovedMajor) continue;
         FVector Position;
         if (!FindPlacement(Mode,Enemy,Snapshot.LastBatchSize,Position))
@@ -162,7 +162,7 @@ void FRoguePursuit::Tick(ARogueGameMode* Mode,float DeltaSeconds)
         if (!Enemy->RelocateForPursuit(Position)) continue;
         Actors.FindOrAdd(Enemy).EligibleAt=Clock+ReentryCooldown;
         ++Snapshot.LastBatchSize; ++Snapshot.Reentries;
-        if (Enemy->Kind==5) ++Snapshot.BossReentries;
+        if (Enemy->Kind==5||Enemy->Kind==ARogueEnemy::TalosKind) ++Snapshot.BossReentries;
         bMovedMajor|=bMajor;
     }
 }

@@ -8,7 +8,9 @@ class URogueArtSpriteComponent;
 class ARogueEnemy;
 enum class ERogueWarningShape : uint8 { Circle, Cone, Lane, Capsule, Ring };
 enum class ERogueWarningPresentation : uint8 { Cast, Released, Active };
-enum class ERogueWarningActiveStyle : uint8 { Full, StompWave, ChargeHead };
+enum class ERogueWarningActiveStyle : uint8 { Full, StompWave, ChargeHead, FissureLane };
+/** Dunes-only visual vocabulary; never changes a captured attack footprint. */
+enum class ERogueDunesWarningStyle : uint8 { None, Thrust, Sweep, Burrow, Volley, Charge, Stomp, Beam, Columns, Rings };
 
 /** Essential, pause-aware ground warning. Cosmetic only; the caster owns hit geometry. */
 UCLASS(Transient, NotPlaceable)
@@ -37,6 +39,9 @@ public:
     ERogueWarningActiveStyle GetActiveStyle() const {return ActiveStyle;}
     void BindCast(ARogueEnemy* Source,uint32 Serial,float Duration);
     void CompleteCast(bool bPersistent=false,ERogueWarningActiveStyle Style=ERogueWarningActiveStyle::Full);
+    /** Called by a real damage pulse, never by the warning's cosmetic clock. */
+    void ShowActiveImpact();
+    float GetActiveImpactStrength() const {return ActiveImpactRemaining/.16f;}
     bool HasImportedArt() const;
     bool UsesAnalyticMaterial() const {return HasImportedArt();}
     ERogueWarningShape GetShape() const {return Shape;}
@@ -44,6 +49,13 @@ public:
     /** Spatial fill at the current cast clock; also used by native attack traces. */
     bool IsPointFilled(const FVector& WorldPoint) const;
     FVector2D GetActiveRadialBand() const;
+    /** Keep individual hit/AI previews, but draw connected lane unions once. */
+    static void StyleDunesCast(const TArray<TWeakObjectPtr<AActor>>& Warnings,ERogueDunesWarningStyle Style,int32 SegmentsPerRibbon=0);
+    ERogueDunesWarningStyle GetDunesStyle() const {return DunesStyle;}
+    bool IsDunesVisualLeader() const {return !bDunesVisualFollower;}
+    int32 GetDunesVisualSegmentCount() const {return DunesVisualSegmentCount;}
+    /** Drawn union on the leader; followers draw nothing but keep hit previews. */
+    bool ContainsDunesPresentationPoint(const FVector& WorldPoint) const;
 private:
     static ARogueWarningSigil* SpawnShape(UWorld* World,FVector Position,FVector Facing,ERogueWarningShape Shape,float Radius,float InnerRadius,float HalfLength,float HalfWidth,float HalfAngle,float Duration,FLinearColor Color);
     ERogueWarningShape Shape=ERogueWarningShape::Circle;
@@ -59,6 +71,13 @@ private:
     ERogueWarningActiveStyle ActiveStyle=ERogueWarningActiveStyle::Full;
     float ReleaseHold=0.f;
     bool bJustCompleted=false;
+    float ActiveImpactRemaining=0.f;
+    bool bJustImpacted=false;
+    ERogueDunesWarningStyle DunesStyle=ERogueDunesWarningStyle::None;
+    bool bDunesVisualFollower=false;
+    int32 DunesVisualSegmentCount=0;
+    TArray<TWeakObjectPtr<ARogueWarningSigil>> DunesVisualGroup;
+    void SetDunesVisual(ERogueDunesWarningStyle Style,const TArray<ARogueWarningSigil*>& Group);
     void RefreshMaterial();
     FLinearColor WarningColor=FLinearColor::White;
 };

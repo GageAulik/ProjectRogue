@@ -10,6 +10,26 @@
 
 class URogueCharacterDefinition;
 
+enum class ERogueSalvageBatch : uint8 { Common, Magic, Rare, All };
+
+struct FRogueSalvageFilter
+{
+    // Same category/rarity values as GetInventoryView; -1 means all.
+    int32 SlotFilter=-1;
+    int32 RarityFilter=-1;
+    bool bFavoritesOnly=false;
+};
+
+struct FRogueSalvageQuote
+{
+    FRogueSalvageFilter Filter;
+    ERogueSalvageBatch Batch=ERogueSalvageBatch::All;
+    TArray<FGuid> ItemIds;
+    int64 Obols=0;
+    FString Reason;
+    bool CanSalvage() const { return Reason.IsEmpty()&&!ItemIds.IsEmpty()&&Obols>0; }
+};
+
 UCLASS()
 class PROJECTROGUE_API URogueProgression : public UGameInstanceSubsystem
 {
@@ -28,6 +48,8 @@ public:
 
     const FRogueQuestSaveData& GetQuestState() const { return QuestState; }
     bool RecordQuestProgress(const FRogueQuestRunSnapshot& Snapshot,bool bFlush=false);
+    bool IsExpeditionUnlocked(FName MapId) const;
+    bool RecordExpeditionVictory(FName MapId);
     bool IsLocalAchievementUnlocked(FName AchievementId) const;
     int32 DeliverQuestAchievements(IRogueAchievementSink& Sink);
     const FRogueDealerStock& GetDealerStock() const { return DealerStock; }
@@ -61,7 +83,7 @@ public:
     int32 ResolveEquipSlot(int32 InventoryIndex, int32 PreferredSlot = INDEX_NONE) const;
     bool UnequipSlot(int32 Slot);
     bool CanUnequipSlot(int32 Slot) const;
-    static constexpr int32 GetEquipmentSlotCount() { return 8; }
+    static constexpr int32 GetEquipmentSlotCount() { return 9; }
     static ERogueSlot EquipmentSlotCategory(int32 Slot);
     static FString EquipmentSlotName(int32 Slot);
     const FRogueItem* GetEquippedItemAtSlot(int32 Slot) const;
@@ -113,6 +135,11 @@ public:
     bool IsItemEquipped(int32 InventoryIndex) const;
     bool IsItemEquippedByAnyCharacter(int32 InventoryIndex) const;
     bool CanSalvageItem(int32 InventoryIndex) const;
+    FString GetSalvageItemReason(const FGuid& ItemId) const;
+    // The UI stores the precise GUID while confirming a Unique/Legendary item.
+    bool SalvageItemById(const FGuid& ItemId,bool bConfirmHighRarity=false,FString* OutReason=nullptr);
+    FRogueSalvageQuote GetSalvageQuote(const FRogueSalvageFilter& Filter,ERogueSalvageBatch Batch) const;
+    bool SalvageQuotedItems(const FRogueSalvageQuote& Quote,FString* OutReason=nullptr);
     bool SetItemFavorite(int32 InventoryIndex, bool bFavorite);
     bool SetItemLocked(int32 InventoryIndex, bool bLocked);
     int32 FindItemIndex(const FGuid& ItemId) const;
@@ -164,6 +191,7 @@ private:
     FRogueCharacterSaveData CreateCharacterProfile(const URogueCharacterDefinition& Definition) const;
     void RebuildTalentRanks();
     void PrepareDealerRunRefresh(const FGuid& RunId,float SurvivalSeconds,int32 Kills,bool bVictory);
+    bool CommitSalvageItems(const TArray<FGuid>& ItemIds,int64 ExpectedObols,FString* OutReason);
 
     UPROPERTY() TObjectPtr<URogueCharacterDefinition> CharacterDefinition;
     UPROPERTY() TArray<FRogueCharacterSaveData> CharacterProfiles;
@@ -190,11 +218,16 @@ private:
     friend class FRogueCharacterFoundationTest;
     friend class FRogueCraftingTest;
     friend class FRogueNamedGearTest;
+    friend class FRogueScarcityItemCatalogTest;
     friend class FRogueCurrentProfileTest;
     friend class FRogueEquipmentExpansionTest;
     friend class FRogueEquipmentMigrationTest;
+    friend class FRogueHelmIntegrationTest;
+    friend class URogueBalanceSubsystem;
+    friend class URogueScarcityVisualAudit;
     friend class FRogueWolfFoundationTest;
     friend class FRogueSanctuaryUpgradeTest;
+    friend class FRogueRestlessHostTest;
     friend class FRogueSanctuaryUpgradeMigrationTest;
     friend class FRogueDifficultyRefundMigrationTest;
     friend class FRogueDifficultyRunLockTest;
@@ -202,11 +235,16 @@ private:
     friend class FRogueRankedTalentTest;
     friend class FRogueHistoricalTalentRanksTest;
     friend class FRogueTalentLevelMigrationTest;
+    friend class FRogueCharacterExperienceMigrationTest;
     friend class FRogueCopiedProfileMigrationAudit;
     friend class FRogueSharedInventoryTest;
     friend class FRogueSharedInventoryMigrationTest;
     friend class FRogueQuestPersistenceTest;
+    friend class URogueQuestBoardAudit;
+    friend class URogueQuestMasteryAudit;
+    friend class FRogueAshenProgressionTest;
     friend class FRogueQuestTerminalRetryTest;
     friend class FRogueDealerTransactionTest;
     friend class FRogueDealerPersistenceTest;
+    friend class FRogueSalvageTransactionsTest;
 };

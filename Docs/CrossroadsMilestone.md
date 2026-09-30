@@ -37,8 +37,8 @@ site clearings reserve land/access and keep optional scenery away; trunks block
 ground movement. Trees do not permit walking over water.
 
 Pick a Fruit sacrifices exactly 50 current health, bypassing combat damage
-mitigation and Rime Ward, and requires more than 50 health. It queues exactly two
-run levels through ordinary divine-choice handling. Existing pickup XP and its
+mitigation and Rime Ward, and requires more than 50 health. It grants exactly one
+run level through ordinary upgrade-choice handling. Existing pickup XP and its
 fractional remainder are retained; XP multipliers never multiply these levels.
 The ordinary no-choices fallback remains available.
 

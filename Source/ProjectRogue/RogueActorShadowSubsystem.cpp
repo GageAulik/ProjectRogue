@@ -1,6 +1,8 @@
 #include "RogueActorShadowSubsystem.h"
 #include "RogueLightingSubsystem.h"
 #include "RogueSpriteComponent.h"
+#include "RogueArtSpriteComponent.h"
+#include "RogueEnemy.h"
 #include "RogueWorldProjection.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
@@ -30,13 +32,18 @@ void URogueActorShadowSubsystem::UnregisterSprite(URogueSpriteComponent* Sprite)
 bool URogueActorShadowSubsystem::Describe(const URogueSpriteComponent* Sprite,FRogueActorShadow& Out)
 {
     Out=FRogueActorShadow();
-    if(!Sprite||!Sprite->IsRegistered()||!Sprite->IsActorBodySprite()||!Sprite->IsVisible()||Sprite->bHiddenInGame)return false;
+    if(!Sprite||!Sprite->IsRegistered()||!Sprite->IsActorBodySprite())return false;
     const AActor* Owner=Sprite->GetOwner();
     if(!Owner||Owner->IsHidden()||Owner->IsActorBeingDestroyed())return false;
+    const auto* Enemy=Cast<ARogueEnemy>(Owner);
+    const auto* Replacement=Enemy?Enemy->DunesArt.Get():nullptr;
+    const bool DunesVisible=Replacement&&Replacement->IsRegistered()&&Replacement->IsVisible()&&!Replacement->bHiddenInGame;
+    if(!DunesVisible&&(!Sprite->IsVisible()||Sprite->bHiddenInGame))return false;
     const float Opacity=Sprite->GetContactShadowOpacity();
     if(Opacity<=.005f)return false;
     // Shadow width follows the standing design, never a large attack frame or wing spread.
-    const float Width=FMath::Clamp(Sprite->GetSpriteWidth()*.51f,30.f,126.f);
+    const float StandingWidth=DunesVisible?Enemy->GetDunesStandingWidth():Sprite->GetSpriteWidth();
+    const float Width=FMath::Clamp(StandingWidth*.51f,30.f,126.f);
     const float Height=FMath::Max(0.f,Sprite->GetVisualElevation());
     const float Scale=FMath::Clamp(1.f-Height*.0065f,.48f,1.f);
     Out.Ground=Owner->GetActorLocation()+FVector(0,0,.65f);

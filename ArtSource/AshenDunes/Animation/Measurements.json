@@ -1,0 +1,5771 @@
+{
+  "schema": 1,
+  "alphaThreshold": 140,
+  "sourcePolicy": "Original builtin image-generation PNGs unchanged. Python reads alpha only. Fixed crop canvas per sheet; measured boundaries supersede nominal grids.",
+  "sheets": [
+    {
+      "name": "DuneHoplite",
+      "file": "DuneHoplite.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 48,
+      "canvas": [
+        307,
+        269
+      ],
+      "standingFraction": 0.96283,
+      "sha256": "63c73824bdbfb144d3ef7e836bf15d2e34e68af7707e95cc191eb34d46cc3fa2",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            30,
+            43,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            95,
+            45,
+            271,
+            310
+          ],
+          "clipRect": [
+            65,
+            2,
+            176,
+            265
+          ],
+          "pivot": [
+            145.56,
+            260.36
+          ],
+          "sourcePivot": [
+            175.56,
+            303.36
+          ],
+          "alphaPixels": 20464,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            324,
+            49,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            387,
+            57,
+            569,
+            310
+          ],
+          "clipRect": [
+            63,
+            8,
+            182,
+            253
+          ],
+          "pivot": [
+            165.06,
+            254.36
+          ],
+          "sourcePivot": [
+            489.06,
+            303.36
+          ],
+          "alphaPixels": 19795,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            642,
+            52,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            710,
+            66,
+            881,
+            307
+          ],
+          "clipRect": [
+            68,
+            14,
+            171,
+            241
+          ],
+          "pivot": [
+            157.42,
+            248.36
+          ],
+          "sourcePivot": [
+            799.42,
+            300.36
+          ],
+          "alphaPixels": 18041,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            947,
+            58,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            1020,
+            76,
+            1209,
+            309
+          ],
+          "clipRect": [
+            73,
+            18,
+            189,
+            233
+          ],
+          "pivot": [
+            162.79,
+            244.36
+          ],
+          "sourcePivot": [
+            1109.79,
+            302.36
+          ],
+          "alphaPixels": 19647,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            8,
+            346,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            57,
+            354,
+            265,
+            607
+          ],
+          "clipRect": [
+            49,
+            8,
+            208,
+            253
+          ],
+          "pivot": [
+            164.43,
+            254.36
+          ],
+          "sourcePivot": [
+            172.43,
+            600.36
+          ],
+          "alphaPixels": 21415,
+          "foreignAlphaPixelsBeforeClip": 80,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            286,
+            364,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            305,
+            402,
+            575,
+            596
+          ],
+          "clipRect": [
+            19,
+            38,
+            270,
+            194
+          ],
+          "pivot": [
+            212.47,
+            225.36
+          ],
+          "sourcePivot": [
+            498.47,
+            589.36
+          ],
+          "alphaPixels": 20037,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            602,
+            353,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            604,
+            394,
+            907,
+            581
+          ],
+          "clipRect": [
+            2,
+            41,
+            303,
+            187
+          ],
+          "pivot": [
+            231.91,
+            221.36
+          ],
+          "sourcePivot": [
+            833.91,
+            574.36
+          ],
+          "alphaPixels": 20076,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            933,
+            354,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            940,
+            396,
+            1233,
+            581
+          ],
+          "clipRect": [
+            7,
+            42,
+            293,
+            185
+          ],
+          "pivot": [
+            214.41,
+            220.36
+          ],
+          "sourcePivot": [
+            1147.41,
+            574.36
+          ],
+          "alphaPixels": 19210,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            10,
+            662,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            57,
+            680,
+            271,
+            912
+          ],
+          "clipRect": [
+            47,
+            18,
+            214,
+            232
+          ],
+          "pivot": [
+            168.69,
+            243.36
+          ],
+          "sourcePivot": [
+            178.69,
+            905.36
+          ],
+          "alphaPixels": 20699,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            328,
+            640,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            394,
+            645,
+            570,
+            905
+          ],
+          "clipRect": [
+            66,
+            5,
+            176,
+            260
+          ],
+          "pivot": [
+            161.06,
+            258.36
+          ],
+          "sourcePivot": [
+            489.06,
+            898.36
+          ],
+          "alphaPixels": 20918,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            638,
+            641,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            670,
+            650,
+            912,
+            901
+          ],
+          "clipRect": [
+            32,
+            9,
+            242,
+            251
+          ],
+          "pivot": [
+            177.1,
+            253.36
+          ],
+          "sourcePivot": [
+            815.1,
+            894.36
+          ],
+          "alphaPixels": 23024,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            947,
+            674,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            1037,
+            708,
+            1199,
+            908
+          ],
+          "clipRect": [
+            90,
+            34,
+            162,
+            200
+          ],
+          "pivot": [
+            184.73,
+            227.36
+          ],
+          "sourcePivot": [
+            1131.73,
+            901.36
+          ],
+          "alphaPixels": 19661,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            2,
+            966,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            40,
+            1003,
+            270,
+            1198
+          ],
+          "clipRect": [
+            38,
+            37,
+            230,
+            195
+          ],
+          "pivot": [
+            182.97,
+            225.36
+          ],
+          "sourcePivot": [
+            184.97,
+            1191.36
+          ],
+          "alphaPixels": 20738,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            316,
+            943,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            370,
+            953,
+            570,
+            1202
+          ],
+          "clipRect": [
+            54,
+            10,
+            200,
+            249
+          ],
+          "pivot": [
+            176.19,
+            252.36
+          ],
+          "sourcePivot": [
+            492.19,
+            1195.36
+          ],
+          "alphaPixels": 20264,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            640,
+            961,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            694,
+            1003,
+            896,
+            1188
+          ],
+          "clipRect": [
+            54,
+            42,
+            202,
+            185
+          ],
+          "pivot": [
+            175.1,
+            220.36
+          ],
+          "sourcePivot": [
+            815.1,
+            1181.36
+          ],
+          "alphaPixels": 16096,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            931,
+            985,
+            307,
+            269
+          ],
+          "alphaBounds": [
+            947,
+            1055,
+            1222,
+            1228
+          ],
+          "clipRect": [
+            16,
+            70,
+            275,
+            173
+          ],
+          "pivot": [
+            197.6,
+            208.14
+          ],
+          "sourcePivot": [
+            1128.6,
+            1193.14
+          ],
+          "alphaPixels": 20415,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "SandScorpion",
+      "file": "SandScorpion.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 48,
+      "canvas": [
+        297,
+        303
+      ],
+      "standingFraction": 0.80693,
+      "sha256": "3027ea43f78d7454a5006c0d73eb20358a3e8c66a1ffbbe507ca2b9d5d51333c",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            30,
+            34,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            58,
+            63,
+            300,
+            307
+          ],
+          "clipRect": [
+            28,
+            29,
+            242,
+            244
+          ],
+          "pivot": [
+            139.29,
+            243.79
+          ],
+          "sourcePivot": [
+            169.29,
+            277.79
+          ],
+          "alphaPixels": 29871,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            344,
+            24,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            392,
+            53,
+            592,
+            298
+          ],
+          "clipRect": [
+            48,
+            29,
+            200,
+            245
+          ],
+          "pivot": [
+            138.79,
+            244.79
+          ],
+          "sourcePivot": [
+            482.79,
+            268.79
+          ],
+          "alphaPixels": 27391,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            636,
+            28,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            662,
+            53,
+            908,
+            305
+          ],
+          "clipRect": [
+            26,
+            25,
+            246,
+            252
+          ],
+          "pivot": [
+            160.29,
+            247.79
+          ],
+          "sourcePivot": [
+            796.29,
+            275.79
+          ],
+          "alphaPixels": 28764,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            945,
+            23,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            980,
+            49,
+            1207,
+            304
+          ],
+          "clipRect": [
+            35,
+            26,
+            227,
+            255
+          ],
+          "pivot": [
+            164.79,
+            251.79
+          ],
+          "sourcePivot": [
+            1109.79,
+            274.79
+          ],
+          "alphaPixels": 28902,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            32,
+            348,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            52,
+            390,
+            308,
+            610
+          ],
+          "clipRect": [
+            20,
+            42,
+            256,
+            220
+          ],
+          "pivot": [
+            137.29,
+            232.78
+          ],
+          "sourcePivot": [
+            169.29,
+            580.78
+          ],
+          "alphaPixels": 29649,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            350,
+            348,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            389,
+            414,
+            608,
+            585
+          ],
+          "clipRect": [
+            39,
+            66,
+            219,
+            171
+          ],
+          "pivot": [
+            132.79,
+            207.78
+          ],
+          "sourcePivot": [
+            482.79,
+            555.78
+          ],
+          "alphaPixels": 18436,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            642,
+            328,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            656,
+            363,
+            925,
+            596
+          ],
+          "clipRect": [
+            14,
+            35,
+            269,
+            233
+          ],
+          "pivot": [
+            154.29,
+            238.78
+          ],
+          "sourcePivot": [
+            796.29,
+            566.78
+          ],
+          "alphaPixels": 28248,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            944,
+            308,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            969,
+            326,
+            1215,
+            592
+          ],
+          "clipRect": [
+            25,
+            18,
+            246,
+            266
+          ],
+          "pivot": [
+            165.79,
+            254.78
+          ],
+          "sourcePivot": [
+            1109.79,
+            562.78
+          ],
+          "alphaPixels": 31448,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            29,
+            647,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            55,
+            680,
+            300,
+            917
+          ],
+          "clipRect": [
+            26,
+            33,
+            245,
+            237
+          ],
+          "pivot": [
+            140.29,
+            240.78
+          ],
+          "sourcePivot": [
+            169.29,
+            887.78
+          ],
+          "alphaPixels": 30861,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            344,
+            658,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            382,
+            706,
+            603,
+            912
+          ],
+          "clipRect": [
+            38,
+            48,
+            221,
+            206
+          ],
+          "pivot": [
+            138.79,
+            224.78
+          ],
+          "sourcePivot": [
+            482.79,
+            882.78
+          ],
+          "alphaPixels": 27790,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            645,
+            660,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            675,
+            707,
+            912,
+            917
+          ],
+          "clipRect": [
+            30,
+            47,
+            237,
+            210
+          ],
+          "pivot": [
+            151.29,
+            227.78
+          ],
+          "sourcePivot": [
+            796.29,
+            887.78
+          ],
+          "alphaPixels": 30439,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            949,
+            624,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            972,
+            626,
+            1223,
+            925
+          ],
+          "clipRect": [
+            23,
+            2,
+            251,
+            299
+          ],
+          "pivot": [
+            160.79,
+            271.78
+          ],
+          "sourcePivot": [
+            1109.79,
+            895.78
+          ],
+          "alphaPixels": 33924,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            22,
+            944,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            32,
+            965,
+            308,
+            1227
+          ],
+          "clipRect": [
+            10,
+            21,
+            276,
+            262
+          ],
+          "pivot": [
+            147.29,
+            253.79
+          ],
+          "sourcePivot": [
+            169.29,
+            1197.79
+          ],
+          "alphaPixels": 35664,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            336,
+            946,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            360,
+            978,
+            608,
+            1218
+          ],
+          "clipRect": [
+            24,
+            32,
+            248,
+            240
+          ],
+          "pivot": [
+            146.79,
+            242.79
+          ],
+          "sourcePivot": [
+            482.79,
+            1188.79
+          ],
+          "alphaPixels": 33038,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            636,
+            951,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            653,
+            1021,
+            915,
+            1214
+          ],
+          "clipRect": [
+            17,
+            70,
+            262,
+            193
+          ],
+          "pivot": [
+            160.29,
+            233.79
+          ],
+          "sourcePivot": [
+            796.29,
+            1184.79
+          ],
+          "alphaPixels": 28968,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            939,
+            951,
+            297,
+            303
+          ],
+          "alphaBounds": [
+            941,
+            1080,
+            1234,
+            1218
+          ],
+          "clipRect": [
+            2,
+            129,
+            293,
+            138
+          ],
+          "pivot": [
+            170.79,
+            237.79
+          ],
+          "sourcePivot": [
+            1109.79,
+            1188.79
+          ],
+          "alphaPixels": 25873,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "EmberLamia",
+      "file": "EmberLamia.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 48,
+      "canvas": [
+        273,
+        296
+      ],
+      "standingFraction": 0.85811,
+      "sha256": "721a64242d59fe1d117600caa8be8fd47053f8e30ec8270a887ec761a306d523",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            26,
+            22,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            65,
+            42,
+            261,
+            297
+          ],
+          "clipRect": [
+            39,
+            20,
+            196,
+            255
+          ],
+          "pivot": [
+            146.43,
+            263.03
+          ],
+          "sourcePivot": [
+            172.43,
+            285.03
+          ],
+          "alphaPixels": 27525,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            345,
+            22,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            378,
+            43,
+            585,
+            296
+          ],
+          "clipRect": [
+            33,
+            21,
+            207,
+            253
+          ],
+          "pivot": [
+            140.93,
+            262.03
+          ],
+          "sourcePivot": [
+            485.93,
+            284.03
+          ],
+          "alphaPixels": 27847,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            654,
+            22,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            682,
+            48,
+            899,
+            292
+          ],
+          "clipRect": [
+            28,
+            26,
+            217,
+            244
+          ],
+          "pivot": [
+            145.42,
+            258.03
+          ],
+          "sourcePivot": [
+            799.42,
+            280.03
+          ],
+          "alphaPixels": 26511,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            974,
+            20,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            1006,
+            41,
+            1215,
+            295
+          ],
+          "clipRect": [
+            32,
+            21,
+            209,
+            254
+          ],
+          "pivot": [
+            138.92,
+            263.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            283.03
+          ],
+          "alphaPixels": 27086,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": 1,
+          "rect": [
+            25,
+            331,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            66,
+            355,
+            257,
+            603
+          ],
+          "clipRect": [
+            41,
+            24,
+            191,
+            248
+          ],
+          "pivot": [
+            147.43,
+            260.03
+          ],
+          "sourcePivot": [
+            172.43,
+            591.03
+          ],
+          "alphaPixels": 27024,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": 1,
+          "rect": [
+            338,
+            330,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            379,
+            354,
+            569,
+            602
+          ],
+          "clipRect": [
+            41,
+            24,
+            190,
+            248
+          ],
+          "pivot": [
+            147.93,
+            260.03
+          ],
+          "sourcePivot": [
+            485.93,
+            590.03
+          ],
+          "alphaPixels": 27832,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": 1,
+          "rect": [
+            642,
+            328,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            674,
+            354,
+            884,
+            599
+          ],
+          "clipRect": [
+            32,
+            26,
+            210,
+            245
+          ],
+          "pivot": [
+            157.42,
+            259.03
+          ],
+          "sourcePivot": [
+            799.42,
+            587.03
+          ],
+          "alphaPixels": 28010,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": 1,
+          "rect": [
+            968,
+            330,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            993,
+            355,
+            1215,
+            602
+          ],
+          "clipRect": [
+            25,
+            25,
+            222,
+            247
+          ],
+          "pivot": [
+            144.92,
+            260.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            590.03
+          ],
+          "alphaPixels": 29939,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": 1,
+          "rect": [
+            29,
+            641,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            67,
+            661,
+            264,
+            917
+          ],
+          "clipRect": [
+            38,
+            20,
+            197,
+            256
+          ],
+          "pivot": [
+            143.43,
+            264.03
+          ],
+          "sourcePivot": [
+            172.43,
+            905.03
+          ],
+          "alphaPixels": 29144,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            338,
+            646,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            378,
+            671,
+            570,
+            916
+          ],
+          "clipRect": [
+            40,
+            25,
+            192,
+            245
+          ],
+          "pivot": [
+            147.93,
+            258.03
+          ],
+          "sourcePivot": [
+            485.93,
+            904.03
+          ],
+          "alphaPixels": 26856,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            661,
+            656,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            704,
+            693,
+            891,
+            914
+          ],
+          "clipRect": [
+            43,
+            37,
+            187,
+            221
+          ],
+          "pivot": [
+            138.42,
+            246.03
+          ],
+          "sourcePivot": [
+            799.42,
+            902.03
+          ],
+          "alphaPixels": 25680,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            970,
+            624,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            1018,
+            626,
+            1196,
+            918
+          ],
+          "clipRect": [
+            48,
+            2,
+            178,
+            292
+          ],
+          "pivot": [
+            142.92,
+            282.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            906.03
+          ],
+          "alphaPixels": 27359,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            22,
+            946,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            27,
+            978,
+            291,
+            1209
+          ],
+          "clipRect": [
+            5,
+            32,
+            264,
+            231
+          ],
+          "pivot": [
+            150.43,
+            251.03
+          ],
+          "sourcePivot": [
+            172.43,
+            1197.03
+          ],
+          "alphaPixels": 28181,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            351,
+            946,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            384,
+            982,
+            591,
+            1206
+          ],
+          "clipRect": [
+            33,
+            36,
+            207,
+            224
+          ],
+          "pivot": [
+            134.93,
+            248.03
+          ],
+          "sourcePivot": [
+            485.93,
+            1194.03
+          ],
+          "alphaPixels": 26232,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            649,
+            937,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            662,
+            965,
+            909,
+            1205
+          ],
+          "clipRect": [
+            13,
+            28,
+            247,
+            240
+          ],
+          "pivot": [
+            150.42,
+            256.03
+          ],
+          "sourcePivot": [
+            799.42,
+            1193.03
+          ],
+          "alphaPixels": 29419,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            949,
+            958,
+            273,
+            296
+          ],
+          "alphaBounds": [
+            951,
+            1061,
+            1220,
+            1192
+          ],
+          "clipRect": [
+            2,
+            103,
+            269,
+            131
+          ],
+          "pivot": [
+            163.92,
+            222.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            1180.03
+          ],
+          "alphaPixels": 20950,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "BronzeSentinel",
+      "file": "BronzeSentinel.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 48,
+      "canvas": [
+        311,
+        289
+      ],
+      "standingFraction": 0.83391,
+      "sha256": "5f921c061b86beaafacea4c87dbcbd65499f52c4fd2c8a3cbccdaa2d12b1bfb2",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            0,
+            28,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            44,
+            52,
+            266,
+            293
+          ],
+          "clipRect": [
+            44,
+            24,
+            222,
+            241
+          ],
+          "pivot": [
+            169.29,
+            258.36
+          ],
+          "sourcePivot": [
+            169.29,
+            286.36
+          ],
+          "alphaPixels": 30277,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            309,
+            28,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            355,
+            52,
+            574,
+            293
+          ],
+          "clipRect": [
+            46,
+            24,
+            219,
+            241
+          ],
+          "pivot": [
+            173.79,
+            258.36
+          ],
+          "sourcePivot": [
+            482.79,
+            286.36
+          ],
+          "alphaPixels": 29838,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            613,
+            30,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            655,
+            55,
+            882,
+            293
+          ],
+          "clipRect": [
+            42,
+            25,
+            227,
+            238
+          ],
+          "pivot": [
+            183.29,
+            256.36
+          ],
+          "sourcePivot": [
+            796.29,
+            286.36
+          ],
+          "alphaPixels": 29757,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            934,
+            30,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            968,
+            55,
+            1211,
+            293
+          ],
+          "clipRect": [
+            34,
+            25,
+            243,
+            238
+          ],
+          "pivot": [
+            175.79,
+            256.36
+          ],
+          "sourcePivot": [
+            1109.79,
+            286.36
+          ],
+          "alphaPixels": 29934,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            10,
+            345,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            48,
+            369,
+            282,
+            610
+          ],
+          "clipRect": [
+            38,
+            24,
+            234,
+            241
+          ],
+          "pivot": [
+            162.43,
+            258.36
+          ],
+          "sourcePivot": [
+            172.43,
+            603.36
+          ],
+          "alphaPixels": 27332,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            314,
+            325,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            356,
+            327,
+            582,
+            612
+          ],
+          "clipRect": [
+            42,
+            2,
+            226,
+            285
+          ],
+          "pivot": [
+            171.93,
+            280.36
+          ],
+          "sourcePivot": [
+            485.93,
+            605.36
+          ],
+          "alphaPixels": 31812,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            629,
+            348,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            631,
+            382,
+            938,
+            604
+          ],
+          "clipRect": [
+            2,
+            34,
+            307,
+            222
+          ],
+          "pivot": [
+            201.77,
+            249.36
+          ],
+          "sourcePivot": [
+            830.77,
+            597.36
+          ],
+          "alphaPixels": 31057,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            943,
+            344,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            1005,
+            365,
+            1217,
+            612
+          ],
+          "clipRect": [
+            62,
+            21,
+            212,
+            247
+          ],
+          "pivot": [
+            185.6,
+            261.36
+          ],
+          "sourcePivot": [
+            1128.6,
+            605.36
+          ],
+          "alphaPixels": 27706,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            6,
+            646,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            49,
+            672,
+            275,
+            910
+          ],
+          "clipRect": [
+            43,
+            26,
+            226,
+            238
+          ],
+          "pivot": [
+            163.29,
+            257.36
+          ],
+          "sourcePivot": [
+            169.29,
+            903.36
+          ],
+          "alphaPixels": 30311,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            304,
+            646,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            349,
+            670,
+            570,
+            910
+          ],
+          "clipRect": [
+            45,
+            24,
+            221,
+            240
+          ],
+          "pivot": [
+            178.79,
+            257.36
+          ],
+          "sourcePivot": [
+            482.79,
+            903.36
+          ],
+          "alphaPixels": 30512,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            641,
+            652,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            694,
+            685,
+            899,
+            907
+          ],
+          "clipRect": [
+            53,
+            33,
+            205,
+            222
+          ],
+          "pivot": [
+            158.42,
+            248.36
+          ],
+          "sourcePivot": [
+            799.42,
+            900.36
+          ],
+          "alphaPixels": 29102,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            942,
+            648,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            965,
+            678,
+            1230,
+            907
+          ],
+          "clipRect": [
+            23,
+            30,
+            265,
+            229
+          ],
+          "pivot": [
+            170.92,
+            252.36
+          ],
+          "sourcePivot": [
+            1112.92,
+            900.36
+          ],
+          "alphaPixels": 29701,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            0,
+            948,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            35,
+            976,
+            270,
+            1210
+          ],
+          "clipRect": [
+            35,
+            28,
+            235,
+            234
+          ],
+          "pivot": [
+            169.29,
+            255.36
+          ],
+          "sourcePivot": [
+            169.29,
+            1203.36
+          ],
+          "alphaPixels": 31424,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            320,
+            940,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            385,
+            971,
+            567,
+            1198
+          ],
+          "clipRect": [
+            65,
+            31,
+            182,
+            227
+          ],
+          "pivot": [
+            162.79,
+            251.36
+          ],
+          "sourcePivot": [
+            482.79,
+            1191.36
+          ],
+          "alphaPixels": 25937,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            614,
+            965,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            633,
+            1016,
+            905,
+            1210
+          ],
+          "clipRect": [
+            19,
+            51,
+            272,
+            194
+          ],
+          "pivot": [
+            185.42,
+            238.36
+          ],
+          "sourcePivot": [
+            799.42,
+            1203.36
+          ],
+          "alphaPixels": 29617,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            930,
+            965,
+            311,
+            289
+          ],
+          "alphaBounds": [
+            935,
+            1040,
+            1236,
+            1215
+          ],
+          "clipRect": [
+            5,
+            75,
+            301,
+            175
+          ],
+          "pivot": [
+            189.19,
+            243.36
+          ],
+          "sourcePivot": [
+            1119.19,
+            1208.36
+          ],
+          "alphaPixels": 30593,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "SandboundShade",
+      "file": "SandboundShade.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 48,
+      "canvas": [
+        308,
+        285
+      ],
+      "standingFraction": 0.88947,
+      "sha256": "8d688df6b5c8595b6de6b3616132d4fc91d3adc8c071cb0216249aa7997f23c4",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            5,
+            32,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            52,
+            48,
+            266,
+            301
+          ],
+          "clipRect": [
+            47,
+            16,
+            214,
+            253
+          ],
+          "pivot": [
+            164.29,
+            252.32
+          ],
+          "sourcePivot": [
+            169.29,
+            284.32
+          ],
+          "alphaPixels": 26632,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            322,
+            36,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            356,
+            51,
+            595,
+            305
+          ],
+          "clipRect": [
+            34,
+            15,
+            239,
+            254
+          ],
+          "pivot": [
+            160.79,
+            252.32
+          ],
+          "sourcePivot": [
+            482.79,
+            288.32
+          ],
+          "alphaPixels": 27387,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            620,
+            37,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            648,
+            58,
+            899,
+            301
+          ],
+          "clipRect": [
+            28,
+            21,
+            251,
+            243
+          ],
+          "pivot": [
+            176.29,
+            247.32
+          ],
+          "sourcePivot": [
+            796.29,
+            284.32
+          ],
+          "alphaPixels": 26623,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            946,
+            39,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            993,
+            58,
+            1217,
+            305
+          ],
+          "clipRect": [
+            47,
+            19,
+            224,
+            247
+          ],
+          "pivot": [
+            163.79,
+            249.32
+          ],
+          "sourcePivot": [
+            1109.79,
+            288.32
+          ],
+          "alphaPixels": 26659,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            18,
+            362,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            92,
+            401,
+            268,
+            609
+          ],
+          "clipRect": [
+            74,
+            39,
+            176,
+            208
+          ],
+          "pivot": [
+            151.29,
+            230.33
+          ],
+          "sourcePivot": [
+            169.29,
+            592.33
+          ],
+          "alphaPixels": 20586,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            309,
+            340,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            326,
+            364,
+            600,
+            601
+          ],
+          "clipRect": [
+            17,
+            24,
+            274,
+            237
+          ],
+          "pivot": [
+            173.79,
+            244.33
+          ],
+          "sourcePivot": [
+            482.79,
+            584.33
+          ],
+          "alphaPixels": 30691,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            631,
+            355,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            633,
+            402,
+            937,
+            593
+          ],
+          "clipRect": [
+            2,
+            47,
+            304,
+            191
+          ],
+          "pivot": [
+            165.29,
+            221.33
+          ],
+          "sourcePivot": [
+            796.29,
+            576.33
+          ],
+          "alphaPixels": 27281,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            946,
+            357,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            964,
+            411,
+            1238,
+            601
+          ],
+          "clipRect": [
+            18,
+            54,
+            274,
+            190
+          ],
+          "pivot": [
+            163.79,
+            227.33
+          ],
+          "sourcePivot": [
+            1109.79,
+            584.33
+          ],
+          "alphaPixels": 25492,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            22,
+            645,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            77,
+            673,
+            274,
+            902
+          ],
+          "clipRect": [
+            55,
+            28,
+            197,
+            229
+          ],
+          "pivot": [
+            147.29,
+            240.33
+          ],
+          "sourcePivot": [
+            169.29,
+            885.33
+          ],
+          "alphaPixels": 22113,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            319,
+            642,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            362,
+            660,
+            584,
+            909
+          ],
+          "clipRect": [
+            43,
+            18,
+            222,
+            249
+          ],
+          "pivot": [
+            163.79,
+            250.33
+          ],
+          "sourcePivot": [
+            482.79,
+            892.33
+          ],
+          "alphaPixels": 26698,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            649,
+            670,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            713,
+            707,
+            893,
+            919
+          ],
+          "clipRect": [
+            64,
+            37,
+            180,
+            212
+          ],
+          "pivot": [
+            147.29,
+            232.33
+          ],
+          "sourcePivot": [
+            796.29,
+            902.33
+          ],
+          "alphaPixels": 22387,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            946,
+            640,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            1010,
+            642,
+            1229,
+            923
+          ],
+          "clipRect": [
+            64,
+            2,
+            219,
+            281
+          ],
+          "pivot": [
+            163.79,
+            266.33
+          ],
+          "sourcePivot": [
+            1109.79,
+            906.33
+          ],
+          "alphaPixels": 29912,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            27,
+            948,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            56,
+            974,
+            306,
+            1206
+          ],
+          "clipRect": [
+            29,
+            26,
+            250,
+            232
+          ],
+          "pivot": [
+            142.29,
+            241.33
+          ],
+          "sourcePivot": [
+            169.29,
+            1189.33
+          ],
+          "alphaPixels": 31806,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            337,
+            945,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            387,
+            966,
+            595,
+            1209
+          ],
+          "clipRect": [
+            50,
+            21,
+            208,
+            243
+          ],
+          "pivot": [
+            145.79,
+            247.33
+          ],
+          "sourcePivot": [
+            482.79,
+            1192.33
+          ],
+          "alphaPixels": 26135,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            637,
+            969,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            686,
+            1010,
+            896,
+            1213
+          ],
+          "clipRect": [
+            49,
+            41,
+            210,
+            203
+          ],
+          "pivot": [
+            159.29,
+            227.33
+          ],
+          "sourcePivot": [
+            796.29,
+            1196.33
+          ],
+          "alphaPixels": 25092,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            946,
+            969,
+            308,
+            285
+          ],
+          "alphaBounds": [
+            990,
+            1064,
+            1220,
+            1213
+          ],
+          "clipRect": [
+            44,
+            95,
+            230,
+            149
+          ],
+          "pivot": [
+            163.79,
+            227.33
+          ],
+          "sourcePivot": [
+            1109.79,
+            1196.33
+          ],
+          "alphaPixels": 20407,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "SpearCommander",
+      "file": "SpearCommander.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 64,
+      "canvas": [
+        310,
+        294
+      ],
+      "standingFraction": 0.90306,
+      "sha256": "ad504abb9f48e676cfc6d07f7182c4e4ae429905aca7bd64024f731fad47cfca",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            16,
+            18,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            90,
+            32,
+            251,
+            297
+          ],
+          "clipRect": [
+            74,
+            14,
+            161,
+            265
+          ],
+          "pivot": [
+            159.56,
+            272.36
+          ],
+          "sourcePivot": [
+            175.56,
+            290.36
+          ],
+          "alphaPixels": 19659,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            326,
+            18,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            400,
+            32,
+            561,
+            298
+          ],
+          "clipRect": [
+            74,
+            14,
+            161,
+            266
+          ],
+          "pivot": [
+            163.06,
+            273.36
+          ],
+          "sourcePivot": [
+            489.06,
+            291.36
+          ],
+          "alphaPixels": 19716,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            651,
+            18,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            726,
+            39,
+            886,
+            292
+          ],
+          "clipRect": [
+            75,
+            21,
+            160,
+            253
+          ],
+          "pivot": [
+            148.42,
+            267.36
+          ],
+          "sourcePivot": [
+            799.42,
+            285.36
+          ],
+          "alphaPixels": 18949,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            944,
+            22,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            1031,
+            46,
+            1190,
+            291
+          ],
+          "clipRect": [
+            87,
+            24,
+            159,
+            245
+          ],
+          "pivot": [
+            165.79,
+            262.36
+          ],
+          "sourcePivot": [
+            1109.79,
+            284.36
+          ],
+          "alphaPixels": 18658,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            36,
+            310,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            93,
+            312,
+            288,
+            602
+          ],
+          "clipRect": [
+            57,
+            2,
+            195,
+            290
+          ],
+          "pivot": [
+            136.43,
+            285.36
+          ],
+          "sourcePivot": [
+            172.43,
+            595.36
+          ],
+          "alphaPixels": 22394,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            324,
+            314,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            380,
+            319,
+            585,
+            602
+          ],
+          "clipRect": [
+            56,
+            5,
+            205,
+            283
+          ],
+          "pivot": [
+            174.47,
+            281.36
+          ],
+          "sourcePivot": [
+            498.47,
+            595.36
+          ],
+          "alphaPixels": 21511,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            626,
+            343,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            634,
+            387,
+            927,
+            593
+          ],
+          "clipRect": [
+            8,
+            44,
+            293,
+            206
+          ],
+          "pivot": [
+            207.91,
+            243.36
+          ],
+          "sourcePivot": [
+            833.91,
+            586.36
+          ],
+          "alphaPixels": 20817,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            935,
+            345,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            971,
+            390,
+            1209,
+            594
+          ],
+          "clipRect": [
+            36,
+            45,
+            238,
+            204
+          ],
+          "pivot": [
+            212.41,
+            242.36
+          ],
+          "sourcePivot": [
+            1147.41,
+            587.36
+          ],
+          "alphaPixels": 17010,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            22,
+            656,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            74,
+            695,
+            281,
+            912
+          ],
+          "clipRect": [
+            52,
+            39,
+            207,
+            217
+          ],
+          "pivot": [
+            156.69,
+            249.36
+          ],
+          "sourcePivot": [
+            178.69,
+            905.36
+          ],
+          "alphaPixels": 18968,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            334,
+            631,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            411,
+            644,
+            568,
+            912
+          ],
+          "clipRect": [
+            77,
+            13,
+            157,
+            268
+          ],
+          "pivot": [
+            155.06,
+            274.36
+          ],
+          "sourcePivot": [
+            489.06,
+            905.36
+          ],
+          "alphaPixels": 20047,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            621,
+            640,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            681,
+            675,
+            906,
+            898
+          ],
+          "clipRect": [
+            60,
+            35,
+            225,
+            223
+          ],
+          "pivot": [
+            194.1,
+            251.36
+          ],
+          "sourcePivot": [
+            815.1,
+            891.36
+          ],
+          "alphaPixels": 19812,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            925,
+            656,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            931,
+            718,
+            1229,
+            887
+          ],
+          "clipRect": [
+            6,
+            62,
+            298,
+            169
+          ],
+          "pivot": [
+            206.73,
+            224.36
+          ],
+          "sourcePivot": [
+            1131.73,
+            880.36
+          ],
+          "alphaPixels": 17792,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            14,
+            944,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            16,
+            999,
+            322,
+            1182
+          ],
+          "clipRect": [
+            2,
+            55,
+            306,
+            183
+          ],
+          "pivot": [
+            170.97,
+            231.36
+          ],
+          "sourcePivot": [
+            184.97,
+            1175.36
+          ],
+          "alphaPixels": 18732,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            330,
+            922,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            370,
+            937,
+            600,
+            1200
+          ],
+          "clipRect": [
+            40,
+            15,
+            230,
+            263
+          ],
+          "pivot": [
+            162.19,
+            271.36
+          ],
+          "sourcePivot": [
+            492.19,
+            1193.36
+          ],
+          "alphaPixels": 19390,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            627,
+            922,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            678,
+            953,
+            886,
+            1184
+          ],
+          "clipRect": [
+            51,
+            31,
+            208,
+            231
+          ],
+          "pivot": [
+            188.1,
+            255.36
+          ],
+          "sourcePivot": [
+            815.1,
+            1177.36
+          ],
+          "alphaPixels": 17834,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            940,
+            960,
+            310,
+            294
+          ],
+          "alphaBounds": [
+            951,
+            1077,
+            1239,
+            1186
+          ],
+          "clipRect": [
+            11,
+            117,
+            288,
+            109
+          ],
+          "pivot": [
+            188.6,
+            219.36
+          ],
+          "sourcePivot": [
+            1128.6,
+            1179.36
+          ],
+          "alphaPixels": 17235,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "ScorpionKing",
+      "file": "ScorpionKing.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 64,
+      "canvas": [
+        283,
+        306
+      ],
+      "standingFraction": 0.9085,
+      "sha256": "fb760d556441779099e84d793c14b41c9a54cfd0a6edad42c8b1eacd76b7fc67",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            18,
+            4,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            32,
+            17,
+            286,
+            296
+          ],
+          "clipRect": [
+            14,
+            13,
+            254,
+            279
+          ],
+          "pivot": [
+            151.29,
+            262.79
+          ],
+          "sourcePivot": [
+            169.29,
+            266.79
+          ],
+          "alphaPixels": 33931,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            336,
+            2,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            363,
+            17,
+            593,
+            294
+          ],
+          "clipRect": [
+            27,
+            15,
+            230,
+            277
+          ],
+          "pivot": [
+            146.79,
+            262.79
+          ],
+          "sourcePivot": [
+            482.79,
+            264.79
+          ],
+          "alphaPixels": 32289,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            637,
+            2,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            652,
+            17,
+            905,
+            294
+          ],
+          "clipRect": [
+            15,
+            15,
+            253,
+            277
+          ],
+          "pivot": [
+            159.29,
+            262.79
+          ],
+          "sourcePivot": [
+            796.29,
+            264.79
+          ],
+          "alphaPixels": 31509,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            965,
+            2,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            982,
+            17,
+            1231,
+            294
+          ],
+          "clipRect": [
+            17,
+            15,
+            249,
+            277
+          ],
+          "pivot": [
+            144.79,
+            262.79
+          ],
+          "sourcePivot": [
+            1109.79,
+            264.79
+          ],
+          "alphaPixels": 31631,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            18,
+            339,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            21,
+            373,
+            299,
+            611
+          ],
+          "clipRect": [
+            3,
+            34,
+            278,
+            238
+          ],
+          "pivot": [
+            151.29,
+            242.78
+          ],
+          "sourcePivot": [
+            169.29,
+            581.78
+          ],
+          "alphaPixels": 34218,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            340,
+            343,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            347,
+            416,
+            617,
+            600
+          ],
+          "clipRect": [
+            7,
+            73,
+            270,
+            184
+          ],
+          "pivot": [
+            142.79,
+            227.78
+          ],
+          "sourcePivot": [
+            482.79,
+            570.78
+          ],
+          "alphaPixels": 28257,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            649,
+            318,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            657,
+            331,
+            924,
+            611
+          ],
+          "clipRect": [
+            8,
+            13,
+            267,
+            280
+          ],
+          "pivot": [
+            147.29,
+            263.78
+          ],
+          "sourcePivot": [
+            796.29,
+            581.78
+          ],
+          "alphaPixels": 35538,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            953,
+            312,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            955,
+            320,
+            1234,
+            610
+          ],
+          "clipRect": [
+            2,
+            8,
+            279,
+            290
+          ],
+          "pivot": [
+            156.79,
+            268.78
+          ],
+          "sourcePivot": [
+            1109.79,
+            580.78
+          ],
+          "alphaPixels": 36220,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            20,
+            630,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            38,
+            649,
+            286,
+            918
+          ],
+          "clipRect": [
+            18,
+            19,
+            248,
+            269
+          ],
+          "pivot": [
+            149.29,
+            258.78
+          ],
+          "sourcePivot": [
+            169.29,
+            888.78
+          ],
+          "alphaPixels": 31794,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            336,
+            630,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            350,
+            649,
+            604,
+            918
+          ],
+          "clipRect": [
+            14,
+            19,
+            254,
+            269
+          ],
+          "pivot": [
+            146.79,
+            258.78
+          ],
+          "sourcePivot": [
+            482.79,
+            888.78
+          ],
+          "alphaPixels": 32306,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            652,
+            633,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            665,
+            649,
+            922,
+            923
+          ],
+          "clipRect": [
+            13,
+            16,
+            257,
+            274
+          ],
+          "pivot": [
+            144.29,
+            260.78
+          ],
+          "sourcePivot": [
+            796.29,
+            893.78
+          ],
+          "alphaPixels": 33954,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            962,
+            628,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            983,
+            630,
+            1224,
+            932
+          ],
+          "clipRect": [
+            21,
+            2,
+            241,
+            302
+          ],
+          "pivot": [
+            147.79,
+            274.78
+          ],
+          "sourcePivot": [
+            1109.79,
+            902.78
+          ],
+          "alphaPixels": 31614,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            26,
+            948,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            33,
+            989,
+            302,
+            1222
+          ],
+          "clipRect": [
+            7,
+            41,
+            269,
+            233
+          ],
+          "pivot": [
+            143.29,
+            244.79
+          ],
+          "sourcePivot": [
+            169.29,
+            1192.79
+          ],
+          "alphaPixels": 34664,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            340,
+            936,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            355,
+            948,
+            608,
+            1229
+          ],
+          "clipRect": [
+            15,
+            12,
+            253,
+            281
+          ],
+          "pivot": [
+            142.79,
+            263.79
+          ],
+          "sourcePivot": [
+            482.79,
+            1199.79
+          ],
+          "alphaPixels": 32449,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            646,
+            948,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            653,
+            1024,
+            921,
+            1225
+          ],
+          "clipRect": [
+            7,
+            76,
+            268,
+            201
+          ],
+          "pivot": [
+            150.29,
+            247.79
+          ],
+          "sourcePivot": [
+            796.29,
+            1195.79
+          ],
+          "alphaPixels": 31212,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            953,
+            948,
+            283,
+            306
+          ],
+          "alphaBounds": [
+            960,
+            1081,
+            1229,
+            1210
+          ],
+          "clipRect": [
+            7,
+            133,
+            269,
+            129
+          ],
+          "pivot": [
+            156.79,
+            232.79
+          ],
+          "sourcePivot": [
+            1109.79,
+            1180.79
+          ],
+          "alphaPixels": 21623,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "OracleLamia",
+      "file": "OracleLamia.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 64,
+      "canvas": [
+        251,
+        293
+      ],
+      "standingFraction": 0.86007,
+      "sha256": "d2115dc458820a11e75ea39e01e2499559d3f9fb87446c4a5ae5e8230b3dca2d",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            46,
+            23,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            81,
+            44,
+            263,
+            295
+          ],
+          "clipRect": [
+            35,
+            21,
+            182,
+            251
+          ],
+          "pivot": [
+            126.43,
+            260.03
+          ],
+          "sourcePivot": [
+            172.43,
+            283.03
+          ],
+          "alphaPixels": 26491,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            360,
+            22,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            393,
+            42,
+            578,
+            295
+          ],
+          "clipRect": [
+            33,
+            20,
+            185,
+            253
+          ],
+          "pivot": [
+            125.93,
+            261.03
+          ],
+          "sourcePivot": [
+            485.93,
+            283.03
+          ],
+          "alphaPixels": 27297,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            656,
+            26,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            687,
+            49,
+            877,
+            296
+          ],
+          "clipRect": [
+            31,
+            23,
+            190,
+            247
+          ],
+          "pivot": [
+            143.42,
+            258.03
+          ],
+          "sourcePivot": [
+            799.42,
+            284.03
+          ],
+          "alphaPixels": 26970,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            964,
+            24,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            987,
+            44,
+            1192,
+            296
+          ],
+          "clipRect": [
+            23,
+            20,
+            205,
+            252
+          ],
+          "pivot": [
+            148.92,
+            260.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            284.03
+          ],
+          "alphaPixels": 29317,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            54,
+            339,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            95,
+            362,
+            263,
+            609
+          ],
+          "clipRect": [
+            41,
+            23,
+            168,
+            247
+          ],
+          "pivot": [
+            118.43,
+            258.03
+          ],
+          "sourcePivot": [
+            172.43,
+            597.03
+          ],
+          "alphaPixels": 25445,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            363,
+            328,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            396,
+            340,
+            581,
+            609
+          ],
+          "clipRect": [
+            33,
+            12,
+            185,
+            269
+          ],
+          "pivot": [
+            122.93,
+            269.03
+          ],
+          "sourcePivot": [
+            485.93,
+            597.03
+          ],
+          "alphaPixels": 27989,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            646,
+            336,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            656,
+            358,
+            886,
+            608
+          ],
+          "clipRect": [
+            10,
+            22,
+            230,
+            250
+          ],
+          "pivot": [
+            153.42,
+            260.03
+          ],
+          "sourcePivot": [
+            799.42,
+            596.03
+          ],
+          "alphaPixels": 29548,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            963,
+            333,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            965,
+            352,
+            1212,
+            607
+          ],
+          "clipRect": [
+            2,
+            19,
+            247,
+            255
+          ],
+          "pivot": [
+            149.92,
+            262.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            595.03
+          ],
+          "alphaPixels": 30695,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            43,
+            651,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            74,
+            674,
+            263,
+            921
+          ],
+          "clipRect": [
+            31,
+            23,
+            189,
+            247
+          ],
+          "pivot": [
+            129.43,
+            258.03
+          ],
+          "sourcePivot": [
+            172.43,
+            909.03
+          ],
+          "alphaPixels": 26655,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            360,
+            648,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            396,
+            669,
+            576,
+            921
+          ],
+          "clipRect": [
+            36,
+            21,
+            180,
+            252
+          ],
+          "pivot": [
+            125.93,
+            261.03
+          ],
+          "sourcePivot": [
+            485.93,
+            909.03
+          ],
+          "alphaPixels": 26672,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            673,
+            650,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            713,
+            671,
+            884,
+            922
+          ],
+          "clipRect": [
+            40,
+            21,
+            171,
+            251
+          ],
+          "pivot": [
+            126.42,
+            260.03
+          ],
+          "sourcePivot": [
+            799.42,
+            910.03
+          ],
+          "alphaPixels": 26806,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            986,
+            630,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            1030,
+            632,
+            1192,
+            921
+          ],
+          "clipRect": [
+            44,
+            2,
+            162,
+            289
+          ],
+          "pivot": [
+            126.92,
+            279.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            909.03
+          ],
+          "alphaPixels": 27277,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            36,
+            952,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            42,
+            978,
+            282,
+            1219
+          ],
+          "clipRect": [
+            6,
+            26,
+            240,
+            241
+          ],
+          "pivot": [
+            136.43,
+            255.03
+          ],
+          "sourcePivot": [
+            172.43,
+            1207.03
+          ],
+          "alphaPixels": 29890,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            354,
+            950,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            362,
+            973,
+            597,
+            1219
+          ],
+          "clipRect": [
+            8,
+            23,
+            235,
+            246
+          ],
+          "pivot": [
+            131.93,
+            257.03
+          ],
+          "sourcePivot": [
+            485.93,
+            1207.03
+          ],
+          "alphaPixels": 29421,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            672,
+            961,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            705,
+            1000,
+            890,
+            1216
+          ],
+          "clipRect": [
+            33,
+            39,
+            185,
+            216
+          ],
+          "pivot": [
+            127.42,
+            243.03
+          ],
+          "sourcePivot": [
+            799.42,
+            1204.03
+          ],
+          "alphaPixels": 25336,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            984,
+            961,
+            251,
+            293
+          ],
+          "alphaBounds": [
+            1007,
+            1061,
+            1213,
+            1212
+          ],
+          "clipRect": [
+            23,
+            100,
+            206,
+            151
+          ],
+          "pivot": [
+            128.92,
+            239.03
+          ],
+          "sourcePivot": [
+            1112.92,
+            1200.03
+          ],
+          "alphaPixels": 22817,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "BronzeGuardian",
+      "file": "BronzeGuardian.png",
+      "width": 1254,
+      "height": 1254,
+      "columns": 4,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        0,
+        3
+      ],
+      "budget": 64,
+      "canvas": [
+        270,
+        311
+      ],
+      "standingFraction": 0.86334,
+      "sha256": "22195c232f5e75cd20e360cb3a87f6879ad95f91cd2b14ee3c2596ead6e2d130",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            25,
+            20,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            43,
+            40,
+            277,
+            310
+          ],
+          "clipRect": [
+            18,
+            20,
+            234,
+            270
+          ],
+          "pivot": [
+            144.29,
+            283.36
+          ],
+          "sourcePivot": [
+            169.29,
+            303.36
+          ],
+          "alphaPixels": 33534,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            333,
+            21,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            348,
+            43,
+            588,
+            310
+          ],
+          "clipRect": [
+            15,
+            22,
+            240,
+            267
+          ],
+          "pivot": [
+            149.79,
+            282.36
+          ],
+          "sourcePivot": [
+            482.79,
+            303.36
+          ],
+          "alphaPixels": 33396,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            642,
+            18,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            644,
+            42,
+            910,
+            304
+          ],
+          "clipRect": [
+            2,
+            24,
+            266,
+            262
+          ],
+          "pivot": [
+            154.29,
+            279.36
+          ],
+          "sourcePivot": [
+            796.29,
+            297.36
+          ],
+          "alphaPixels": 32968,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            960,
+            14,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            973,
+            44,
+            1218,
+            294
+          ],
+          "clipRect": [
+            13,
+            30,
+            245,
+            250
+          ],
+          "pivot": [
+            149.79,
+            273.36
+          ],
+          "sourcePivot": [
+            1109.79,
+            287.36
+          ],
+          "alphaPixels": 32503,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            30,
+            329,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            35,
+            369,
+            295,
+            600
+          ],
+          "clipRect": [
+            5,
+            40,
+            260,
+            231
+          ],
+          "pivot": [
+            142.43,
+            264.36
+          ],
+          "sourcePivot": [
+            172.43,
+            593.36
+          ],
+          "alphaPixels": 29591,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            338,
+            338,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            361,
+            401,
+            586,
+            586
+          ],
+          "clipRect": [
+            23,
+            63,
+            225,
+            185
+          ],
+          "pivot": [
+            147.93,
+            241.36
+          ],
+          "sourcePivot": [
+            485.93,
+            579.36
+          ],
+          "alphaPixels": 25937,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            640,
+            324,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            648,
+            372,
+            903,
+            588
+          ],
+          "clipRect": [
+            8,
+            48,
+            255,
+            216
+          ],
+          "pivot": [
+            190.77,
+            257.36
+          ],
+          "sourcePivot": [
+            830.77,
+            581.36
+          ],
+          "alphaPixels": 31350,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            962,
+            310,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            978,
+            347,
+            1217,
+            593
+          ],
+          "clipRect": [
+            16,
+            37,
+            239,
+            246
+          ],
+          "pivot": [
+            166.6,
+            276.36
+          ],
+          "sourcePivot": [
+            1128.6,
+            586.36
+          ],
+          "alphaPixels": 30037,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            33,
+            631,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            46,
+            674,
+            290,
+            899
+          ],
+          "clipRect": [
+            13,
+            43,
+            244,
+            225
+          ],
+          "pivot": [
+            136.29,
+            261.36
+          ],
+          "sourcePivot": [
+            169.29,
+            892.36
+          ],
+          "alphaPixels": 30840,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            336,
+            630,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            353,
+            658,
+            588,
+            914
+          ],
+          "clipRect": [
+            17,
+            28,
+            235,
+            256
+          ],
+          "pivot": [
+            146.79,
+            277.36
+          ],
+          "sourcePivot": [
+            482.79,
+            907.36
+          ],
+          "alphaPixels": 32524,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            646,
+            620,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            684,
+            637,
+            878,
+            913
+          ],
+          "clipRect": [
+            38,
+            17,
+            194,
+            276
+          ],
+          "pivot": [
+            153.42,
+            286.36
+          ],
+          "sourcePivot": [
+            799.42,
+            906.36
+          ],
+          "alphaPixels": 32638,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            984,
+            619,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            1030,
+            621,
+            1217,
+            928
+          ],
+          "clipRect": [
+            46,
+            2,
+            187,
+            307
+          ],
+          "pivot": [
+            128.92,
+            302.36
+          ],
+          "sourcePivot": [
+            1112.92,
+            921.36
+          ],
+          "alphaPixels": 32067,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            34,
+            943,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            42,
+            984,
+            295,
+            1213
+          ],
+          "clipRect": [
+            8,
+            41,
+            253,
+            229
+          ],
+          "pivot": [
+            135.29,
+            263.36
+          ],
+          "sourcePivot": [
+            169.29,
+            1206.36
+          ],
+          "alphaPixels": 29734,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            334,
+            930,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            348,
+            966,
+            589,
+            1204
+          ],
+          "clipRect": [
+            14,
+            36,
+            241,
+            238
+          ],
+          "pivot": [
+            148.79,
+            267.36
+          ],
+          "sourcePivot": [
+            482.79,
+            1197.36
+          ],
+          "alphaPixels": 30302,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            667,
+            943,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            689,
+            995,
+            915,
+            1214
+          ],
+          "clipRect": [
+            22,
+            52,
+            226,
+            219
+          ],
+          "pivot": [
+            132.42,
+            264.36
+          ],
+          "sourcePivot": [
+            799.42,
+            1207.36
+          ],
+          "alphaPixels": 27545,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            952,
+            943,
+            270,
+            311
+          ],
+          "alphaBounds": [
+            955,
+            1039,
+            1220,
+            1222
+          ],
+          "clipRect": [
+            3,
+            96,
+            265,
+            183
+          ],
+          "pivot": [
+            167.19,
+            272.36
+          ],
+          "sourcePivot": [
+            1119.19,
+            1215.36
+          ],
+          "alphaPixels": 30378,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "Talos",
+      "file": "Talos.png",
+      "width": 1536,
+      "height": 1024,
+      "columns": 6,
+      "rows": 4,
+      "nativeFacing": -1,
+      "walkFrames": [
+        2,
+        3
+      ],
+      "budget": 80,
+      "canvas": [
+        265,
+        252
+      ],
+      "standingFraction": 0.95635,
+      "sha256": "0798012889aa51143ea871ac9c0d8b7b30ddfc4fbd63492df52b27f02d7805cb",
+      "frames": [
+        {
+          "index": 0,
+          "nativeFacing": -1,
+          "rect": [
+            4,
+            10,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            48,
+            14,
+            224,
+            259
+          ],
+          "clipRect": [
+            44,
+            4,
+            176,
+            245
+          ],
+          "pivot": [
+            124.0,
+            243.39
+          ],
+          "sourcePivot": [
+            128.0,
+            253.39
+          ],
+          "alphaPixels": 25149,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "nativeFacing": -1,
+          "rect": [
+            255,
+            16,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            302,
+            23,
+            473,
+            260
+          ],
+          "clipRect": [
+            47,
+            7,
+            171,
+            237
+          ],
+          "pivot": [
+            129.0,
+            238.39
+          ],
+          "sourcePivot": [
+            384.0,
+            254.39
+          ],
+          "alphaPixels": 22413,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "nativeFacing": -1,
+          "rect": [
+            513,
+            12,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            558,
+            14,
+            733,
+            262
+          ],
+          "clipRect": [
+            45,
+            2,
+            175,
+            248
+          ],
+          "pivot": [
+            127.0,
+            244.39
+          ],
+          "sourcePivot": [
+            640.0,
+            256.39
+          ],
+          "alphaPixels": 21524,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "nativeFacing": -1,
+          "rect": [
+            765,
+            12,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            813,
+            17,
+            982,
+            258
+          ],
+          "clipRect": [
+            48,
+            5,
+            169,
+            241
+          ],
+          "pivot": [
+            131.0,
+            240.39
+          ],
+          "sourcePivot": [
+            896.0,
+            252.39
+          ],
+          "alphaPixels": 20273,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 4,
+          "nativeFacing": -1,
+          "rect": [
+            1030,
+            16,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1045,
+            29,
+            1279,
+            255
+          ],
+          "clipRect": [
+            15,
+            13,
+            234,
+            226
+          ],
+          "pivot": [
+            122.0,
+            233.39
+          ],
+          "sourcePivot": [
+            1152.0,
+            249.39
+          ],
+          "alphaPixels": 24036,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 5,
+          "nativeFacing": -1,
+          "rect": [
+            1271,
+            8,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1328,
+            14,
+            1495,
+            255
+          ],
+          "clipRect": [
+            57,
+            6,
+            167,
+            241
+          ],
+          "pivot": [
+            137.0,
+            241.39
+          ],
+          "sourcePivot": [
+            1408.0,
+            249.39
+          ],
+          "alphaPixels": 21393,
+          "foreignAlphaPixelsBeforeClip": 248,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 6,
+          "nativeFacing": -1,
+          "rect": [
+            5,
+            273,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            24,
+            300,
+            251,
+            509
+          ],
+          "clipRect": [
+            19,
+            27,
+            227,
+            209
+          ],
+          "pivot": [
+            123.0,
+            230.39
+          ],
+          "sourcePivot": [
+            128.0,
+            503.39
+          ],
+          "alphaPixels": 25025,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 7,
+          "nativeFacing": -1,
+          "rect": [
+            261,
+            270,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            303,
+            283,
+            484,
+            509
+          ],
+          "clipRect": [
+            42,
+            13,
+            181,
+            226
+          ],
+          "pivot": [
+            123.0,
+            233.39
+          ],
+          "sourcePivot": [
+            384.0,
+            503.39
+          ],
+          "alphaPixels": 22917,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 8,
+          "nativeFacing": -1,
+          "rect": [
+            517,
+            272,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            545,
+            283,
+            757,
+            513
+          ],
+          "clipRect": [
+            28,
+            11,
+            212,
+            230
+          ],
+          "pivot": [
+            123.0,
+            235.39
+          ],
+          "sourcePivot": [
+            640.0,
+            507.39
+          ],
+          "alphaPixels": 24202,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 9,
+          "nativeFacing": -1,
+          "rect": [
+            770,
+            274,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            782,
+            292,
+            1024,
+            509
+          ],
+          "clipRect": [
+            12,
+            18,
+            242,
+            217
+          ],
+          "pivot": [
+            126.0,
+            229.39
+          ],
+          "sourcePivot": [
+            896.0,
+            503.39
+          ],
+          "alphaPixels": 22860,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 10,
+          "nativeFacing": -1,
+          "rect": [
+            1035,
+            272,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1067,
+            283,
+            1268,
+            513
+          ],
+          "clipRect": [
+            32,
+            11,
+            201,
+            230
+          ],
+          "pivot": [
+            117.0,
+            235.39
+          ],
+          "sourcePivot": [
+            1152.0,
+            507.39
+          ],
+          "alphaPixels": 22894,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 11,
+          "nativeFacing": -1,
+          "rect": [
+            1271,
+            281,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1336,
+            305,
+            1495,
+            509
+          ],
+          "clipRect": [
+            65,
+            24,
+            159,
+            204
+          ],
+          "pivot": [
+            137.0,
+            222.39
+          ],
+          "sourcePivot": [
+            1408.0,
+            503.39
+          ],
+          "alphaPixels": 20964,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 12,
+          "nativeFacing": -1,
+          "rect": [
+            15,
+            518,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            62,
+            525,
+            233,
+            764
+          ],
+          "clipRect": [
+            47,
+            7,
+            171,
+            239
+          ],
+          "pivot": [
+            113.0,
+            240.39
+          ],
+          "sourcePivot": [
+            128.0,
+            758.39
+          ],
+          "alphaPixels": 21473,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 13,
+          "nativeFacing": -1,
+          "rect": [
+            256,
+            518,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            307,
+            523,
+            471,
+            765
+          ],
+          "clipRect": [
+            51,
+            5,
+            164,
+            242
+          ],
+          "pivot": [
+            128.0,
+            241.39
+          ],
+          "sourcePivot": [
+            384.0,
+            759.39
+          ],
+          "alphaPixels": 22968,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 14,
+          "nativeFacing": -1,
+          "rect": [
+            508,
+            529,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            527,
+            573,
+            755,
+            755
+          ],
+          "clipRect": [
+            19,
+            44,
+            228,
+            182
+          ],
+          "pivot": [
+            132.0,
+            220.39
+          ],
+          "sourcePivot": [
+            640.0,
+            749.39
+          ],
+          "alphaPixels": 20431,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 15,
+          "nativeFacing": -1,
+          "rect": [
+            764,
+            520,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            801,
+            529,
+            993,
+            762
+          ],
+          "clipRect": [
+            37,
+            9,
+            192,
+            233
+          ],
+          "pivot": [
+            132.0,
+            236.39
+          ],
+          "sourcePivot": [
+            896.0,
+            756.39
+          ],
+          "alphaPixels": 22834,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 16,
+          "nativeFacing": -1,
+          "rect": [
+            1022,
+            538,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1079,
+            567,
+            1231,
+            762
+          ],
+          "clipRect": [
+            57,
+            29,
+            152,
+            195
+          ],
+          "pivot": [
+            130.0,
+            218.39
+          ],
+          "sourcePivot": [
+            1152.0,
+            756.39
+          ],
+          "alphaPixels": 18132,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 17,
+          "nativeFacing": -1,
+          "rect": [
+            1271,
+            524,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1292,
+            534,
+            1523,
+            765
+          ],
+          "clipRect": [
+            21,
+            10,
+            231,
+            231
+          ],
+          "pivot": [
+            137.0,
+            235.39
+          ],
+          "sourcePivot": [
+            1408.0,
+            759.39
+          ],
+          "alphaPixels": 23405,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 18,
+          "nativeFacing": -1,
+          "rect": [
+            11,
+            768,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            13,
+            780,
+            274,
+            1007
+          ],
+          "clipRect": [
+            2,
+            12,
+            261,
+            227
+          ],
+          "pivot": [
+            117.0,
+            233.39
+          ],
+          "sourcePivot": [
+            128.0,
+            1001.39
+          ],
+          "alphaPixels": 23785,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 19,
+          "nativeFacing": -1,
+          "rect": [
+            274,
+            770,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            320,
+            788,
+            468,
+            1004
+          ],
+          "clipRect": [
+            46,
+            18,
+            148,
+            216
+          ],
+          "pivot": [
+            110.0,
+            228.39
+          ],
+          "sourcePivot": [
+            384.0,
+            998.39
+          ],
+          "alphaPixels": 20523,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 20,
+          "nativeFacing": -1,
+          "rect": [
+            506,
+            769,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            540,
+            781,
+            737,
+            1009
+          ],
+          "clipRect": [
+            34,
+            12,
+            197,
+            228
+          ],
+          "pivot": [
+            134.0,
+            234.39
+          ],
+          "sourcePivot": [
+            640.0,
+            1003.39
+          ],
+          "alphaPixels": 24550,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 21,
+          "nativeFacing": -1,
+          "rect": [
+            763,
+            772,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            801,
+            836,
+            990,
+            998
+          ],
+          "clipRect": [
+            38,
+            64,
+            189,
+            162
+          ],
+          "pivot": [
+            133.0,
+            220.39
+          ],
+          "sourcePivot": [
+            896.0,
+            992.39
+          ],
+          "alphaPixels": 18173,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 22,
+          "nativeFacing": -1,
+          "rect": [
+            1000,
+            772,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1066,
+            821,
+            1232,
+            992
+          ],
+          "clipRect": [
+            66,
+            49,
+            166,
+            171
+          ],
+          "pivot": [
+            152.0,
+            214.39
+          ],
+          "sourcePivot": [
+            1152.0,
+            986.39
+          ],
+          "alphaPixels": 18525,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 23,
+          "nativeFacing": -1,
+          "rect": [
+            1262,
+            772,
+            265,
+            252
+          ],
+          "alphaBounds": [
+            1265,
+            895,
+            1524,
+            995
+          ],
+          "clipRect": [
+            3,
+            123,
+            259,
+            100
+          ],
+          "pivot": [
+            146.0,
+            217.39
+          ],
+          "sourcePivot": [
+            1408.0,
+            989.39
+          ],
+          "alphaPixels": 16947,
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    }
+  ]
+}

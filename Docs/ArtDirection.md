@@ -1,5 +1,354 @@
 # Art direction
 
+## Power delivery retrofit — September 30, 2026
+
+The 0.22.0 pass reuses the approved power atlases and their existing pixel
+sampling. Actual travel, growth, timed impacts and withering follow gameplay
+clocks; a moving sprite alone does not justify changing hit timing. Preserve
+Moon Scythe's authored flat rotation and the existing vine endpoint artwork.
+Tidal Wave uses independently animated crest pieces along its real advancing
+footprint. The Bloom seed stays opaque, while the mature planted artwork uses
+45% effect opacity so enemies remain readable through its fronds. Its clean
+ground boundary still shows the growing damage area. Enemy warning visibility
+must take precedence over a large friendly effect. This is a reuse and motion
+pass, not completion of the planned illustrated overhaul described below.
+
+## Late Dunes ordinary variants — September 27, 2026
+
+The Armored Vanguard reuses the Spear Commander animation sheet; the Veteran
+Spellcaster reuses Oracle Lamia. Their ordinary Dune Hoplite / Ember Lamia body
+sizes and collision remain unchanged. Override the reused champion sheets to
+the ordinary **48-pixel longest canvas axis**, preserving measured pivots,
+frame masks, lighting and grounded shadows. Their armor/staff silhouettes
+distinguish them from the ordinary roster without a new high-resolution source.
+Keep actual authored thrust and casting poses, clean lane/volley warnings and
+the existing immediate contact behavior. Review both variants beside ordinary
+enemies and the player at normal zoom, plus crowded casts with effects reduced.
+Sources and existing champion presentations remain unchanged.
+
+## Clean warnings and immediate contact — September 27, 2026
+
+Ground ability indicators on both expeditions use only the exact outer boundary,
+a restrained interior and a cast-progress fill. Remove internal arrows, lines,
+chevrons, spokes, grids, runes and decorative motifs. Direction comes from the
+actual cone or lane silhouette. Preserve safe gaps, terrain cover and the captured
+damage footprint. The progress fill reaches completion at the real release;
+active fills and impact flashes follow actual damage windows. Essential warnings
+remain readable with optional effects disabled. This supersedes the decorative
+attack motifs in the 0.21.1 presentation below.
+
+Contact melee hits immediately when eligible. Show the strike pose at contact,
+without a ground anticipation decal. A contact response during another ability
+must preserve that ability's main pose, cast clock and warning. Reuse the existing
+coarse attack art and preserve animation-only Closing Ring and Shield Pincer cues.
+
+## Ashen Dunes Shield Pincer — September 27, 2026
+
+Shield Pincers reuse the animated desert shield guards without new artwork,
+camera changes or sampling changes. Two screen-horizontal walls, four ranks
+per side, enter from above and below. Start every visible sprite fully outside
+the gameplay viewport; their approach is the warning. Keep ranks visibly
+separate and shoulder to shoulder, with small terrain bends and permanent
+casualty openings. Do not apply Closing Ring circular geometry to this role,
+and do not add arrival or melee ground decals beneath intact pincer members.
+Review both approaches at normal zoom plus a diagnostic full-formation overview.
+
+## Ashen Dunes authored motion — September 27, 2026
+
+The animation pass uses separate drawn frames for the five ordinary desert
+enemies, four champions and Talos. `ArtSource/AshenDunes/Animation/` retains the
+unchanged transparent sheets, full generation prompts and measured frame regions.
+Ordinary and champion sheets contain 16 poses; Talos contains 24, including
+distinct stomp, beam, column and furnace-ring gestures and exposed-core recovery.
+This supersedes the original Dunes single-pose lean/squash and four-pose Talos.
+
+Keep a fixed camera-facing plane and stable measured foot pivots. Articulate
+limbs, weapons, tails and cloth in authored frames; do not count rotation,
+stretching or tint pulses as character animation. Sampling remains 48 pixels
+on the longest ordinary-enemy canvas axis, 64 for champions and 80 for Talos.
+Keep a shared canvas scale throughout each sheet, grounded shadows, true alpha,
+nearest filtering and no mipmaps. Per-frame measured alpha bounds exclude
+neighboring poses from a wider fixed canvas; preserve the source PNG unchanged.
+Shield guards in desert Closing Rings use the same Dune Hoplite design with
+authored movement and melee poses, retaining their separate shield overlay and
+off-screen arrival behavior.
+
+All enemies on both maps must visibly attack at close range. Existing Shores
+melee sequences are reused; the Spirit, Archer and Oracle receive separate
+four-pose palm swipe, bow shove and staff jab sheets in
+`ArtSource/AshenDunes/ContactMelee/`. Show these only during close attacks and
+restore the original ranged, movement and death animation afterward. Use the
+same 48-pixel budget, lighting, measured pivots and frame masks.
+
+Dunes warnings use crisp boundaries, restrained interiors and a cast-progress
+fill. Join successive projectile segments and ring chords into one visible
+shape, retaining the exact captured geometry and safe breaks. Projectile paths
+show the player-center collision envelope (bolt radius plus player radius), stop
+at terrain cover and clear on release. Ground attacks flash at their real damage
+event. Essential warnings remain visible with optional effects disabled. Falling
+columns use several aspect-correct pieces inside each full damage lane; they
+never introduce invisible collision or change the attack's timing.
+
+Acceptance requires actual game-rendered motion at normal zoom: every enemy,
+every champion attack, all Talos patterns, crowded overlap, reduced effects,
+pause, cancellation and rebasing. Static sheets and compilation alone are not
+visual approval. Record the completed review and limitations in
+`Docs/Validation-DunesMotion-0.21.1.md`.
+
+## Ashen Dunes expedition — September 27, 2026
+
+The second expedition uses the same coarse pixel presentation and fixed camera
+as Shores, with muted ochre sand, weathered Greek sandstone and bronze. Preserve
+the distinction between these implemented sprites and the historical illustrated
+overhaul below. Do not introduce Egyptian symbols or a higher-resolution art style.
+
+`ArtSource/AshenDunes/` retains unchanged source sheets and their full prompts.
+`RogueDunesArt.h` supplies measured crops and foot anchors; the giant scorpion
+crosses its source sheet's nominal cell boundary, so equal-cell slicing is invalid.
+Production material sampling caps ordinary monsters at a 48-pixel longest axis,
+elites and scenery at 64, and Talos at 80, with the other dimension fitted to the
+source aspect. Nearest import alone is insufficient. Ground sampling is 64 pixels
+per repeated tile. Talos uses four distinct articulated poses with a shared foot
+line. Compare all of these against the existing player at normal gameplay zoom.
+
+Use true alpha, coarse stepped silhouettes, local lighting receivers and grounded
+shadows. Essential attack warnings remain legible over the muted ground when
+optional combat effects are disabled. Captured footprints must match the actual
+damage and pillar cover; falling-column art must not invent an invisible blocker.
+
+## Refinement presentation — September 25, 2026
+
+The Ambrosial Spring's off-screen marker uses the same crisp yellow silhouette
+stroke as Power Scrolls. Keep the Spring's original RGB, aspect ratio and 64px
+sampling; the outline follows existing marker opacity and edge motion.
+
+Uncollected equipment has a narrow, upright rarity-colored pixel beam anchored
+to its ground position. Reuse the established rarity palette; keep gear small
+and beams restrained, with no screen-filling halos. XP, coins, hearts and scrolls
+retain their own pickup visuals. A beam belongs to its pickup and disappears
+on collection, unloading/removal or reuse; streaming restores the matching beam.
+
+Pestilent Bloom retains the approved purple flowers and green decaying growth.
+Animate individual fronds and petals on the coarse 80px material sampling grid,
+with sparse rising square spores, emergence and fade. Keep the ground anchor
+and actual damage footprint fixed; this is material motion, not sprite rotation.
+
+Fault Line retains `FaultLine-v2.png` and its branching stone rim. Animate a
+restrained orange/yellow molten flow inside the dark cleft, sampled at 128×40
+across the measured crop. Reveal along the original long axis without shearing
+or transverse stretching. Its damage remains Earth; the molten appearance
+does not imply Burning. Both spell animations use paused gameplay clocks.
+
+The Minotaur's Fissure Lanes distinguish warning, the real damaging pulse and
+the active interval. Essential captured ground footprints and the safe middle
+gap remain clear with optional combat effects disabled. A pulse flash aligns
+with the actual damage event; it never serves as a decorative false impact.
+
+## Closing Ring geometry and approach — September 24, 2026
+
+Each Closing Ring encounter forms two concentric circles of existing shield
+skeleton artwork on the ground plane. The camera naturally projects circles
+as ellipses. Never derive the formation shape from the rectangular screen
+edge or an arbitrary terrain outline. Keep both ranks visibly separated,
+with only small local adjustments around scenery. Review an arrival overview,
+the approaching formation, and normal gameplay scale before accepting changes.
+Gameplay camera angle, sprite resolution and shield artwork stay unchanged.
+
+The 0.19.5 direction supersedes 0.19.4's close, warned arrival. Both complete
+ranks must begin fully outside the actual gameplay viewport, including their
+full elevated sprites, at the current zoom and aspect ratio. Pack intact
+neighbors shoulder to shoulder with separated bodies and no passable gaps.
+During movement, allow small local bends around scenery while retaining two
+distinct circular ranks. A wider local separation is acceptable only when
+solid scenery itself seals that opening; the wall must remain impassable until
+the player earns a breach. Relax spacing back toward the tight rank as the
+obstacle clears. The circular formation advances through ordinary movement; its
+approach supplies the warning. Do not use arrival decals, ground bands,
+indicators or translucent materialization, and never substitute a close spawn.
+Reuse the existing shield art without changing the gameplay camera.
+
+Accept an approach only when both ranks can reach a stationary player's normal
+view on safe ground. If no complete offscreen route fits, keep that event
+pending rather than teleporting it beside the player. Review initial full-sprite
+exclusion, the approaching formation and normal gameplay scale at multiple
+aspect ratios, with stationary and moving players. An overview alone does not
+establish visible delivery. Broken shield slots remain open as survivors move.
+Placement may prepare a candidate ahead of observed player movement, but visual
+acceptance always uses the player's actual position and viewport when the
+formation appears. Prediction never permits a visible initial sprite.
+
+## Undertow presentation — September 18, 2026
+
+Keep Undertow's existing Poseidon artwork and expanding ground spiral. The
+ground footprint carries the affected radius; upright foam must not inherit
+the full pulse diameter. Use three separate, aspect-correct foam accents,
+capped at 160 world units, moving outward from 0.3 to 0.8 of the visual radius.
+Keep their opacity at 0.4 or below. Review early, middle and late frames at
+normal gameplay zoom: the foam must not become a screen-high column over the
+caster. This changes presentation only, not the pulse's combat radius.
+
+## Enemy spellcaster bolts — September 18, 2026
+
+Ordinary and elite enemy spellcasters use a compact warm ember bolt with a
+rounded ivory core, stepped orange edges and short burgundy wisps. The original
+four-pose sheet and full built-in generation prompt live in
+`ArtSource/CasterProjectile/`. Enforce a 32×16 effective grid for each measured
+frame, retain true alpha, and keep the luminous core centered on the projectile's
+actual collision position. The trail points opposite projected travel; animation
+must not wobble the core or change the hitbox. Keep the existing purple player
+staff bolts, enemy arrows and Warden soul artwork distinct. Review the new bolt
+at normal gameplay size and all travel directions before accepting it.
+
+The 0.19.1 implementation passed a packaged gameplay-size review at 1600×900
+and 1920×1080: eight headings, four animation poses beside the existing staff
+bolt, and both ordinary and elder caster firing paths. The complete source,
+measured crops and validation notes remain in `ArtSource/CasterProjectile/`.
+
+## Required pixel-art acceptance rules — September 17, 2026
+
+The user again rejected equipment artwork that was too finely detailed. These
+rules take precedence over historical illustrated studies and over a generator's
+claim that an image is "pixel art." A large source sheet with pixel-like edges
+is not evidence that the finished art matches the game.
+
+- **Equipment and power icons have a 32×32 effective pixel budget per icon.**
+  Use deliberate, clearly visible square clusters, stepped silhouettes, broad
+  shadow/highlight shapes and a small material palette. Simplify tiny skulls,
+  fur, engravings and metal textures instead of retaining painted micro-detail.
+  A larger source PNG may be preserved, but the production presentation must
+  actually enforce this budget. Merely importing it with nearest filtering is
+  insufficient. Do not use a full-screen pixelation filter as a substitute.
+- Compare new icons against the existing padded Host helms and Mastery power
+  icons **at identical displayed sizes**, with the approved coarse Keiana image
+  as the overall pixel-density reference. Older detailed equipment source
+  sheets are historical material, not permission to reintroduce finer art.
+- Keep every complete silhouette inside its own measured source region: spear
+  tips, sword hilts, bow strings, hood wisps, shoulders and fingers must not be
+  cut by a crop or borrow pixels from neighboring artwork. Do not assume an
+  equal atlas grid matches the painted bounds. Keep at least 12% clear display
+  padding per side, normally 12–15%, using a measured crop and centered fit.
+  Preserve aspect ratio. Square and diamond frames require separate fitted
+  bounds; do not stretch an icon to fill a frame or hide clipping under it.
+- Use real transparent alpha, clean dark edges, restrained colors and no matte,
+  fake checkerboard, diffuse glow or stray fringe. Preserve original generated
+  sources and full prompts. Retain crisp nearest sampling, no texture mipmaps,
+  and consistent effective pixel size across related assets.
+- Apply the coarse treatment to **every presentation of the new item**:
+  collection, equipment, tooltip, forge, dealer, salvage and ground drop.
+  A shader-loading fallback must not silently display the high-detail source.
+  Smaller ground gear must retain readable rarity cues without oversized halos.
+- World props use a documented native-detail budget suited to their displayed
+  size (64×64 for the Ambrosial Spring), grounded pivots and the approved
+  pitch −50°, yaw −45° projection. Large render dimensions never justify more
+  painted detail. Camera-angle wording alone does not prove correct geometry.
+  Match the scenery's lighting response and ground shadows; a prop should not
+  remain uniformly bright while nearby stone responds to the local light.
+
+For the Scarcity items, `RogueScarcityItemArt.h` defines sixteen measured,
+non-overlapping square crops on the unchanged `EquipmentIcons-Pixel.png`.
+Both UI and ground presentations use 32×32 sample centers, a **0.76 centered
+fit**, and rejection of source alpha **at or below 0.08**. This leaves at least
+12% clear display padding while preserving aspect ratio. The old equal-cell,
+0.88-fit treatment is superseded: it cut the upper edge of two bottom-row
+silhouettes. The alpha cutoff is a material operation, not a source repaint.
+`ArtSource/Scarcity/ArtMeasurements.json` records the original finding and the
+replacement crops, source hash, padding and sample bounds.
+
+The Spring uses its measured 724×790 source region, aspect-correct 150-unit
+world height, 64×64 sampling and fit 1. Its material opts into the same scenery
+lighting receiver as surrounding props and retains the shared silhouette ground
+shadow. Menu and off-screen Spring icons also enforce 64×64 sampling through
+`/Game/Art/Scarcity/M_UISpringPixel64`. The `SpringIcon` helper fits the same
+724:790 aspect ratio inside each UI rectangle; it never stretches the Spring
+square or falls back to its full-resolution source. The UI material rejects
+alpha at or below 0.08 and uses the established Canvas color transfer. Original
+PNGs and full generation prompts remain untouched. These settings are production
+requirements, not a substitute for visual acceptance.
+
+**Required review before reporting artwork complete:** inspect a side-by-side
+game-rendered comparison with approved existing icons at the same size; inspect
+all new icons at their actual small UI size and on the ground at both 1600×900
+and 1920×1080. Check clipped edges, neighboring-cell bleed, alpha fringes,
+readability and apparent pixel density. Record the source, effective grid,
+display sizes and capture paths in the milestone document. Regenerate or
+simplify art that fails. Source generation, import success and automated bounds
+tests alone do not count as visual approval; report any review still pending.
+
+The Scarcity production revision passed this review in the Shipping package at
+1600×900 and 1920×1080: twelve captured scenes at each resolution, with all
+sixteen items checked at 32/48/64 logical UI sizes and on the ground. The Spring
+was also reviewed in its world, marker and menu presentations. Each packaged
+review passed 105 automated assertions; all 24 captures were visually inspected.
+See `Docs/ScarcityMilestone.md` for capture paths, comparisons and limitations.
+This acceptance applies to the reviewed revision, not future generated assets.
+
+## Power Scroll marker outline — September 17, 2026
+
+Off-screen Power Scroll icons have a thin, crisp yellow stroke following the
+scroll silhouette. Both exploration and smaller combat markers use the stroke;
+it fades with the existing icon. Preserve the original scroll colors, size,
+direction arrows and smooth edge motion. The source artwork and world pickup
+remain unchanged; a dedicated Canvas material adds the outline at runtime.
+
+## Stone Ward, vines and equipment polish — September 17, 2026
+
+The user deliberately makes **Stone Ward clockwise as seen on screen**, at a
+112.5-degree/second baseline. This is the sole exception to the counterclockwise
+convention below; Moon Scythe, enemies and other effects keep their directions.
+
+Thornlash art must connect its real source to its real target. Primary roots
+follow the player; branches begin at their struck enemy and end at the next
+target. Authored root/tip anchors, projected segment lengths and camera-depth
+clearance preserve alignment when facing down and while either actor moves.
+The original vine artwork and approved camera are retained.
+
+Original replacement head-item and basic-projectile sheets are preserved in
+`ArtSource/Host/`, with their full built-in generation prompts. Helm identities
+remain Corinthian Helm, Oracle's Hood, Laurel Circlet and Wolfguard Helm. Their
+dedicated padded atlas uses the shared 32px icon sampler and an 82% square fit.
+Basic arrows, throwing spears and staff bolts use measured horizontal regions,
+coarse sampling, true alpha and projected travel direction. These changes
+preserve weapon physics and established art outside this scope. Runtime review
+and limits are recorded in `HostMilestone.md`.
+
+## Forge salvage and marker motion — September 16, 2026
+
+Reforge and Salvage share the existing illustrated forge backdrop, bronze
+frames and coarse pixel inventory art. The forge panel no longer displays a
+character portrait or selector. A small native 16×16 bronze hammer glyph marks
+the salvage action and follows the pointer while armed. High-rarity confirmation
+uses an opaque dark reading surface, with the exact item icon and rarity color.
+
+Power Scroll markers retain their existing artwork and relative sizes. Their
+positions now follow one continuous rounded edge path with quick smoothing,
+stable local separation and a short fade when the pickup enters view. Smooth
+local lanes keep the timer, Life, dodge and run-level values readable. Decorative
+HUD frames may overlap the marker lane; avoid jumps to distant empty HUD slots.
+The camera and world scroll art remain unchanged. Validation and the playable
+package are recorded in `ForgeSalvageMilestone.md`.
+
+## Power Scroll collectible — September 16, 2026
+
+The six power-acquisition rewards share one original coarse pixel scroll: ivory
+parchment, bronze rollers, a plum seal and a small lilac star. The full unchanged
+source and generation prompt are preserved in `ArtSource/PowerScroll/`. Runtime
+sampling uses a padded crop of that source for both the world pickup and its
+directional edge marker. Exploration markers are larger than dropped-scroll
+markers. Hide markers when their destination is on-screen or a menu is open,
+and remove them when the reward is consumed. Keep the existing camera and
+counterclockwise movement convention unchanged. Rendered validation is recorded
+in `Docs/PowerScrollMilestone.md`.
+
+## Moon Scythe movement — September 16, 2026
+
+The user's attached silver/lilac crescent is preserved unchanged as `ArtSource/SpellEffects/MoonScythe.png`. It launches outward while its energy arc sweeps counterclockwise like a flat saw blade. The user explicitly rejected both rotating the camera-facing picture and rotating that same flattened picture on a horizontal quad. Their final instruction is **“stay flat, not spin the same image”**, with a sprite-sheet reference showing the arc changing between frames.
+
+Use the original eight drawn poses in `MoonScythe-Animation.png` on a **fixed** visual plane. The opening and luminous arc advance around one consistently horizontal oval; the underlying sprite must not rotate, tilt, tumble, or turn edge-on. This is a frame-by-frame effect with perspective baked into its art, so a fixed camera-facing display preserves that already drawn perspective. Measured row crops keep the pivot steady. The world projectile still moves outward and uses its actual traveling collision. This supersedes both rejected rotation previews and keeps the counterclockwise convention. The user approved the drawn-frame approach with “Exactly”; final runtime review remains separate. See `Docs/SpellMotionMilestone.md` for verification status.
+
+## Ember Fan animation — September 16, 2026
+
+The user requested animation of the approved Ember Fan concept. The dedicated six-frame `ArtSource/SpellEffects/EmberFan-Animation.png` preserves its yellow-white core, orange tongues and dark-red pixel edges. A cast plays ignition, flare, flowing flame silhouettes, breakup and embers once over the existing 0.42-second lifetime. Measured row regions keep the casting tip fixed; movement and aim after casting must not move the effect. Project onto the existing world ground plane through the approved camera, preserve true alpha, and remove diffuse matte halos. Damage, range and cooldown remain unchanged. Original sources and both built-in generation prompts are preserved beside the atlas. Runtime checks and preview are recorded in `Docs/EmberAnimation.md`.
+
 ## Current production direction: strongly pixelated artwork
 
 ### Crossroads menu and prop expansion — September 13, 2026
@@ -26,7 +375,7 @@ See `CrossroadsMilestone.md` for implementation scope and validation status.
 
 ### Rotation convention — September 13, 2026
 
-All intentional spinning and orbiting motion must run **counterclockwise as seen
+Except for the explicitly requested clockwise Stone Ward above, intentional spinning and orbiting motion must run **counterclockwise as seen
 on screen**, including enemy approach spirals, rotating projectile patterns,
 orbiting summons, and directional aura/effect rotation. Future additions must
 follow the same direction; do not randomly alternate clockwise variants.
@@ -281,3 +630,45 @@ diameter, while the trailing wisps are decorative. This change applies to hostil
 Warden spells only and remains visible when optional effects are turned down.
 
 See `Docs/Validation-Lighting.md` for review captures and measured limits.
+
+
+## Mastery quest board and icons — September 15, 2026
+
+**September 29 board layout revision:** retain this original Greek stone and
+bronze artwork, existing icon sources and coarse sampling. The production
+journal now uses distinct connected silhouettes inside the seven-by-seven
+tile area, with one centered starter per fresh logical board. Mastery themes
+have their own compact boards rather than sequential inventory pages. Keep
+undiscovered occupied slots dark and recessed, without repeated question-mark
+glyphs; unused cells retain the bare stone. Muted unfinished icons, colored
+completed icons, thin selection borders and separate focus corners must stay
+legible at normal and enlarged text settings. This changes layout and states,
+not the camera, source art or previous world-art direction. Current rendered
+verification is recorded in `Validation-QuestBoards.md`.
+
+The new original `ArtSource/Mastery/QuestBoardBackground.png` uses weathered dark stone, restrained bronze framing and Greek reliefs. Its quiet interior supports the requested compact seven-column quest grid and adjacent detail panel. `MasteryIcons.png` is an unchanged four-by-four original atlas: eight power icons, four weapon-power icons and four head-item icons. Full generation prompts are preserved beside the sources. `Scripts/import_mastery.py` imports them with nearest sampling and no mipmaps. The camera and existing approved talent-tree art remain unchanged.
+
+The art is imported and integrated. Render04 verified 44 actual game captures across three resolutions and enlarged text, with 1,165 checks passing. Representative images and the limits of the review are recorded in `MasteryMilestone.md`. These are isolated validation fixtures; source generation and import alone are not evidence of visual approval.
+
+
+## Approved spell effects — September 15, 2026
+
+The user approved all eight previews in `ArtSource/Concepts/SpellEffects-20260915`: Ember Fan, Cinder Trail, Fault Line, Granite Ring, Moon Scythe, Pestilent Bloom, Frozen Spikes and Searing Brand. These approve the effect identities and palettes; implementation and gameplay review are separate. The complete authorized cleanup is recorded in `Docs/SpellEffectCleanupPrompt.md`.
+
+Ground footprints must follow world geometry through the approved camera. A circular Granite Ring is projected once; Fault Line follows its actual cast direction. Low fire patches and upright ice retain their grounded pivots. Production sprite imports preserve original sources, genuine alpha and coarse pixel sampling. Icons need a coarser native pixel scale and clean diamond-frame interiors.
+
+The first runtime Fault Line was rejected by the user because it looked stretched and rectangular. Replace its atlas/shear mapping with the dedicated horizontal, tapered branching source in ArtSource/SpellEffects/FaultLine-v2.png; reveal it without transverse stretching. Approval of the initial concepts does not approve the rejected runtime capture.
+
+The user also rejected the dense Cinder Trail wall of tall flames. Their newer direct reference takes precedence: a thin dark-red ember trail with scattered tiny orange flames. Use the separate four-frame `CinderTrail-v2.png`, low grounded height and lightly overlapping patches placed about half as often. The approved behavior still leaves connected burning ground; fading embers remain visible behind the sparse flames. Give upright patches and ice the shared camera-depth ground clearance so the floor cannot cut their lower edges.
+
+## Power Evolution production art — September 30, 2026
+
+The Evolution milestone retains the existing interface and camera. The rejected UI concepts are not production references. Original sources and generation prompts are preserved in `ArtSource/Evolutions`; 18 reusable forms provide four authored poses each. Branches combine these with suitable existing lightning, water, fire, vine and Moon Scythe resources. This is not a claim that each branch has a separate new atlas.
+
+The Divine Spark uses a 32-pixel effective budget for its bronze vessel, flame, interface icon and yellow silhouette outline. Evolution actors and spell forms use a 48-pixel maximum canvas budget with nearest sampling, no mipmaps and thresholded real alpha. Measured frame bounds and explicit exclusion masks prevent adjacent-source pixels from bleeding into a frame. Do not display the high-resolution source directly or silently increase its detail budget to improve a preview.
+
+Actual-game review permits one measured padding exception: LamentShade and HadesWolf keep roughly 32 occupied samples in body height instead of spending the budget on their unusually wide transparent attack canvases. Their stable canvas grids are 102×34 and 85×34; standing bodies remain below 48×48 samples. Extra canvas pixels represent padding or extended breath/attack reach, not higher-resolution body art. Preserve the source PNG and measured pivots, and verify the result beside existing actors at normal zoom.
+
+Keep each actor's padded animation canvas and grounded foot anchor stable between poses. Fit actor height before extended weapons or breath width; keep the fixed isometric billboard. Attack poses must agree with contact timing: spear brace then thrust, ballista draw/release/reload, hound crouch then pounce, and the colossus's slam or raised standard. Actual paths, growth, launches and impacts distinguish Evolutions; rotation or tint of an unchanged picture alone does not.
+
+`SamplingChecks.json` and `SamplingReview.png` verify measured cropping and coarse sampling only. Use actual gameplay captures at normal zoom for final readability and motion review, and record their limits in the release validation document. Production integration does not imply new user approval or replace the longer-term illustrated art direction.

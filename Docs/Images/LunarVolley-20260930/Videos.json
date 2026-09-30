@@ -1,0 +1,38 @@
+{
+  "Capture": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\PowerMotionRuns\\LunarVolley01User\\Saved\\Validation\\PowerMotion\\LunarVolley01",
+  "FramesAreUnretouched": true,
+  "Videos": [
+    {
+      "Name": "MoonScythe-01Blades",
+      "Power": "MoonScythe",
+      "Density": "dense",
+      "Frames": 52,
+      "FPS": 15,
+      "Video": "B:\\Rogue\\ProjectRogue\\Docs\\Images\\LunarVolley-20260930\\MoonScythe-01Blades.mp4"
+    },
+    {
+      "Name": "MoonScythe-03Blades",
+      "Power": "MoonScythe",
+      "Density": "dense",
+      "Frames": 52,
+      "FPS": 15,
+      "Video": "B:\\Rogue\\ProjectRogue\\Docs\\Images\\LunarVolley-20260930\\MoonScythe-03Blades.mp4"
+    },
+    {
+      "Name": "MoonScythe-06Blades",
+      "Power": "MoonScythe",
+      "Density": "dense",
+      "Frames": 52,
+      "FPS": 15,
+      "Video": "B:\\Rogue\\ProjectRogue\\Docs\\Images\\LunarVolley-20260930\\MoonScythe-06Blades.mp4"
+    },
+    {
+      "Name": "MoonScythe-21Blades",
+      "Power": "MoonScythe",
+      "Density": "dense",
+      "Frames": 52,
+      "FPS": 15,
+      "Video": "B:\\Rogue\\ProjectRogue\\Docs\\Images\\LunarVolley-20260930\\MoonScythe-21Blades.mp4"
+    }
+  ]
+}

@@ -22,16 +22,16 @@ bool FRogueSignedOfferTextTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("Colors preserve every character, space and line break used by layout"),Rebuilt,Text);
         TestEqual(TEXT("Correct number of costs"),Costs,ExpectedCost);TestEqual(TEXT("Correct number of explicit gains"),Gains,ExpectedGain);
     };
-    Verify(TEXT("-50 Life: Grants +2 Levels."),1,1);
+    Verify(TEXT("-10 Life: Grants +1 Level."),1,1);
     Verify(TEXT("Grants +20 Maximum Life for this run. Current Life stays the same."),0,1);
     Verify(TEXT("-26 Life: Defeat 3 oathbound guardians to earn +30 obols and +1 Rare-or-better item."),1,2);
     Verify(TEXT("Magic-or-better gear; 3-5 enemies; 50 Life; +12.5% and -1,000."),1,1);
-    Verify(TEXT("-50 Life: Grants\n+2 Levels.\nCurrent Life stays the same."),1,1);
+    Verify(TEXT("-10 Life: Grants\n+1 Level.\nCurrent Life stays the same."),1,1);
     Verify(TEXT(""),0,0);
     // The renderer wraps and measures the full original line before splitting.
     // Splitting either visual line retains the same token meanings and no unit
     // becomes colored merely because the layout placed it on another line.
-    const auto First=RogueSignedText::Split(TEXT("-50 Life:"));const auto Second=RogueSignedText::Split(TEXT("Grants +2 Levels."));
+    const auto First=RogueSignedText::Split(TEXT("-10 Life:"));const auto Second=RogueSignedText::Split(TEXT("Grants +1 Level."));
     TestTrue(TEXT("A wrapped offer colors exactly its values"),First.Num()==2&&First[0].Length==3&&First[1].Tone==ERogueSignedTextTone::Neutral&&Second.Num()==3&&Second[1].Length==2&&Second[2].Tone==ERogueSignedTextTone::Neutral);
     return true;
 }

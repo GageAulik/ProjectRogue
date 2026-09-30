@@ -65,18 +65,20 @@ bool FRogueMandatoryTalentArrowsTest::RunTest(const FString& Parameters)
     }
     // Representative mechanical relationships protect intent without snapshotting
     // all 144 nodes, exact numbers, display copy or every authored layout cell.
-    struct FSynergy{const TCHAR* Source;const TCHAR* Target;ERogueAffix From;ERogueAffix To;};
+    struct FSynergy{const TCHAR* Source;const TCHAR* Target;ERogueAffix From;ERogueAffix To;ERogueTalentEffect TargetEffect=ERogueTalentEffect::Stat;};
     const FSynergy Examples[]={
         {TEXT("Hoplite.ShieldBearing"),TEXT("Hoplite.AnchorOfBronze"),ERogueAffix::MaxHealth,ERogueAffix::MaxHealth},
         {TEXT("Hecate.FirstPact"),TEXT("Hecate.ArmyCommander"),ERogueAffix::SummonDamage,ERogueAffix::SummonCapacity},
-        {TEXT("Atalanta.SteadyDraw"),TEXT("Atalanta.HeavyDraw"),ERogueAffix::CritChance,ERogueAffix::CritDamage},
-        {TEXT("StyxWolf.DeepHowl"),TEXT("StyxWolf.HuntersRush"),ERogueAffix::Stamina,ERogueAffix::AttackSpeed}
+        {TEXT("Atalanta.SteadyDraw"),TEXT("Atalanta.HeavyDraw"),ERogueAffix::CritChance,ERogueAffix::PrimaryAttackRange},
+        {TEXT("StyxWolf.DeepHowl"),TEXT("StyxWolf.HuntersRush"),ERogueAffix::Stamina,ERogueAffix::Stamina,ERogueTalentEffect::DodgeAttackDamage}
     };
     for(const auto& Pair:Examples)
     {
         const int32 Source=URogueProgression::FindTalentIndex(Pair.Source),Target=URogueProgression::FindTalentIndex(Pair.Target);
         if(!TestTrue(TEXT("Representative themed pair preserves stable identities"),T.IsValidIndex(Source)&&T.IsValidIndex(Target)))continue;
-        TestTrue(TEXT("Mandatory relationship retains complementary stat mechanics"),T[Target].PrerequisiteIds.Contains(T[Source].Id)&&RogueArrowTests::HasPositiveStat(T[Source],Pair.From)&&RogueArrowTests::HasPositiveStat(T[Target],Pair.To));
+        const bool TargetBenefit=Pair.TargetEffect==ERogueTalentEffect::Stat?RogueArrowTests::HasPositiveStat(T[Target],Pair.To):
+            T[Target].Modifiers.ContainsByPredicate([&](const FRogueTalentModifier& M){return M.Effect==Pair.TargetEffect&&M.Value>0.f;});
+        TestTrue(TEXT("Mandatory relationship retains its complementary stat or conditional mechanic"),T[Target].PrerequisiteIds.Contains(T[Source].Id)&&RogueArrowTests::HasPositiveStat(T[Source],Pair.From)&&TargetBenefit);
     }
     return true;
 }
@@ -90,7 +92,7 @@ bool FRogueHistoricalTalentRanksTest::RunTest(const FString& Parameters)
     auto* V9=Cast<URogueSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));if(!TestNotNull(TEXT("Read profile shell"),V9))return false;
     // Point First was an independent tier-zero entry in the shipped v9 layout.
     // Its new tier-four position must not invalidate that earlier legal purchase.
-    V9->Version=9;auto& Hero=V9->Characters[0];Hero.CharacterExperience=URogueProgression::GetExperienceForCharacterLevel(12);
+    V9->Version=9;auto& Hero=V9->Characters[0];Hero.CharacterExperience=2475; // Original level-12 threshold.
     const auto SharedInventory=V9->Account.Inventory;RogueInventoryFixtures::PopulateLegacyInventories(*V9,SharedInventory);
     FRogueTalentPurchase Old;Old.TalentId=TEXT("Hoplite.PointFirst");Old.Rank=1;
     TestEqual(TEXT("Missing historical receipt marker defaults to legacy rules"),Old.RulesRevision,0);
@@ -100,7 +102,7 @@ bool FRogueHistoricalTalentRanksTest::RunTest(const FString& Parameters)
     if(!TestTrue(TEXT("Changed layout accepts the existing v9 allocation"),P->LoadProfile()))return false;
     const int32 Entry=URogueProgression::FindTalentIndex(Old.TalentId);
     TestTrue(TEXT("Legacy load preserves rank, earned/spent/available points and currency"),P->GetTalentRank(Old.TalentId)==1&&P->GetEarnedTalentPoints()==12&&P->GetSpentTalentPoints()==1&&P->GetAvailableTalentPoints()==11&&P->Obols==987);
-    TestEqual(TEXT("Legacy load preserves exact permanent experience"),P->GetCharacterExperience(),Hero.CharacterExperience);
+    TestEqual(TEXT("Legacy load preserves progress at the level-twelve boundary"),P->GetCharacterExperience(),URogueProgression::GetExperienceForCharacterLevel(12));
     TestFalse(TEXT("A further rank on the preserved node must meet its new point gate"),P->BuyTalent(Entry));
     const float AttackInterval=P->CalculateStats({}).AttackInterval;
     TestTrue(TEXT("Legacy allocation can save under the current graph"),P->Save());

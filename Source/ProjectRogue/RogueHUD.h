@@ -5,6 +5,8 @@
 #include "RogueTypes.h"
 #include "RogueGearLayout.h"
 #include "RogueKeywords.h"
+#include "RoguePowerScrollMarkerMotion.h"
+#include "RogueQuestNavigation.h"
 #include "RogueHUD.generated.h"
 
 class ARogueGameMode;
@@ -23,6 +25,9 @@ UCLASS()
 class PROJECTROGUE_API ARogueHUD : public AHUD
 {
     GENERATED_BODY()
+    friend class URogueHostVisualAudit;
+    friend class URogueScarcityVisualAudit;
+    friend class URogueRefinementPickupAudit;
 
 public:
     virtual void DrawHUD() override;
@@ -31,6 +36,10 @@ public:
     void SetPreparationTab(int32 Tab);
     int32 GetPreparationTab() const { return PreparationTab; }
     int32 GetRunOverviewTab() const { return RunOverviewTab; }
+    void ResetRunOverview();
+    void SetRunOverviewTab(int32 Tab);
+    bool NavigateRunOverviewBack();
+    void ClearRunOverviewFocus();
     bool HasAllUIArt() const
     {
         for(FName Name:{FName(TEXT("StonePanel")),FName(TEXT("BlessingCard")),FName(TEXT("Button")),
@@ -49,6 +58,7 @@ public:
     FBox2D GetExperienceHUDRect() const { return FBox2D(FVector2D(100,885),FVector2D(1340,897)); }
     FBox2D GetTimerHUDRect() const { return FBox2D(FVector2D(656,8),FVector2D(784,62)); }
     FBox2D GetRunObolsHUDRect() const { return FBox2D(FVector2D(1234,211),FVector2D(1370,253)); }
+    const TArray<FRoguePowerScrollMarkerVisual>& GetPowerScrollMarkerVisuals() const { return ScrollMarkerMotion.Visuals; }
     bool ChooseGift(int32 Choice);
     void HandleGiftInput();
     void HandleWorldChoiceInput();
@@ -62,6 +72,7 @@ public:
     void HandleTalentInput(float DeltaTime);
     bool HandleGearInput(float DeltaTime);
     bool HandleDealerInput(float DeltaTime);
+    bool HandleQuestInput(float DeltaTime);
     void SelectInventoryItem(const FGuid& ItemId);
     FGuid GetSelectedInventoryItemId() const { return SelectedItemId; }
     int32 GetSelectedCraftAffix() const { return CraftAffix; }
@@ -76,11 +87,16 @@ public:
     bool FindKeywordHit(FName KeywordId,FName& HitId,FVector2D& ScreenPosition) const;
 
 private:
+    friend class FRogueRunOverviewNavigationTest;
+    friend class URogueRunUpgradeAudit;
+    friend class URogueForgeSalvageAudit;
+    FRoguePowerScrollMarkerMotion ScrollMarkerMotion;
     friend class URogueCrossroadsAudit;
     int32 MenuTheme=INDEX_NONE;
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> MenuSceneMaterials;
     void DrawMenuBackdrop(int32 Theme);
     void DrawFruitInteraction(ARogueGameMode* Game);
+    void DrawScarcityArtAudit();
     void DrawSanctuaryDealer(URogueProgression*);
     void HandleDealerClick(const FString&,URogueProgression*);
     void RefreshDealerView(URogueProgression*);
@@ -91,8 +107,22 @@ private:
     UPROPERTY() TObjectPtr<URogueProgression> DealerCharacterView;
     void DrawQuestJournal(URogueProgression*);
     bool HandleQuestClick(const FString&,URogueProgression*);
-    int32 QuestCategory=0;
+    void RefreshQuestBoard(URogueProgression*);
+    const TArray<FRogueQuestCategoryDefinition>& QuestCategories() const;
+    bool StepQuestCategory(int32 Direction,URogueProgression*);
+    int32 QuestCategory=1;
+    int32 QuestPage=0;
+    int32 QuestChapterFirst=0;
+    // Populated only by the transient render audit, never by catalog/save loading.
+    TArray<FRogueQuestCategoryDefinition> QuestAuditCategories;
+    friend class URogueQuestMasteryAudit;
+    friend class URogueQuestBoardAudit;
     FName SelectedQuest;
+    FName FocusedQuest,HoveredQuest;
+    bool bQuestKeyboardFocus=false;
+    FVector2D QuestLastPointer=FVector2D(-1000,-1000);
+    FIntPoint QuestHeldDirection=FIntPoint::ZeroValue;
+    float QuestRepeatDelay=0.f;
     friend class URogueHUDRefinementAudit;
     friend class URogueArtPreviewSubsystem;
     friend class FRogueKeywordInputTest;
@@ -153,6 +183,11 @@ private:
     int32 RingReplacementSlot=6;
     bool bGearReadOnly=false;
     bool bGearForge=false;
+    int32 ForgeTab=0;
+    bool bSalvageHammer=false;
+    bool bSalvageClickDrain=false;
+    FGuid ConfirmSalvageItemId;
+    uint64 LastSalvageActionFrame=MAX_uint64;
     bool bCraftPoolOpen=false;
     bool bGearDragPending=false;
     bool bGearDragging=false;
@@ -181,6 +216,9 @@ private:
     uint64 LastGiftAcceptedFrame = MAX_uint64;
     int32 PreparationTab = 0;
     int32 RunOverviewTab = 0;
+    bool bEvolutionSelectionOpen=false;
+    FName SelectedEvolutionParent;
+    int32 OverviewParentTab = 0;
     int32 OverviewSchool = 0;
     int32 OverviewPowerPage = 0;
     int32 SelectedItem = INDEX_NONE;
@@ -220,6 +258,11 @@ private:
     float TextDPI = 1.f;
     FVector2D UIOrigin = FVector2D::ZeroVector;
     FVector2D Pointer = FVector2D(-1000.f, -1000.f);
+    TMap<FName,FBox2D> BuildHoverRegions;
+    FName BuildHoverId;
+    FBox2D BuildTooltipBounds=FBox2D(ForceInit),BuildHoverSource=FBox2D(ForceInit);
+    float BuildTooltipScroll=0.f,BuildTooltipMaxScroll=0.f;
+    FString BuildTooltipText;
     bool bTriedFonts = false;
     int32 TextOverflowCount = 0;
     UPROPERTY() TObjectPtr<UFont> UIFont;
@@ -230,6 +273,24 @@ private:
     UPROPERTY() TObjectPtr<UTexture2D> RelicIconAtlas;
     UPROPERTY() TMap<FName, TObjectPtr<UTexture2D>> UIArt;
     UPROPERTY() TMap<FName, TObjectPtr<UMaterialInterface>> TalentLockedMaterials;
+    UPROPERTY() TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> QuestIconMutedMaterials;
+    UPROPERTY() TObjectPtr<UMaterialInterface> PixelIconMaterial;
+    UPROPERTY() TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> PixelIconInstances;
+    UPROPERTY() TObjectPtr<UMaterialInterface> ScrollOutlineMaterial;
+    UPROPERTY() TMap<int64,TObjectPtr<UMaterialInstanceDynamic>> ScrollOutlineInstances;
+    UPROPERTY() TObjectPtr<UMaterialInterface> SpringIconMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInterface> SpringMarkerOutlineMaterial;
+    UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> SpringMarkerOutlineInstance;
+    uint64 SpringMarkerOutlineDrawFrame=0;
+    UPROPERTY() TMap<uint32,TObjectPtr<UMaterialInstanceDynamic>> SpringIconInstances;
+    uint64 SpringIconDrawFrame=0;
+    int32 SpringIconDrawCount=0;
+    FBox2D SpringIconLastBounds=FBox2D(ForceInit);
+    // Most recent draw path per cell, also checked by packaged visual audits.
+    uint32 SampledIconCells=0;
+    uint32 FallbackIconCells=0;
+    uint32 SampledScarcityIconCells=0;
+    uint32 FallbackScarcityIconCells=0;
     UPROPERTY() TMap<FName, TObjectPtr<URogueAnimationProfile>> PortraitProfiles;
     mutable TArray<int32> CachedVisibleItems;
     mutable int32 CachedInventoryCount = INDEX_NONE;
@@ -246,9 +307,11 @@ private:
     void LoadUIArt();
     void Art(FName Name, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
     void ArtRegion(FName TextureName, FVector2D UV, FVector2D UVSize, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
+    void SpringIcon(float X,float Y,float W,float H,FLinearColor Tint=FLinearColor::White);
     void ArtFrame(FName TextureName, float SourceInset, float BorderSize, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
     void Ornament(int32 Index, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
     void PowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
+    bool SampledMasteryIcon(int32 Cell,float X,float Y,float Size,FLinearColor Tint,bool bDiamond=false,bool bMuted=false);
     void PixelIconFrame(float X,float Y,float Size,bool bEmphasized=false);
     void DiamondPowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
     static bool TalentIconRegion(int32 CatalogIndex, FName& TextureName, FVector2D& UV, FVector2D& UVSize);
@@ -281,6 +344,15 @@ private:
     void HandleBlessingAction(FName Action);
     bool HandleBlessingCard(int32 Choice);
     void DrawForge(URogueProgression* Progression);
+    void SetForgeTab(int32 Tab);
+    bool IsSalvageOpen() const;
+    void ResetSalvageMode();
+    void DrawSalvage(URogueProgression* Account);
+    void DrawSalvageOverlay();
+    void DrawSalvageHammer(float X,float Y,float Size,FLinearColor Tint=FLinearColor::White);
+    bool HandleSalvageClick(const FString& Id);
+    void HammerSalvageItem(const FGuid& ItemId);
+    void FinishSalvageMutation();
     void Portrait(FName ProfileId, float X, float Y, float W, float H);
     void Meander(float X, float Y, float W, FLinearColor Color);
     void InvalidateInventoryView() { CachedInventoryCount = INDEX_NONE; }
@@ -314,6 +386,7 @@ private:
     void StepTalent(int32 Direction);
     void HandleTalentClick(const FString& Id, URogueProgression* Progression, bool bReadOnly);
     void DrawPlaying(ARogueGameMode* Game);
+    void DrawPowerScrollMarkers(ARogueGameMode* Game);
     void DrawMinimap(ARogueGameMode* Game);
     void DrawWayfarerVitals(ARogueGameMode* Game);
     void WayfarerProgressBar(float X,float Y,float W,float H,float Fraction);
@@ -324,7 +397,10 @@ private:
     void DrawOverheadHealthBars(ARogueGameMode* Game);
     void DrawWardenWarnings(ARogueGameMode* Game);
     void DrawRunOverview(ARogueGameMode* Game, URogueProgression* Progression);
+    void DrawEvolutionChoices(ARogueGameMode* Game);
+    void DrawEvolutionNotice(ARogueGameMode* Game);
     void DrawRunPowers(ARogueGameMode* Game);
+    void DrawRunPowerTooltip(ARogueGameMode* Game);
     void DrawRunEquipment(ARogueGameMode* Game, URogueProgression* Progression);
     void DrawBoons(ARogueGameMode* Game);
     void DrawWorldInteraction(ARogueGameMode* Game);

@@ -6,6 +6,8 @@
 #include "RogueRunReport.h"
 #include "RogueExpedition.h"
 #include "RogueSummonDirector.h"
+#include "RogueDivinity.h"
+#include "RoguePowerScrolls.h"
 #include "Engine/World.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -18,20 +20,21 @@ TStatId URogueQuestTracker::GetStatId() const {RETURN_QUICK_DECLARE_CYCLE_STAT(R
 FName URogueQuestTracker::ResolveMapId(const ARogueGameMode* Game)
 {
     if(!Game||Game->bInSanctuary||!Game->GetWorld())return NAME_None;
-    const FString Map=Game->GetWorld()->GetMapName();
-    // PIE adds a prefix. Future map packages receive separate stable chapter IDs.
-    return Map==TEXT("ShoresOfStyx")||Map.EndsWith(TEXT("_ShoresOfStyx"))?FName(TEXT("ShoresOfStyx")):NAME_None;
+    // Both expeditions share the streaming world; its package name is not the run identity.
+    const FName Map=Game->GetActiveMapId();
+    return Map==TEXT("ShoresOfStyx")||Map==TEXT("AshenDunes")?Map:NAME_None;
 }
 void URogueQuestTracker::StartTracking(const ARogueGameMode* Game)
 {
     if(!Game||CurrentRun==Game->RunId)return;
     CurrentRun=Game->RunId;EnemyCounts.Init(0,static_cast<int32>(ERogueQuestMetric::Count));CountedEnemies.Reset();
-    bFinishing=false;bWon=false;ObserveCountdown=FlushCountdown=0.f;MaxActiveSummons=0;
+    bFinishing=false;bWon=false;ObserveCountdown=FlushCountdown=0.f;MaxActiveSummons=MaxAcquiredPowers=0;
 }
 void URogueQuestTracker::ObserveActiveSummons(const ARogueGameMode* Game)
 {
     StartTracking(Game);
     if(Game&&Game->Summons)MaxActiveSummons=FMath::Max(MaxActiveSummons,Game->Summons->GetSnapshot().ActiveCount);
+    if(Game&&Game->Divinity)MaxAcquiredPowers=FMath::Max(MaxAcquiredPowers,Game->Divinity->GetAcquiredPowerCount());
 }
 void URogueQuestTracker::RecordEnemyDefeat(const UObject* Context,const ARogueEnemy* Enemy)
 {
@@ -54,6 +57,27 @@ void URogueQuestTracker::RecordShieldBreak(const UObject* Context)
     if(!Tracker||!Game||!Game->RunId.IsValid()||ResolveMapId(Game).IsNone())return;
     Tracker->StartTracking(Game);++Tracker->EnemyCounts[static_cast<int32>(ERogueQuestMetric::ShieldBreaks)];
 }
+void URogueQuestTracker::RecordDesertDiscovery(const UObject* Context,FName DiscoveryId)
+{
+    if(!Context||!Context->GetWorld())return;
+    auto* Game=Context->GetWorld()->GetAuthGameMode<ARogueGameMode>();auto* Tracker=Context->GetWorld()->GetSubsystem<URogueQuestTracker>();
+    if(!Tracker||!Game||!Game->RunId.IsValid()||ResolveMapId(Game)!=TEXT("AshenDunes"))return;
+    using M=ERogueQuestMetric;
+    M Metric=M::Count;
+    if(DiscoveryId==TEXT("Treasury"))Metric=M::DesertTreasuries;
+    else if(DiscoveryId==TEXT("Obelisk"))Metric=M::DesertObelisks;
+    else if(DiscoveryId==TEXT("Vault"))Metric=M::DesertVaults;
+    else if(DiscoveryId==TEXT("Oracle"))Metric=M::DesertOracles;
+    if(Metric==M::Count)return;
+    Tracker->StartTracking(Game);++Tracker->EnemyCounts[static_cast<int32>(Metric)];
+}
+void URogueQuestTracker::RecordTalosHit(const UObject* Context)
+{
+    if(!Context||!Context->GetWorld())return;
+    auto* Game=Context->GetWorld()->GetAuthGameMode<ARogueGameMode>();auto* Tracker=Context->GetWorld()->GetSubsystem<URogueQuestTracker>();
+    if(!Tracker||!Game||!Game->RunId.IsValid()||ResolveMapId(Game)!=TEXT("AshenDunes"))return;
+    Tracker->StartTracking(Game);++Tracker->EnemyCounts[static_cast<int32>(ERogueQuestMetric::TalosHitsTaken)];
+}
 FRogueQuestRunSnapshot URogueQuestTracker::Snapshot(const ARogueGameMode* Game) const
 {
     FRogueQuestRunSnapshot Out;if(!Game||!Game->Progression)return Out;
@@ -62,15 +86,24 @@ FRogueQuestRunSnapshot URogueQuestTracker::Snapshot(const ARogueGameMode* Game) 
     Out.Set(M::Descents,1);Out.Set(M::Kills,Game->Kills);Out.Set(M::CollectedObols,Game->RunObols);
     Out.Set(M::SurvivalSeconds,FMath::FloorToInt64(Game->RunTime));Out.Set(M::RunLevel,Game->Level);
     Out.Set(M::CharacterLevel,Game->Progression->GetCharacterLevel(Game->RunCharacterId));
-    Out.Set(M::FinishedRuns,bFinishing&&Game->RunTime>=60.f?1:0);Out.Set(M::WardenVictories,bFinishing&&bWon?1:0);
+    Out.Set(M::FinishedRuns,bFinishing&&Game->RunTime>=600.f?1:0);
+    Out.Set(M::WardenVictories,bFinishing&&bWon&&Out.MapId==TEXT("ShoresOfStyx")?1:0);
+    Out.Set(M::TalosVictories,bFinishing&&bWon&&Out.MapId==TEXT("AshenDunes")?1:0);
+    // Use durable scheduled-reward receipts, not arbitrary elite-kind kills.
+    if(Out.MapId==TEXT("AshenDunes")&&Game->PowerScrolls)Out.Set(M::DesertChampions,Game->PowerScrolls->GetDefeatedEncounterCount());
+    Out.Set(M::DifficultyRanks,Game->RunDifficultyRanks);
+    Out.Set(M::AcquiredPowers,FMath::Max(MaxAcquiredPowers,Game->Divinity?Game->Divinity->GetAcquiredPowerCount():0));
+    Out.bHasMasteryTelemetry=Game->RunReport&&Game->Divinity;
     Out.Set(M::GearCollected,Game->RunLoot.Num());int32 Rare=0,Named=0;
     for(const auto& Item:Game->RunLoot){Rare+=Item.Rarity>=ERogueRarity::Rare?1:0;Named+=!Item.NamedId.IsNone()?1:0;}
     Out.Set(M::RareGear,Rare);Out.Set(M::NamedGear,Named);
     if(Game->RunReport)
     {
         const auto& Report=Game->RunReport->GetSummary();Out.Set(M::Damage,FMath::FloorToInt64(Report.TotalDamage));
+        Out.Set(M::DamageTaken,FMath::CeilToInt64(Report.DamageTaken));Out.Set(M::WardenHitsTaken,Report.WardenHitsTaken);Out.Set(M::AsterionHitsTaken,Report.AsterionHitsTaken);
         double Weapon=0,Power=0,Summon=0;for(const auto& Entry:Report.Damage)
         {
+            FRogueQuestSourceDamage Source;Source.SourceId=Entry.SourceId;Source.Damage=FMath::FloorToInt64(Entry.Damage);Out.SourceDamage.Add(Source);
             if(Entry.Category==ERogueDamageCategory::Weapon)Weapon+=Entry.Damage;
             if(Entry.Category==ERogueDamageCategory::Power)Power+=Entry.Damage;
             if(Entry.Category==ERogueDamageCategory::Summon)Summon+=Entry.Damage;
@@ -97,7 +130,7 @@ bool URogueQuestTracker::Submit(ARogueGameMode* Game,bool bFlush,const FRogueQue
     for(const auto& P:Game->Progression->GetQuestState().Progress)
         if(P.bCompleted&&!Before.ContainsByPredicate([&P](const auto& Old){return Old.Id==P.Id&&Old.bCompleted;}))
         {++Completed;Title=RogueQuests::Present(Game->Progression->GetQuestState(),P.Id).Title;}
-    if(Completed>0)Game->Announce(FString::Printf(TEXT("%s · +%d obols"),Completed==1?*Title:*FString::Printf(TEXT("%d quests completed"),Completed),Game->Progression->Obols-Bank),5.f);
+    if(Completed>0)Game->Announce(FString::Printf(TEXT("%s · +%d obols · %s total"),Completed==1?*Title:*FString::Printf(TEXT("%d quests completed"),Completed),Game->Progression->Obols-Bank,*RogueQuests::GetExperienceBonusText(Game->Progression->GetQuestState())),5.f);
     return true;
 }
 void URogueQuestTracker::QueueFinal(const FRogueQuestRunSnapshot& Recorded)

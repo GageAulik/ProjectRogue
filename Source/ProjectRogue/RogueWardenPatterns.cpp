@@ -5,7 +5,7 @@ int32 RogueWardenPatterns::AttackForBeat(int32 Phase,int32 Beat)
 {
     // Keep the established opening seal and the phase-two wake, but put a
     // projectile sequence between every subsequent ground strike.
-    static constexpr int32 First[]={Seals,Tithe,AimedBurst,Tithe};
+    static constexpr int32 First[]={Seals,Tithe,AimedBurst,Spiral};
     static constexpr int32 Second[]={Spiral,Tithe,Wake,AimedBurst,Spiral,Seals};
     static constexpr int32 Third[]={Seals,Spiral,Tithe,AimedBurst,Wake,Spiral};
     Beat=FMath::Max(0,Beat);
@@ -50,13 +50,13 @@ RogueWardenPatterns::FVolley RogueWardenPatterns::BuildVolley(int32 Attack,int32
     };
     if(Attack==Tithe)
     {
-        Result.Speed=310.f+Phase*20.f;
+        Result.Speed=330.f+Phase*20.f;
         const int32 Count=20+FMath::Clamp(Phase-1,0,2)*4;
         for(int32 Shot=0;Shot<Count;++Shot)Add(RogueRotation::CounterClockwise(Shot*360.f/Count+Volley*9.f));
     }
     else if(Attack==Spiral)
     {
-        Result.Speed=Phase>=3?370.f:345.f;
+        Result.Speed=Phase>=3?390.f:365.f;
         // Two three-shot arms turn counterclockwise. Eight discrete releases
         // describe a readable spiral without steering already-fired projectiles.
         const float Sweep=42.f+RogueRotation::CounterClockwise(Volley*22.f);
@@ -68,7 +68,7 @@ RogueWardenPatterns::FVolley RogueWardenPatterns::BuildVolley(int32 Attack,int32
     }
     else if(Attack==AimedBurst)
     {
-        Result.Speed=420.f;
+        Result.Speed=440.f;
         for(int32 Shot=-1;Shot<=1;++Shot)Add(Shot*(Phase>=3?14.f:11.f));
     }
     return Result;

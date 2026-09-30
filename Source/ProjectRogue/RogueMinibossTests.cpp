@@ -6,6 +6,7 @@
 #include "RogueProgression.h"
 #include "RogueExpedition.h"
 #include "RogueObolLedger.h"
+#include "RoguePowerScrolls.h"
 #include "RogueExperience.h"
 #include "RoguePickup.h"
 #include "RogueSummon.h"
@@ -33,15 +34,18 @@ bool FRogueMinibossTest::RunTest(const FString& Parameters)
     World->InitializeActorsForPlay(FURL());World->BeginPlay();
     ON_SCOPE_EXIT{World->EndPlay(EEndPlayReason::Quit);World->DestroyWorld(false);GEngine->DestroyWorldContext(World);};
     Mode->Hero=Hero;Mode->Progression=URogueProgression::CreateTransientProfile(GI);Mode->StartRun();
+    // The independent reward schedule has its own test. This fixture begins
+    // after the first champion so it can isolate Asterion's arrival and combat.
+    Mode->PowerScrolls->AwardEncounterReward(0,FVector(500,0,0));
     Arena->SetSanctuary(true);Hero->Camera->SetOrthoWidth(1500);Hero->SetActorLocation(FVector::ZeroVector);
     Mode->SpawnCountdown=10000.f;Mode->HeartDropChance=Mode->MagnetDropChance=Mode->OdynLightningDropChance=0.f;
     Mode->RunTime=270.f;Mode->TickEncounterDirector(0.f);
-    TestTrue(TEXT("The third scheduled formation is reserved rather than added beside Asterion"),Mode->Enemies.IsEmpty()&&Mode->bMinibossWaveReserved&&Mode->NextEliteTime==360.f);
+    TestFalse(TEXT("Earlier scheduled formations cannot advance Asterion's clock"),Mode->HasActiveMiniboss());
     Mode->RunTime=299.f;Mode->TickEncounterDirector(0.f);
     TestFalse(TEXT("Named encounter waits for its five-minute cue"),Mode->HasActiveMiniboss());
     const FVector Far(1200,0,0);auto* Prior=Mode->SpawnEnemy(3,&Far);Prior->TelegraphRemaining=1.f;
     Mode->RunTime=300.f;Mode->TickEncounterDirector(0.f);
-    TestFalse(TEXT("A committed earlier attack defers the visible arrival"),Mode->HasActiveMiniboss());
+    TestTrue(TEXT("A committed earlier attack cannot defer the independently scheduled arrival"),Mode->HasActiveMiniboss());
     Prior->CancelSpecialAttack();Mode->RunTime=301.1f;Mode->TickEncounterDirector(0.f);
     ARogueEnemy* Bull=Mode->Miniboss;
     if(!TestNotNull(TEXT("The real scheduler creates Asterion"),Bull))return false;
@@ -52,7 +56,8 @@ bool FRogueMinibossTest::RunTest(const FString& Parameters)
     const float InitialHealth=Bull->Health;Bull->TakeHit(10.f,false);
     TestEqual(TEXT("Introduction remains vulnerable without a damage gate"),Bull->Health,InitialHealth-10.f);
     TestEqual(TEXT("Asterion uses the existing elite XP tier distribution"),RogueExperience::ExpectedAmount(12),RogueExperience::ExpectedAmount(4));
-    TestFalse(TEXT("Other special attacks cannot start during the named encounter"),Mode->TryBeginEnemyAttack(Prior,1.f,true));
+    Mode->NextMajorAttackTime=Mode->NextMinorAttackTime=0.f;
+    TestTrue(TEXT("The named encounter cannot permanently disable another living enemy's attacks"),Mode->TryBeginEnemyAttack(Prior,1.f,true));
     Mode->RunTime=310.f;Mode->TickEncounterDirector(0.f);
     TestEqual(TEXT("A reserved encounter cannot spawn twice"),Mode->Miniboss.Get(),Bull);
 
@@ -106,19 +111,24 @@ bool FRogueMinibossTest::RunTest(const FString& Parameters)
     }
     Arena->SetSanctuary(true);Hero->SetActorLocation(FVector::ZeroVector);
 
-    // Deadline cannot overwrite a still-living mid-run opponent.
+    // The deadline can deliver the Warden while preserving the living miniboss.
+    // Later rewards are isolated here; the full coexistence test keeps all alive.
+    Mode->PowerScrolls->AwardEncounterReward(2,FVector(500,0,0));
+    Mode->PowerScrolls->AwardEncounterReward(3,FVector(500,0,0));
     Mode->RunTime=Mode->RunDuration;Mode->TickEncounterDirector(0.f);
-    TestTrue(TEXT("Final Warden waits for the living miniboss"),!Mode->Boss&&Mode->HasActiveMiniboss());
+    TestTrue(TEXT("Final Warden arrives while preserving the living miniboss"),IsValid(Mode->Boss)&&Mode->HasActiveMiniboss()&&Mode->Miniboss==Bull&&!Bull->bDead&&!Bull->IsActorBeingDestroyed());
     const int32 Kills=Mode->Kills,Obols=Mode->RunObols;const int64 GroundObols=Mode->Obols->GetOutstandingAmount();Bull->DefeatByOdynLightning();
     TestTrue(TEXT("Normal miniboss death grants one kill and drops thirty obols without ending the run"),Mode->Kills==Kills+1&&Mode->RunObols==Obols&&Mode->Obols->GetOutstandingAmount()==GroundObols+30&&Mode->Phase==ERoguePhase::Playing&&!Mode->bVictoryPending);
-    int32 Items=0;for(TActorIterator<ARoguePickup> It(World);It;++It)if(It->bEquipment&&!It->IsActorBeingDestroyed()){++Items;TestTrue(TEXT("Miniboss offering has a Rare floor"),It->Item.Rarity>=ERogueRarity::Rare);}
-    TestEqual(TEXT("Exactly one ordinary equipment offering is spawned"),Items,1);
+    int32 Items=0;for(TActorIterator<ARoguePickup> It(World);It;++It)if(It->bEquipment&&!It->IsActorBeingDestroyed())++Items;
+    TestEqual(TEXT("Designated Asterion replaces his equipment offering"),Items,0);
+    TestTrue(TEXT("Asterion's unique combat reward is recorded but remains uncollected"),Mode->PowerScrolls->IsEncounterDefeated(1)&&Mode->PowerScrolls->GetCollectedCount()==0);
     const int64 XP=Mode->Expedition->GetOutstandingExperience();Bull->TakeHit(100000,false);Bull->DefeatByOdynLightning();
     TestTrue(TEXT("Repeated defeat cannot duplicate rewards or XP"),Mode->Kills==Kills+1&&Mode->RunObols==Obols&&Mode->Obols->GetOutstandingAmount()==GroundObols+30&&Mode->Expedition->GetOutstandingExperience()==XP&&XP>0);
-    Mode->RunTime+=7.f;Mode->TickEncounterDirector(0.f);TestNull(TEXT("Collection recovery delays the final boss"),Mode->Boss.Get());
-    Mode->RunTime+=2.f;Mode->TickEncounterDirector(0.f);TestNotNull(TEXT("Final boss starts after the completed miniboss and recovery"),Mode->Boss.Get());
+    const auto* Warden=Mode->Boss.Get();Mode->RunTime+=7.f;Mode->TickEncounterDirector(0.f);
+    TestTrue(TEXT("Miniboss collection recovery cannot replace or remove the final boss"),IsValid(Warden)&&Mode->Boss.Get()==Warden&&!Warden->bDead);
 
     Mode->EndRun(false);Mode->ReturnToPreparation();Mode->RunDuration=90.f;Mode->StartRun();Arena->SetSanctuary(true);Mode->SpawnCountdown=10000;
+    Mode->PowerScrolls->AwardEncounterReward(0,FVector(500,0,0));
     Mode->RunTime=27.f;Mode->TickEncounterDirector(0.f);TestFalse(TEXT("Short diagnostics also reserve a separate arrival beat"),Mode->HasActiveMiniboss());
     Mode->RunTime=30.f;Mode->TickEncounterDirector(0.f);TestTrue(TEXT("Five-minute encounter timing scales proportionally to short runs"),Mode->HasActiveMiniboss());
     return true;

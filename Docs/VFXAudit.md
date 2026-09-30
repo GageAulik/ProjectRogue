@@ -54,7 +54,7 @@ Standing artwork is anchored at its lower edge, rather than centered through the
 | RimeWard | Demeter | Shield | Ward becomes ready after four safe seconds | Brief upright ice plates around the hero |
 | EternalWinter | Demeter | Field | Legendary pulse | Broad standing ice patch and surrounding upright crystal crests |
 | TidalWave | Poseidon | Wave | Targeted wave pulse | Layered forward water crests over the affected floor |
-| Undertow | Poseidon | Vortex | Pull pulse | Inward rotating water spiral with contracting foam arms |
+| Undertow | Poseidon | Vortex | Outward knockback pulse | Expanding water spiral with outward spreading foam arms |
 | Seafoam | Poseidon | Heal | Healing tick | Rising blue foam and three soft water droplets |
 | Breakwater | Poseidon | Shield | Dodge guard | Two upright curved water shields following the hero |
 | Riptide | Poseidon | Wake | Every fifth volley | Fixed upright water plume with a ground whirlpool sized from the pulse radius |

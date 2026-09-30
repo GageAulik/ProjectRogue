@@ -11,6 +11,7 @@ struct PROJECTROGUE_API FRogueDifficultyEffects
     float EliteFrequencyMultiplier = 1.f;
     int32 ExtraProjectiles = 0;
     float EquipmentRarityWeightBonus = 0.f;
+    float OrdinarySpawnRateMultiplier = 1.f;
 };
 
 struct PROJECTROGUE_API FRogueSanctuaryUpgradeDefinition

@@ -5,6 +5,7 @@
 #include "RogueHero.h"
 #include "RogueArena.h"
 #include "RogueProgression.h"
+#include "RoguePowerScrolls.h"
 #include "RogueSummon.h"
 #include "RogueProjectile.h"
 #include "Camera/CameraComponent.h"
@@ -108,7 +109,8 @@ bool FRogueArcherSpawnGateTest::RunTest(const FString&)
     W.Mode->RunTime=90.f;ARogueEnemy* Archer=W.Mode->SpawnEnemy(7,&Position);
     if(!TestNotNull(TEXT("Post-unlock archer combat fixture"),Archer))return false;
     Archer->AttackCountdown=0.f;Archer->Tick(.01f);
-    TestTrue(TEXT("A post-unlock archer retains its ordinary visible warning"),Archer->TelegraphRemaining>.6f);
+    TestTrue(TEXT("A post-unlock archer can warn while a scheduled champion is still pending"),Archer->TelegraphRemaining>.6f);
+    TestEqual(TEXT("An ordinary attack cannot consume a pending champion reward"),W.Mode->PowerScrolls->GetDefeatedEncounterCount(),0);
     const FVector LockedAim=Archer->TelegraphTarget;
     W.Hero->SetActorLocation(FVector(200,0,0));Archer->Tick(.1f);
     TestTrue(TEXT("Its existing aimed volley still commits to the warned position"),Archer->TelegraphTarget.Equals(LockedAim));

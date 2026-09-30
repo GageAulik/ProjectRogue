@@ -1,5 +1,15 @@
 # Experience crystals and world-site visibility
 
+## Ashen Dunes integration
+
+The new ordinary enemies use the existing ordinary crystal distribution, its
+four champion kinds use the elite distribution, and Talos uses the final-boss
+distribution. Values in the tables below are raw crystal amounts: actual
+ordinary run XP still applies the 0.75 multiplier introduced in 0.20.3, then
+character/quest multipliers and fractional carry. Permanent character XP is
+separate. The desert adds eight finite discovery destinations described in
+[The Ashen Dunes](AshenDunes.md); they do not add extra Power Scroll opportunities.
+
 ## Experience tiers
 
 Enemy kills roll one crystal using `RogueExperience::RollAmount`. A dedicated `ExperienceRandom` stream is seeded from the run seed, independently from the item and boon random stream. Crystal values are positive integers and remain individual ledger records; they are never merged or rounded to a tier during collection.

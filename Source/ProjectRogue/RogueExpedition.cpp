@@ -1,4 +1,6 @@
 #include "RogueExpedition.h"
+#include "RogueLootScarcity.h"
+#include "RogueMovementBalance.h"
 #include "RogueGameMode.h"
 #include "RogueEncounterDirector.h"
 #include "RogueArena.h"
@@ -10,6 +12,8 @@
 #include "RogueObolLedger.h"
 #include "RoguePlayerController.h"
 #include "RogueShrineCatalog.h"
+#include "RogueDunesWorld.h"
+#include "RogueQuestTracker.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
@@ -33,6 +37,7 @@ FVector URogueExpedition::ToLocal(const FVector& Position) const
 
 void URogueExpedition::Reset()
 {
+    ResetScarcityObjective();
     for (auto& Pair : ExperienceRecords) if (Pair.Value.Actor.IsValid()) Pair.Value.Actor->Destroy();
     for (auto& Pair : Sites) if (Pair.Value.IsValid()) Pair.Value->Destroy();
     for (auto& Pair : EquipmentRecords) if (Pair.Value.Actor.IsValid()) Pair.Value.Actor->Destroy();
@@ -45,6 +50,7 @@ void URogueExpedition::Reset()
     FocusedSite.Reset(); SelectedSite.Reset();
     NextExperienceId = 1; CollectedShards = 0;
     Blessings.Reset(); FruitMaxHealth=0; FruitPicked=FruitResisted=0; PresentationCountdown = 0;
+    DunesObelisks=0;DunesOracleMaxLife=0;DunesOraclePickup=0;
 }
 
 int64 URogueExpedition::SpawnExperience(const FVector& Position, int32 Amount)
@@ -217,6 +223,11 @@ bool URogueExpedition::DescribeSite(FIntPoint Key, ERogueWorldSite& Kind, FVecto
     return true;
 }
 
+bool URogueExpedition::DescribeCurrentSite(FIntPoint Key,ERogueWorldSite& Kind,FVector& RelativePosition) const
+{
+    return Arena&&Arena->IsAshenDunesMap()?RogueDunesWorld::DescribeSite(Key,Kind,RelativePosition):DescribeSite(Key,Kind,RelativePosition);
+}
+
 void URogueExpedition::RefreshSites()
 {
     if (!Mode || !Arena || Arena->bSanctuary) return;
@@ -238,7 +249,7 @@ void URogueExpedition::RefreshSites()
             continue;
         }
         ERogueWorldSite Kind; FVector Relative;
-        if (!DescribeSite(Key, Kind, Relative)) continue;
+        if (!DescribeCurrentSite(Key, Kind, Relative)) continue;
         const FVector Position = ToLocal(FVector(double(Key.X) * ARogueArena::ChunkSize, double(Key.Y) * ARogueArena::ChunkSize, 0) + Relative);
         ARogueWorldInteractable* Site = Mode->GetWorld()->SpawnActor<ARogueWorldInteractable>(Position, FRotator::ZeroRotator);
         if (!Site) continue;
@@ -266,6 +277,11 @@ void URogueExpedition::UpdateFocus()
         const bool bEarlierKey=Previous && (Site->SiteId.X<Previous->SiteId.X || (Site->SiteId.X==Previous->SiteId.X && Site->SiteId.Y<Previous->SiteId.Y));
         if (!Previous || Distance<Best-.01 || (FMath::Abs(Distance-Best)<=.01 && bEarlierKey)) { Best = Distance; FocusedSite = Site; }
     }
+    if(ARogueWorldInteractable* Spring=GetScarcityObjectiveActor();CanFocusSite(Spring))
+    {
+        const double Distance=FVector::DistSquared2D(Spring->GetActorLocation(),Mode->Hero->GetActorLocation());
+        if(!FocusedSite.IsValid()||Distance<Best-.01)FocusedSite=Spring;
+    }
     if(FocusedSite.IsValid()) FocusedSite->SetInteractionFocused(true);
 }
 
@@ -274,6 +290,7 @@ bool URogueExpedition::CanFocusSite(const ARogueWorldInteractable* Site) const
     return Mode && Mode->Phase==ERoguePhase::Playing && !Mode->bRunOverviewOpen && IsValid(Mode->Hero) &&
         !Mode->bVictoryPending && !Mode->HasActiveMiniboss() && (!IsValid(Mode->Boss) || Mode->Boss->bDead) &&
         IsValid(Site) && !Site->IsActorBeingDestroyed() && !Site->IsHidden() && !Site->bConsumed && !UsedSites.Contains(Site->SiteId) &&
+        (Site->Kind!=ERogueWorldSite::AmbrosialSpring||(Site==GetScarcityObjectiveActor()&&!IsScarcityObjectiveClaimed())) &&
         FVector::DistSquared2D(Site->GetActorLocation(),Mode->Hero->GetActorLocation())<=FMath::Square(ARogueWorldInteractable::InteractionRadius);
 }
 
@@ -294,13 +311,14 @@ bool URogueExpedition::GetFocusedInteraction(FRogueInteractionPrompt& Out) const
 
 void URogueExpedition::RefreshPresentation()
 {
-    RefreshExperience(); RefreshEquipment(); RefreshSites(); UpdateFocus();
+    RefreshExperience(); RefreshEquipment(); RefreshSites(); RefreshScarcityObjective(); UpdateFocus();
 }
 
 void URogueExpedition::Tick(float DeltaSeconds)
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
     TickEncounter(DeltaSeconds);
+    TickScarcityObjective(DeltaSeconds);
     bool Expired=false;
     for(auto It=Blessings.CreateIterator();It;++It)
     {
@@ -332,9 +350,9 @@ FString URogueExpedition::GetInteractionTitle() const
 void URogueExpedition::Interact()
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
-    if (Mode->bVictoryPending) {Mode->Announce(TEXT("Gather the Warden's final gift. Your passage is opening."),2.f);return;}
-    if(Mode->HasActiveMiniboss()){Mode->Announce(TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
-    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Mode->Announce(TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
+    if (Mode->bVictoryPending) {Mode->Announce(Mode->IsAshenDunes()?TEXT("Gather Talos' final offering. Your passage is opening."):TEXT("Gather the Warden's final gift. Your passage is opening."),2.f);return;}
+    if(Mode->HasActiveMiniboss()){Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
+    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
     // Activate exactly the displayed focus; never silently retarget on this key press.
     if (!GetFocusedSite()) return;
     SelectedSite = FocusedSite;
@@ -356,22 +374,44 @@ TArray<FRogueWorldChoice> URogueExpedition::GetChoices() const
     };
     if (IsValid(Mode->Boss) && !Mode->Boss->bDead)
     {
-        Add(0,TEXT("The shore is sealed"),TEXT("The Warden holds every shrine and seal until its defeat."),TEXT("Defeat the Warden first"),false);
+        if(Mode->IsAshenDunes())Add(0,TEXT("The desert is sealed"),TEXT("Talos holds every shrine and seal until its defeat."),TEXT("Defeat Talos first"),false);
+        else Add(0,TEXT("The shore is sealed"),TEXT("The Warden holds every shrine and seal until its defeat."),TEXT("Defeat the Warden first"),false);
         return Choices;
     }
-    if (SelectedSite->Kind == ERogueWorldSite::Treasure)
+    if(SelectedSite->Kind==ERogueWorldSite::DuneObelisk)
+        Add(0,TEXT("Restore the inscription"),TEXT("Awaken this obelisk. Three restored inscriptions open the Vault of the Buried Sun."),
+            FString::Printf(TEXT("%d / 3 inscriptions restored. No cost."),DunesObelisks));
+    else if(SelectedSite->Kind==ERogueWorldSite::DuneTreasury)
+        Add(0,TEXT("Challenge the buried watch"),TEXT("Defeat three guardians. Recover 14 obols and experience, with a small chance of equipment."),
+            HasActiveEncounter()?TEXT("Finish your current trial first."):TEXT("Stay within the courtyard. One attempt."),!HasActiveEncounter());
+    else if(SelectedSite->Kind==ERogueWorldSite::DuneVault)
+        Add(0,TEXT("Open the buried vault"),TEXT("Defeat five guardians to recover 30 obols, experience and one Rare-or-better item."),
+            !IsDunesVaultUnlocked()?FString::Printf(TEXT("Restore all three obelisks first: %d / 3."),DunesObelisks):
+            HasActiveEncounter()?TEXT("Finish your current trial first."):TEXT("Stay within the courtyard. One attempt."),IsDunesVaultUnlocked()&&!HasActiveEncounter());
+    else if(SelectedSite->Kind==ERogueWorldSite::DuneOracle)
+    {
+        const bool Available=Mode->Hero->Health>RogueHealingBalance::WorldSacrificeLife;
+        Add(0,TEXT("Athena's Shelter"),TEXT("-10 Life: Grants +10 Maximum Life for this run."),TEXT("Must leave you alive. No healing. Choose one gift."),Available);
+        Add(1,TEXT("Hermes' Reach"),TEXT("-10 Life: Grants +25% pickup range for this run."),TEXT("Must leave you alive. Choose one gift."),Available);
+    }
+    else if (SelectedSite->Kind == ERogueWorldSite::Treasure)
         Add(0, TEXT("Open the reliquary"), TEXT("Recover obols and scattered experience. Occasionally contains a piece of equipment."), TEXT("No cost • one use per expedition"));
     else if (SelectedSite->Kind == ERogueWorldSite::Shrine)
         return GetShrineChoices(SelectedSite->SiteId);
+    else if (SelectedSite->Kind == ERogueWorldSite::AmbrosialSpring)
+    {
+        Add(0,TEXT("A Lasting Drop"),TEXT("Grants +1 Life regeneration per second for this run."),TEXT("No immediate healing. Choose one gift."));
+        Add(1,TEXT("A Deeper Vessel"),TEXT("Grants +20 Maximum Life for this run."),TEXT("Current Life stays the same. Choose one gift."));
+    }
     else if (SelectedSite->Kind == ERogueWorldSite::FruitTree)
     {
-        Add(0,TEXT("Pick a Fruit"),FString::Printf(TEXT("-%.0f Life: Grants +%d Levels."),FruitHealthCost,FruitLevelReward),
-            Mode->Hero->Health>FruitHealthCost?TEXT("Run levels. Includes divine blessing choices."):FString::Printf(TEXT("Requires more than %.0f Life. Grants run levels."),FruitHealthCost),Mode->Hero->Health>FruitHealthCost);
+        Add(0,TEXT("Pick a Fruit"),FString::Printf(TEXT("-%.0f Life: Grants +%d Level."),FruitHealthCost,FruitLevelReward),
+            Mode->Hero->Health>FruitHealthCost?TEXT("One run level. Choose a weapon, passive or acquired-power upgrade."):FString::Printf(TEXT("Requires more than %.0f Life. Grants one run level."),FruitHealthCost),Mode->Hero->Health>FruitHealthCost);
         Add(1,TEXT("Resist Temptation"),FString::Printf(TEXT("Grants +%.0f Maximum Life for this run."),FruitMaxHealthReward),TEXT("Current Life stays the same."));
     }
     else if (SelectedSite->Kind == ERogueWorldSite::CursedAltar)
     {
-        const float Cost = FMath::CeilToFloat(Mode->Hero->Stats.MaxHealth * .25f);
+        const float Cost = RogueHealingBalance::WorldSacrificeLife;
         Add(0, TEXT("Swear the blood oath"), FString::Printf(TEXT("-%.0f Life: Grants +1 Magic-or-better item. Underworld attackers answer your oath."),Cost),
             TEXT("Must leave you alive."), Mode->Hero->Health > Cost);
     }
@@ -387,7 +427,7 @@ TArray<FRogueWorldChoice> URogueExpedition::GetChoices() const
             Add(0,TEXT("Keep Hecate's vigil"),TEXT("Survive 35 seconds of gathering shades inside the marked grounds. Earn 18 obols, experience, and a chance of equipment."),Restriction,bAvailable); break;
         case ERogueWorldSite::BurialTrial:
         {
-            const float Cost = FMath::CeilToFloat(Mode->Hero->Stats.MaxHealth*.2f);
+            const float Cost = RogueHealingBalance::WorldSacrificeLife;
             Add(0,TEXT("Disturb the oathbound dead"),FString::Printf(TEXT("-%.0f Life: Defeat 3 oathbound guardians to earn +30 obols and +1 Rare-or-better item."),Cost),
                 bAvailable ? TEXT("Must leave you alive. Stay in the grounds. One attempt.") : Restriction,
                 bAvailable && Mode->Hero->Health > Cost); break;
@@ -411,8 +451,8 @@ void URogueExpedition::Choose(int32 ChoiceId)
 {
     if (!HasChoice() || !Mode->Hero || !Mode->Progression) return;
     if (Mode->bVictoryPending) {Cancel();return;}
-    if(Mode->HasActiveMiniboss()){Cancel();Mode->Announce(TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
-    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Cancel(); Mode->Announce(TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
+    if(Mode->HasActiveMiniboss()){Cancel();Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
+    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Cancel(); Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
     ARogueWorldInteractable* Site = SelectedSite.Get();
     if (UsedSites.Contains(Site->SiteId) || FVector::DistSquared2D(Site->GetActorLocation(), Mode->Hero->GetActorLocation()) > FMath::Square(250.0)) { Cancel(); return; }
     const TArray<FRogueWorldChoice> Choices = GetChoices();
@@ -423,7 +463,22 @@ void URogueExpedition::Choose(int32 ChoiceId)
     Cancel(); // Restore gameplay before creating rewards; repeated UI callbacks no longer have a selected site.
     FRogueAudio::Play(Mode, TEXT("Interact"));
     const int32 ItemLevel = FMath::Clamp(1 + FMath::FloorToInt(Mode->RunTime / 120.f), 1, 20);
-    if (Kind == ERogueWorldSite::Treasure)
+    if(Kind==ERogueWorldSite::DuneObelisk)
+    {
+        DunesObelisks=FMath::Min(3,DunesObelisks+1);
+        URogueQuestTracker::RecordDesertDiscovery(Mode,TEXT("Obelisk"));
+        Mode->Announce(IsDunesVaultUnlocked()?TEXT("The Vault of the Buried Sun is unsealed."):
+            FString::Printf(TEXT("Obelisk restored: %d / 3."),DunesObelisks),4.f);
+    }
+    else if(Kind==ERogueWorldSite::DuneOracle)
+    {
+        Mode->Hero->Health-=RogueHealingBalance::WorldSacrificeLife;
+        if(ChoiceId==0)DunesOracleMaxLife+=10.f;else DunesOraclePickup+=.25f;
+        const float Life=Mode->Hero->Health;Mode->Hero->RefreshStats();Mode->Hero->Health=Life;
+        URogueQuestTracker::RecordDesertDiscovery(Mode,TEXT("Oracle"));
+        Mode->Announce(ChoiceId==0?TEXT("Athena grants +10 Maximum Life this run."):TEXT("Hermes grants +25% pickup range this run."));
+    }
+    else if (Kind == ERogueWorldSite::Treasure)
     {
         const int32 Obols = Mode->RunRandom.RandRange(5, 11) + ItemLevel;
         Mode->SpawnObols(Position+FVector(-45,0,0),Obols);
@@ -438,6 +493,8 @@ void URogueExpedition::Choose(int32 ChoiceId)
     }
     else if (Kind == ERogueWorldSite::Shrine)
         ApplyShrineChoice(ChoiceId);
+    else if (Kind == ERogueWorldSite::AmbrosialSpring)
+        ApplyScarcityChoice(ChoiceId);
     else if (Kind == ERogueWorldSite::FruitTree)
     {
         if(ChoiceId==0)
@@ -451,11 +508,11 @@ void URogueExpedition::Choose(int32 ChoiceId)
             FruitMaxHealth+=FruitMaxHealthReward; ++FruitResisted;
             Mode->Hero->RefreshStats(); Mode->Hero->Health=Before;
         }
-        Mode->Announce(ChoiceId==0?TEXT("The fruit awakens two divine gifts."):TEXT("Your resolve grants +20 Maximum Life this run."));
+        Mode->Announce(ChoiceId==0?TEXT("The fruit grants +1 Level. Choose an upgrade."):TEXT("Your resolve grants +20 Maximum Life this run."));
     }
     else if (Kind == ERogueWorldSite::CursedAltar)
     {
-        Mode->Hero->Health -= FMath::CeilToFloat(Mode->Hero->Stats.MaxHealth * .25f);
+        Mode->Hero->Health -= RogueHealingBalance::WorldSacrificeLife;
         const FRogueItem Reward = Mode->Progression->GenerateItem(Mode->RunRandom,
             FMath::Min(20, ItemLevel + 2), ERogueRarity::Magic, Mode->RunDifficulty.EquipmentRarityWeightBonus);
         Mode->SpawnEquipmentPickup(Position + FVector(35, 0, 0), Reward);
@@ -470,7 +527,7 @@ void URogueExpedition::Choose(int32 ChoiceId)
     }
     else
     {
-        if (Kind == ERogueWorldSite::BurialTrial) Mode->Hero->Health -= FMath::CeilToFloat(Mode->Hero->Stats.MaxHealth*.2f);
+        if (Kind == ERogueWorldSite::BurialTrial) Mode->Hero->Health -= RogueHealingBalance::WorldSacrificeLife;
         BeginEncounter(Site->SiteId,Kind,Position);
     }
     PresentationCountdown = 0;
@@ -478,19 +535,20 @@ void URogueExpedition::Choose(int32 ChoiceId)
 
 void URogueExpedition::ApplyBonuses(FRogueStats& Stats) const
 {
-    Stats.MaxHealth+=FruitMaxHealth;
+    Stats.MaxHealth+=FruitMaxHealth+(ScarcityChoice==1?ScarcityMaxLife:0.f);
+    Stats.MaxHealth+=DunesOracleMaxLife;Stats.PickupRadiusMultiplier+=DunesOraclePickup;
     for(const auto& Entry:Blessings)
     {
         if(Entry.Value<=0.f) continue;
         switch(static_cast<ERogueShrineGift>(Entry.Key))
         {
         case ERogueShrineGift::AresFavor: Stats.Damage*=1.2f;break;
-        case ERogueShrineGift::HermesPassage: Stats.MoveSpeed*=1.10f;Stats.PickupRadiusMultiplier*=1.5f;break;
-        case ERogueShrineGift::PanGiantstep: Stats.AreaMultiplier+=.40f;Stats.PrimaryAttackRangeMultiplier+=.15f;Stats.MoveSpeed*=.94f;break;
+        case ERogueShrineGift::HermesPassage: RogueMovementBalance::AddSustained(Stats,.10f);Stats.PickupRadiusMultiplier*=1.5f;break;
+        case ERogueShrineGift::PanGiantstep: Stats.AreaMultiplier+=.40f;Stats.PrimaryAttackRangeMultiplier+=.15f;RogueMovementBalance::AddSustained(Stats,-.06f);break;
         case ERogueShrineGift::ArtemisFarsight: Stats.PrimaryAttackRangeMultiplier+=.30f;break;
         case ERogueShrineGift::HephaestusTempo: Stats.AttackInterval/=1.2f;Stats.Damage*=.92f;break;
-        case ERogueShrineGift::HermesSecondBreath: Stats.DodgeCostMultiplier*=.8f;break;
-        case ERogueShrineGift::StyxIronResolve: Stats.MoveSpeed*=.88f;break;
+        case ERogueShrineGift::HermesSecondBreath: Stats.DodgeCostMultiplier-=.20f;break;
+        case ERogueShrineGift::StyxIronResolve: RogueMovementBalance::AddSustained(Stats,-.12f);break;
         case ERogueShrineGift::HadesLegion: Stats.SummonDamageMultiplier*=1.25f;Stats.SummonCapacityBonus+=2;break;
         case ERogueShrineGift::PanWildChorus: Stats.SummonAttackSpeedMultiplier*=1.25f;Stats.SummonDurationMultiplier*=1.25f;break;
         case ERogueShrineGift::PersephoneShelter: Stats.SummonHealthMultiplier*=1.4f;Stats.SummonDurationMultiplier*=1.4f;break;
@@ -540,7 +598,7 @@ void URogueExpedition::BeginEncounter(FIntPoint Id, ERogueWorldSite Kind, const 
     FEncounter Encounter;
     Encounter.Kind = Kind;
     Encounter.LogicalCenter = ToLogical(Position);
-    Encounter.Target = Kind == ERogueWorldSite::TempleTrial ? 1 : 3;
+    Encounter.Target = Kind == ERogueWorldSite::TempleTrial ? 1 : Kind==ERogueWorldSite::DuneVault?5:3;
     Encounters.Add(Id,Encounter);
     ActiveEncounterId = Id;
     Mode->Announce(Kind == ERogueWorldSite::SurvivalTrial ? TEXT("VIGIL BEGINS • Survive 35 seconds within the marked grounds") :
@@ -575,7 +633,9 @@ void URogueExpedition::TickEncounter(float DeltaSeconds)
         const float Angle = float(Encounter.Spawned)*2.399963f;
         const FVector RawPosition = Center+FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*(bSurvival ? 540.f : 350.f);
         const FVector Position = ARogueArena::ResolveMovement(RawPosition,RawPosition,48.f,Mode);
-        const int32 Kind = bSurvival ? (Encounter.Spawned%4 == 3 ? 6 : 0) :
+        const bool DunesGuard=Encounter.Kind==ERogueWorldSite::DuneTreasury||Encounter.Kind==ERogueWorldSite::DuneVault;
+        const int32 Kind = DunesGuard?(Encounter.Spawned%3==0?ARogueEnemy::BronzeSentinelKind:Encounter.Spawned%3==1?ARogueEnemy::DuneHopliteKind:ARogueEnemy::EmberLamiaKind):
+            bSurvival ? (Encounter.Spawned%4 == 3 ? 6 : 0) :
             Encounter.Kind == ERogueWorldSite::TempleTrial ? 10 :
             Encounter.Kind == ERogueWorldSite::BurialTrial ? (Encounter.Spawned == 0 ? 11 : 1) :
             Encounter.Spawned == 0 ? 10 : Encounter.Spawned == 1 ? 11 : 4;
@@ -603,7 +663,9 @@ void URogueExpedition::FinishEncounter(bool bSuccess)
         return;
     }
     // State changes before rewards, so repeated callbacks and revisiting a streamed site cannot pay twice.
-    const int32 Obols = Encounter.Kind == ERogueWorldSite::SurvivalTrial ? 18 :
+    const bool bDunesTreasury=Encounter.Kind==ERogueWorldSite::DuneTreasury;
+    const bool bDunesVault=Encounter.Kind==ERogueWorldSite::DuneVault;
+    const int32 Obols = bDunesTreasury?14:bDunesVault?30:Encounter.Kind == ERogueWorldSite::SurvivalTrial ? 18 :
         Encounter.Kind == ERogueWorldSite::TempleTrial ? 22 : Encounter.Kind == ERogueWorldSite::BurialTrial ? 30 : 45;
     const FVector Position = ToLocal(Encounter.LogicalCenter);
     Mode->SpawnObols(Position+FVector(-60,0,0),Obols);
@@ -616,7 +678,7 @@ void URogueExpedition::FinishEncounter(bool bSuccess)
     {
         const bool bRelic = Encounter.Kind == ERogueWorldSite::RelicGuardian;
         const bool bBurial = Encounter.Kind == ERogueWorldSite::BurialTrial;
-        if (bRelic || bBurial || Mode->RunRandom.FRand()<.3f)
+        if (bRelic || bBurial || bDunesVault || Mode->RunRandom.FRand()<RogueLootScarcity::TrialGearChance)
         {
             const int32 ItemLevel = FMath::Clamp(2+FMath::FloorToInt(Mode->RunTime/120.f),1,20);
             const ERogueRarity Floor = bRelic ? ERogueRarity::Unique :
@@ -625,6 +687,7 @@ void URogueExpedition::FinishEncounter(bool bSuccess)
         }
     }
     FRogueAudio::Play(Mode,TEXT("LevelUp"));
+    if(bDunesTreasury||bDunesVault)URogueQuestTracker::RecordDesertDiscovery(Mode,bDunesVault?TEXT("Vault"):TEXT("Treasury"));
     Mode->Announce(FString::Printf(TEXT("TRIAL COMPLETE • %d obols and rewards await at the seal"),Obols),4.f);
 }
 
@@ -643,7 +706,8 @@ FString URogueExpedition::GetObjectiveText() const
         return FString::Printf(TEXT("Return to the grounds • %.0fs"),FMath::CeilToFloat(8.f-Encounter.OutsideTime));
     if (Encounter.Kind == ERogueWorldSite::SurvivalTrial)
         return FString::Printf(TEXT("Hecate's Vigil • Survive %.0fs"),FMath::CeilToFloat(35.f-Encounter.Elapsed));
-    return FString::Printf(TEXT("%s • Guardians %d / %d"),Encounter.Kind == ERogueWorldSite::RelicGuardian ? TEXT("Forgotten Vault") :
+    return FString::Printf(TEXT("%s • Guardians %d / %d"),Encounter.Kind==ERogueWorldSite::DuneTreasury?TEXT("Buried Treasury"):
+        Encounter.Kind==ERogueWorldSite::DuneVault?TEXT("Vault of the Buried Sun"):Encounter.Kind == ERogueWorldSite::RelicGuardian ? TEXT("Forgotten Vault") :
         Encounter.Kind == ERogueWorldSite::BurialTrial ? TEXT("Oathbound Dead") : TEXT("Bronze Watch"),Encounter.Defeated,Encounter.Target);
 }
 
@@ -673,6 +737,17 @@ bool URogueExpedition::CollectEquipment(int64 Id)
     Mode->CollectItem(Record.Item);
     FRogueAudio::Play(Mode,TEXT("Loot"));
     return true;
+}
+
+void URogueExpedition::CollectEarnedEquipment()
+{
+    if(!Mode || Mode->Phase!=ERoguePhase::Playing)return;
+    TArray<int64> Ids;EquipmentRecords.GetKeys(Ids);
+    for(int64 Id:Ids)
+    {
+        if(auto* Record=EquipmentRecords.Find(Id))if(Record->Actor.IsValid())Record->Actor->Destroy();
+        CollectEquipment(Id);
+    }
 }
 
 void URogueExpedition::SecureVictoryRewards()
@@ -725,7 +800,8 @@ void URogueExpedition::RefreshEquipment()
 
 FString URogueExpedition::GetBlessingText() const
 {
-    if(Blessings.IsEmpty()) return FString();
+    if(Blessings.IsEmpty()) return ScarcityChoice==0?TEXT("Ambrosial Spring: +1 Life per second"):
+        ScarcityChoice==1?TEXT("Ambrosial Spring: +20 Maximum Life"):FString();
     float Next=MAX_flt;for(const auto& Entry:Blessings) Next=FMath::Min(Next,Entry.Value);
     return FString::Printf(TEXT("Shrine blessings: %d / next expires in %.0fs"),Blessings.Num(),Next);
 }

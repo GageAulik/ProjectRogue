@@ -1,0 +1,433 @@
+{
+  "schema": 1,
+  "alphaThreshold": 140,
+  "sourcePolicy": "Unchanged built-in image-generation PNGs. Measurement script reads alpha only. Fixed canvas per sheet; material clipRect excludes neighboring poses. Runtime nearest coarse sampling caps ordinary sprite canvas at48 pixels.",
+  "sheets": [
+    {
+      "name": "Spirit",
+      "file": "Spirit.png",
+      "width": 2172,
+      "height": 724,
+      "columns": 4,
+      "rows": 1,
+      "budget": 48,
+      "nativeFacing": 1,
+      "canvas": [
+        534,
+        416
+      ],
+      "standingFraction": 0.985577,
+      "sha256": "a835b81da9a9a9a2cc5298c64511916b1af8fa2bb23656aaf790928833139d33",
+      "frames": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            185,
+            534,
+            416
+          ],
+          "pivot": [
+            208.0,
+            411
+          ],
+          "sourcePivot": [
+            208.0,
+            596
+          ],
+          "alphaBounds": [
+            72,
+            188,
+            457,
+            598
+          ],
+          "clipRect": [
+            72,
+            3,
+            385,
+            410
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "rect": [
+            546,
+            189,
+            534,
+            416
+          ],
+          "pivot": [
+            186.0,
+            407
+          ],
+          "sourcePivot": [
+            732.0,
+            596
+          ],
+          "alphaBounds": [
+            587,
+            192,
+            1077,
+            598
+          ],
+          "clipRect": [
+            41,
+            3,
+            490,
+            406
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "rect": [
+            1140,
+            201,
+            534,
+            416
+          ],
+          "pivot": [
+            128.5,
+            395
+          ],
+          "sourcePivot": [
+            1268.5,
+            596
+          ],
+          "alphaBounds": [
+            1143,
+            204,
+            1671,
+            598
+          ],
+          "clipRect": [
+            3,
+            3,
+            528,
+            394
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "rect": [
+            1584,
+            185,
+            534,
+            416
+          ],
+          "pivot": [
+            267.0,
+            411
+          ],
+          "sourcePivot": [
+            1851.0,
+            596
+          ],
+          "alphaBounds": [
+            1716,
+            188,
+            2100,
+            598
+          ],
+          "clipRect": [
+            132,
+            3,
+            384,
+            410
+          ],
+          "foreignAlphaPixelsBeforeClip": 10266,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "Archer",
+      "file": "Archer.png",
+      "width": 2172,
+      "height": 724,
+      "columns": 4,
+      "rows": 1,
+      "budget": 48,
+      "nativeFacing": 1,
+      "canvas": [
+        517,
+        451
+      ],
+      "standingFraction": 0.949002,
+      "sha256": "db58b1b120ad395e28f8d5a8f18477feed1090aa009b9cacd7a8df394349705c",
+      "frames": [
+        {
+          "index": 0,
+          "rect": [
+            4,
+            191,
+            517,
+            451
+          ],
+          "pivot": [
+            259.0,
+            429
+          ],
+          "sourcePivot": [
+            263.0,
+            620
+          ],
+          "alphaBounds": [
+            78,
+            194,
+            445,
+            622
+          ],
+          "clipRect": [
+            74,
+            3,
+            367,
+            428
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "rect": [
+            548,
+            174,
+            517,
+            451
+          ],
+          "pivot": [
+            258.5,
+            446
+          ],
+          "sourcePivot": [
+            806.5,
+            620
+          ],
+          "alphaBounds": [
+            596,
+            177,
+            972,
+            622
+          ],
+          "clipRect": [
+            48,
+            3,
+            376,
+            445
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "rect": [
+            1117,
+            217,
+            517,
+            451
+          ],
+          "pivot": [
+            206.5,
+            403
+          ],
+          "sourcePivot": [
+            1323.5,
+            620
+          ],
+          "alphaBounds": [
+            1120,
+            220,
+            1631,
+            622
+          ],
+          "clipRect": [
+            3,
+            3,
+            511,
+            402
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "rect": [
+            1646,
+            191,
+            517,
+            451
+          ],
+          "pivot": [
+            258.0,
+            429
+          ],
+          "sourcePivot": [
+            1904.0,
+            620
+          ],
+          "alphaBounds": [
+            1707,
+            194,
+            2079,
+            622
+          ],
+          "clipRect": [
+            61,
+            3,
+            372,
+            428
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    },
+    {
+      "name": "Oracle",
+      "file": "Oracle.png",
+      "width": 2172,
+      "height": 724,
+      "columns": 4,
+      "rows": 1,
+      "budget": 48,
+      "nativeFacing": 1,
+      "canvas": [
+        621,
+        517
+      ],
+      "standingFraction": 0.878143,
+      "sha256": "865cfa103e2c9dab5946ceb7563cd7dd6c1ae3a43e4158e220a4acb3d213e4cf",
+      "frames": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            180,
+            621,
+            517
+          ],
+          "pivot": [
+            218.5,
+            455
+          ],
+          "sourcePivot": [
+            218.5,
+            635
+          ],
+          "alphaBounds": [
+            72,
+            183,
+            498,
+            637
+          ],
+          "clipRect": [
+            72,
+            3,
+            426,
+            454
+          ],
+          "foreignAlphaPixelsBeforeClip": 266,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 1,
+          "rect": [
+            467,
+            123,
+            621,
+            517
+          ],
+          "pivot": [
+            310.5,
+            512
+          ],
+          "sourcePivot": [
+            777.5,
+            635
+          ],
+          "alphaBounds": [
+            605,
+            126,
+            980,
+            637
+          ],
+          "clipRect": [
+            138,
+            3,
+            375,
+            511
+          ],
+          "foreignAlphaPixelsBeforeClip": 1423,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 2,
+          "rect": [
+            1119,
+            205,
+            621,
+            517
+          ],
+          "pivot": [
+            175.0,
+            430
+          ],
+          "sourcePivot": [
+            1294.0,
+            635
+          ],
+          "alphaBounds": [
+            1122,
+            208,
+            1737,
+            637
+          ],
+          "clipRect": [
+            3,
+            3,
+            615,
+            429
+          ],
+          "foreignAlphaPixelsBeforeClip": 0,
+          "foreignAlphaPixelsAfterClip": 0
+        },
+        {
+          "index": 3,
+          "rect": [
+            1551,
+            172,
+            621,
+            517
+          ],
+          "pivot": [
+            352.5,
+            456
+          ],
+          "sourcePivot": [
+            1903.5,
+            628
+          ],
+          "alphaBounds": [
+            1753,
+            175,
+            2100,
+            630
+          ],
+          "clipRect": [
+            202,
+            3,
+            347,
+            455
+          ],
+          "foreignAlphaPixelsBeforeClip": 8718,
+          "foreignAlphaPixelsAfterClip": 0
+        }
+      ]
+    }
+  ]
+}

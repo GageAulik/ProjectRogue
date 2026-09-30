@@ -2,10 +2,14 @@
 #include "RogueGameMode.h"
 #include "RogueProgression.h"
 #include "RogueSanctuaryUpgrades.h"
+#include "RoguePowerEvolution.h"
 
 void URogueDivinity::StartRunChoices()
 {
     ChoiceCharges.Reset(); BanishedPowers.Reset(); LockedOffers.Reset(); ChoiceGeneration=0;
+    SourceGenerations[0]=SourceGenerations[1]=0;ScrollChoiceDrafts.Reset();
+    ChoiceSource=ERogueChoiceSource::LevelUp;ChoiceRewardId=NAME_None;
+    if(Mode){Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();}
     for(const auto& D:RogueSanctuaryUpgrades::BlessingCatalog())
         ChoiceCharges.Add(D.Id,Mode&&Mode->Progression?
             Mode->Progression->GetBlessingCapacity(Mode->Progression->GetActiveCharacterId(),D.Id):0);
@@ -18,7 +22,7 @@ int32 URogueDivinity::GetOfferedRank(int32 Slot) const
 {
     if(!Mode || !Mode->BoonChoices.IsValidIndex(Slot) || !GetDefinitions().IsValidIndex(Mode->BoonChoices[Slot])) return 0;
     const int32 Index=Mode->BoonChoices[Slot];
-    return FMath::Min(Mode->BoonRank(Index)+1,GetDefinitions()[Index].MaxRank);
+    return GetNextRank(Index);
 }
 
 bool URogueDivinity::IsChoiceLocked(int32 Slot) const
@@ -26,22 +30,23 @@ bool URogueDivinity::IsChoiceLocked(int32 Slot) const
     if(!Mode || !Mode->BoonChoices.IsValidIndex(Slot) || !Mode->BoonChoiceRarities.IsValidIndex(Slot) ||
         !GetDefinitions().IsValidIndex(Mode->BoonChoices[Slot])) return false;
     const FName Id=GetDefinitions()[Mode->BoonChoices[Slot]].Id;
+    if(!HasMeaningfulUpgrade(Mode->BoonChoices[Slot],Mode->BoonChoiceRarities[Slot]))return false;
     return LockedOffers.ContainsByPredicate([&](const FLockedBlessingOffer& Offer)
-    { return Offer.PowerId==Id && Offer.Rank==GetOfferedRank(Slot) && Offer.Rarity==Mode->BoonChoiceRarities[Slot] && Offer.LastGeneration>=ChoiceGeneration; });
+    { return Offer.Source==ChoiceSource && Offer.PowerId==Id && Offer.Rank==GetOfferedRank(Slot) && Offer.Rarity==Mode->BoonChoiceRarities[Slot] && Offer.LastGeneration>=ChoiceGeneration; });
 }
 
 FString URogueDivinity::GetChoiceActionReason(int32 Slot,FName ChargeId) const
 {
     if(!Mode || Mode->Phase!=ERoguePhase::ChoosingBoon || Mode->bRunOverviewOpen) return TEXT("Choose a blessing first.");
-    if(!Mode->BoonChoices.IsValidIndex(Slot) || !Mode->BoonChoiceRarities.IsValidIndex(Slot) || !IsEligible(Mode->BoonChoices[Slot])) return TEXT("This blessing is unavailable.");
+    if(!Mode->BoonChoices.IsValidIndex(Slot) || !Mode->BoonChoiceRarities.IsValidIndex(Slot) || !IsEligibleForChoice(Mode->BoonChoices[Slot],ChoiceSource)) return TEXT("This blessing is unavailable.");
     const int32 Index=Mode->BoonChoices[Slot]; const ERogueRarity Offered=Mode->BoonChoiceRarities[Slot];
-    if(!Mode->BoonRanks.IsValidIndex(Index) || !Mode->BoonRarities.IsValidIndex(Index) || int(Offered)>int(ERogueRarity::Legendary) ||
-        (Mode->BoonRank(Index)>=GetDefinitions()[Index].MaxRank && int(Offered)<=int(Mode->BoonRarities[Index]))) return TEXT("This blessing is unavailable.");
+    if(RoguePowerEvolution::Find(GetDefinitions()[Index].Id)&&Offered!=ERogueRarity::Common)return TEXT("This upgrade has one fixed effect.");
+    if(!HasMeaningfulUpgrade(Index,Offered))return TEXT("This blessing is unavailable.");
     if(IsChoiceLocked(Slot))
     {
         const FName Id=GetDefinitions()[Index].Id;
         const bool bCanRenew=ChargeId==TEXT("BlessingLock") && LockedOffers.ContainsByPredicate([&](const FLockedBlessingOffer& Offer)
-        { return Offer.PowerId==Id && Offer.LastGeneration==ChoiceGeneration; });
+        { return Offer.Source==ChoiceSource && Offer.PowerId==Id && Offer.LastGeneration==ChoiceGeneration; });
         if(!bCanRenew) return TEXT("This blessing is already locked.");
     }
     if(GetChoiceCharges(ChargeId)<=0)
@@ -63,17 +68,17 @@ FString URogueDivinity::GetRerollChoicesReason() const
     bool bDifferentPossible=false;
     for(int32 Index=0;Index<GetDefinitions().Num();++Index)
     {
-        if(!IsEligible(Index)) continue;
+        if(!IsEligibleForChoice(Index,ChoiceSource)) continue;
         const int32 Slot=Mode->BoonChoices.IndexOfByKey(Index);
         if(Slot==INDEX_NONE) { bDifferentPossible=true; break; }
         if(IsChoiceLocked(Slot)) continue;
-        // The exact legal rarity interval matters: an already-Legendary power's
-        // next rank also has only one rarity, even when its rank is not capped.
         const auto& Definition=GetDefinitions()[Index];
-        const int32 Minimum=Definition.bLegendaryOnly?int(ERogueRarity::Legendary):
-            int(GetRarity(Definition.Id))+(Mode->BoonRank(Index)>=Definition.MaxRank?1:0);
-        if(Minimum<int(ERogueRarity::Legendary) || (Mode->BoonChoiceRarities.IsValidIndex(Slot)&&Minimum!=int(Mode->BoonChoiceRarities[Slot])))
-        { bDifferentPossible=true; break; }
+        const int32 Minimum=RoguePowerEvolution::Find(Definition.Id)?0:int(GetRarity(Definition.Id));
+        for(int32 Q=Minimum;Q<=int(ERogueRarity::Legendary);++Q)
+            if(HasMeaningfulUpgrade(Index,static_cast<ERogueRarity>(Q))&&
+                (!Mode->BoonChoiceRarities.IsValidIndex(Slot)||Q!=int(Mode->BoonChoiceRarities[Slot])))
+            {bDifferentPossible=true;break;}
+        if(bDifferentPossible)break;
     }
     if(!bDifferentPossible) return TEXT("No different blessings are available.");
     return FString();
@@ -83,18 +88,26 @@ FString URogueDivinity::GetBanishChoiceReason(int32 Slot) const
 {
     const FString Reason=GetChoiceActionReason(Slot,TEXT("BlessingBanish"));
     if(!Reason.IsEmpty()) return Reason;
+    if(!CanFillPowerSlotsAfterBanish(GetDefinitions()[Mode->BoonChoices[Slot]].Id))
+        return TEXT("Keep enough available powers to fill all six slots.");
     if(Mode->BoonChoices.Num()==1)
     {
         const int32 Removed=Mode->BoonChoices[Slot];
         bool bAlternative=false;
-        for(int32 Index=0;Index<GetDefinitions().Num();++Index) bAlternative|=Index!=Removed && IsEligible(Index);
+        for(int32 Index=0;Index<GetDefinitions().Num();++Index) bAlternative|=Index!=Removed && IsEligibleForChoice(Index,ChoiceSource);
         if(!bAlternative) return TEXT("Keep the last available blessing.");
     }
     return FString();
 }
 
 FString URogueDivinity::GetLockChoiceReason(int32 Slot) const
-{ return GetChoiceActionReason(Slot,TEXT("BlessingLock")); }
+{
+    const FString Reason=GetChoiceActionReason(Slot,TEXT("BlessingLock"));
+    if(!Reason.IsEmpty())return Reason;
+    if(ChoiceSource==ERogueChoiceSource::PowerScroll&&GetAcquiredPowerCount()>=MaximumAcquiredPowers-1)
+        return TEXT("No further Power Scroll choice remains.");
+    return FString();
+}
 
 bool URogueDivinity::RerollChoices()
 {
@@ -118,25 +131,24 @@ bool URogueDivinity::RerollChoices()
             if(IsChoiceLocked(Slot)) continue;
             for(int32 Index=0;Index<GetDefinitions().Num();++Index)
             {
-                if(Previous.Contains(Index)||!IsEligible(Index)) continue;
+                if(Previous.Contains(Index)||!IsEligibleForChoice(Index,ChoiceSource)) continue;
                 const auto& Definition=GetDefinitions()[Index];
-                const int32 Minimum=Definition.bLegendaryOnly?int(ERogueRarity::Legendary):
-                    int(GetRarity(Definition.Id))+(Mode->BoonRank(Index)>=Definition.MaxRank?1:0);
-                if(Minimum>int(ERogueRarity::Legendary)) continue;
-                Mode->BoonChoices[Slot]=Index; Mode->BoonChoiceRarities[Slot]=static_cast<ERogueRarity>(Minimum);
-                bChanged=true; break;
+                const int32 Minimum=RoguePowerEvolution::Find(Definition.Id)?0:int(GetRarity(Definition.Id));
+                for(int32 Q=Minimum;Q<=int(ERogueRarity::Legendary);++Q)
+                    if(HasMeaningfulUpgrade(Index,static_cast<ERogueRarity>(Q)))
+                    {Mode->BoonChoices[Slot]=Index;Mode->BoonChoiceRarities[Slot]=static_cast<ERogueRarity>(Q);bChanged=true;break;}
+                if(bChanged)break;
             }
             if(bChanged) break;
             const int32 Index=Previous[Slot]; const auto& Definition=GetDefinitions()[Index];
-            const int32 Minimum=Definition.bLegendaryOnly?int(ERogueRarity::Legendary):
-                int(GetRarity(Definition.Id))+(Mode->BoonRank(Index)>=Definition.MaxRank?1:0);
+            const int32 Minimum=RoguePowerEvolution::Find(Definition.Id)?0:int(GetRarity(Definition.Id));
             for(int32 Rarity=Minimum;Rarity<=int(ERogueRarity::Legendary);++Rarity)
-                if(Rarity!=int(PreviousRarities[Slot]))
+                if(Rarity!=int(PreviousRarities[Slot])&&HasMeaningfulUpgrade(Index,static_cast<ERogueRarity>(Rarity)))
                 { Mode->BoonChoiceRarities[Slot]=static_cast<ERogueRarity>(Rarity); bChanged=true; break; }
         }
         if(!bChanged) { Mode->RunRandom=PreviousRandom; return false; }
     }
-    --ChoiceCharges.FindChecked(TEXT("BlessingReroll")); return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingReroll")); CacheScrollDraft();return true;
 }
 
 bool URogueDivinity::BanishChoice(int32 Slot)
@@ -155,7 +167,7 @@ bool URogueDivinity::BanishChoice(int32 Slot)
         BanishedPowers.Remove(Id); Mode->BoonChoices=Previous; Mode->BoonChoiceRarities=PreviousRarities;
         Mode->RunRandom=PreviousRandom; return false;
     }
-    --ChoiceCharges.FindChecked(TEXT("BlessingBanish")); return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingBanish")); CacheScrollDraft();return true;
 }
 
 bool URogueDivinity::LockChoice(int32 Slot)
@@ -164,7 +176,8 @@ bool URogueDivinity::LockChoice(int32 Slot)
     FLockedBlessingOffer Offer;
     Offer.PowerId=GetDefinitions()[Mode->BoonChoices[Slot]].Id; Offer.Rank=GetOfferedRank(Slot);
     Offer.Rarity=Mode->BoonChoiceRarities[Slot]; Offer.LastGeneration=ChoiceGeneration+1;
-    if(auto* Existing=LockedOffers.FindByPredicate([&](const FLockedBlessingOffer& Previous){return Previous.PowerId==Offer.PowerId;})) *Existing=Offer;
+    Offer.Source=ChoiceSource;
+    if(auto* Existing=LockedOffers.FindByPredicate([&](const FLockedBlessingOffer& Previous){return Previous.Source==ChoiceSource&&Previous.PowerId==Offer.PowerId;})) *Existing=Offer;
     else LockedOffers.Add(Offer);
-    --ChoiceCharges.FindChecked(TEXT("BlessingLock")); return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingLock")); CacheScrollDraft();return true;
 }

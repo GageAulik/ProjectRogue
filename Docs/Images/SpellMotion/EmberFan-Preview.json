@@ -1,0 +1,9 @@
+{
+  "Effect": "EmberFan",
+  "Capture": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\SpellEffects\\EmberAnimationShipping01User\\Saved\\Validation\\SpellEffects\\EmberAnimationShipping01",
+  "Frames": 25,
+  "CaptureFPS": 30,
+  "LoopSeconds": 3.8,
+  "MP4": "B:/Rogue/ProjectRogue/Docs/Images/SpellMotion/EmberFan.mp4",
+  "GIF": "B:/Rogue/ProjectRogue/Docs/Images/SpellMotion/EmberFan.gif"
+}

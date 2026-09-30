@@ -32,7 +32,8 @@ struct PROJECTROGUE_API FRogueWorldChoice
 };
 
 UENUM(BlueprintType)
-enum class ERogueWorldSite : uint8 { Treasure, Shrine, CursedAltar, TempleTrial, SurvivalTrial, BurialTrial, RelicGuardian, FruitTree };
+enum class ERogueWorldSite : uint8 { Treasure, Shrine, CursedAltar, TempleTrial, SurvivalTrial, BurialTrial, RelicGuardian, FruitTree, AmbrosialSpring,
+    DuneTreasury, DuneObelisk, DuneVault, DuneOracle };
 
 /** A streamed presentation of a site. Its consumed state lives in the expedition ledger. */
 UCLASS()

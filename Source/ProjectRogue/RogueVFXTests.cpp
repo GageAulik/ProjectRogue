@@ -11,6 +11,7 @@
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
@@ -41,18 +42,20 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueVFXCatalogTest,"ProjectRogue.Refinement.A
 bool FRogueVFXCatalogTest::RunTest(const FString& Parameters)
 {
     const auto& Catalog=URogueDivinity::GetDefinitions(); const auto& Mapping=ARogueVFXSystem::PowerMappings();
-    TestEqual(TEXT("Visual catalog covers every power"),Mapping.Num(),Catalog.Num());
+    TestTrue(TEXT("Visual catalog retains legacy effects and new combat powers"),Mapping.Num()>=69);
     TSet<FName> Seen; TSet<int32> Styles;
-    for(const auto& Power:Catalog)
+    for(int32 Index=0;Index<Catalog.Num();++Index)
     {
+        const auto& Power=Catalog[Index];
+        if(Index>=61 && URogueDivinity::GetCategory(Power.Id)!=ERoguePowerCategory::Power) continue;
         const auto* Art=ARogueVFXSystem::FindPower(Power.Id);
         if(!TestNotNull(*FString::Printf(TEXT("Mapping for %s"),*Power.Id.ToString()),Art)) continue;
-        TestEqual(TEXT("Art uses the power's actual school"),int32(Art->School),Power.SchoolIndex);
+        if(Index<61)TestEqual(TEXT("Legacy art uses its established school palette"),int32(Art->School),Power.SchoolIndex);
         TestFalse(TEXT("Every power documents an actual runtime trigger"),Art->Trigger.IsEmpty());
         TestFalse(TEXT("Every power documents its visual identity"),Art->Presentation.IsEmpty());
         Seen.Add(Art->PowerId); Styles.Add(int32(Art->Style));
     }
-    TestEqual(TEXT("61 unique power IDs"),Seen.Num(),61);
+    TestEqual(TEXT("All69 legacy and new combat effect IDs have mappings"),Seen.Num(),69);
     TestTrue(TEXT("Effects use varied geometry and motion, not one recolored ring"),Styles.Num()>=12);
     for(int32 School=0;School<9;++School) for(int32 Row=0;Row<4;++Row)
     {
@@ -200,15 +203,17 @@ bool FRogueVFXGameplayTest::RunTest(const FString& Parameters)
     auto* Shot=ARogueProjectile::SpawnBounded(W.World,W.Mode->Hero->GetActorLocation()-ScreenRight*500.f);
     Shot->InitializeWeapon(ScreenRight,20.f,0,ERogueWeapon::Staff,1.f,700.f,0.f,false,true);
     TestEqual(TEXT("Magical projectile has Hecate's authored school visual"),Shot->GetSpellVisualId(),FName(TEXT("HexPulse")));
-    const int32 Frame=Shot->GetSpellFrameIndex(); Shot->Tick(.06f);
-    TestTrue(TEXT("Real projectile advances authored flight frames"),Shot->GetSpellFrameIndex()!=Frame);
+    const FVector FlightStart=Shot->GetActorLocation(); Shot->Tick(.06f);
+    TestTrue(TEXT("The new authored staff bolt travels with its actual collision body"),
+        !Shot->GetActorLocation().Equals(FlightStart)&&Shot->SpellSprite->GetArtTexture()&&
+        Shot->SpellSprite->GetArtTexture()->GetPathName().Contains(TEXT("Host/T_BasicProjectiles")));
     TestTrue(TEXT("The probe begins visible in the normal viewport"),Shot->SpellSprite->IsVisible());
     W.Mode->Phase=ERoguePhase::ChoosingBoon;
     const int32 PausedFrame=Shot->GetSpellFrameIndex(); const FVector PausedPosition=Shot->GetActorLocation();
     // A paused camera/settings change must refresh visibility without advancing the shot.
     W.Mode->Hero->Camera->SetOrthoWidth(650.f); Shot->Tick(1.f);
     TestFalse(TEXT("Paused projectile presentation responds to changed camera settings"),Shot->SpellSprite->IsVisible());
-    TestTrue(TEXT("A hidden optional spell retains its physical gameplay silhouette"),Shot->Sprite->IsVisible());
+    TestFalse(TEXT("Offscreen culling does not substitute the old projectile placeholder"),Shot->Sprite->IsVisible());
     TestEqual(TEXT("Projectile frames freeze with boon choice"),Shot->GetSpellFrameIndex(),PausedFrame);
     TestTrue(TEXT("Projectile collision motion freezes with boon choice"),Shot->GetActorLocation().Equals(PausedPosition));
     W.Mode->Hero->Camera->SetOrthoWidth(1500.f);Shot->Tick(1.f);

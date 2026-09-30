@@ -52,13 +52,27 @@ FString URogueRunReport::CategoryName(ERogueDamageCategory Category)
     switch (Category)
     {
     case ERogueDamageCategory::Weapon: return TEXT("Weapon");
-    case ERogueDamageCategory::Power: return TEXT("Divine power");
+    case ERogueDamageCategory::Power: return TEXT("Power");
     case ERogueDamageCategory::Summon: return TEXT("Summons");
     default: return TEXT("Other effects");
     }
 }
 FString URogueRunReport::DescribeSource(FName SourceId)
 {
+    if(SourceId==TEXT("Pickup.Heart"))return TEXT("Heart of Life");
+    if(SourceId==TEXT("Objective.AmbrosialSpring"))return TEXT("Ambrosial Spring regeneration");
+    if(SourceId==TEXT("Shrine.DemeterMercy"))return TEXT("Demeter's Mercy");
+    if(SourceId==TEXT("Talent.KillRecovery"))return TEXT("Kill recovery talents");
+    if(SourceId==TEXT("Talent.DodgeRecovery"))return TEXT("Dodge recovery");
+    if(SourceId==TEXT("Power.BloodNova.BloodPrice"))return TEXT("Blood Price");
+    if(SourceId==TEXT("Power.Deluge.Sanctuary"))return TEXT("Calm Waters");
+    if(SourceId==TEXT("Power.SacredGround.Mercy"))return TEXT("Mercy");
+    if(SourceId==TEXT("Power.UnbrokenOath.Respite"))return TEXT("Respite");
+    if(SourceId==TEXT("Power.FuneralRites.Communion"))return TEXT("Communion");
+    if(SourceId==TEXT("Weapon.Bow"))return TEXT("Shoot Arrow");
+    if(SourceId==TEXT("Weapon.Spear"))return TEXT("Spear Thrust");
+    if(SourceId==TEXT("Weapon.Staff"))return TEXT("Staff Bolt");
+    if(SourceId==TEXT("Weapon.Sword"))return TEXT("Sword Slash");
     if(SourceId==TEXT("Pickup.OdynLightningBolt")) return TEXT("Odyn's Lightning Bolt");
     if (SourceId.IsNone()) return TEXT("Unattributed damage");
     FString Id = SourceId.ToString();
@@ -74,9 +88,12 @@ FString URogueRunReport::DescribeSource(FName SourceId)
     }
     for (const FRogueTalentDefinition& Talent : URogueProgression::GetTalents())
         if (Talent.Id.ToString() == Id) return Talent.Name;
+    for(const auto& Item:URogueProgression::GetNamedEquipment())
+        if(Item.Id.ToString()==Id)return Item.Name;
     Id.RemoveFromStart(TEXT("Enemy."));
     if (Id.StartsWith(TEXT("Warden."))) Id.ReplaceInline(TEXT("Warden."), TEXT("Stygian Warden - "));
     if (Id.StartsWith(TEXT("Asterion."))) Id.ReplaceInline(TEXT("Asterion."), TEXT("Asterion - "));
+    if (Id.StartsWith(TEXT("Talos."))) Id.ReplaceInline(TEXT("Talos."), TEXT("Talos - "));
     return SpacedName(Id);
 }
 
@@ -86,6 +103,7 @@ void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
     bRecording = Mode != nullptr;
     if (!Mode) return;
     Summary.RunId = Mode->RunId;
+    Summary.MapId = Mode->GetActiveMapId();
     Summary.Seed = Mode->RunSeed;
     Summary.Version = TEXT("0.7.0-chronicle");
     if (GConfig)
@@ -98,7 +116,7 @@ void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
     CaptureBuild(Mode);
 }
 
-void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost)
+void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type,ERogueDamageDelivery Delivery)
 {
     if (!bRecording || !FMath::IsFinite(ActualHpLost) || ActualHpLost <= 0.f) return;
     if (SourceId.IsNone()) SourceId = TEXT("Effect.Unattributed");
@@ -112,6 +130,11 @@ void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost)
         Existing = &Added;
     }
     Existing->Damage += ActualHpLost;
+    Existing->DamageByType.FindOrAdd(Type)+=ActualHpLost;
+    Summary.DamageByType.FindOrAdd(Type)+=ActualHpLost;
+    for(ERogueDamageDelivery Tag:{ERogueDamageDelivery::Melee,ERogueDamageDelivery::Projectile,ERogueDamageDelivery::Area,
+        ERogueDamageDelivery::Summon,ERogueDamageDelivery::Weapon,ERogueDamageDelivery::DamageOverTime})
+        if(EnumHasAnyFlags(Delivery,Tag))Existing->DamageByDelivery.FindOrAdd(Tag)+=ActualHpLost;
     ++Existing->Hits;
     Summary.TotalDamage += ActualHpLost;
 }
@@ -126,10 +149,25 @@ void URogueRunReport::RecordIncoming(FName SourceId, float ActualHpLost, float R
     Hit.Time = FMath::Max(0.f, RunTime);
     Hit.bFatal = bFatal;
     Summary.DamageTaken += ActualHpLost;
+    if(SourceId.ToString().StartsWith(TEXT("Enemy.Warden.")))++Summary.WardenHitsTaken;
+    if(SourceId.ToString().StartsWith(TEXT("Enemy.Asterion.")))++Summary.AsterionHitsTaken;
+    if(SourceId.ToString().StartsWith(TEXT("Enemy.Talos.")))++Summary.TalosHitsTaken;
     Summary.RecentHits.RemoveAll([&Hit](const FRogueIncomingHit& Older) { return Older.Time < Hit.Time - 10.f; });
     Summary.RecentHits.Add(Hit);
     while (Summary.RecentHits.Num() > 12) Summary.RecentHits.RemoveAt(0);
     if (bFatal) Summary.CauseOfDeath = Hit.Name;
+}
+
+void URogueRunReport::RecordHealing(FName SourceId,float ActualLifeRestored)
+{
+    if(!bRecording||!FMath::IsFinite(ActualLifeRestored)||ActualLifeRestored<=0.f)return;
+    if(SourceId.IsNone())SourceId=TEXT("Effect.Healing");
+    FRogueHealingEntry* Entry=Summary.Healing.FindByPredicate([SourceId](const auto& E){return E.SourceId==SourceId;});
+    if(!Entry)
+    {
+        Entry=&Summary.Healing.AddDefaulted_GetRef();Entry->SourceId=SourceId;Entry->Name=DescribeSource(SourceId);
+    }
+    Entry->Life+=ActualLifeRestored;++Entry->Applications;Summary.TotalHealing+=ActualLifeRestored;
 }
 
 void URogueRunReport::CaptureBuild(const ARogueGameMode* Mode)
@@ -194,6 +232,10 @@ void URogueRunReport::FinishRun(const ARogueGameMode* Mode, bool bVictory)
     Summary.CharacterExperienceEarned=Mode->RunCharacterExperienceEarned;
     Summary.CharacterLevelBefore=Mode->RunCharacterLevelBefore; Summary.CharacterLevelAfter=Mode->RunCharacterLevelAfter;
     Summary.Loot = Mode->RunLoot;
+    Summary.ShieldRingAttempts=Mode->RingAttempts;Summary.ShieldRingsSpawned=Mode->RingsSpawned;
+    Summary.ShieldRingFirstDue=Mode->RingFirstDueTime;Summary.ShieldRingLastAttempt=Mode->RingLastAttemptTime;
+    Summary.ShieldRingLastSpawn=Mode->RingLastSpawnTime;Summary.ShieldRingLastResult=Mode->RingLastReason.ToString();
+    Summary.ShieldPincerDelivery=Mode->GetShieldPincerDeliveryReport();
     Summary.RecentHits.RemoveAll([this](const FRogueIncomingHit& Hit) { return Hit.Time < Summary.Duration - 10.f; });
     Summary.Damage.Sort([](const FRogueDamageEntry& A, const FRogueDamageEntry& B)
     {
@@ -205,22 +247,35 @@ void URogueRunReport::FinishRun(const ARogueGameMode* Mode, bool bVictory)
 FString URogueRunReport::BuildReportText() const
 {
     if (!Summary.bComplete) return TEXT("No completed run report is available.");
-    FString Result = FString::Printf(TEXT("CHRONICLES OF STYX - PLAYTEST REPORT\nVersion: %s | Platform: %s\nRun ID: %s\nRun seed: %d\nCompleted UTC: %s\nCharacter: %s [%s]\nOutcome: %s | Time: %02d:%02d | Level: %d | Kills: %d\nObols recovered: %d | Equipment recovered: %d\nDamage dealt: %.1f | Damage taken: %.1f\n"),
+    FString Result = FString::Printf(TEXT("CHRONICLES OF STYX - PLAYTEST REPORT\nVersion: %s | Platform: %s\nRun ID: %s\nRun seed: %d\nCompleted UTC: %s\nCharacter: %s [%s]\nOutcome: %s | Time: %02d:%02d | Level: %d | Kills: %d\nObols recovered: %d | Equipment recovered: %d\nDamage dealt: %.0f | Damage taken: %.0f\n"),
         *Summary.Version, *Summary.Platform, *Summary.RunId.ToString(), Summary.Seed, *Summary.CompletedUtc,
         *Summary.CharacterName, *Summary.CharacterId.ToString(), *Summary.Outcome,
         FMath::FloorToInt(Summary.Duration / 60.f), FMath::FloorToInt(Summary.Duration) % 60,
         Summary.Level, Summary.Kills, Summary.Obols, Summary.Loot.Num(), Summary.TotalDamage, Summary.DamageTaken);
+    Result+=FString::Printf(TEXT("Expedition: %s [%s]\n"),Summary.MapId==TEXT("AshenDunes")?TEXT("The Ashen Dunes"):TEXT("The Shores of Styx"),*Summary.MapId.ToString());
     Result+=FString::Printf(TEXT("Character XP earned: %lld | Character level: %d to %d\n"),
         Summary.CharacterExperienceEarned,Summary.CharacterLevelBefore,Summary.CharacterLevelAfter);
     if (!Summary.CauseOfDeath.IsEmpty()) Result += TEXT("Final damage source: ") + Summary.CauseOfDeath + TEXT("\n");
+    Result+=FString::Printf(TEXT("\nSHIELD RING DELIVERY\nEncounters spawned: %d | Placement attempts: %d | Last result: %s\nFirst due: %.1fs | Last attempt: %.1fs | Last spawn: %.1fs (-1 means none)\n"),
+        Summary.ShieldRingsSpawned,Summary.ShieldRingAttempts,*Summary.ShieldRingLastResult,
+        Summary.ShieldRingFirstDue,Summary.ShieldRingLastAttempt,Summary.ShieldRingLastSpawn);
+    Result+=Summary.ShieldPincerDelivery;
+    Result+=FString::Printf(TEXT("\nLIFE RESTORED (actual recovery; excludes full-Life overflow and capacity increases)\nTotal: +%.1f Life\n"),Summary.TotalHealing);
+    if(Summary.Healing.IsEmpty())Result+=TEXT("No healing received.\n");
+    for(const auto& Entry:Summary.Healing)
+        Result+=FString::Printf(TEXT("%s [%s]: +%.1f Life\n"),*Entry.Name,*Entry.SourceId.ToString(),Entry.Life);
     Result += TEXT("\nDAMAGE CONTRIBUTIONS (actual enemy health lost)\n");
     if (Summary.Damage.IsEmpty()) Result += TEXT("No damage recorded.\n");
     for (const auto& Entry : Summary.Damage)
-        Result += FString::Printf(TEXT("%s | %s [%s]: %.1f (%.1f%%)\n"), *CategoryName(Entry.Category), *Entry.Name,
+        Result += FString::Printf(TEXT("%s | %s [%s]: %.0f (%.0f%%)\n"), *CategoryName(Entry.Category), *Entry.Name,
             *Entry.SourceId.ToString(), Entry.Damage, Summary.TotalDamage > 0.0 ? Entry.Damage / Summary.TotalDamage * 100.0 : 0.0);
+    Result += TEXT("\nDAMAGE TYPES (one type per damage event)\n");
+    for(ERogueDamageType Type:{ERogueDamageType::Physical,ERogueDamageType::Magic,ERogueDamageType::Fire,
+        ERogueDamageType::Lightning,ERogueDamageType::Ice,ERogueDamageType::Earth})
+        if(const double* Damage=Summary.DamageByType.Find(Type))Result+=FString::Printf(TEXT("%s: %.0f\n"),*RogueDamage::TypeName(Type),*Damage);
     Result += TEXT("\nRECENT INCOMING DAMAGE (last 10 seconds, up to 12 hits)\n");
     for (const auto& Hit : Summary.RecentHits)
-        Result += FString::Printf(TEXT("%02d:%05.2f | %s: %.1f%s\n"), FMath::FloorToInt(Hit.Time / 60.f),
+        Result += FString::Printf(TEXT("%02d:%05.2f | %s: %.0f%s\n"), FMath::FloorToInt(Hit.Time / 60.f),
             FMath::Fmod(Hit.Time, 60.f), *Hit.Name, Hit.Damage, Hit.bFatal ? TEXT(" [fatal]") : TEXT(""));
     Result += TEXT("\nFINAL EQUIPMENT\n");
     if(!Summary.PrimaryAttackDescription.IsEmpty()) Result+=TEXT("Primary attack: ")+Summary.PrimaryAttackDescription+TEXT("\n\n");
@@ -231,7 +286,7 @@ FString URogueRunReport::BuildReportText() const
         Result += FString::Printf(TEXT("%s [%s] - rank %d/%d%s\n%s\n"), *Entry.Name, *Entry.Id.ToString(), Entry.Rank,Entry.MaxRank,
             Entry.bKeystone ? TEXT(" (keystone)") : TEXT(""),*Entry.Description);
     Result += TEXT("\nACQUIRED POWERS\n");
-    if (Summary.Powers.IsEmpty()) Result += TEXT("No divine powers acquired.\n");
+    if (Summary.Powers.IsEmpty()) Result += TEXT("No powers acquired.\n");
     for (const auto& Entry : Summary.Powers)
         Result += FString::Printf(TEXT("%s: %s [%s] - rank %d/%d, %s\n"), *Entry.Deity, *Entry.Name, *Entry.Id.ToString(), Entry.Rank, Entry.MaxRank, *URogueProgression::RarityName(Entry.Rarity));
     Result += TEXT("\nRECOVERED EQUIPMENT\n");

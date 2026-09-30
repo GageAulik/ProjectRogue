@@ -42,4 +42,5 @@ private:
     void ProtectPlayerFiles();
     void Finish();
     void TickMiniboss(float DeltaSeconds);
+    void TickFissure(float DeltaSeconds);
 };

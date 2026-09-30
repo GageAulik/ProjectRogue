@@ -75,7 +75,7 @@ bool FRogueXPTimelineTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("A staggered timeline accepts every event"), Mixer.GetRequestedCount(), uint64(517));
         TestEqual(TEXT("Every staggered event reaches the audio output"), Mixer.GetEmittedCount(), uint64(517));
         TestEqual(TEXT("Every staggered event completes"), Mixer.GetCompletedCount(), uint64(517));
-        TestTrue(TEXT("Timeline ends with an idle mixer"), Mixer.IsIdle());
+    TestTrue(TEXT("Timeline ends with an idle mixer"), Mixer.IsIdle());
     };
     TArray<float> SmallBlocks, LargeBlocks;
     RenderTimeline(37, SmallBlocks);
@@ -86,6 +86,34 @@ bool FRogueXPTimelineTest::RunTest(const FString& Parameters)
     for (int32 Index = 0; Index < FMath::Min(SmallBlocks.Num(), LargeBlocks.Num()); ++Index)
         bSame &= FMath::IsNearlyEqual(SmallBlocks[Index], LargeBlocks[Index], 1.e-6f);
     TestTrue(TEXT("Pitch, envelopes and limiting depend on sample time, not callback size"), bSame);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoguePickupTailTest, "ProjectRogue.Audio.ImmediateOriginalPickupsAndNoSFXBacklog", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRoguePickupTailTest::RunTest(const FString&)
+{
+    FRogueAudioSchedule Mix;FRogueAudioPolicy Loot;
+    TestTrue(TEXT("The production loot policy resolves"),FRogueAudio::GetCuePolicy(TEXT("Loot"),Loot));
+    TestTrue(TEXT("Loot retains its original 350ms sound and protected live voice"),Loot.bPreserveEvents&&FMath::IsNearlyEqual(Loot.Duration,.35f/.965f+.08f));
+    for(FName Cue:{FName(TEXT("XP")),FName(TEXT("Loot")),FName(TEXT("Health")),FName(TEXT("Magnet")),FName(TEXT("LevelUp"))})
+    {
+        FRogueAudioPolicy Pickup;TestTrue(TEXT("Every pickup uses immediate playback without custom cooldown or concurrency"),
+            FRogueAudio::GetCuePolicy(Cue,Pickup)&&Pickup.bImmediate&&Pickup.Cooldown==0.f&&Pickup.MaxConcurrent==MAX_int32);
+        Mix.Register(Pickup);TestNull(TEXT("Immediate pickup voices cannot enter the bounded SFX scheduler"),Mix.PolicyFor(Cue));
+    }
+    FRogueAudioPolicy Impact;FRogueAudio::GetCuePolicy(TEXT("SwordImpact"),Impact);Mix.Register(Impact);FRogueAudioAdmission A;
+    Mix.Request(Impact.Cue,0);TestTrue(TEXT("A normal SFX starts immediately when available"),Mix.TakeNext(0,A));
+    for(int32 I=0;I<500;++I)Mix.Request(Impact.Cue,.01);
+    TestEqual(TEXT("Unaccepted SFX never wait for a voice or cooldown"),Mix.PendingCount(),uint64(0));
+    TestFalse(TEXT("No old SFX plays when the first sound finishes"),Mix.TakeNext(.45,A));
+    Mix.Request(Impact.Cue,1);Mix.DiscardCue(Impact.Cue);
+    TestFalse(TEXT("An interrupted event cannot replay later"),Mix.TakeNext(2,A));
+    Mix.Request(Impact.Cue,3);TestTrue(TEXT("Fresh SFX resumes normally"),Mix.TakeNext(3,A));Mix.PlaybackFailed(A);
+    TestFalse(TEXT("Device failure never requeues a SFX"),Mix.TakeNext(4,A));
+    FRogueXPMixer XP;TArray<float> Samples;bool Immediate=true;
+    TestEqual(TEXT("The original XP note remains 120ms"),FRogueXPMixer::NoteSamples,2880);
+    for(int32 I=0;I<500;++I){XP.AddEvent();XP.Render(FRogueXPMixer::NoteSamples,Samples);Immediate&=XP.IsIdle()&&Samples.Num()==2880;}
+    TestTrue(TEXT("Each original XP note is ready for its own immediate playback call without retained events"),Immediate&&XP.GetEmittedCount()==500);
     return true;
 }
 
@@ -100,7 +128,7 @@ bool FRogueAudioBudgetTest::RunTest(const FString& Parameters)
     }
     FRogueAudioAdmission A;int32 Count=0;while(Mix.TakeNext(0,A))++Count;
     TestEqual(TEXT("Combat alone can occupy only six effect voices"),Count,6);
-    TestEqual(TEXT("Combat requests waiting for room coalesce and expire"),Mix.PendingCount(),uint64(2));
+    TestEqual(TEXT("Unavailable combat requests are discarded immediately"),Mix.PendingCount(),uint64(0));
     for(int32 I=0;I<4;++I)
     {
         FRogueAudioPolicy P;P.Cue=FName(*FString::Printf(TEXT("UI%d"),I));P.Duration=2.f;P.Priority=50;
@@ -115,14 +143,14 @@ bool FRogueAudioBudgetTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Warning state drives combat ducking"),Mix.WarningCount(),1);
     Mix.Advance(.6);
     TestEqual(TEXT("Old combat requests do not sound after the fight"),Mix.PendingCount(),uint64(0));
-    TestEqual(TEXT("Expired coalesced requests are accounted for"),Mix.DroppedCount,uint64(2));
+    TestEqual(TEXT("Immediately discarded requests are accounted for"),Mix.DroppedCount,uint64(2));
     Mix.Advance(3);
     TestEqual(TEXT("Completed effect voices release every slot"),Mix.ActiveCount(),0);
     TestEqual(TEXT("Ducking clears when the warning finishes"),Mix.WarningCount(),0);
     return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueAudioProtectedTest, "ProjectRogue.Audio.PickupsSurviveBurstsAndDeviceRetry", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueAudioProtectedTest, "ProjectRogue.Audio.ImportantCuesNeverRetryAfterDeviceFailure", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRogueAudioProtectedTest::RunTest(const FString& Parameters)
 {
     FRogueAudioSchedule Mix;FRogueAudioPolicy Pickup;
@@ -130,14 +158,14 @@ bool FRogueAudioProtectedTest::RunTest(const FString& Parameters)
     Mix.Register(Pickup);for(int32 I=0;I<100;++I)Mix.Request(Pickup.Cue,0);
     FRogueAudioAdmission A;TestTrue(TEXT("First pickup receives a voice reservation"),Mix.TakeNext(0,A));
     Mix.PlaybackFailed(A);
-    TestEqual(TEXT("An unavailable audio device cannot discard a pickup"),Mix.ProtectedPendingCount(),uint64(100));
+    TestEqual(TEXT("An unavailable audio device leaves no protected replay queue"),Mix.ProtectedPendingCount(),uint64(0));
     TestEqual(TEXT("Failed playback is not counted as heard"),Mix.StartedCount,uint64(0));
     TestFalse(TEXT("Device failure cannot busy-loop in the same frame"),Mix.TakeNext(0,A));
     int32 Delivered=0;
     for(int32 Step=1;Step<=1000;++Step)while(Mix.TakeNext(Step*.05,A))++Delivered;
-    TestEqual(TEXT("All one hundred pickups eventually start exactly once"),Delivered,100);
-    TestEqual(TEXT("Protected queue drains completely"),Mix.ProtectedPendingCount(),uint64(0));
-    TestEqual(TEXT("No pickup is dropped by voice limiting or timeout"),Mix.DroppedCount,uint64(0));
+    TestEqual(TEXT("Old pickup cues never start after the event or a device recovery"),Delivered,0);
+    TestEqual(TEXT("Protected cues have no deferred queue"),Mix.ProtectedPendingCount(),uint64(0));
+    TestEqual(TEXT("Every suppressed or failed event is accounted for"),Mix.DroppedCount,uint64(100));
     TestEqual(TEXT("One cue observes its authored overlap limit"),Mix.HighWater,1);
     return true;
 }

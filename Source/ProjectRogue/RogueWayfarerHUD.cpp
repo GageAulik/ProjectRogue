@@ -162,11 +162,11 @@ void ARogueHUD::DrawWayfarerVitals(ARogueGameMode* Game)
     }
     else CharacterPortrait(Character,X+(712-18)*S,Y+(101-42)*S,113*S,145*S);
     WayfarerRegion(FIntRect(18,42,1518,306),X,Y,1500*S,264*S);
-    const FString HealthText=FString::Printf(TEXT("%.0f / %.0f"),FMath::Max(0.f,Hero->Health),Hero->Stats.MaxHealth);
-    Label(HealthText,544,810,12,Ivory,210,true,20);
+    const FString HealthText=FString::Printf(TEXT("%.1f / %.1f"),FMath::Max(0.f,Hero->Health),Hero->Stats.MaxHealth);
+    Label(HealthText,544,808,12,Ivory,210,true,27);
     const FString ChargeText=Charges==Capacity?FString::Printf(TEXT("%d / %d"),Charges,Capacity):
         FString::Printf(TEXT("%d / %d    %.1fs"),Charges,Capacity,Hero->GetDodgeRechargeRemaining());
-    Label(ChargeText,895,810,12,Ivory,214,true,20);
+    Label(ChargeText,895,808,12,Ivory,214,true,27);
     Label(FString::Printf(TEXT("%d"),Game->Level),720,870,13,Gold,52,true,22);
     const float XP=FMath::Clamp(float(Game->Experience)/FMath::Max(1,Game->ExperienceForNext),0.f,1.f);
     WayfarerProgressBar(100,885,1240,12,XP);
@@ -178,7 +178,7 @@ void ARogueHUD::DrawWayfarerVitals(ARogueGameMode* Game)
         const int32 Index=URogueDivinity::FindPower(TEXT("RimeWard"));
         const auto& Catalog=URogueProgression::GetBoons();
         if(Catalog.IsValidIndex(Index)) DiamondPowerIcon(Catalog[Index].IconIndex,1090,798,34,Ready?FLinearColor::White:FLinearColor(.3f,.4f,.5f,.65f));
-        Label(Ready?TEXT("WARD"):FString::Printf(TEXT("%.0fs"),Game->Divinity->GetRimeWardRechargeRemaining()),1107,835,10,Ready?FLinearColor(.48f,.81f,1.f,1):Muted,58,true,20);
+        Label(Ready?TEXT("WARD"):FString::Printf(TEXT("%.0fs"),Game->Divinity->GetRimeWardRechargeRemaining()),1107,835,10,Ready?FLinearColor(.48f,.81f,1.f,1):Muted,58,true,27);
     }
 }
 
@@ -288,16 +288,18 @@ void ARogueHUD::DrawPlaying(ARogueGameMode* Game)
     const float HeaderOffset=ObjectiveHeaderOffset(Game);
     if(IsValid(Game->Boss)&&Game->Boss->Health>0)
     {
-        Label(FString::Printf(TEXT("STYGIAN WARDEN  /  PHASE %d"),Game->Boss->GetWardenPhase()),720,58+HeaderOffset,12,Gold,390,true,26,true);
+        const bool Desert=Game->Boss->Kind==ARogueEnemy::TalosKind;
+        const FString BossTitle=Desert?FString::Printf(TEXT("TALOS, THE LAST SENTINEL  /  PHASE %d"),Game->Boss->GetDunesPhase()):FString::Printf(TEXT("STYGIAN WARDEN  /  PHASE %d"),Game->Boss->GetWardenPhase());
+        Label(BossTitle,720,58+HeaderOffset,12,Gold,480,true,26,true);
         Rect(530,87+HeaderOffset,380,5,FLinearColor(.05f,.01f,.02f,.8f));
         Rect(530,87+HeaderOffset,380*FMath::Clamp(Game->Boss->Health/FMath::Max(1.f,Game->Boss->MaxHealth),0.f,1.f),5,FLinearColor(.65f,.09f,.11f,1));
-        const FString Attack=Game->Boss->TelegraphRemaining>0?Game->Boss->GetWardenAttackName():Game->Boss->GetWardenRecoveryRemaining()>0?TEXT("Recovering"):TEXT("");
+        const FString Attack=Desert?(Game->Boss->IsDunesCoreExposed()?TEXT("OVERHEATED CORE / Attack now"):Game->Boss->GetDunesAttackName()):Game->Boss->TelegraphRemaining>0?Game->Boss->GetWardenAttackName():Game->Boss->GetWardenRecoveryRemaining()>0?TEXT("Recovering"):TEXT("");
         Label(Attack,720,98+HeaderOffset,11,Muted,390,true,24);
     }
     if(Game->Phase==ERoguePhase::Playing)
     {
         const bool MinibossPlate=Game->HasActiveMiniboss();
-        const bool DuplicateArrival=MinibossPlate&&Game->Announcement.StartsWith(TEXT("ASTERION, THE EXILED BULL"));
+        const bool DuplicateArrival=MinibossPlate&&(Game->Announcement.StartsWith(TEXT("ASTERION, THE EXILED BULL"))||Game->Announcement.StartsWith(TEXT("THE SCORPION KING")));
         if(Game->AnnouncementRemaining>0&&!Game->Announcement.IsEmpty()&&!DuplicateArrival)
             WorldLabel(Game->Announcement,720,(MinibossPlate?130.f+32.f*ReadingScale:142.f)+HeaderOffset,15,700,64);
         const FString Objective=Game->GetWorldObjectiveText();

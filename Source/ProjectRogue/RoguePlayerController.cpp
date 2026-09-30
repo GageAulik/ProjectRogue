@@ -73,6 +73,11 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     if(auto* Preview=GetWorld()->GetSubsystem<URogueArtPreviewSubsystem>())
     {Preview->HandleInput(this,DeltaTime);return;}
     ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
+    // Tab always closes the overview, even while an ALT definition is held.
+    if(Game->bRunOverviewOpen&&WasInputKeyJustPressed(EKeys::Tab))
+    {
+        Game->ToggleRunOverview(); FRogueAudio::Play(this,TEXT("Menu")); return;
+    }
     const bool bAltDown=IsInputKeyDown(EKeys::LeftAlt)||IsInputKeyDown(EKeys::RightAlt);
     const bool bFocused=!GEngine||!GEngine->GameViewport||!GEngine->GameViewport->Viewport||GEngine->GameViewport->Viewport->HasFocus();
     const bool bInspectConsumes=RogueHUD&&RogueHUD->UpdateKeywordInspection(bAltDown,bFocused);
@@ -148,13 +153,15 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         if (!bInMenu && WasInputKeyJustPressed(EKeys::SpaceBar)) Hero->TryDodge();
     }
 
+    if(RogueHUD&&RogueHUD->HandleQuestInput(DeltaTime)) return;
     if(RogueHUD&&RogueHUD->HandleDealerInput(DeltaTime)) return;
     if(RogueHUD&&RogueHUD->HandleGearInput(DeltaTime)) return;
     if(Game->bRunOverviewOpen)
     {
-        if(WasInputKeyJustPressed(EKeys::Tab)||WasInputKeyJustPressed(EKeys::Escape))
+        if(WasInputKeyJustPressed(EKeys::Escape))
         {
-            Game->ToggleRunOverview(); FRogueAudio::Play(this,TEXT("Menu")); return;
+            if(!RogueHUD||!RogueHUD->NavigateRunOverviewBack()) Game->ToggleRunOverview();
+            FRogueAudio::Play(this,TEXT("Menu")); return;
         }
         if(RogueHUD) RogueHUD->HandleTalentInput(DeltaTime);
         return;
@@ -178,6 +185,8 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     }
     if (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Tab))
     {
+        if(Game->Phase==ERoguePhase::ChoosingBoon&&Game->ActivePowerScrollId!=0&&WasInputKeyJustPressed(EKeys::Escape))
+        {Game->CancelPowerScrollChoice();FRogueAudio::Play(this,TEXT("Menu"));return;}
         if (Game->Phase == ERoguePhase::Preparation && Game->bSanctuaryMenuOpen)
         {
             Game->CloseSanctuaryMenu();

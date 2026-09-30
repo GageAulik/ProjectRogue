@@ -1,5 +1,240 @@
 # Player-facing naming and wording
 
+## Power Evolution eligibility — September 30, 2026
+
+Say **Upgrade a power three times to evolve it.** Count three successful
+improvement selections belonging to the same acquired power during this run.
+They may be repeated purchases of one upgrade, different attached upgrades,
+base-power rank increases, or meaningful rarity improvements. A selection
+changing both rank and rarity counts once. Initial acquisition does not count.
+Do not say Power Rank 3, maximum rank, three different upgrades, or character
+level 3 as the requirement. Shared passives and weapon upgrades do not count.
+
+Use **Evolution progress: 1/3 upgrades**, preview **Evolution progress: 2/3 → 3/3**,
+then **Eligible for Evolution**. The third committed improvement announces
+**Moon Scythe can now evolve.** Follow with **Find a Divine Spark.** when none is
+banked, or direct the player to Powers when one is available. Show the chosen
+Evolution's name afterward; do not invent Rank 4 or replace rarity labels.
+
+**Divine Spark** is a separate collectible spent to choose one major
+transformation. Collecting it early banks it. The Powers overview action is
+**Evolve a Power**. Cancelling spends nothing; ordinary upgrades remain distinct
+from Evolutions. The existing cards and rank displays retain their layout.
+
+Only the nine Legendary-only, single-rank parent powers are deferred in this
+release. An ordinary power of Legendary rarity can still evolve. Do not
+advertise eligibility for a deferred power. Full rules are in
+`PowerEvolutions.md`.
+
+## Lunar Volley and interval previews — September 30, 2026
+
+**Lunar Volley** is the display name of the existing
+`PowerEvolution.MoonScythe.TwinMoons` upgrade. Each rank adds one simultaneous
+crescent: one before learning it, two at rank one, three at rank two, and so
+on. It has no gameplay rank limit and retains fixed Common rarity. Show its
+current and next crescent counts, without a maximum-rank label or `/1` suffix.
+Each crescent deals 70% of the usual damage after learning this upgrade;
+Return Flight still returns to the moving player at 50% of that blade's damage.
+
+Attack-frequency upgrade previews must show the actual time between attacks
+before and after the purchase. Retain sufficient decimal precision to show a
+meaningful interval change; whole-number damage and percentage formatting is
+unchanged. Damage-only upgrades may retain their attack interval: identify
+their actual benefit without promising faster attacks. Distinguish attack
+frequency, summon attack speed, travel/growth speed and healing cooldowns.
+
+## Upgrades and Evolutions — September 29, 2026 design convention
+
+The approved vocabulary for power progression has two categories.
+**Upgrades** improve an owned power through damage, cast or attack cadence,
+projectile or summon count, reach, duration, status effectiveness and modest
+behavior changes. **Evolutions** substantially transform a power's attack
+pattern or battlefield role, with a major visual and mechanical payoff.
+A rarity increase, another projectile or a larger percentage bonus alone is
+not an Evolution. Ordinary Upgrades are implemented in the 0.22.0 power pass;
+new Evolutions use the separate Divine Spark route described above.
+
+Use **Power Upgrade** on ordinary owned-power choices. Reserve **Evolution**
+for an explicitly designed transformation; do not relabel existing choices
+because their internal ID happens to start with `PowerEvolution.`. Preserve
+those saved IDs and existing availability. Neither category consumes another
+Power slot. New Evolutions appear only through the Divine Spark selection,
+never in Power Scroll acquisition or ordinary level-up drafts.
+
+Describe the exact affected component: cast frequency, summon attack speed,
+projectile travel speed, orbit speed and player movement speed are different.
+Distinguish increased rate from reduced cooldown, radius from total area,
+relative chance bonuses from added percentage points, and added projectiles
+from repeated casts or Echoes. Show real counts and meaningful drawbacks through
+the shared stat formatter. Spell-specific cadence never silently accelerates
+the basic weapon or increases healing frequency.
+
+## Quest discovery boards — September 29, 2026
+
+Use **board** for each connected achievement layout within a chapter, character
+story or mastery theme. A revealed objective is **discovered**, not newly
+eligible: hidden quests still progress and can be completed. Only completing an
+objective reveals its neighboring quests. **Undiscovered** details must not
+expose the hidden objective, icon, progress or reward.
+
+The completion footer retains meaningful quarter-percent precision for the
+permanent quest bonus: **+0.25% XP**, **+0.5% XP**, **+0.75% XP**, **+1% XP**.
+This is an exception to whole-percent bonus formatting; it prevents a real
+quarter-percent reward from appearing as zero. It applies only to XP earned
+during runs and does not change the underlying reward.
+
+## Late Dunes pressure — September 27, 2026
+
+**Armored Vanguard** and **Veteran Spellcaster** describe tougher ordinary
+reinforcements arriving in the final five minutes of the Ashen Dunes. They
+are not champions and do not promise Power Scrolls or guaranteed equipment.
+Their attacks are **Vanguard Lunge** and **Veteran Volley**. Explain the lunge
+as leaving its marked path and the volley as moving between its bolts. The
+greater density builds toward Talos; avoid promising an exact number of enemies
+on screen. Their underlying ordinary kind and saved/report identities remain
+unchanged. The first map retains its current pacing.
+
+## Immediate contact and persistent shots — September 27, 2026
+
+Enemy close-range attacks strike immediately and can occur while that enemy
+casts or performs another ability. Say **Keep your distance or dodge through
+the strike**; do not promise a separate melee warning or a safe casting window.
+Their repeat cooldowns still apply. Released projectiles remain dangerous after
+their source dies, until normal impact or expiry. Run-end cleanup remains separate.
+Ground warning outlines show the affected area and their fill shows cast progress;
+do not describe arrows, runes or other removed interior markings.
+
+## Shield Pincers — September 27, 2026
+
+**Shield Pincer** names the Ashen Dunes encounter with two opposing shield
+walls, four rows from above and four from below. Its cue is **Break a path
+through the shield ranks**. Its approach provides the warning; do not promise
+a ground indicator, teleporting enclosure or unavoidable crushing damage.
+Breaking shields or defeating their owners leaves openings. Keep this name
+distinct from the circular **Closing Ring** and the smaller ordinary shield
+company. Initial opportunities occur at 8:20 and 16:30 in a twenty-minute run,
+independently of previous encounters, and grant no additional Power Scrolls.
+
+## XP progression — September 26, 2026
+
+Distinguish **character level**, which persists between runs and earns talent
+points, from **level within a run**, which resets and grants upgrade choices.
+The character curve starts at 200 XP per level and grows by 6.7%, requiring
+about twice the previous total XP to reach level 50. Say **25% less XP earned
+during a run** for the separate 0.75 run-XP factor. Preserve fractional XP
+internally, including the +0.25% per completed quest bonus. Fixed rewards such
+as the Fruit Tree's +1 Level remain exact; neither that reward nor the quest
+bonus multiplies permanent character XP.
+
+## Refinement — September 25, 2026
+
+Display damage amounts and all percentage bonuses rounded to the nearest whole
+number, through shared formatting helpers. Remove float tails and `.0` suffixes.
+Calculations retain their original precision. Life regeneration and healing
+retain useful decimal precision: `0.1 Life per second` must never become zero.
+Durations and other non-damage quantities retain their meaningful precision.
+
+**Moonlit Renewal** replaces Moon Dance's post-dodge damage effect while keeping
+`Sword.MoonDance`, its sword/mastery requirements and two-rank limit. It restores
+Life continuously while playing: each rank grants 0.1 / 0.2 / 0.3 / 0.4 / 0.5
+Life per second at Common / Magic / Rare / Unique / Legendary. It needs no dodge,
+does not grant immediate healing, and remains a weapon upgrade outside Power
+Scroll acquisition. **A Lasting Drop** now grants +1 Life per second for the run.
+
+## Universal Echo and uncapped allied armies — September 25, 2026
+
+**Echo** is one reduced-damage repeat of an eligible root action. Say **Your
+basic attacks Echo once**, **This Power Echoes once**, or **Summon attacks Echo
+once**, followed by the exact damage when useful. Base Echo damage is 50%.
+Bonuses add percentage points: +8% changes 50% to 58%. An action can never
+create more than one Echo, but Echo damage has no gameplay maximum. A gear or
+talent source that grants Power Echo applies to every damaging Power delivery.
+Echoes repeat captured damage only; they do not Echo or trigger secondary
+effects.
+
+For a multi-hit, multi-target, traveling, or persistent Power, each eligible
+root hit is repeated once. This is still one Echo generation for the Power, not
+extra Echo count; never expose internal scheduling batches in player-facing text.
+
+Allied summons have no shared population limit. Never describe capacity,
+summon slots, a maximum army size or a wolf limit. A former positive limit
+bonus now names and maintains actual passive summons. Equipment and permanent
+talents deploy theirs at run start; acquired Powers and shrine gifts deploy
+theirs immediately. Use **summon** in player-facing text rather than minion.
+Large armies do not reduce the damage of their individual members.
+
+## Undertow and shield enclosures — September 18, 2026
+
+**Undertow** damages, slows and pushes ordinary enemies **away from you**.
+**Deep Undertow** strengthens that outward push and retains its three-second
+Undertow damage vulnerability. **Crushing Pressure** checks the enemy's position
+before the pulse pushes it. Elites, bosses and intact shield-ring members resist
+displacement; terrain blocks movement. Keep `Undertow`, `RiptideWell` and
+`Pressure` as the stable power/evolution identities. Reuse the existing names.
+
+**Closing Ring** surrounds the player with **two concentric circular ranks** of
+large-shield skeletons. Both ranks begin entirely outside the screen, stand
+shoulder to shoulder and advance into view. They can bend around solid scenery
+while keeping each intact wall closed. Their approach provides the warning;
+do not promise a ground indicator or an on-screen materialization period.
+Break shields or defeat their owners in both ranks to open an escape passage.
+Broken slots stay open; breaking one rank does not remove the other. The two
+authored opportunities are around three and nine
+minutes in a normal fifteen-minute run. Each scheduled event follows its own
+clock; another encounter's arrival or defeat is never its prerequisite.
+Terrain can delay an enclosure until both complete offscreen ranks and their
+approach fit safely, but it remains pending instead of appearing beside the
+player or turning into a different wave. These rings award no
+additional Power Scrolls. The Warden is due at fifteen minutes regardless of
+unfinished champions or rings; those enemies keep their unearned rewards.
+If explaining overlapping encounters, say that waiting major attacks receive
+a fair turn to warn and attack. Do not imply simultaneous unannounced attacks,
+shorter warnings or a change to the Warden's attack cadence.
+
+## Shrine offerings and thrown-spear Ricochet — September 18, 2026
+
+**Demeter's Mercy** restores **+20 Life** immediately, up to Maximum Life. This
+is a one-use shrine reward, separate from small repeatable combat healing.
+Life sacrifices at **Charon's Tithe**, **Cursed Altar**, **Burial Trial**, and
+**Fruit Tree** cost a flat **-10 Life**, independent of Maximum Life. The player
+must have more than 10 Life; these offerings cannot kill the player. The fruit
+still grants exactly **+1 Level**, and resisting still grants Maximum Life
+without healing. Preserve signed red costs and green gains.
+
+With a spear, **Ricochet** adds enemy-to-enemy jumps to the thrown spear on every
+third basic attack. Describe the jump count and retained damage, not the sword's
+attack-speed conversion. Ordinary spear thrusts remain melee; echoes share the
+volley's jump budget and do not gain on-hit power triggers. Sword, bow and staff
+descriptions must continue to reflect their own behavior.
+
+## Ambrosial Spring — September 17, 2026
+
+**Ambrosial Spring** / **Choose a lasting gift** names the one run-only exploration
+objective. **A Lasting Drop** grants **+1 Life regeneration per second for this
+run** and no immediate healing. **A Deeper Vessel** grants **+20 Maximum Life for
+this run**; current Life stays the same. The gifts are mutually exclusive, reset
+next run, and use no Power Scroll or power slot. Never describe them as permanent
+account upgrades or imply that Maximum Life is current Life restoration.
+
+## Host revision — September 17, 2026
+
+**Restless Host** adds ordinary enemy spawn rate, separate from **Elite Legions**.
+Its five ranks add +10% each and +12% equipment rarity each. Describe the first
+minute as unchanged, followed by a ramp to full effect at two minutes. It does
+not add timed champions, bosses or Power Scroll rewards. Existing purchase,
+refund and run-start snapshot rules apply.
+
+**Stone Ward** has 2 / 4 / 6 stones by rank, with Wild Concord adding one (maximum
+7). Stones orbit clockwise, remain intact and hit on each distinct contact.
+Do not describe a per-target hit cooldown or target limit. **Living Stone**
+improves orbit speed rather than a removed recharge timer. Describe **Branching
+Vines** as two weaker branches from each targeted vine, including their 40%
+damage. Existing identities remain unchanged.
+
+An intact large **Shield Skeleton** shield physically blocks movement. Breaking
+its shield or defeating it opens a passable gap; ordinary enemies remain
+pass-through. Avoid implying that dodge invulnerability bypasses the shield.
+
 This is the shared language guide for Chronicles of Styx. Apply it to talents, equipment, divine gifts, tooltips, the build screen, and future content. The goal is to let a player understand a choice quickly without learning implementation details.
 
 ## Names and identities
@@ -12,14 +247,14 @@ This is the shared language guide for Chronicles of Styx. Apply it to talents, e
   permanent obols and go into the shared collection. Explain the actual stock
   rotation requirement; do not suggest that reopening the shop changes offers.
 - **Fruit Tree**, **Pick a Fruit**, and **Resist Temptation** are run encounters.
-  The fruit grants run levels, never permanent character levels. State the exact
+  The fruit grants one run level, never a permanent character level. State the exact
   Life sacrifice and Maximum Life benefit; resisting does not heal.
 
 ### Life costs and signed rewards — September 13, 2026
 
 For offers or blessings that cost health, use **Life** and lead with the exact
-negative cost followed by the explicit signed reward: **-50 Life: Grants +2
-Levels.** Color only the signed cost number red and each signed gain number
+negative cost followed by the explicit signed reward: **-10 Life: Grants +1
+Level.** Color only the signed cost number red and each signed gain number
 green; keep names, units, punctuation and explanatory prose in their ordinary
 neutral color. Preserve the literal signs so meaning does not depend on color.
 Apply this to Fruit Tree, Charon's Tithe, Cursed Altar and Burial Trial offers and
@@ -27,8 +262,9 @@ future Life-cost blessings. Use the actual calculated cost, including rounding.
 
 **Life** is current health; **Maximum Life** is health capacity. Resist Temptation
 says **Grants +20 Maximum Life for this run.** and **Current Life stays the same.**
-Never present a capacity increase as healing. Clarify that Fruit Tree's Levels
-are run levels with divine blessing choices. Keep survival requirements, enemies,
+Never present a capacity increase as healing. Fruit Tree grants exactly one run
+level with a weapon, passive or acquired-power upgrade choice, never a new
+power acquisition. Keep survival requirements, enemies,
 victory conditions and ground-drop rewards explicit. This display convention
 does not rename saved stat keys or alter costs/effects. Existing health wording
 elsewhere remains until a deliberate broader terminology pass.
@@ -46,35 +282,49 @@ elsewhere remains until a deliberate broader terminology pass.
 | Use | Meaning / avoid |
 | --- | --- |
 | basic attack | The character's normal weapon attack. Avoid alternating between primary attack, weapon volley, and strike in general explanations. Use sword attack, spear attack, arrow, or bolt when the distinction matters. |
-| attacks per cycle | Melee attack-count bonuses. Extra attacks are evenly spaced. Do not describe them as extra projectiles or repeated halving of attack time. |
-| basic attack projectile | An additional ranged projectile. Do not promise another separately timed attack. |
+| Echo | One reduced-damage repeat of an eligible basic attack, Power or summon attack. A root action can Echo only once. Base Echo damage is 50%; Echo-damage bonuses add percentage points without a gameplay maximum. Echoes cannot Echo or trigger secondary effects. Keep the stable `AttackCycle` glossary ID and legacy wording aliases. |
+| basic attack projectile | An additional ranged projectile, normally at 40% damage. The volley shares chain and on-hit budgets. Do not promise another full-damage attack or faster melee cadence. |
 | attack speed | How quickly basic attacks repeat. |
 | basic attack range | Reach of a basic attack. Keep this separate from chain jump distance and spell radius. |
 | all enemies within reach | Melee strikes have no target-count cap or ordinal damage falloff. The attack shape and terrain determine who is hit; each enemy is hit once per strike. Never promise extra melee targets, full-damage targets, or secondary-target damage. |
 | critical hit chance / critical hit damage | Use the full term in descriptions. |
 | power cooldown | Time before a timed divine power is ready. Avoid divine cooldown, quality recovery, or internal timer names. |
 | dodge charge / dodge recharge | Available dodges and their refill. Stamina improves recharge; do not show the underlying formula in ordinary descriptions. |
-| summon limit / summon lifetime | Maximum active summons and how long timed summons live. A limit bonus does not itself grant a summon power. |
+| passive summon / summon lifetime | A passive summon appears automatically while its equipment, talent, Power or shrine source is active. Allied summons have no shared population limit; every granted formation and passive summon adds to the army. Summon lifetime remains how long a timed summon stays. |
 | rank | An upgrade to a divine power or talent. Powers use Rank 1, Rank 1 to 2, or Max rank. Talent nodes show allocated / available ranks, such as 2/5. |
 | rarity | Common, Magic, Rare, Unique, Legendary, in that order. Do not call rarity quality in player-facing text. |
 | character level | Permanent progression earned by playing runs with that character. Show Level N beside names in Characters and Embark; do not advertise the level cap. |
-| run level | The level earned during the current descent through XP crystals and divine blessing choices. Keep separate from permanent character level. |
+| run level | The level earned during the current descent through XP crystals or explicit bonus-level rewards. Each level offers weapon upgrades, passives or improvements to acquired powers. Keep separate from permanent character level and Power Scroll acquisition. |
 | item level | The level of a piece of equipment, separate from character and run levels. |
 | shared collection / loadout | All recovered gear belongs to the account and appears for every character. A loadout is one character's equipped selection. Weapon-family restrictions still apply. Favorite, lock and forge changes affect the shared item; equipment referenced by any character's loadout cannot be salvaged. |
 | talent points | Earned by permanent character levels. The tree counter is available / total earned: 6/12 means six points remain from twelve earned. Each node click allocates one rank. |
 | talent tree / tier | One unified tree per character, with a fixed, distinct layout. Higher tiers require points spent in earlier tiers across the whole tree. A downward arrow adds a mandatory prerequisite: fully rank the talent above the arrow. Unlinked talents need only their tier's point requirement. Do not describe three separate branches or branch-specific spending requirements. |
 | learned / not learned | Single-rank talent state. Multi-rank talents show their actual allocation such as 0/3, 2/5 or 5/5, with current and next effects. |
 | health, XP, obols | Use these consistently. Health and obols are lowercase in sentences; XP is uppercase. |
-| combat numbers | Actual health damage only: normal damage is white and displays only the number, while critical damage is red with a burst. Damage absorbed by a shield produces no combat number; communicate shield loss through wear, break, or consume visuals instead. Actual healing is green with a heart. Damage, critical-damage, and healing numbers each have their own default-on option. |
+| combat numbers | Actual health damage only: normal damage is white and displays only the number, while critical damage is red with a burst. Damage absorbed by a shield produces no combat number; communicate shield loss through wear, break, or consume visuals instead. Actual healing is green with a heart. Damage, critical-damage, and healing numbers each have their own default-on option. Frequent status ticks combine into short totals; crowded views prioritize nearby labels, healing and critical hits without changing actual damage or run-report totals. |
 | Shield Skeleton / Whirl Bat | New enemy names. A Shield Skeleton's shield must break before its health can be damaged. Whirl Bats spiral in groups and deal damage only on contact. |
 | River of Souls / Oarbreaker | Final Warden attacks: a counterclockwise sweeping fan with a protected opening / three bursts along captured projectile lanes. These names are not new divine gifts or ordinary-enemy attacks. |
 | obol coins | Run obols are collected gold coins on the ground. An uncollected coin is not part of the player's balance. Magnets also gather coins. |
 | difficulty rank | A refundable account-wide purchase that is immediately active for the next descent. Plus buys one rank; minus removes the highest rank and refunds its original obol price. Show one rank count, not separate owned/active counts. The run keeps its starting difficulty. |
 | equipment rarity | Difficulty reward that increases relative weights for Magic and better equipment. Show the combined percentage and explain weights in its glossary; do not promise extra drops or percentage-point gains. |
-| blessing reroll / banish / blessing lock | Run charges bought as permanent capacity for one character. Reroll replaces unlocked offers; banish excludes future offers of a power this run without removing acquired effects; lock carries an exact offer to the next level-up. Distinguish these from forge rerolls and equipment locks. |
+| blessing reroll / banish / blessing lock | Run charges bought as permanent capacity for one character and shared by level-up and Power Scroll choices. Reroll replaces unlocked offers; banish excludes future offers this run without removing acquired effects; lock carries an exact offer to the next choice of the same kind. Distinguish these from forge rerolls and equipment locks. |
+| Power Scroll | A collectible reward that offers up to three eligible, unowned powers. Choose one to fill one of six power slots. It does not grant XP, a run level, level-up healing, passives or weapon upgrades. |
+| Reforge / Salvage | The forge's two modes. Reforge changes one item's modifier for obols. Salvage permanently removes eligible gear from the shared collection and grants permanent obols. |
 | charges each run | Purchased capacity refills at the start of every run. Remaining charges are a separate run-only value; leveling or reopening a menu never refills them. |
 
 ## Description structure
+
+Movement bonuses share diminishing returns. Use **movement speed** for ordinary
+walking and **dodge recharge bonus** for the additive recharge stat; do not
+describe that raw bonus as an exact reduction in recharge duration. Show actual
+resulting speed/recharge in build comparisons. The movement and dodge glossary
+entries explain their limits: +50% sustained movement, another +20% from combined
+temporary effects, one stored dodge charge and a 3.5s minimum recharge. Stamina
+still improves dodge recharge. Power cooldown does not reduce dodge recharge.
+
+**Lunar Volley** (formerly Twin Moons) is a Moon Scythe upgrade, not another acquired power. **Return
+Flight** returns to the moving player, not the original casting position. Keep
+its 50% return damage and Lunar Volley's 70% per-crescent damage explicit.
 
 **Talents and gear:** state each benefit on its own short line. Name the stat once and show its signed value. Put drawbacks on their own line. Explain an unfamiliar stat with a short phrase, not an equation. Named item effects and keystones may use one or two short sentences.
 
@@ -86,8 +336,8 @@ elsewhere remains until a deliberate broader terminology pass.
 
 ## Numbers and accuracy
 
-- Keep actual values and meaningful tradeoffs. Shorter copy must not turn a basic-attack bonus into a bonus to all damage or a summon limit into a guaranteed extra ally.
-- Use compact seconds (`3s`), signed stat bonuses (`+15%`, `-10%`), and useful decimal precision. Never print `+-10%` or unnecessary trailing decimal zeros.
+- Keep actual values and meaningful tradeoffs. Shorter copy must not turn a basic-attack bonus into a bonus to all damage. State the exact passive summon count and kind granted by former summon-limit effects.
+- Use compact seconds (`3s`), signed stat bonuses (`+15%`, `-10%`), whole damage and percentages, and useful decimal precision for healing, regeneration and durations. Never print `+-10%` or unnecessary trailing decimal zeros.
 - Percentage stat bonuses remain additive where the game uses additive stats. Use stat-label wording such as "Attack speed -25%" instead of falsely claiming a multiplicative "Attack 25% slower."
 - Equipment comparisons retain actual before/after values and favorable/unfavorable colors. A percentage comparison such as `+2% (5% → 7%)` states a change in the displayed percentage, not a relative multiplier.
 - Prefer "recharge in 30% less time" for a 30% duration reduction; "recharge 30% faster" is mathematically different.
@@ -97,9 +347,46 @@ elsewhere remains until a deliberate broader terminology pass.
 
 - **Bronze Discipline:** `Basic attack damage +6%`
 - **Stamina bonus:** `+12 Stamina (faster dodge recharge)`
-- **Army Commander:** `Summon limit +2.` / `Summon damage -20%.`
+- **Army Commander:** `Maintain 2 Bound Shades.` / `Summon damage -10%.`
 - **Moonlit Reprisal:** `Your next sword attack within 3s after dodging deals 60% more damage.`
-- **Silver Volley:** `Increase the number of basic attacks by 1.` Use the actual offered gain; ranged characters use projectiles.
+- **Silver Volley:** `Your basic attacks Echo once.` State the resulting Echo damage. Further ranks and rarity increase Echo damage rather than adding attacks or projectiles.
+
+### Combat-balance revision — September 17, 2026
+
+Describe conditional talent effects by their actual damage source: basic attack,
+independent power, the named power, or summon. A power-specific vulnerability
+must never promise increased damage from everything. Existing talent and power
+IDs remain stable when their deliberately redesigned effects change.
+
+Permanent attack speed has diminishing returns above +20% and no gameplay cap.
+Every additional positive source continues to shorten the interval. Basic
+attacks use only a 0.001s technical timing safeguard, not a practical balance
+limit. An eligible root action can
+create one Echo after its release. The Echo never delays the next basic attack,
+never Echoes again and never triggers secondary effects. Base Echo damage is
+50%; additive Echo-damage bonuses may grow beyond 100% through investment.
+Saved extra-projectile bonuses now enable one basic-attack Echo and one Power
+Echo, and improve the shared Echo damage instead of adding simultaneous attacks.
+Use the shared affix formatter for stat
+lines and separate trigger text for behavioral talents.
+
+Fresh playable characters begin at 56% of the original basic-attack damage,
+30% below the 0.20.1 baseline, without reducing Powers or summons. Draw Strength,
+Tempered Point and Runic Focus grant +30% basic attack damage per Common rank;
+Honed Edge grants +20%. These values are multiplied by rarity. Measured Cuts
+grants +10% basic attack speed per Common rank, multiplied by rarity.
+Quick Hands grants +10% attack speed per Common rank, multiplied by rarity.
+Titan's Reach grants +20% basic attack range per Common rank, multiplied by
+rarity. Round displayed percentages only; retain half-points internally.
+
+**Final Surge** names the continuous final minute, 14:00–15:00. Warden arrival
+gathers already-earned XP, coins and gear without removing earlier scheduled
+enemies, granting kills, restoring Life or automatically collecting a Power Scroll. Its reduced
+health does not remove the requirement to perform a pattern in each phase.
+
+Combat numbers combine damage-over-time and very small repeated health hits
+per recipient over 0.35s. This is presentation only; damage and attribution are
+immediate. Shield absorption continues to produce no damage number.
 
 ## Shared sources and review
 
@@ -113,7 +400,10 @@ Altar** / **Buy blessing charges** for nearby prompts. Their menu titles are
 altar is the purchase recipient, independently of the currently played character.
 Blessing controls use gold Reroll, red Banish and green Lock with actual remaining
 counts. A lock is a reservation, never an automatic grant. Its promised offer can
-be renewed with another charge. New catalog text lives in
+be renewed with another charge when another choice of the same kind remains.
+Say **next level-up** for a level-up lock and **next Power Scroll** for a scroll
+lock. Opening another kind of choice never spends or expires that reservation.
+New catalog text lives in
 `RogueSanctuaryUpgrades.cpp`; keep catalog costs, effects and descriptions aligned.
 
 The refundable Difficulty revision supersedes the earlier buy-once/free-selection
@@ -122,7 +412,7 @@ or **Max rank**. A concise explanation may say **Plus buys a rank. Minus refunds
 it.** Do not call these purchases permanent unlocks. Blessing capacities remain
 permanent per-character purchases and still use their existing purchase flow.
 
-Named effect wording distinguishes multiplicative bonuses from the ordinary additive stat pool. Earthsplitter's basic-attack damage and range bonuses use separate factors, so they do not strengthen unrelated spells or disappear at the ordinary range limit. Packwarden's Bond uses **wolf limit**, **wolf damage**, and **wolf health**, separate from the corresponding all-summon stats. A listed wolf limit is a maximum, not a promise to create wolves without Alpha.
+Named effect wording distinguishes multiplicative bonuses from the ordinary additive stat pool. Earthsplitter's basic-attack damage and range bonuses use separate factors, so they do not strengthen unrelated spells or disappear at the ordinary range limit. Packwarden's Bond automatically maintains its bonded pair and applies its wolf-specific damage and health effects without limiting additional wolves from other sources.
 
 Gear and ordinary talent stat descriptions share `URogueProgression::DescribeAffix` in `Source/ProjectRogue/RogueProgression.cpp`. Talent-specific triggers and keystone text live in `RogueTalentCatalog.cpp`. Divine effect summaries live in `RoguePowerCatalog.cpp`; dynamic rank, rarity, and current/next values live in `RoguePowerChoices.cpp`. Keep UI labels consistent with these sources.
 
@@ -151,3 +441,90 @@ purchases. The run obol counter shows collected coins only, excluding ground coi
 and the account's banked balance. Use "Sound effects"
 and "Master volume" for audio controls. Zero means muted, including warnings and
 pickup sounds; do not promise mute while leaving protected audio audible.
+
+
+## Powers and mastery — September 15, 2026
+
+In the run overview, **Back [Esc]** returns from Permanent Talents to the
+previous overview page. **Return to Run [Tab]** closes the overview; fresh
+openings always start on Powers. Talent inspection during a run is read-only.
+
+Use **Powers**, **Passives**, **Weapon Power**, and **Weapon Upgrades** as the build categories. A run holds at most six distinct acquired Powers. Each equipped weapon supplies one free Weapon Power: Shoot Arrow, Spear Thrust, Staff Bolt, or Sword Slash. It uses no power slot. Ranks, rarity improvements, and specializations retain their parent's slot. Passives have no slot limit, although their individual maximum ranks still apply. Conditional independent attacks count as Powers; explain their trigger.
+
+Use **Head** for the new equipment position; helms, hoods and circlets all equip there. Equipment remains shared across characters.
+
+Every unique completed quest grants **+0.25% XP** permanently across the account, applied only to XP collected during runs. Show **Completed Quests: X of Y (+Z% XP)** on the quest board, with the signed bonus green. Do not imply this bonus grants permanent character XP or multiplies fixed level rewards. Discovery connections reveal objectives; they never gate accidental completion. Mastery objectives identify the exact damage source, run restrictions, difficulty requirement, and whether completion is evaluated at the end of the run.
+
+Damage type and delivery are separate: Physical, Magic, Fire, Lightning, Ice and Earth describe damage; melee, projectile, area, summon and damage over time describe delivery. Use actual percentages and effects for bonuses, statuses and resistances. Preserve every saved identity when changing these labels.
+
+## Power Scroll acquisition — September 16, 2026
+
+Players start with their selected weapon and **zero acquired powers**. The weapon
+never counts toward the six slots or six acquisition rewards. Use **Power Scroll**
+for both exploration and combat rewards, and **Choose a Power** for acquisition
+choices. Explain ordinary levels as improvements to the weapon, passives and
+already acquired powers. Bonus levels follow these same rules.
+
+Each run has **two exploration scrolls** available from the start and **four
+scheduled encounter scrolls**, including Asterion. Describe them as available
+rewards the player must collect, never automatically granted powers. Only those
+four designated encounters substitute a scroll for their gear reward. Do not say
+that all elites drop scrolls, that all guaranteed elite gear was removed, or that
+the final Warden's gear reward changed.
+
+Acquisition descriptions must distinguish independent Legendary powers, which
+consume a scroll and slot, from rarity promotions or attached specializations of
+an owned power, which remain level-up upgrades. Preserve individual rank limits
+for passives while explaining that they have no shared slot limit.
+
+Off-screen scroll indicators identify the collectible destination. Combat drops
+use the same icon design at a smaller size. The scroll remains available when its
+menu closes; its reward is consumed only after successful selection. Empty or
+unavailable choices must explain the situation without promising a substitute
+power or charging for an impossible action.
+
+## Forge salvage — September 16, 2026
+
+The forge operates on the **shared collection**, so its header has no character
+selector, character portrait or character name. Use **Reforge** and **Salvage**
+for its sub-tabs. Keep the ordinary equipment screen's loadout browsing separate.
+
+The salvage **Hammer** stays active until dismissed. Explain its active state
+with **Click an item to salvage it. Right-click or Escape to stop.** One deliberate
+click salvages one eligible Common, Magic or Rare item. Unique and Legendary
+items require a separate confirmation naming the exact item, its rarity and its
+obol return; say that the item will be permanently removed from the shared
+collection. Confirmation and cancellation must remain distinct actions.
+
+Bulk buttons use **Common**, **Magic**, **Rare**, and **Salvage All**. Show each
+eligible item count and exact signed obol return, with the gain green. Explain
+their scope as **Matching items on all pages.** Every current slot, rarity and
+favorites filter applies. **Salvage All** never means unfiltered account contents
+and always excludes Unique and Legendary items; those use the Hammer and their
+individual confirmation. Empty or unavailable batches remain disabled.
+
+Use specific protection reasons when an item cannot be salvaged: it is equipped
+by a character, locked, a favorite, part of a pending reforge choice, or invalid.
+Do not describe another character's equipped item as available merely because
+the currently displayed loadout does not use it. A failed or outdated batch
+quote must leave the collection and balance unchanged and ask the player to
+review the refreshed quote. Do not announce successful salvage before it saves.
+
+While the Hammer is active, right-click exits it instead of equipping gear.
+Escape or right-click cancels an open salvage confirmation without salvaging an
+item underneath it. Leaving Salvage or closing the menu ends Hammer mode.
+
+## Scarcity named equipment
+
+The sixteen new equipment names and stable IDs are listed in `ScarcityItems.md`.
+Their effects use **direct hit** for the primary-contact trigger; extra weapon
+projectiles, splash, split children, melee echoes and damage over time cannot
+activate those triggers. **Quarry** is Pursuer's Knot's one marked living target.
+**Decay** is Magic damage over time. These three terms have glossary entries.
+
+Always retain each item's required weapon or acquired summon, conditional target
+state, radius/range, amount, cooldown and non-stacking limitation. Duplicate
+copies of a named effect share one effect and cooldown. This does not restrict
+ordinary affixes or existing equipment ownership. No scarcity item grants an
+independent power, heals, or consumes a Power Scroll slot. Equipment damage is
+reported under the named item; Keiana remains `StyxWolf` in saved identities.

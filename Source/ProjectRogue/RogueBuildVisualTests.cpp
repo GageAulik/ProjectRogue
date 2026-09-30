@@ -111,22 +111,29 @@ bool FRogueBuildIdentityVisualTest::RunTest(const FString& Parameters)
     Leader->ReceiveDamage(10.f);const float Fraction=Leader->Health/Leader->MaxHealth;
     Game->Phase=ERoguePhase::Preparation;const int32 Necklace=Profile->Inventory.Add(Profile->GenerateNamedItem(Random,1,TEXT("PackwardensBond")));
     TestTrue(TEXT("Actual necklace equips in the amulet slot"),Profile->EquipItem(Necklace,3));Hero->RefreshStats();Game->Phase=ERoguePhase::Playing;
-    Game->Divinity->Tick(.01f);Game->Summons->TickComponent(.8f,LEVELTICK_All,nullptr);
-    Snapshot=Game->Summons->GetSnapshot();TestTrue(TEXT("Presentation keeps the established two-wolf limit and mixed army"),Snapshot.Wolves==2&&Snapshot.Warriors==2&&Snapshot.AlphaLeaders==1);
-    TSet<FName> Marks;TArray<float> Sizes;
+    Game->Divinity->Tick(.81f);Game->Summons->TickComponent(.8f,LEVELTICK_All,nullptr);
+    Snapshot=Game->Summons->GetSnapshot();TestTrue(TEXT("The bonded pair adds to the ordinary wolf pack and mixed army"),Snapshot.Wolves==6&&Snapshot.Warriors==2&&Snapshot.AlphaLeaders==1);
+    TSet<FName> Marks;TArray<float> Sizes;int32 BondedCount=0,OrdinaryCount=0;
     for(ARogueSummon* Ally:Game->Summons->GetPool())if(Ally->IsActive()&&Ally->GetKind()==ERogueSummonKind::AlphaWolf)
     {
-        TestTrue(TEXT("Both bonded wolves retain the original animation profile and visible identity mark"),Ally->IsPackwardenBound()&&Ally->Sprite->GetAnimationProfile()&&Ally->BondMark->IsVisible());
-        Marks.Add(Ally->BondMark->SpriteName);Sizes.Add(Ally->Sprite->GetSpriteHeight());
+        const bool Bonded=Ally->GetSourceId()==TEXT("PackwardensBond");BondedCount+=Bonded?1:0;OrdinaryCount+=Bonded?0:1;
+        if(Bonded)
+        {
+            TestTrue(TEXT("Both bonded wolves retain the original animation profile and visible identity mark"),Ally->IsPackwardenBound()&&Ally->Sprite->GetAnimationProfile()&&Ally->BondMark->IsVisible());
+            Marks.Add(Ally->BondMark->SpriteName);Sizes.Add(Ally->Sprite->GetSpriteHeight());
+        }
+        else TestFalse(TEXT("Additional wolves remain visually distinct from the bonded pair"),Ally->IsPackwardenBound()||Ally->BondMark->IsVisible());
         const auto& Base=Ally->GetBaseRequest();
         TestTrue(TEXT("Visual identity does not add another health or damage multiplier"),
-            FMath::IsNearlyEqual(Ally->MaxHealth,Base.MaxHealth*Hero->Stats.SummonHealthMultiplier*2.5f,.01f)&&
-            FMath::IsNearlyEqual(Ally->GetAttackDamage(),Base.Damage*Hero->Stats.SummonDamageMultiplier*2.f,.01f));
+            FMath::IsNearlyEqual(Ally->MaxHealth,Base.MaxHealth*Hero->Stats.SummonHealthMultiplier*(Bonded?2.5f:1.f),.01f)&&
+            FMath::IsNearlyEqual(Ally->GetAttackDamage(),Base.Damage*Hero->Stats.SummonDamageMultiplier*(Bonded?2.f:1.f),.01f));
     }
+    TestTrue(TEXT("Exactly two wolves are bonded while four ordinary wolves remain"),BondedCount==2&&OrdinaryCount==4);
     TestTrue(TEXT("The bonded pair is distinguishable by shape and size as well as tint"),Marks.Num()==2&&Sizes.Num()==2&&!FMath::IsNearlyEqual(Sizes[0],Sizes[1]));
     TestTrue(TEXT("Refreshing presentation preserves an injured leader's health fraction"),FMath::IsNearlyEqual(Leader->Health/Leader->MaxHealth,Fraction,.001f));
     Game->Phase=ERoguePhase::Preparation;Profile->UnequipSlot(3);Hero->RefreshStats();Game->Phase=ERoguePhase::Playing;
-    Game->Divinity->Tick(.01f);Game->Summons->TickComponent(.8f,LEVELTICK_All,nullptr);
+    Game->Divinity->Tick(.81f);Game->Summons->TickComponent(.8f,LEVELTICK_All,nullptr);
+    Snapshot=Game->Summons->GetSnapshot();TestTrue(TEXT("Removing the necklace removes only its pair"),Snapshot.Wolves==4&&Snapshot.Warriors==2);
     for(ARogueSummon* Ally:Game->Summons->GetPool())if(Ally->IsActive())TestFalse(TEXT("Removing the necklace removes bonded presentation without replacing ally identities"),Ally->IsPackwardenBound()||Ally->BondMark->IsVisible());
     Game->Summons->Reset();for(const ARogueSummon* Ally:Game->Summons->GetPool())TestFalse(TEXT("Returning allies to the pool hides every identity mark"),Ally->BondMark->IsVisible());
     TestFalse(TEXT("Visual fixture cannot persist a player profile"),Profile->IsPersistentProfile());

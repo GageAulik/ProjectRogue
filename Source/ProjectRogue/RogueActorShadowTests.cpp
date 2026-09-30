@@ -1,6 +1,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "RogueActorShadowSubsystem.h"
 #include "RogueSpriteComponent.h"
+#include "RogueArtSpriteComponent.h"
 #include "RogueEnemy.h"
 #include "RogueSummon.h"
 #include "Engine/Engine.h"
@@ -36,6 +37,17 @@ bool FRogueActorShadowGroundingTest::RunTest(const FString& Parameters)
     Enemy->ShieldSprite->SetSprite(TEXT("ShieldSkeletonShield"),100,100);Enemy->ShieldSprite->SetAnimationProfile(TEXT("ShieldSkeletonShield"));Enemy->ShieldSprite->SetVisibility(true);
     TestFalse(TEXT("Shield overlay does not create a second shadow"),URogueActorShadowSubsystem::Describe(Enemy->ShieldSprite,Attack));
     Sprite->SetVisibility(false);TestFalse(TEXT("A hidden sprite cannot leave a detached shadow"),URogueActorShadowSubsystem::Describe(Sprite,Attack));Sprite->SetVisibility(true);
+    Enemy->DunesArt=NewObject<URogueArtSpriteComponent>(Enemy);Enemy->DunesArt->SetupAttachment(Enemy->GetRootComponent());Enemy->DunesArt->RegisterComponent();
+    Enemy->DunesArt->SetVisibility(true);Sprite->SetVisibility(false);
+    FRogueActorShadow Dunes;
+    TestTrue(TEXT("Visible replacement artwork retains the registered body shadow"),URogueActorShadowSubsystem::Describe(Sprite,Dunes));
+    TestTrue(TEXT("Measured sprite anchor does not displace the logical contact shadow"),Dunes.Ground.Equals(Standing.Ground,.001));
+    Enemy->DunesArt->SetRelativeScale3D(FVector(1.4,.8,1));
+    URogueActorShadowSubsystem::Describe(Sprite,Attack);
+    TestTrue(TEXT("Replacement attack pose does not resize the standing shadow"),Dunes.Size.Equals(Attack.Size,.001));
+    Enemy->DunesArt->SetVisibility(false);
+    TestFalse(TEXT("Hidden replacement and hidden legacy body leave no shadow"),URogueActorShadowSubsystem::Describe(Sprite,Attack));
+    Enemy->DunesArt->DestroyComponent();Enemy->DunesArt=nullptr;Sprite->SetVisibility(true);
     Enemy->SetActorHiddenInGame(true);TestFalse(TEXT("A hidden owner cannot leave a detached shadow"),URogueActorShadowSubsystem::Describe(Sprite,Attack));Enemy->SetActorHiddenInGame(false);
     const FVector Shift(15360,-30720,0);Enemy->ApplyWorldOffset(Shift,true);
     URogueActorShadowSubsystem::Describe(Sprite,Attack);

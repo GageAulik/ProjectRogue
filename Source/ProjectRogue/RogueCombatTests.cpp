@@ -81,7 +81,7 @@ bool FRogueRunFlowTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Starting from preparation enters combat"), Mode->Phase == ERoguePhase::Playing);
     const FGuid FirstRun = Mode->RunId;
     TestTrue(TEXT("Each run has a reward identity"), FirstRun.IsValid());
-    Mode->AddExperience(6);
+    Mode->AddExperience(FMath::CeilToInt(Mode->ExperienceForNext/.75));
     TestTrue(TEXT("The level-up freezes gameplay for a choice"), Mode->Phase == ERoguePhase::ChoosingBoon);
     TestEqual(TEXT("A full choice contains three options"), Mode->BoonChoices.Num(), 3);
     TSet<int32> UniqueChoices;
@@ -106,12 +106,15 @@ bool FRogueRunFlowTest::RunTest(const FString& Parameters)
     // Exercise the fewer-than-three path and the fully upgraded overflow path.
     const TArray<FRogueBoonDefinition>& Boons = URogueProgression::GetBoons();
     for (int32 Index = 0; Index < Boons.Num(); ++Index) { Mode->BoonRanks[Index] = Boons[Index].MaxRank; Mode->BoonRarities[Index] = ERogueRarity::Legendary; }
+    // This finite-pool fixture deliberately excludes the uncapped Lunar Volley
+    // track by leaving its parent unowned; ordinary levels cannot acquire it.
+    Mode->BoonRanks[URogueDivinity::FindPower(TEXT("MoonScythe"))] = 0;
     Mode->BoonRanks[0] = Boons[0].MaxRank - 1;
-    Mode->AddExperience(Mode->ExperienceForNext);
+    Mode->AddExperience(FMath::CeilToInt(Mode->ExperienceForNext/.75));
     TestEqual(TEXT("One remaining eligible boon produces one card"), Mode->BoonChoices.Num(), 1);
     TestEqual(TEXT("Only the unfinished boon is offered"), Mode->BoonChoices[0], 0);
     Mode->ChooseBoon(0);
-    Mode->AddExperience(Mode->ExperienceForNext);
+    Mode->AddExperience(FMath::CeilToInt(Mode->ExperienceForNext/.75));
     TestTrue(TEXT("Fully upgraded leveling does not soft-lock the run"), Mode->Phase == ERoguePhase::Playing);
     TestEqual(TEXT("Maxed upgrades leave no stale choices"), Mode->BoonChoices.Num(), 0);
 
@@ -267,16 +270,16 @@ bool FRogueWeaponsAndEnemiesTest::RunTest(const FString& Parameters)
     Hero->Stats.KillHeal = 2.f;
     Hero->Health = 50.f;
     Wounded->TakeHit(1000.f);
-    TestEqual(TEXT("Kill healing is applied once when an enemy dies"), Hero->Health, 50.f + ARogueHero::ScaleCombatHealing(2.f));
+    TestEqual(TEXT("Kill healing is applied once when an enemy dies"), Hero->Health, 50.5f);
     Wounded->TakeHit(1000.f);
-    TestEqual(TEXT("Repeated hits on a defeated enemy cannot grant extra healing"), Hero->Health, 50.f + ARogueHero::ScaleCombatHealing(2.f));
+    TestEqual(TEXT("Repeated hits on a defeated enemy cannot grant extra healing"), Hero->Health, 50.5f);
     Hero->Stats.DodgeHeal = 6.f;
     Hero->Stats.DodgeCostMultiplier = 0.8f;
     Hero->Stamina = 100.f;
-    Hero->DodgeCharges = 2; Hero->DodgeRechargeProgress = Hero->DodgeRemaining = 0.f;
+    Hero->DodgeCharges = Hero->GetMaxDodgeCharges(); Hero->DodgeRechargeProgress = Hero->DodgeRemaining = 0.f;
     Hero->TryDodge();
-    TestTrue(TEXT("Successful dodge applies its healing talent"), FMath::IsNearlyEqual(Hero->Health, 50.f + ARogueHero::ScaleCombatHealing(8.f), .001f));
-    TestTrue(TEXT("Dodge efficiency reduces charge recovery while display derives from charges"), FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(), 4.f) && FMath::IsNearlyEqual(Hero->Stamina, Hero->Stats.MaxStamina * .5f));
+    TestTrue(TEXT("Successful dodge applies its healing talent"), FMath::IsNearlyEqual(Hero->Health, 51.f, .001f));
+    TestTrue(TEXT("Dodge efficiency reduces charge recovery while display derives from charges"), FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(), 5.f) && FMath::IsNearlyZero(Hero->Stamina));
     return true;
 }
 
@@ -399,10 +402,9 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
     Mode->Phase = ERoguePhase::Playing; Mode->bInSanctuary = false;
     Mode->BoonRanks.Init(0,URogueDivinity::GetDefinitions().Num()); Mode->LootChance = 0.f;
     Hero->SetActorLocation(FVector::ZeroVector); Hero->SetMoveInput(FVector2D(1,0));
-    const float BeforeStamina = Hero->Stamina;
     Hero->TryDodge();
     TestTrue(TEXT("Blink relocates immediately to its 300-unit landing"), Hero->GetActorLocation().Equals(FVector(300,0,0),.1f));
-    TestTrue(TEXT("Blink consumes one of two charges and updates the derived display"), Hero->GetDodgeCharges()==1 && FMath::IsNearlyEqual(Hero->Stamina,BeforeStamina*.5f));
+    TestTrue(TEXT("Blink consumes the single charge and updates the derived display"), Hero->GetDodgeCharges()==0 && FMath::IsNearlyZero(Hero->Stamina));
     TestTrue(TEXT("Blink shares dodge invulnerability"), Hero->IsInvulnerable());
     Hero->SetMoveInput(FVector2D::ZeroVector); Hero->Tick(.05f);
     TestTrue(TEXT("Blink does not apply an additional roll displacement after arrival"), Hero->GetActorLocation().Equals(FVector(300,0,0),.1f));
@@ -413,6 +415,7 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
     {
         ARogueEnemy* E = World->SpawnActor<ARogueEnemy>(Location,FRotator::ZeroRotator);
         E->Mode=Mode; E->Initialize(0,1.f); E->Health=E->MaxHealth=1000.f; E->MoveSpeed=0.f;
+        E->TypeResistances=FRogueDamageTypeValues(); // Isolate weapon/debuff math from the Shade archetype affinity.
         Mode->Enemies.Add(E); return E;
     };
     auto Shot = [&](FName Effect, bool Magic, ERogueWeapon Weapon, float Bleed = 0.f)
@@ -457,10 +460,17 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
     };
     EquipEffect(TEXT("DawnNova"),ERogueWeapon::Spear);
     const float DawnDamage=ARogueHero::ApplyWeaponProfile(Hero->Stats,ERogueWeapon::Spear).Damage;
-    for(int32 I=0;I<5;++I) Hero->FireWeapon();
-    TestTrue(TEXT("First five melee volleys only deal their direct spear damage"),FMath::IsNearlyEqual(Direct->Health,1000.f-5.f*DawnDamage,.001f));
+    for(int32 I=0;I<5;++I)
+    {
+        Hero->FireWeapon();
+        // This fixture intentionally has no BeginPlay; inject the same combat
+        // mode used by its earlier direct projectile probes before flight ticks.
+        for(TActorIterator<ARogueProjectile> It(World);It;++It)if(!It->IsActorBeingDestroyed()){It->Mode=Mode;It->Tick(.25f);}
+    }
+    TestTrue(TEXT("First five spear attacks only deal their direct melee or thrown damage"),FMath::IsNearlyEqual(Direct->Health,1000.f-5.f*DawnDamage,.001f));
     Hero->FireWeapon();
-    TestTrue(TEXT("Sixth released melee volley applies Dawn nova once in addition to its strike"),FMath::IsNearlyEqual(Direct->Health,1000.f-7.f*DawnDamage,.001f));
+    for(TActorIterator<ARogueProjectile> It(World);It;++It)if(!It->IsActorBeingDestroyed()){It->Mode=Mode;It->Tick(.25f);}
+    TestTrue(TEXT("Sixth released spear applies Dawn nova once in addition to its projectile"),FMath::IsNearlyEqual(Direct->Health,1000.f-7.f*DawnDamage,.001f));
     ClearShots();EquipEffect(TEXT("ArtemisVolley"),ERogueWeapon::Bow);
     for(int32 I=0;I<4;++I) Hero->FireWeapon();
     TestEqual(TEXT("Artemis adds exactly two arrows on volley four"),ShotCount(),6);
@@ -521,6 +531,7 @@ bool FRogueChainsAndSummonsTest::RunTest(const FString& Parameters)
     {
         auto* Enemy = World->SpawnActor<ARogueEnemy>(Position,FRotator::ZeroRotator);
         Enemy->Initialize(0,1.f); Enemy->Health = Enemy->MaxHealth = 1000.f; Enemy->MoveSpeed = 0.f;
+        Enemy->TypeResistances=FRogueDamageTypeValues(); // Isolate chain, summon and class math from archetype affinity.
         Mode->Enemies.Add(Enemy); return Enemy;
     };
     auto Shots = [&]()
@@ -584,31 +595,44 @@ bool FRogueChainsAndSummonsTest::RunTest(const FString& Parameters)
     First=EnemyAt(FVector(90,0,0));Second=EnemyAt(FVector(130,0,0));Third=EnemyAt(FVector(165,0,0));
     Hero->VolleyCount=4;Hero->FireWeapon();
     TestTrue(TEXT("Fifth melee combo pierces three victims at fifty percent extra damage"),
-        Shots().Num()==0 && First->Health==850 && Second->Health==850 && Third->Health==850);
+        Shots().Num()==0 && FMath::IsNearlyEqual(First->Health,916.f,.001f) && FMath::IsNearlyEqual(Second->Health,916.f,.001f) && FMath::IsNearlyEqual(Third->Health,916.f,.001f));
     SetTalents(TEXT("FallenHoplite"),{TEXT("Hoplite.BloodHarvest")});
     First=EnemyAt(FVector(200,0,0));Hero->Health=50.f;First->TakeHit(1.f,true,20.f);
     TestEqual(TEXT("Blood Harvest increases applied bleed damage by a quarter"),First->BleedPerSecond,25.f);
-    First->TakeHit(2000.f);TestEqual(TEXT("A bleeding kill applies reduced combat healing once"),Hero->Health,50.f+ARogueHero::ScaleCombatHealing(2.f));
-    First->TakeHit(2000.f);TestEqual(TEXT("Bleeding death cannot award healing twice"),Hero->Health,50.f+ARogueHero::ScaleCombatHealing(2.f));
+    First->TakeHit(2000.f);TestEqual(TEXT("A bleeding kill applies reduced combat healing once"),Hero->Health,50.1f);
+    First->TakeHit(2000.f);TestEqual(TEXT("Bleeding death cannot award healing twice"),Hero->Health,50.1f);
     SetTalents(TEXT("FallenHoplite"),{TEXT("Hoplite.Counterthrust")});
-    Hero->TryDodge();TestTrue(TEXT("Counterthrust arms a seventy-percent volley after dodge"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,170.f));
+    Hero->TryDodge();TestTrue(TEXT("Counterthrust arms a seventy-percent volley after dodge"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,95.2f,.001f));
     Hero->FireWeapon();TestFalse(TEXT("Counterthrust is consumed by the released volley"),Hero->bCounterReady);
     SetTalents(TEXT("FallenHoplite"),{TEXT("Hoplite.PhalanxOfTheFallen")});
     Hero->TryDodge();Hero->InvulnerabilityRemaining=0.f;const float GuardHP=Hero->Health;Hero->ReceiveDamage(30.f);
     TestEqual(TEXT("Phalanx absorbs twenty-five actual incoming damage"),Hero->Health,GuardHP-5.f);
     SetTalents(TEXT("FallenHoplite"),{TEXT("Hoplite.AchillesWager")});
-    Hero->Health=30.f;TestTrue(TEXT("Achilles grants forty-percent damage below threshold"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,140.f));
+    Hero->Health=30.f;TestTrue(TEXT("Achilles grants forty-percent damage below threshold"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,78.4f,.001f));
     Hero->ReceiveDamage(10.f);TestEqual(TEXT("Achilles also increases incoming damage"),Hero->Health,18.f);
     SetTalents(TEXT("FallenHoplite"),{TEXT("Hoplite.CrimsonTide")});
     First=EnemyAt(FVector(150,0,0));Hero->VolleyCount=5;Hero->FireWeapon();
-    TestEqual(TEXT("Sixth melee volley adds the nova to the actual spear impact"),First->Health,830.f);
-    TestEqual(TEXT("Crimson Tide applies its three-second bleed"),First->BleedPerSecond,20.f);
+    for(auto* Shot:Shots())Shot->Tick(.25f);
+    TestTrue(TEXT("Sixth spear attack adds the nova to the actual projectile impact"),FMath::IsNearlyEqual(First->Health,904.8f,.001f));
+    TestTrue(TEXT("Crimson Tide applies its three-second bleed"),FMath::IsNearlyEqual(First->BleedPerSecond,11.2f,.001f));
 
     SetTalents(TEXT("Hecate"),{TEXT("Hecate.TwinRoads")});Hero->VolleyCount=3;Hero->FireWeapon();
-    TestEqual(TEXT("Fourth staff volley creates two additional bolts"),Shots().Num(),3);
+    TestEqual(TEXT("Fourth staff volley releases one primary bolt before its Echo"),Shots().Num(),1);
+    Hero->AttackCountdown=10.f;Hero->SetMoveInput(FVector2D::ZeroVector);Hero->Tick(.19f);
+    TestEqual(TEXT("Twin Roads waits for its Echo delay"),Shots().Num(),1);
+    Hero->Tick(.02f);
+    TestEqual(TEXT("Twin Roads releases exactly one delayed Echo"),Shots().Num(),2);
+    int32 StaffEchoCount=0;
+    for(auto* Shot:Shots())if(Shot->Options.bIsEcho)
+    {
+        ++StaffEchoCount;
+        TestTrue(TEXT("Twin Roads Echo repeats seventy percent of the reduced staff hit"),FMath::IsNearlyEqual(Shot->Damage,100.f*.56f*1.45f*.7f,.001f));
+        TestFalse(TEXT("Twin Roads Echo cannot trigger primary effects or additional descendants"),Shot->Options.bPrimary||Shot->Options.bAllowProcs||Shot->Options.ChainCount>0||Shot->Options.SplitCount>0);
+    }
+    TestEqual(TEXT("Twin Roads has exactly one damage-only Echo"),StaffEchoCount,1);
     SetTalents(TEXT("Hecate"),{TEXT("Hecate.CrossroadsFlame")});
     First=EnemyAt(FVector(350,0,0));Hero->SetMoveInput(FVector2D(1,0));Hero->TryDodge();
-    TestTrue(TEXT("Crossroads flame damages enemies at blink arrival"),FMath::IsNearlyEqual(First->Health,884.f));
+    TestTrue(TEXT("Crossroads flame damages enemies at blink arrival"),FMath::IsNearlyEqual(First->Health,935.04f,.001f));
     SetTalents(TEXT("Hecate"),{TEXT("Hecate.HexDominion")});
     First=EnemyAt(FVector(100,0,0));Hero->Health=40.f;First->Health=10.f;Hero->FireWeapon();
     for (auto* Shot:Shots()) Shot->Tick(.2f);
@@ -617,14 +641,14 @@ bool FRogueChainsAndSummonsTest::RunTest(const FString& Parameters)
     First=EnemyAt(FVector(100,0,0));Hero->Health=40.f;First->Health=10.f;
     First->ApplyHex(4.f); // Ghosts, Hunter's Mark and HecateHex can legally provide this curse.
     Hero->FireWeapon(); for (auto* Shot:Shots()) Shot->Tick(.2f);
-    TestEqual(TEXT("Soul Conduit heals a cursed kill once"),Hero->Health,40.f+ARogueHero::ScaleCombatHealing(2.f));
+    TestEqual(TEXT("Soul Conduit heals a cursed kill once"),Hero->Health,40.1f);
     SetTalents(TEXT("Hecate"),{TEXT("Hecate.ArmyCommander")});
-    TestTrue(TEXT("Army Commander uses the single aggregated capacity/damage pool"),Hero->Stats.SummonCapacityBonus==2&&FMath::IsNearlyEqual(Hero->Stats.SummonDamageMultiplier,.8f));
+    TestTrue(TEXT("Army Commander grants two passive Bound Shades with its damage tradeoff"),Hero->Stats.SummonCapacityBonus==2&&FMath::IsNearlyEqual(Hero->Stats.SummonDamageMultiplier,.9f));
     SetTalents(TEXT("Hecate"),{TEXT("Hecate.UndyingHost")});
     TestTrue(TEXT("Undying Host changes duration, health and attack rate exactly once"),FMath::IsNearlyEqual(Hero->Stats.SummonDurationMultiplier,1.75f)&&FMath::IsNearlyEqual(Hero->Stats.SummonHealthMultiplier,1.5f)&&FMath::IsNearlyEqual(Hero->Stats.SummonAttackSpeedMultiplier,.85f));
 
     SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.HuntersRelay")});
-    TestTrue(TEXT("Hunter's Relay aggregate grants two chains and fifteen retention points"),Hero->Stats.ChainCount==2&&FMath::IsNearlyEqual(Hero->Stats.ChainDamageRetention,.9f));
+    TestTrue(TEXT("Hunter's Relay grants two shared chains with seventy-five percent retention"),Hero->Stats.ChainCount==2&&FMath::IsNearlyEqual(Hero->Stats.ChainDamageRetention,.75f));
     SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.MoonboundArrows")});
     First=EnemyAt(FVector(100,0,0));Second=EnemyAt(FVector(240,120,0));
     Hero->Stats.ChainCount=1;Hero->FireWeapon();Chain=Shots()[0];
@@ -634,16 +658,15 @@ bool FRogueChainsAndSummonsTest::RunTest(const FString& Parameters)
     SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.HuntersPatience")});
     Hero->SetMoveInput(FVector2D::ZeroVector);Hero->Tick(1.01f);
     const FRogueStats PatientStats=Hero->GetCombatStats();
-    // Float multiplication 100 * .72 * 1.35 differs from literal 97.2f by 7.6e-6.
-    // Gameplay-scale tolerance is required; UE's default IsNearlyEqual tolerance is 1e-8.
-    TestTrue(*FString::Printf(TEXT("Stationary patience grants 97.2 bow damage (actual %.8f)"),PatientStats.Damage),FMath::IsNearlyEqual(PatientStats.Damage,97.2f,.0001f));
+    // Include the .56 basic-attack baseline before the bow and talent multipliers.
+    TestTrue(*FString::Printf(TEXT("Stationary patience grants 54.432 bow damage (actual %.8f)"),PatientStats.Damage),FMath::IsNearlyEqual(PatientStats.Damage,54.432f,.0001f));
     TestEqual(TEXT("Stationary patience adds fifteen critical-chance points"),PatientStats.CritChance,.25f);
     Hero->SetMoveInput(FVector2D(1,0));Hero->Tick(.02f);
-    TestTrue(TEXT("Movement immediately breaks patience"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,72.f));
-    SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.TwinTrails")});Hero->VolleyCount=3;Hero->FireWeapon();
-    TestEqual(TEXT("Twin Trails creates three arrows on volley four"),Shots().Num(),3);
+    TestTrue(TEXT("Movement immediately breaks patience"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,40.32f,.0001f));
+    SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.TwinTrails")});Hero->Stats.CritChance=-.1f;Hero->VolleyCount=3;Hero->FireWeapon();
+    TestTrue(TEXT("Twin Trails creates one heavier arrow on volley four"),Shots().Num()==1&&FMath::IsNearlyEqual(Shots()[0]->Damage,40.32f*1.65f,.001f));
     SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.Windrunner")});
-    Hero->TryDodge();TestTrue(TEXT("Windrunner grants both movement and attack speed after swift step"),FMath::IsNearlyEqual(Hero->GetCombatStats().MoveSpeed,Hero->Stats.MoveSpeed*1.25f)&&FMath::IsNearlyEqual(Hero->GetCombatStats().AttackInterval,ARogueHero::ApplyWeaponProfile(Hero->Stats,ERogueWeapon::Bow).AttackInterval/1.25f));
+    Hero->TryDodge();TestTrue(TEXT("Windrunner grants movement and slowing attacks after swift step"),FMath::IsNearlyEqual(Hero->GetCombatStats().MoveSpeed,Hero->Stats.MoveSpeed*1.12f)&&Hero->GetCombatStats().WeaponSlowFraction>=.25f);
     SetTalents(TEXT("Atalanta"),{TEXT("Atalanta.FleetReprisal")});Hero->TryDodge();Hero->FireWeapon();
     TestTrue(TEXT("Fleet Reprisal adds two chains to the next actual volley"),Shots().Num()==1&&Shots()[0]->ChainsRemaining==2&&!Hero->bFleetReady);
     SetTalents(TEXT("Atalanta"),{});Hero->VolleyCount=2;Hero->FireWeapon();
@@ -692,18 +715,25 @@ bool FRogueChainsAndSummonsTest::RunTest(const FString& Parameters)
     Clear();Hero->Stats.SummonDamageMultiplier=1.f;Mode->Summons->SetBaseCapacity(8);
     FRogueSummonRequest Warriors;Warriors.SourceId=TEXT("Warriors");FRogueSummonRequest Ghosts;Ghosts.Kind=ERogueSummonKind::Ghost;
     Mode->Summons->Maintain(TEXT("Warriors"),Warriors,8);Mode->Summons->TickComponent(1.f,LEVELTICK_All,nullptr);
-    TestEqual(TEXT("A maintained formation initially fills available capacity"),Mode->Summons->GetSnapshot().Warriors,8);
-    Mode->Summons->Maintain(TEXT("Ghosts"),Ghosts,8);Mode->Summons->TickComponent(1.f,LEVELTICK_All,nullptr);
+    TestEqual(TEXT("A maintained formation raises every requested member"),Mode->Summons->GetSnapshot().Warriors,8);
+    Mode->Summons->Maintain(TEXT("Ghosts"),Ghosts,8);
+    // Formation requests deploy over bounded frames; an established source also
+    // participates in the fair scheduling pass, without losing its members.
+    for(int32 Frame=0;Frame<3&&Mode->Summons->GetSnapshot().Ghosts<8;++Frame)
+        Mode->Summons->TickComponent(.1f,LEVELTICK_All,nullptr);
     auto Snapshot=Mode->Summons->GetSnapshot();
-    TestTrue(TEXT("A newly learned army receives a fair share of an already full pool"),Snapshot.Warriors==4&&Snapshot.Ghosts==4&&Snapshot.ActiveCount==8);
+    TestTrue(TEXT("A newly learned army adds its full formation without displacing the first"),Snapshot.Warriors==8&&Snapshot.Ghosts==8&&Snapshot.ActiveCount==16);
     for(ARogueSummon* Ally:Mode->Summons->GetPool())if(Ally->IsActive()){Ally->ReceiveDamage(10000.f);Ally->Tick(2.f);break;}
     Mode->Summons->TickComponent(1.f,LEVELTICK_All,nullptr);
-    TestEqual(TEXT("Maintained formations replenish killed members"),Mode->Summons->GetSnapshot().ActiveCount,8);
-    for(int32 Cycle=0;Cycle<100;++Cycle)
-    {Mode->Summons->Reset();Mode->Summons->SummonBurst(Warriors,99);}
-    Snapshot=Mode->Summons->GetSnapshot();TestTrue(TEXT("Repeated army requests reuse a bounded pool"),Snapshot.ActiveCount<=8&&Snapshot.PoolCount<=24);
+    TestEqual(TEXT("Maintained casualties wait to reform instead of being replaced on the next pulse"),Mode->Summons->GetSnapshot().ActiveCount,15);
+    Clear();TestEqual(TEXT("A large burst is fully accepted rather than truncated"),Mode->Summons->SummonBurst(Warriors,32),32);
+    for(int32 Frame=0;Frame<3;++Frame)Mode->Summons->TickComponent(.1f,LEVELTICK_All,nullptr);
+    Snapshot=Mode->Summons->GetSnapshot();TestTrue(TEXT("Staged deployment grows beyond the former actor pool"),Snapshot.ActiveCount==32&&Snapshot.PoolCount>=32);
+    const int32 ReusablePool=Snapshot.PoolCount;Mode->Summons->Reset();Mode->Summons->SummonBurst(Warriors,32);
+    for(int32 Frame=0;Frame<3;++Frame)Mode->Summons->TickComponent(.1f,LEVELTICK_All,nullptr);
+    Snapshot=Mode->Summons->GetSnapshot();TestTrue(TEXT("Repeated army requests reuse the dynamically grown pool"),Snapshot.ActiveCount==32&&Snapshot.PoolCount==ReusablePool);
     Mode->Summons->SetBaseCapacity(3);Mode->Summons->TickComponent(1.f,LEVELTICK_All,nullptr);
-    TestTrue(TEXT("Expiring capacity bonuses cannot leave excess active summons"),Mode->Summons->GetSnapshot().ActiveCount<=3);
+    TestEqual(TEXT("Legacy capacity changes never cull an established army"),Mode->Summons->GetSnapshot().ActiveCount,32);
     Mode->EndRun(false);Mode->ReturnToPreparation();TestEqual(TEXT("Returning to sanctuary clears all allied combatants"),Mode->Summons->GetSnapshot().ActiveCount,0);
     return true;
 }

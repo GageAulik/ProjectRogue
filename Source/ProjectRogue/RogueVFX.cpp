@@ -3,6 +3,7 @@
 #include "RogueRotation.h"
 #include "RogueWorldProjection.h"
 #include "RogueArtSpriteComponent.h"
+#include "RogueAscensionArt.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
 #include "RogueCombatArt.h"
@@ -153,7 +154,7 @@ const TArray<FRoguePowerVFXMapping>& ARogueVFXSystem::PowerMappings()
         {TEXT("RimeWard"),S::Demeter,V::Shield,TEXT("Ward becomes ready after its uninterrupted recharge"),TEXT("Brief upright ice plates around the hero")},
         {TEXT("EternalWinter"),S::Demeter,V::Field,TEXT("Legendary pulse"),TEXT("Broad fragmented frost field and drifting snow lances")},
         {TEXT("TidalWave"),S::Poseidon,V::Wave,TEXT("Targeted wave pulse"),TEXT("Layered forward water crests over the affected floor")},
-        {TEXT("Undertow"),S::Poseidon,V::Vortex,TEXT("Pull pulse"),TEXT("Inward rotating water spiral with contracting foam arms")},
+        {TEXT("Undertow"),S::Poseidon,V::Vortex,TEXT("Outward knockback pulse"),TEXT("Expanding water spiral with outward spreading foam arms")},
         {TEXT("Seafoam"),S::Poseidon,V::Heal,TEXT("Healing tick"),TEXT("Rising blue foam and three soft water droplets")},
         {TEXT("Breakwater"),S::Poseidon,V::Shield,TEXT("Dodge guard"),TEXT("Two upright curved water shields following the hero")},
         {TEXT("Riptide"),S::Poseidon,V::Wake,TEXT("Every fifth volley"),TEXT("A forward narrow crest with a full-radius impact wash")},
@@ -188,13 +189,22 @@ const TArray<FRoguePowerVFXMapping>& ARogueVFXSystem::PowerMappings()
         {TEXT("StolenTime"),S::Hermes,V::Time,TEXT("Legendary slow pulse"),TEXT("Upright hourglass and animated wing wisps across the true slow radius")},
         {TEXT("TitansReach"),S::Ares,V::Fan,TEXT("Range acquisition or upgrade"),TEXT("Short expanding crimson reach accents; primary geometry carries the ongoing size")},
         {TEXT("AlphaPack"),S::Pan,V::Impact,TEXT("Wolf arrival and bite"),TEXT("Compact leaf burst around animated quadruped wolves; larger golden Alpha leads")},
-        {TEXT("Thornlash"),S::Pan,V::Fan,TEXT("Four-second aimed cast"),TEXT("Three authored outward growing thorn vines with one hit per target")},
+        {TEXT("Thornlash"),S::Pan,V::Fan,TEXT("Four-second independent targeting"),TEXT("Growing vines connect the hero to separate enemies, with actor-following branch links")},
         {TEXT("BirdSwarm"),S::Pan,V::Field,TEXT("Persistent one-second damage ticks"),TEXT("Looping overhead birds enclose the actual rank-scaled damage radius")},
-        {TEXT("StoneWard"),S::Pan,V::Shield,TEXT("Independent orbiting stone impact and recovery"),TEXT("Intact mossy boulders orbit; only the contacting boulder shatters")},
+        {TEXT("StoneWard"),S::Pan,V::Shield,TEXT("Independent orbiting stone contact"),TEXT("Intact mossy boulders orbit clockwise and strike on each new physical contact")},
         {TEXT("WildGrowth"),S::Pan,V::Impact,TEXT("Nature range upgrade"),TEXT("Brief expanding leaf crest; live nature fields resize")},
         {TEXT("PackBond"),S::Pan,V::Impact,TEXT("Army support acquisition"),TEXT("Small golden-green bond burst as mixed army statistics update")},
-        {TEXT("LivingStone"),S::Pan,V::Shield,TEXT("Stone support acquisition"),TEXT("Mossy stone reforms as independently depleted wards recover")},
-        {TEXT("WildConcord"),S::Pan,V::Field,TEXT("Legendary nature amplification"),TEXT("Wide leaf-and-bird flourish; owned pack and stone fields gain a member")}
+        {TEXT("LivingStone"),S::Pan,V::Shield,TEXT("Stone support acquisition"),TEXT("Intact mossy stones orbit faster")},
+        {TEXT("WildConcord"),S::Pan,V::Field,TEXT("Legendary nature amplification"),TEXT("Wide leaf-and-bird flourish; owned pack and stone fields gain a member")},
+        {TEXT("EmberFan"),S::Ares,V::Fan,TEXT("Close cone"),TEXT("Outward ember wedges across the attack cone")},
+        {TEXT("CinderTrail"),S::Ares,V::Field,TEXT("Burning ground"),TEXT("Low smoldering ground patch")},
+        {TEXT("FaultLine"),S::Pan,V::Wake,TEXT("Advancing fissure"),TEXT("Successive jagged stone eruptions")},
+        {TEXT("GraniteRing"),S::Pan,V::Wave,TEXT("Expanding shockwave"),TEXT("Outward stone fragments following the damaging wave")},
+        {TEXT("MoonScythe"),S::Artemis,V::Fan,TEXT("Crescent sweep"),TEXT("Silver-green close-range crescent")},
+        {TEXT("PestilentBloom"),S::Hades,V::Field,TEXT("Decaying ground"),TEXT("Violet ground bloom with spectral decay wisps")},
+        {TEXT("FrozenSpikes"),S::Demeter,V::Shards,TEXT("Delayed eruption"),TEXT("Upright ice splinters over the marked floor")},
+        {TEXT("SearingBrand"),S::Ares,V::Impact,TEXT("Branded target"),TEXT("Concentrated burning rune and embers")},
+        {TEXT("Staff.Resonance"),S::Hades,V::Wave,TEXT("Staff impact burst"),TEXT("Compact purple impact shockwave")}
     };
     return Map;
 }
@@ -219,7 +229,7 @@ bool ARogueVFXSystem::Visible(FVector Position,FVector2D Size) const
     return Mode->Hero->IsPointInCombatView(Position,-Margin);
 }
 int32 ARogueVFXSystem::Emit(ERogueVFXSchool School,int32 Row,FVector Position,FVector2D Size,float Duration,
-    bool bWorldHeading,float Rotation,float StartScale,float EndScale,float Spin,FVector Velocity,float Delay,AActor* Follow,float Opacity,bool bLoop,int32 CustomCell)
+    bool bWorldHeading,float Rotation,float StartScale,float EndScale,float Spin,FVector Velocity,float Delay,AActor* Follow,float Opacity,bool bLoop,int32 CustomCell,UMaterialInterface* MaterialParent)
 {
     const float Strength=FMath::Clamp(ARogueHero::EffectsStrength(this),0.f,1.f);
     if(Strength<=0.f) { ++Counters.DisabledDrops; return INDEX_NONE; }
@@ -251,6 +261,8 @@ int32 ARogueVFXSystem::Emit(ERogueVFXSchool School,int32 Row,FVector Position,FV
     E.StartScale=StartScale; E.EndScale=EndScale; E.Velocity=Velocity; E.Opacity=Opacity;
     E.Follow=Follow; if(IsValid(Follow)) E.FollowOffset=Position-Follow->GetActorLocation();
     URogueArtSpriteComponent* Sprite=Sprites[Index];
+    Sprite->SetMaterialParent(MaterialParent);
+    Sprite->TranslucencySortPriority=1;
     FVector2D UV,UVSize; GetFrameRegion(School,E.Row,0,UV,UVSize);
     if(CustomCell>=0) RogueCombatArt::Region(CustomCell,UV,UVSize);
     const FVector2D RegionScale=CustomCell>=0?FVector2D(1,1):UVSize*FVector2D(8,4);
@@ -263,7 +275,7 @@ int32 ARogueVFXSystem::Emit(ERogueVFXSchool School,int32 Row,FVector Position,FV
     return Index;
 }
 void ARogueVFXSystem::Release(int32 Index)
-{ Effects[Index].bActive=false; Effects[Index].Follow.Reset(); Sprites[Index]->SetVisibility(false); }
+{ Effects[Index].bActive=false; Effects[Index].Follow.Reset(); Effects[Index].VineTarget.Reset(); Sprites[Index]->SetVisibility(false); }
 void ARogueVFXSystem::Tick(float Dt)
 {
     Super::Tick(Dt);
@@ -278,8 +290,11 @@ void ARogueVFXSystem::Tick(float Dt)
         E.Age+=FMath::Max(0.f,Dt); const float Time=E.Age-E.Delay;
         if(Time<0.f) continue;
         if(Time>=E.Duration&&E.PersistentId.IsNone()) { Release(I); continue; }
+        if(E.bThornVine) { UpdateThornVine(I,Strength); continue; }
         FVector Position=(E.Follow.IsValid()?E.Follow->GetActorLocation()+E.FollowOffset:E.Origin)+E.Velocity*Time;
         if(!Visible(Position,E.Size)) { ++Counters.Culled; Release(I); continue; }
+        if(E.MasteryCell>=0) { UpdateMastery(I,Strength); continue; }
+        if(E.AscensionForm>=0) { UpdateAscension(I,Strength); continue; }
         const float T=E.PersistentId.IsNone()?Time/E.Duration:0.f;
         const bool bEarth=E.VisualId==TEXT("Earthsplitter");
         const int32 Frame=E.FixedFrame>=0?E.FixedFrame:(bEarth||E.CustomCell>=4)?FMath::Clamp(FMath::FloorToInt(T*4.f),0,3):E.CustomCell>=0?0:E.bLoop?FMath::FloorToInt(Time*16.f)%8:FMath::Clamp(FMath::FloorToInt(T*8.f),0,7);
@@ -305,7 +320,7 @@ void ARogueVFXSystem::Tick(float Dt)
 }
 void ARogueVFXSystem::Reset() { for(int32 I=0;I<Effects.Num();++I) if(Effects[I].bActive) Release(I); }
 void ARogueVFXSystem::ApplyWorldOffset(const FVector& Offset,bool bWorldShift)
-{ Super::ApplyWorldOffset(Offset,bWorldShift); for(FEffect& E:Effects) if(E.bActive) E.Origin+=Offset; }
+{ Super::ApplyWorldOffset(Offset,bWorldShift); for(FEffect& E:Effects) if(E.bActive) {E.Origin+=Offset;E.VineStart+=Offset;E.VineEnd+=Offset;E.VineVisibleStart+=Offset;E.VineVisibleEnd+=Offset;} }
 void ARogueVFXSystem::EndPlay(const EEndPlayReason::Type Reason)
 { Reset(); WorldRenderers.Remove(GetWorld()); Super::EndPlay(Reason); }
 FRogueVFXSnapshot ARogueVFXSystem::GetSnapshot() const
@@ -325,6 +340,7 @@ TArray<FRogueVFXSpriteSnapshot> ARogueVFXSystem::GetActiveSprites() const
         S.Position=Sprites[I]->GetComponentLocation(); S.Rotation=Sprites[I]->GetComponentQuat();
         S.PersistentId=E.PersistentId;
         S.VisualId=E.VisualId;
+        S.SegmentStart=E.VineVisibleStart;S.SegmentEnd=E.VineVisibleEnd;
         const FVector Scale=Sprites[I]->GetComponentScale(); S.Size=FVector2D(Scale.X*100.,Scale.Y*100.);
     }
     return Result;
@@ -339,7 +355,98 @@ void ARogueVFXSystem::ThornVine(const UObject* Context,FVector Start,FVector End
     const FVector Delta=End-Start;
     if(Delta.SizeSquared2D()<1.f) return;
     if(auto* V=Get(Context))
-        V->Emit(ERogueVFXSchool::Pan,0,(Start+End)*.5f,FVector2D(Delta.Size2D(),Width),Duration,true,Heading(Delta),1,1);
+    {
+        const int32 Index=V->Emit(ERogueVFXSchool::Pan,0,(Start+End)*.5f,FVector2D(Delta.Size2D(),Width),Duration,true,Heading(Delta),1,1);
+        if(Index!=INDEX_NONE)
+        {auto& E=V->Effects[Index];E.bThornVine=true;E.VisualId=TEXT("Thornlash");E.VineStart=Start;E.VineEnd=End;E.VineLifetime=Duration;V->UpdateThornVine(Index,ARogueHero::EffectsStrength(Context));}
+    }
+}
+void ARogueVFXSystem::GetThornVineFrameRegion(int32 Frame,FVector2D& UV,FVector2D& UVSize)
+{
+    // Dense alpha bounds measured on the unchanged 1774x887 Pan source. The
+    // mature connected vine ends at its target; loose final debris is omitted.
+    static const int32 X[5][2]={{42,137},{244,405},{456,653},{674,880},{899,1099}};
+    const int32 F=FMath::Clamp(Frame,0,4);UV=FVector2D(X[F][0]/1774.,54./887.);
+    UVSize=FVector2D((X[F][1]-X[F][0])/1774.,130./887.);
+}
+void ARogueVFXSystem::GetThornVineAnchors(int32 Frame,FVector2D& Start,FVector2D& End)
+{
+    // Root and tip are real dense-alpha points at each cropped frame boundary.
+    static const float RootY[5]={153,152,130,153,155},TipY[5]={106,146,125,136,135};
+    const int32 F=FMath::Clamp(Frame,0,4);Start=FVector2D(0,(RootY[F]-54)/130.);End=FVector2D(1,(TipY[F]-54)/130.);
+}
+void ARogueVFXSystem::SetThornVine(const UObject* Context,FName Key,AActor* Source,AActor* Target,float Width,float Progress,float Age,bool bVisible,float Lifetime)
+{
+    if(Key.IsNone())return;
+    auto* V=Get(Context,bVisible);if(!V)return;
+    int32 Index=V->Effects.IndexOfByPredicate([Key](const FEffect& E){return E.bActive&&E.PersistentId==Key;});
+    if(!bVisible||!IsValid(Source)||!IsValid(Target)||Source->IsActorBeingDestroyed()||Target->IsActorBeingDestroyed()||ARogueHero::EffectsStrength(Context)<=0.f)
+    {if(Index!=INDEX_NONE)V->Release(Index);return;}
+    const FVector Start=Source->GetActorLocation(),End=Target->GetActorLocation();
+    if(Index!=INDEX_NONE&&(!V->Effects[Index].bThornVine||V->Effects[Index].AscensionForm!=INDEX_NONE))
+    {V->Release(Index);Index=INDEX_NONE;}
+    if(Index==INDEX_NONE)
+    {
+        Index=V->Emit(ERogueVFXSchool::Pan,0,(Start+End)*.5f,FVector2D(FVector::Dist2D(Start,End),Width),100000.f,true,0,1,1);
+        if(Index==INDEX_NONE)return;
+    }
+    auto& E=V->Effects[Index];E.bThornVine=true;E.bWorldVine=false;E.AscensionForm=E.MasteryCell=E.CustomCell=INDEX_NONE;E.PersistentId=Key;E.VisualId=TEXT("Thornlash");
+    E.Follow=Source;E.FollowOffset=FVector::ZeroVector;E.VineTarget=Target;E.VineStart=Start;E.VineEnd=End;
+    E.VineProgress=FMath::Clamp(Progress,0.f,1.f);E.VineAge=Age;E.VineLifetime=Lifetime;E.Size.Y=Width;E.Age=Age;
+    V->UpdateThornVine(Index,ARogueHero::EffectsStrength(Context));
+}
+void ARogueVFXSystem::SetThornVineWorld(const UObject* Context,FName Key,FVector Start,FVector End,float Width,float Progress,float Age,bool bVisible,float Lifetime)
+{
+    if(Key.IsNone())return;
+    auto* V=Get(Context,bVisible);if(!V)return;
+    int32 Index=V->Effects.IndexOfByPredicate([Key](const FEffect& E){return E.bActive&&E.PersistentId==Key;});
+    if(!bVisible||ARogueHero::EffectsStrength(Context)<=0.f)
+    {if(Index!=INDEX_NONE)V->Release(Index);return;}
+    if(Index!=INDEX_NONE&&(!V->Effects[Index].bThornVine||V->Effects[Index].AscensionForm!=INDEX_NONE))
+    {V->Release(Index);Index=INDEX_NONE;}
+    if(Index==INDEX_NONE)
+    {
+        Index=V->Emit(ERogueVFXSchool::Pan,0,(Start+End)*.5f,FVector2D(FVector::Dist2D(Start,End),Width),100000.f,true,0,1,1);
+        if(Index==INDEX_NONE)return;
+    }
+    auto& E=V->Effects[Index];E.bThornVine=E.bWorldVine=true;E.AscensionForm=E.MasteryCell=E.CustomCell=INDEX_NONE;E.PersistentId=Key;E.VisualId=TEXT("Thornlash");
+    E.Follow.Reset();E.VineTarget.Reset();E.VineStart=Start;E.VineEnd=End;
+    E.VineProgress=FMath::Clamp(Progress,0.f,1.f);E.VineAge=Age;E.VineLifetime=Lifetime;E.Size.Y=Width;E.Age=Age;
+    V->UpdateThornVine(Index,ARogueHero::EffectsStrength(Context));
+}
+void ARogueVFXSystem::UpdateThornVine(int32 Index,float Strength)
+{
+    FEffect& E=Effects[Index];
+    if(!E.bWorldVine&&!E.PersistentId.IsNone()&&(!E.Follow.IsValid()||!E.VineTarget.IsValid()||E.Follow->IsActorBeingDestroyed()||E.VineTarget->IsActorBeingDestroyed()))
+    {Release(Index);return;}
+    const FVector Start=E.Follow.IsValid()?E.Follow->GetActorLocation():E.VineStart;
+    const FVector Target=E.VineTarget.IsValid()?E.VineTarget->GetActorLocation():E.VineEnd;
+    const float Progress=E.PersistentId.IsNone()?FMath::Clamp(E.Age/.25f,0.f,1.f):E.VineProgress;
+    const FVector End=FMath::Lerp(Start,Target,Progress);const FVector2D Projected=ProjectDirection(End-Start);
+    const float Length=Projected.Size(),Width=FMath::Min(E.Size.Y,Length*.5f);
+    URogueArtSpriteComponent* Sprite=Sprites[Index];E.VineVisibleStart=Start;E.VineVisibleEnd=End;
+    if(Length<.1f){Sprite->SetVisibility(false);return;}
+    const FVector Middle=(Start+End)*.5f;
+    if(!Visible(Middle,FVector2D(Length,Width))){++Counters.Culled;Release(Index);return;}
+    const int32 Frame=FMath::Min(4,FMath::FloorToInt(Progress*4.f));FVector2D UV,UVSize;GetThornVineFrameRegion(Frame,UV,UVSize);
+    if(Frame!=E.Frame){E.Frame=Frame;++Counters.FrameChanges;}Sprite->SetUV(UV,UVSize);
+    FVector2D Root,Tip;GetThornVineAnchors(Frame,Root,Tip);
+    const float VerticalSpan=(Tip.Y-Root.Y)*Width;
+    const float HorizontalSpan=FMath::Sqrt(FMath::Max(.001f,Length*Length-VerticalSpan*VerticalSpan));
+    E.Size.X=HorizontalSpan;E.Facing=ERogueVFXFacing::ScreenDirection;
+    E.Rotation=FMath::RadiansToDegrees(FMath::Atan2(Projected.Y,Projected.X)-FMath::Atan2(VerticalSpan,HorizontalSpan));
+    const FQuat Rotation=GetFacingRotation(E.Facing,E.Rotation);
+    // Align the actual measured root and tip, not a padded cell or its center.
+    FVector Position=Start+Rotation.GetAxisX()*(HorizontalSpan*.5f)-Rotation.GetAxisY()*((Root.Y-.5f)*Width);
+    const float LowestCorner=Position.Z-FMath::Abs(Rotation.GetAxisX().Z)*HorizontalSpan*.5f-FMath::Abs(Rotation.GetAxisY().Z)*Width*.5f;
+    const float Clearance=FMath::Max(0.f,FMath::Max(Start.Z,End.Z)+6.f-LowestCorner);
+    Position+=RogueWorldProjection::TowardCamera()*(Clearance/RogueWorldProjection::TowardCamera().Z);
+    // View-axis clearance changes depth only: downward and upward vines retain
+    // exactly the same screen endpoints and cannot disappear under the floor.
+    Sprite->SetWorldLocation(Position);Sprite->SetWorldRotation(Rotation);Sprite->SetWorldScale3D(FVector(HorizontalSpan/100.f,Width/100.f,1));
+    const float Age=E.PersistentId.IsNone()?E.Age:E.VineAge;
+    const float Fade=FMath::Clamp((E.VineLifetime-Age)/.12f,0.f,1.f);
+    Sprite->SetTint(EffectTint(E.School,E.Row,E.Opacity*Strength*Fade));Sprite->SetVisibility(Sprite->GetArtTexture()!=nullptr);
 }
 void ARogueVFXSystem::StoneShatter(const UObject* Context,FVector Position,float Diameter)
 {
@@ -361,6 +468,67 @@ void ARogueVFXSystem::SetPanPersistent(const UObject* Context,FName Key,int32 Ro
     if(const auto* Mode=V->GetWorld()->GetAuthGameMode<ARogueGameMode>();Mode&&IsValid(Mode->Hero))
     { E.Follow=Mode->Hero.Get();E.FollowOffset=Position-Mode->Hero->GetActorLocation(); }
 }
+void ARogueVFXSystem::SetPowerPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,FVector2D Size,FVector Direction,bool bVisible,int32 Row,float Opacity)
+{
+    if(Key.IsNone())return;
+    auto* V=Get(Context,bVisible);if(!V)return;
+    int32 Index=V->Effects.IndexOfByPredicate([Key](const FEffect& E){return E.bActive&&E.PersistentId==Key;});
+    if(!bVisible||ARogueHero::EffectsStrength(Context)<=0.f||!V->Visible(Position,Size))
+    {if(Index!=INDEX_NONE)V->Release(Index);return;}
+    const auto School=SchoolForPower(PowerId);
+    // A stage may reuse its key for a new renderer. Reacquire the pooled sprite
+    // so the prior atlas, material and renderer flags cannot survive the switch.
+    if(Index!=INDEX_NONE)
+    {
+        const auto& Previous=V->Effects[Index];
+        if(Previous.AscensionForm!=INDEX_NONE||Previous.bThornVine||Previous.MasteryCell!=INDEX_NONE||Previous.CustomCell!=INDEX_NONE||Previous.School!=School||Previous.Row!=Row)
+        {V->Release(Index);Index=INDEX_NONE;}
+    }
+    if(Index==INDEX_NONE)
+    {
+        Index=V->Emit(School,Row,Position,Size,100000.f,true,Heading(Direction),1.f,1.f,0.f,FVector::ZeroVector,0.f,nullptr,Opacity,true);
+        if(Index==INDEX_NONE)return;
+    }
+    auto& E=V->Effects[Index];E.PersistentId=Key;E.VisualId=PowerId;E.Origin=Position;E.Size=Size;E.AscensionForm=INDEX_NONE;E.bThornVine=E.bWorldVine=false;E.VineTarget.Reset();
+    E.Follow.Reset();E.Rotation=Heading(Direction);E.Opacity=Opacity;
+}
+void ARogueVFXSystem::SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge)
+{
+    if(Key.IsNone())return;
+    auto* V=Get(Context,bActive);if(!V)return;
+    int32 Index=V->Effects.IndexOfByPredicate([Key](const FEffect& E){return E.bActive&&E.PersistentId==Key;});
+    const float Strength=ARogueHero::EffectsStrength(Context);
+    if(!bActive||Strength<=0.f||!V->Visible(Position,Size))
+    {if(Index!=INDEX_NONE)V->Release(Index);return;}
+    // Missing presentation must never prevent the caller's gameplay action.
+    if(!RogueAscensionArt::Texture(Form)||!RogueAscensionArt::Material(Form))
+    {if(Index!=INDEX_NONE)V->Release(Index);return;}
+    if(Index!=INDEX_NONE&&V->Effects[Index].AscensionForm!=int32(Form))
+    {V->Release(Index);Index=INDEX_NONE;}
+    if(Index==INDEX_NONE)
+    {
+        Index=V->Emit(ERogueVFXSchool::Hades,0,Position,Size,100000.f,false,0,1,1,0,FVector::ZeroVector,0,nullptr,.85f,true,INDEX_NONE,RogueAscensionArt::Material(Form));
+        if(Index==INDEX_NONE)return;
+    }
+    auto& E=V->Effects[Index];E.PersistentId=Key;E.VisualId=RogueAscensionArt::Name(Form);E.AscensionForm=int32(Form);
+    E.bThornVine=E.bWorldVine=false;E.MasteryCell=E.CustomCell=INDEX_NONE;E.VineTarget.Reset();
+    E.AscensionProgress=FMath::Clamp(NormalizedAge,0.f,1.f);E.bAscensionMirror=ProjectDirection(Direction).X<0.f;
+    E.Origin=Position;E.Size=Size;E.Follow.Reset();E.Facing=ERogueVFXFacing::Upright;E.bGround=false;E.Spin=0.f;
+    V->Textures.AddUnique(RogueAscensionArt::Texture(Form));V->UpdateAscension(Index,Strength);
+}
+void ARogueVFXSystem::UpdateAscension(int32 Index,float Strength)
+{
+    auto& E=Effects[Index];URogueArtSpriteComponent* Sprite=Sprites[Index];const auto Form=RogueAscensionArt::EForm(E.AscensionForm);
+    const int32 Frame=FMath::Clamp(FMath::FloorToInt(E.AscensionProgress*4.f),0,3);
+    if(Frame!=E.Frame){E.Frame=Frame;++Counters.FrameChanges;}
+    const FVector2D Size=RogueAscensionArt::Configure(Sprite,Form,E.Size.X,E.Size.Y,Frame);
+    if(Size.IsNearlyZero()){Sprite->SetVisibility(false);return;}
+    const auto Region=RogueAscensionArt::Region(Form,Frame);
+    Sprite->SetWorldRotation(URogueArtSpriteComponent::BillboardRotation());
+    Sprite->SetWorldScale3D(FVector((E.bAscensionMirror?-1.f:1.f)*Size.X/100.f,Size.Y/100.f,1.f));
+    Sprite->SetWorldLocation(E.Origin+URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,Region.Anchor)+FVector(0,0,8.f));
+    Sprite->SetTint(FLinearColor(1,1,1,E.Opacity*FMath::Clamp(Strength,0.f,1.f)));Sprite->SetVisibility(true);
+}
 void ARogueVFXSystem::MeleeThrust(const UObject* Context,FVector Start,FVector End,float Width,bool bCritical)
 {
     if(auto* V=Get(Context))
@@ -376,9 +544,11 @@ void ARogueVFXSystem::SwordSwipe(const UObject* Context,FVector Start,FVector Di
     {
         // Authored right-facing crescent: the heading is committed at release,
         // while successive frames sweep the blade without spinning the sprite.
-        const float Diameter=FMath::Max(40.f,Reach*2.f);
+        const float ForwardOffset=FMath::Min(18.f,Reach*.10f);
+        const FVector VisualOrigin=Start+Direction.GetSafeNormal2D()*ForwardOffset;
+        const float Diameter=FMath::Max(40.f,(Reach-ForwardOffset)*2.f);
         const float ArcHeight=Diameter*FMath::Clamp(FMath::Sin(FMath::DegreesToRadians(HalfAngleDegrees)),.45f,1.f);
-        V->Emit(ERogueVFXSchool::Athena,0,Start,FVector2D(Diameter,ArcHeight),.24f,true,Heading(Direction),.92f,1.f,0,FVector::ZeroVector,0,nullptr,bCritical?1.f:.8f,false,4);
+        V->Emit(ERogueVFXSchool::Athena,0,VisualOrigin,FVector2D(Diameter,ArcHeight),.24f,true,Heading(Direction),.92f,1.f,0,FVector::ZeroVector,0,nullptr,bCritical?1.f:.8f,false,4);
     }
 }
 void ARogueVFXSystem::OdynStrike(const UObject* Context,FVector Position,float Delay)
@@ -412,6 +582,13 @@ void ARogueVFXSystem::Link(const UObject* Context,FName Id,FVector Start,FVector
 void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float Radius,FVector Direction,AActor* Follow)
 {
     auto* V=Get(Context); if(!V) return;
+    if(Id==TEXT("EmberFan")||Id==TEXT("CinderTrail")||Id==TEXT("FaultLine")||Id==TEXT("GraniteRing")||
+       Id==TEXT("MoonScythe")||Id==TEXT("PestilentBloom")||Id==TEXT("FrozenSpikes")||Id==TEXT("SearingBrand")||Id==TEXT("FrozenSpikesWarning"))
+    {
+        const float Duration=Id==TEXT("FrozenSpikesWarning")?.45f:Id==TEXT("SearingBrand")?.5f:Id==TEXT("MoonScythe")?.3f:.42f;
+        V->EmitMastery(Id,P,Radius,Direction,Duration,Follow);
+        return;
+    }
     const auto* Mapping=FindPower(Id);
     const auto School=SchoolForPower(Id);
     const auto Style=Mapping?Mapping->Style:
@@ -456,8 +633,24 @@ void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float 
         for(int I=-1;I<=1;++I) V->Emit(School,0,P+Direction.RotateAngleAxis(90,FVector::UpVector)*I*R*.3f,FVector2D(D*.85f,R*.4f),.42f,true,A,.65f,1,0,Direction*R*.2f,FMath::Abs(I)*.035f);
         break;
     case ERogueVFXStyle::Vortex:
-        V->Emit(School,2,P,FVector2D(D,D),.75f,true,0,1,.55f,-70,FVector::ZeroVector,0,nullptr,.65f);
-        for(int I=0;I<3;++I) V->Emit(School,3,P,FVector2D(D*.8f,D*.8f),.68f,true,RogueRotation::CounterClockwise(I*120.f),1,.3f,-140,FVector::ZeroVector,I*.035f,nullptr,.4f);
+        if(Id==TEXT("Undertow"))
+        {
+            V->Emit(School,2,P,FVector2D(D,D),.75f,true,0,.55f,1.f,-70,FVector::ZeroVector,0,nullptr,.65f);
+            // Preserve the full ground pulse without stretching upright foam
+            // into a screen-high column. The square source cells keep their
+            // aspect ratio; three small crests travel out across the water.
+            const float FoamSize=FMath::Min(160.f,D*.24f),FoamDuration=.68f;
+            for(int I=0;I<3;++I)
+            {
+                const FVector Out=FVector::ForwardVector.RotateAngleAxis(RogueRotation::CounterClockwise(I*120.f+30.f),FVector::UpVector);
+                V->Emit(School,3,P+Out*R*.3f,FVector2D(FoamSize,FoamSize),FoamDuration,true,0,.55f,1.f,0,Out*(R*.5f/FoamDuration),I*.035f,nullptr,.4f);
+            }
+        }
+        else
+        {
+            V->Emit(School,2,P,FVector2D(D,D),.75f,true,0,1.f,.55f,-70,FVector::ZeroVector,0,nullptr,.65f);
+            for(int I=0;I<3;++I) V->Emit(School,3,P,FVector2D(D*.8f,D*.8f),.68f,true,RogueRotation::CounterClockwise(I*120.f),1.f,.3f,-140,FVector::ZeroVector,I*.035f,nullptr,.4f);
+        }
         break;
     case ERogueVFXStyle::Shield:
         V->Emit(School,3,P+FVector(0,0,R*.2f),FVector2D(D,D),.65f,false,0,.85f,1.05f,0,FVector::ZeroVector,0,Follow,.65f);

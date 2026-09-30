@@ -87,6 +87,10 @@ bool FRogueRunReportSnapshotTest::RunTest(const FString& Parameters)
     Report->RecordDamage(TEXT("Power.Thunderbolt"), -20.f);
     Report->RecordIncoming(TEXT("Enemy.Hound.Contact"), 5.f, 40.f, false);
     Report->RecordIncoming(TEXT("Warden.GraveSeal"), 12.f, 74.f, false);
+    Report->RecordHealing(TEXT("Power.Seafoam"),.1f);
+    Report->RecordHealing(TEXT("Power.Seafoam"),.2f);
+    Report->RecordHealing(TEXT("Pickup.Heart"),12.5f);
+    Report->RecordHealing(TEXT("Power.Seafoam"),-20.f);
     Report->FinishRun(F.Mode, false);
     const FRogueRunSummary& S = Report->GetSummary();
     TestEqual(TEXT("Run report preserves collected currency without inventing a time payout"),S.Obols,18);
@@ -98,6 +102,7 @@ bool FRogueRunReportSnapshotTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Damage rows sort by largest contribution"), S.Damage[0].SourceId, FName(TEXT("Weapon.Spear")));
     TestEqual(TEXT("Recent incoming excludes stale hits but total includes them"), S.RecentHits.Num(), 1);
     TestEqual(TEXT("Actual incoming total"), S.DamageTaken, 17.0);
+    TestTrue(TEXT("Fractional healing retains exact positive actual deltas"),FMath::IsNearlyEqual(S.TotalHealing,12.8,.00001)&&S.Healing.Num()==2);
     TestEqual(TEXT("Power rank is detached"), S.Powers[0].Rank, 2);
     TestTrue(TEXT("Power rarity is detached"), S.Powers[0].Rarity == ERogueRarity::Legendary);
     TestFalse(TEXT("Starter equipment is captured"), S.Equipment.IsEmpty());
@@ -119,11 +124,13 @@ bool FRogueRunReportSnapshotTest::RunTest(const FString& Parameters)
     if(!Active.IsEmpty()) F.Mode->Progression->TalentRanks[Active[0]]=0;
     Report->RecordDamage(TEXT("Power.Thunderbolt"), 999.f);
     Report->RecordIncoming(TEXT("Late hit"), 999.f, 100.f, true);
+    Report->RecordHealing(TEXT("Pickup.Heart"),999.f);
     Report->FinishRun(F.Mode, true);
     TestEqual(TEXT("Post-finish input and second finish cannot alter the report"), Report->BuildReportText(), Frozen);
     Report->BeginRun(F.Mode);
     TestFalse(TEXT("A new run resets completion"), Report->IsFinished());
     TestEqual(TEXT("A new run resets totals"), Report->GetSummary().TotalDamage, 0.0);
+    TestTrue(TEXT("A new run also resets all healing source totals"),Report->GetSummary().TotalHealing==0.0&&Report->GetSummary().Healing.IsEmpty());
     TestTrue(TEXT("A new run clears final cause"), Report->GetSummary().CauseOfDeath.IsEmpty());
     return true;
 }
@@ -139,6 +146,7 @@ bool FRogueRunDamageAttributionTest::RunTest(const FString& Parameters)
         ARogueEnemy* Enemy = F.World->SpawnActor<ARogueEnemy>(FVector(3000.f, 0.f, 0.f), FRotator::ZeroRotator);
         Enemy->Mode = F.Mode; Enemy->Initialize(0, 1.f);
         Enemy->Health = Enemy->MaxHealth = Health; Enemy->PhysicalResistance = Resistance;
+        Enemy->TypeResistances=FRogueDamageTypeValues(); // The fixture controls only the resistance under test.
         F.Mode->Enemies.Add(Enemy);
         return Enemy;
     };
@@ -160,8 +168,8 @@ bool FRogueRunDamageAttributionTest::RunTest(const FString& Parameters)
     Bleeding->TakeHit(1.f, false, 4.f, false, TEXT("Power.BloodNova"));
     Bleeding->Tick(.5f);
     TestEqual(TEXT("A weaker refresh does not steal the existing DOT's ownership"), DamageFor(Report, TEXT("Power.Rend")), 8.0);
-    TestEqual(TEXT("Weaker refresh contributes its direct hit only"), DamageFor(Report, TEXT("Power.BloodNova")), 1.0);
-    TestEqual(TEXT("Rows sum to actual combined health lost"), Report->GetSummary().TotalDamage, 22.0);
+    TestEqual(TEXT("Weaker Physical Blood Nova contributes only its armor-mitigated direct hit"), DamageFor(Report, TEXT("Power.BloodNova")), .2);
+    TestEqual(TEXT("Rows sum to actual combined health lost"), Report->GetSummary().TotalDamage, 21.2);
     Report->BeginRun(F.Mode);
     ARogueEnemy* SummonVictim = MakeEnemy(9.f, 0.f);
     SummonVictim->TakeHit(200.f, false, 0.f, true, TEXT("Summon.AsphodelLegion"));

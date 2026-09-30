@@ -1,4 +1,7 @@
 #include "RogueHero.h"
+#include "RogueHealingBalance.h"
+#include "RogueWeaponBalance.h"
+#include "RogueMovementBalance.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueWorldProjection.h"
 #include "RogueGameMode.h"
@@ -13,12 +16,16 @@
 #include "RogueSettings.h"
 #include "RogueVFX.h"
 #include "RogueRunReport.h"
+#include "RogueQuestTracker.h"
 #include "RogueExpedition.h"
 #include "Engine/GameInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -80,8 +87,7 @@ float ARogueHero::GetDodgeRechargeDuration() const
 
 float ARogueHero::CalculateDodgeRechargeDuration(const FRogueStats& InStats, float BaseSeconds)
 {
-    return FMath::Clamp(BaseSeconds * InStats.CooldownMultiplier * InStats.DodgeCostMultiplier *
-        (100.f / FMath::Max(25.f, InStats.MaxStamina)), 1.f, 10.f);
+    return RogueMovementBalance::DodgeRecharge(InStats, BaseSeconds);
 }
 
 float ARogueHero::GetDodgeRechargeRemaining() const
@@ -117,15 +123,51 @@ float ARogueHero::GetEffectiveMoveSpeed() const
 
 void ARogueHero::Heal(float Amount)
 {
-    if (!Mode || Mode->Phase != ERoguePhase::Playing || Health <= 0.f) return;
+    RestoreLife(ScaleCombatHealing(Amount),TEXT("Effect.Healing"));
+}
+
+void ARogueHero::ApplyWorldOffset(const FVector& InOffset,bool bWorldShift)
+{
+    Super::ApplyWorldOffset(InOffset,bWorldShift);
+    if(bWorldShift&&MeleeFollowupsRemaining>0)MeleeAttackOrigin+=InOffset;
+}
+
+float ARogueHero::RestoreLife(float Amount,FName SourceId)
+{
+    const bool bShrineReward=Mode&&Mode->Phase==ERoguePhase::Interacting&&SourceId==TEXT("Shrine.DemeterMercy");
+    if(!Mode||(!bShrineReward&&Mode->Phase!=ERoguePhase::Playing)||Health<=0.f||!FMath::IsFinite(Amount)||Amount<=0.f)return 0.f;
+    if(Health>=Stats.MaxHealth){HealingRoundingRemainder=0.0;return 0.f;}
     const float Before=Health;
-    Health = FMath::Min(Stats.MaxHealth, Health + ScaleCombatHealing(Amount));
-    URogueCombatTextSubsystem::AddHealing(this,GetActorLocation(),Health-Before);
+    // Compensate float storage error so +0.1/sec gives the same recovery at
+    // 30, 60 or 144 fps, including characters with a large Life pool.
+    const double Intended=FMath::Min(double(Stats.MaxHealth),double(Health)+double(Amount)+HealingRoundingRemainder);
+    Health=float(Intended);
+    HealingRoundingRemainder=Health>=Stats.MaxHealth?0.0:Intended-double(Health);
+    const float Actual=FMath::Max(0.f,Health-Before);
+    if(Mode->RunReport)Mode->RunReport->RecordHealing(SourceId,Actual);
+    // A slow regeneration rate must not create a label every frame or imply
+    // each sub-tenth tick is a whole point of Life.
+    PendingHealingText+=Actual;
+    if(PendingHealingText>=.09999||Health>=Stats.MaxHealth)
+    {
+        URogueCombatTextSubsystem::AddHealing(this,GetActorLocation(),float(PendingHealingText));
+        PendingHealingText=0.0;
+    }
+    return Actual;
+}
+
+bool ARogueHero::TryRestoreLife(float Amount,FName SourceId,float Cooldown)
+{
+    if(!Mode||Mode->Phase!=ERoguePhase::Playing||Health<=0.f||Health>=Stats.MaxHealth||
+        !FMath::IsFinite(Amount)||Amount<=0.f||HealingCooldowns.FindRef(SourceId)>0.f)return false;
+    if(RestoreLife(Amount,SourceId)<=0.f)return false;
+    HealingCooldowns.Add(SourceId,FMath::Max(0.f,Cooldown));
+    return true;
 }
 
 void ARogueHero::RefreshStats()
 {
-    const float PreviousMaxHealth = Stats.MaxHealth;
+    NamedItemState.Refresh(Mode);
     if (Mode && Mode->Progression)
     {
         Stats = Mode->Progression->CalculateStats(Mode->BoonRanks);
@@ -147,14 +189,25 @@ void ARogueHero::RefreshStats()
     }
     else Sprite->SetAnimationProfile(TEXT("HopliteSpear"));
     if (Mode) Mode->ApplyWorldBonuses(Stats);
-    Health = FMath::Clamp(Health + FMath::Max(0.f, Stats.MaxHealth - PreviousMaxHealth), 0.f, Stats.MaxHealth);
+    if(FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueBalance"))&&FParse::Param(FCommandLine::Get(),TEXT("RogueBalanceFullFlow")))
+    {
+        float DiagnosticLife=0.f;
+        if(FParse::Value(FCommandLine::Get(),TEXT("RogueBalanceDiagnosticLife="),DiagnosticLife)&&FMath::IsFinite(DiagnosticLife))
+            Stats.MaxHealth=FMath::Max(Stats.MaxHealth,FMath::Clamp(DiagnosticLife,0.f,1000000.f));
+    }
+    // Capacity is not recovery. Level choices, gear and temporary Life bonuses
+    // must never refill missing Life when their stats are rebuilt.
+    Health = FMath::Clamp(Health, 0.f, Stats.MaxHealth);
     UpdateDodgeDisplay();
 }
 
 void ARogueHero::ResetForRun()
 {
+    NamedItemState.Reset();
     RefreshStats();
     Health = Stats.MaxHealth;
+    HealingCooldowns.Reset();
+    HealingRoundingRemainder=PendingHealingText=0.0;
     DodgeCharges = GetMaxDodgeCharges();
     DodgeRechargeProgress = 0.f;
     UpdateDodgeDisplay();
@@ -162,10 +215,13 @@ void ARogueHero::ResetForRun()
     LastDirection = RogueWorldProjection::ScreenMoveToWorld(FVector2D(0,-1));
     DodgeRemaining = 0.f;
     InvulnerabilityRemaining = 0.f;
+    DodgeInvulnerabilityRemaining = 0.f;
     HitFlashRemaining = 0.f;
     AttackCountdown = 0.15f;
+    WeaponReleaseRemaining = 0.f;
     AttackWindupRemaining = 0.f;
     bAttackPending = false;
+    PendingWeaponEcho=FRoguePendingWeaponEcho();
     CancelMeleeCombo();
     ReleasedMeleeStrikes = LastMeleeHitCount = 0;
     VolleyCount = 0;
@@ -187,15 +243,17 @@ void ARogueHero::TryDodge()
     if (!Mode || Mode->Phase != ERoguePhase::Playing || Health <= 0.f || DodgeCharges <= 0 || IsDodging()) return;
     const FVector DodgeStart = GetActorLocation();
     --DodgeCharges;
+    NamedItemState.OnDodge(Mode->RunTime);
     UpdateDodgeDisplay();
     DodgeBuffRemaining = 3.f;
     bCounterReady = HasKeystone(TEXT("Hoplite.Counterthrust"));
     bFleetReady = HasKeystone(TEXT("Atalanta.FleetReprisal"));
     bWolfReprisalReady = HasKeystone(TEXT("StyxWolf.MoonlitReprisal"));
     AbsorbRemaining = HasKeystone(TEXT("Hoplite.PhalanxOfTheFallen")) ? 25.f : 0.f;
-    Heal(Stats.DodgeHeal);
+    TryRestoreLife(RogueHealingBalance::Discrete(Stats.DodgeHeal),TEXT("Talent.DodgeRecovery"),RogueHealingBalance::DodgeCooldown);
     DodgeRemaining = DodgeDuration;
-    InvulnerabilityRemaining = FMath::Max(InvulnerabilityRemaining, DodgeDuration + 0.07f);
+    DodgeInvulnerabilityRemaining = DodgeDuration + 0.07f;
+    InvulnerabilityRemaining = FMath::Max(InvulnerabilityRemaining, DodgeInvulnerabilityRemaining);
     DodgeDirection = !MoveInput.IsNearlyZero() ? FVector(MoveInput.X, MoveInput.Y, 0.f).GetSafeNormal() : LastDirection;
     bAttackPending = false;
     CancelMeleeCombo();
@@ -207,10 +265,11 @@ void ARogueHero::TryDodge()
     ARogueVFXSystem::PlayPower(this,DodgeVisual,GetActorLocation(),50.f,DodgeDirection);
     if (bBlinkDodge)
     {
-        // Blink can cross a narrow prop, but never water between its endpoints.
+        // Blink can cross a narrow prop, but never water or a living large shield.
         // Backtrack toward the origin if the requested landing overlaps a blocker.
         const FVector Start = GetActorLocation();
-        for (float Distance = 300.f; Distance >= 0.f; Distance -= 12.f)
+        const FVector ShieldStop=RogueEnemyFormations::ResolvePlayerShieldMovement(Mode,Start,Start+DodgeDirection*300.f,24.f,false);
+        for (float Distance = FVector::Dist2D(Start,ShieldStop); Distance >= 0.f; Distance -= 12.f)
         {
             const FVector Wanted = Start + DodgeDirection * Distance;
             if(!ARogueArena::IsWaterPathClear(Start,Wanted,24.f,this))continue;
@@ -234,6 +293,7 @@ void ARogueHero::ReceiveDamage(float Amount, FName SourceId)
     if (Mode->Divinity) Amount = Mode->Divinity->ModifyIncomingDamage(Amount);
     if (Mode->Expedition) Amount = Mode->Expedition->ModifyIncomingDamage(Amount);
     if (GravehideRemaining > 0.f) Amount *= .75f;
+    if (Health < Stats.MaxHealth * .4f && HasKeystone(TEXT("StyxWolf.LastOfThePack"))) Amount *= .85f;
     if (HasKeystone(TEXT("Hoplite.AchillesWager")) && Health < Stats.MaxHealth * .35f) Amount *= 1.2f;
     const float Absorbed = FMath::Min(AbsorbRemaining, Amount);
     AbsorbRemaining -= Absorbed;
@@ -243,6 +303,8 @@ void ARogueHero::ReceiveDamage(float Amount, FName SourceId)
     if (Amount <= 0.f) return;
     const float ActualDamage = FMath::Min(Health, Amount);
     Health = FMath::Max(0.f, Health - Amount);
+    if(ActualDamage>0.f&&SourceId.ToString().StartsWith(TEXT("Enemy.Talos.")))URogueQuestTracker::RecordTalosHit(this);
+    if(ActualDamage>0.f)NamedItemState.OnHurt(Mode->RunTime);
     URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),ActualDamage);
     if (ActualDamage > 0.f && Health > 0.f && GravehideCooldown <= 0.f && HasKeystone(TEXT("StyxWolf.Gravehide")))
     {
@@ -279,9 +341,9 @@ void ARogueHero::ReceiveKill(ARogueEnemy* Enemy)
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
     float Healing = FMath::Max(0.f, Stats.KillHeal);
-    if (Enemy && Enemy->IsBleeding() && HasKeystone(TEXT("Hoplite.BloodHarvest"))) Healing += 2.f;
-    if (Enemy && Enemy->IsHexed() && HasKeystone(TEXT("Hecate.SoulConduit"))) Healing += 2.f;
-    Heal(Healing);
+    if (Enemy && Enemy->IsBleeding() && HasKeystone(TEXT("Hoplite.BloodHarvest"))) Healing += .1f;
+    if (Enemy && Enemy->IsHexed() && HasKeystone(TEXT("Hecate.SoulConduit"))) Healing += .1f;
+    TryRestoreLife(RogueHealingBalance::Discrete(Healing),TEXT("Talent.KillRecovery"),RogueHealingBalance::KillCooldown);
 }
 
 bool ARogueHero::HasKeystone(FName Id) const
@@ -298,8 +360,8 @@ FRogueStats ARogueHero::GetCombatStats() const
     if (bCounterReady && DodgeBuffRemaining > 0.f) Result.Damage *= 1.7f;
     if (GetActiveWeapon() == ERogueWeapon::Sword)
     {
-        if (bWolfReprisalReady && DodgeBuffRemaining > 0.f) Result.Damage *= 1.6f;
-        if (Health < Stats.MaxHealth * .4f && HasKeystone(TEXT("StyxWolf.LastOfThePack"))) Result.AttackInterval /= 1.3f;
+        if (bWolfReprisalReady && DodgeBuffRemaining > 0.f) Result.Damage *= 1.35f;
+
     }
     if (StationaryTime >= 1.f && HasKeystone(TEXT("Atalanta.HuntersPatience")))
     {
@@ -308,9 +370,15 @@ FRogueStats ARogueHero::GetCombatStats() const
     }
     if (DodgeBuffRemaining > 0.f && HasKeystone(TEXT("Atalanta.Windrunner")))
     {
-        Result.AttackInterval = FMath::Max(.08f, Result.AttackInterval / 1.25f);
-        Result.MoveSpeed *= 1.25f;
+        Result.WeaponSlowFraction = FMath::Max(Result.WeaponSlowFraction, .25f);
+        // Preserve the existing attack window; its movement burst ends after 1.5s.
+        if (DodgeBuffRemaining > 3.f - RogueMovementBalance::SpeedBuffDuration)
+            RogueMovementBalance::AddTemporary(Result, .12f);
     }
+    if (DodgeBuffRemaining > 0.f) Result.Damage *= 1.f + Stats.DodgeAttackDamageBonus;
+    if (GetActiveWeapon() == ERogueWeapon::Bow && HasKeystone(TEXT("Atalanta.HeavyDraw")))
+    { Result.ProjectileCount = 1; Result.Damage *= 1.5f; }
+    Result.AttackInterval = RogueWeaponBalance::FinalInterval(Result.AttackInterval, IsMeleeWeapon() ? Result.MeleeEchoCount : 0);
     return Result;
 }
 
@@ -374,9 +442,8 @@ FRogueStats ARogueHero::ApplyWeaponProfile(FRogueStats BaseStats, ERogueWeapon W
 {
     const FRogueWeaponProfile Profile = GetWeaponProfile(Weapon);
     BaseStats.Damage *= Profile.DamageMultiplier;
-    BaseStats.AttackInterval = FMath::Max(0.08f, BaseStats.AttackInterval * Profile.IntervalMultiplier);
-    if (Weapon == ERogueWeapon::Spear || Weapon == ERogueWeapon::Sword)
-        BaseStats.AttackInterval /= FMath::Clamp(BaseStats.ProjectileCount, 1, 11);
+    BaseStats.AttackInterval = RogueWeaponBalance::FinalInterval(BaseStats.AttackInterval * Profile.IntervalMultiplier,
+        Weapon == ERogueWeapon::Spear || Weapon == ERogueWeapon::Sword ? BaseStats.MeleeEchoCount : 0);
     BaseStats.CritChance = FMath::Min(0.95f, BaseStats.CritChance + Profile.BonusCriticalChance);
     return BaseStats;
 }
@@ -403,8 +470,8 @@ FRogueMeleeProfile ARogueHero::GetMeleeProfile(const FRogueStats& AttackStats, f
     Result.Reach = FMath::Clamp(180.f * OrdinaryRange * AreaScale, bSword ? 85.f : 110.f, MaximumMeleeReach)*FMath::Max(.1f,AttackStats.BonusAttackRangeMultiplier);
     Result.Radius = FMath::Clamp(36.f * AreaScale * Coverage, 24.f, 180.f);
     Result.HalfAngleDegrees = bSword ? FMath::Clamp(65.f * AreaScale * Coverage, 35.f, 89.f) : 0.f;
-    Result.TotalStrikes = FMath::Clamp(AttackStats.ProjectileCount, 1, 11);
-    Result.FollowupInterval = AttackStats.AttackInterval;
+    Result.TotalStrikes = 1 + ((AttackStats.bBasicAttackEcho||AttackStats.MeleeEchoCount>0)?1:0);
+    Result.FollowupInterval = .2f;
     return Result;
 }
 
@@ -412,7 +479,7 @@ FRogueMeleeProfile ARogueHero::GetCurrentMeleeProfile() const
 {
     FRogueMeleeProfile Result = GetMeleeProfile(GetCombatStats(), 1.f, GetActiveWeapon());
     if(GetActiveWeapon()==ERogueWeapon::Sword && HasKeystone(TEXT("StyxWolf.LonePredator")))
-        Result.HalfAngleDegrees=FMath::Min(89.f,Result.HalfAngleDegrees+20.f);
+        Result.HalfAngleDegrees=FMath::Min(89.f,Result.HalfAngleDegrees+12.5f);
     if(GetActiveWeapon()==ERogueWeapon::Sword && GetWeaponEffect()==TEXT("Earthsplitter"))
         Result.HalfAngleDegrees=FMath::Min(179.f,Result.HalfAngleDegrees+10.f);
     return Result;
@@ -420,13 +487,17 @@ FRogueMeleeProfile ARogueHero::GetCurrentMeleeProfile() const
 
 FString ARogueHero::GetPrimaryAttackDescription() const
 {
-    if (!IsMeleeWeapon()) return FString::Printf(TEXT("%s. %.0f travel range, independent of camera zoom. Basic attack range also broadens %s. Pierce hits first, then chains redirect to distinct targets with damage falloff."),
-        GetActiveWeapon()==ERogueWeapon::Bow?TEXT("Fast arrows"):TEXT("Heavy spell bolts burst on impact"),GetPrimaryProjectileRange(GetCombatStats()),
-        GetActiveWeapon()==ERogueWeapon::Bow?TEXT("arrows"):TEXT("impact splash"));
+    const FRogueStats AttackStats=GetCombatStats();
+    const bool bEcho=AttackStats.bBasicAttackEcho||AttackStats.MeleeEchoCount>0||AttackStats.ProjectileCount>1;
+    const FString EchoText=bEcho?FString::Printf(TEXT(" This basic attack Echoes once at %.0f%% damage and cannot trigger other effects."),100.f*AttackStats.GetEchoDamageMultiplier()):FString();
+    if (!IsMeleeWeapon()) return FString::Printf(TEXT("%s. %.0f travel range, independent of camera zoom. Basic attack range also broadens %s. Pierce hits first, then chains redirect to distinct targets with damage falloff.%s"),
+        GetActiveWeapon()==ERogueWeapon::Bow?TEXT("Fast arrows"):TEXT("Heavy spell bolts burst on impact"),GetPrimaryProjectileRange(AttackStats),
+        GetActiveWeapon()==ERogueWeapon::Bow?TEXT("arrows"):TEXT("impact splash"),*EchoText);
     const FRogueMeleeProfile Profile = GetCurrentMeleeProfile();
-    return FString::Printf(TEXT("%s: %d evenly spaced attacks per %.3fs cycle (one every %.3fs), %.0f reach. Each attack hits every enemy in its path once at full damage. Terrain blocks attacks. Basic attack range and area increase coverage."),
-        GetActiveWeapon() == ERogueWeapon::Sword ? TEXT("Sword sweep") : TEXT("Spear thrust"),
-        Profile.TotalStrikes, Profile.FollowupInterval * Profile.TotalStrikes, Profile.FollowupInterval, Profile.Reach);
+    return FString::Printf(TEXT("%s: one full attack every %.3fs, %.0f reach.%s Attacks hit every enemy in their path once; terrain blocks them.%s"),
+        GetActiveWeapon()==ERogueWeapon::Sword?TEXT("Sword sweep"):TEXT("Spear thrust"),
+        AttackStats.AttackInterval, Profile.Reach,*EchoText,
+        GetActiveWeapon()==ERogueWeapon::Spear?TEXT(" Every third cycle throws a spear."):TEXT(""));
 }
 
 bool ARogueHero::SwordHitsTarget(const FVector& Start, const FVector& Direction, float Reach, float HalfAngleDegrees,
@@ -523,32 +594,36 @@ void ARogueHero::CancelMeleeCombo()
 void ARogueHero::ReleaseMeleeStrike(bool bFollowup)
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing || Health <= 0.f || !IsMeleeWeapon()) { CancelMeleeCombo(); return; }
-    ARogueEnemy* Target = FindMeleeEnemy(MeleeProfile, bFollowup);
-    if (bManualAim) AttackDirection = ManualAimDirection;
-    if (Target)
+    ARogueEnemy* Target = bFollowup?nullptr:FindMeleeEnemy(MeleeProfile, false);
+    if (!bFollowup&&bManualAim) AttackDirection = ManualAimDirection;
+    if (!bFollowup&&Target)
     {
         AttackTarget = Target;
         const FVector Aim = (Target->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
         if (!bManualAim && !Aim.IsNearlyZero()) AttackDirection = Aim;
     }
-    else if (bFollowup) { CancelMeleeCombo(); return; }
-    const FVector Start = GetActorLocation();
+    if(!bFollowup){MeleeAttackOrigin=GetActorLocation();MeleeAttackDirection=AttackDirection;}
+    const FVector Start = bFollowup?MeleeAttackOrigin:GetActorLocation();
+    const FVector StrikeDirection=bFollowup?MeleeAttackDirection:AttackDirection;
     const bool bSword = GetActiveWeapon() == ERogueWeapon::Sword;
-    const float Reach = bSword ? MeleeProfile.Reach : GetClearMeleeReach(this, Start, AttackDirection, MeleeProfile.Reach, MeleeProfile.Radius);
+    const float Reach = bSword ? MeleeProfile.Reach : GetClearMeleeReach(this, Start, StrikeDirection, MeleeProfile.Reach, MeleeProfile.Radius);
     ++ReleasedMeleeStrikes;
     LastMeleeHitCount = 0;
-    const bool bCritical = Mode->RunRandom.FRand() < MeleeAttackStats.CritChance;
-    const float Damage = MeleeAttackStats.Damage * (bCritical ? MeleeAttackStats.CritMultiplier : 1.f) *
+    // The originating action rolls once. Its Echo copies that source-side
+    // result rather than performing another critical roll.
+    const bool bCritical = bMeleeAttackCritical;
+    const float SecondaryScale = bFollowup ? MeleeAttackStats.GetEchoDamageMultiplier() : 1.f;
+    const float Damage = SecondaryScale * MeleeAttackStats.Damage * (bCritical ? MeleeAttackStats.CritMultiplier : 1.f) *
         FMath::Clamp(MeleeOptions.DamageMultiplier, .1f, 5.f);
-    const float WeaponBleed = MeleeEffectId == TEXT("StyxBleed") ? MeleeAttackStats.Damage * .3f : 0.f;
-    const float PowerBleed = FMath::Max(0.f, MeleeOptions.BleedDamagePerSecond);
-    const float WolfBleed = bSword && VolleyCount % 5 == 0 && HasKeystone(TEXT("StyxWolf.BloodMoon")) ? MeleeAttackStats.Damage * .3f : 0.f;
-    Sprite->SetWorldFacing(AttackDirection);
-    if (Reach > 0.f)
+    const float WeaponBleed = bFollowup?0.f:SecondaryScale * MeleeAttackStats.Damage * (MeleeAttackStats.WeaponBleedFraction + (MeleeEffectId == TEXT("StyxBleed") ? .3f : 0.f));
+    const float PowerBleed = bFollowup ? 0.f : FMath::Max(0.f, MeleeOptions.BleedDamagePerSecond);
+    const float WolfBleed = !bFollowup && bSword && VolleyCount % 5 == 0 && HasKeystone(TEXT("StyxWolf.BloodMoon")) ? MeleeAttackStats.Damage * .3f : 0.f;
+    Sprite->SetWorldFacing(StrikeDirection);
+    if (Reach > 0.f && !bFollowup)
     {
-        if (bSword && MeleeEffectId==TEXT("Earthsplitter")) ARogueVFXSystem::EarthsplitterStrike(this,Start,AttackDirection,Reach,MeleeProfile.HalfAngleDegrees,bCritical);
-        else if (bSword) ARogueVFXSystem::SwordSwipe(this, Start, AttackDirection, Reach, MeleeProfile.HalfAngleDegrees, bCritical);
-        else ARogueVFXSystem::MeleeThrust(this, Start, Start + AttackDirection * Reach, MeleeProfile.Radius * 2.f, bCritical);
+        if (bSword && MeleeEffectId==TEXT("Earthsplitter")) ARogueVFXSystem::EarthsplitterStrike(this,Start,StrikeDirection,Reach,MeleeProfile.HalfAngleDegrees,bCritical);
+        else if (bSword) ARogueVFXSystem::SwordSwipe(this, Start, StrikeDirection, Reach, MeleeProfile.HalfAngleDegrees, bCritical);
+        else ARogueVFXSystem::MeleeThrust(this, Start, Start + StrikeDirection * Reach, MeleeProfile.Radius * 2.f, bCritical);
     }
     TArray<ARogueEnemy*> Targets;
     Targets.Reserve(Mode->Enemies.Num());
@@ -558,8 +633,8 @@ void ARogueHero::ReleaseMeleeStrike(bool bFollowup)
     {
         if (!IsValid(Enemy) || Enemy->bDead || Seen.Contains(Enemy)) continue;
         Seen.Add(Enemy);
-        const bool bInShape = bSword ? SwordHitsTarget(Start, AttackDirection, Reach, MeleeProfile.HalfAngleDegrees, Enemy->GetActorLocation(), Enemy->CollisionRadius) :
-            MeleeHitsTarget(Start, AttackDirection, Reach, MeleeProfile.Radius, Enemy->GetActorLocation(), Enemy->CollisionRadius);
+        const bool bInShape = bSword ? SwordHitsTarget(Start, StrikeDirection, Reach, MeleeProfile.HalfAngleDegrees, Enemy->GetActorLocation(), Enemy->CollisionRadius) :
+            MeleeHitsTarget(Start, StrikeDirection, Reach, MeleeProfile.Radius, Enemy->GetActorLocation(), Enemy->CollisionRadius);
         if (bInShape &&
             HasClearMeleePath(this, Start, Enemy->GetActorLocation())) Targets.Add(Enemy);
     }
@@ -574,16 +649,28 @@ void ARogueHero::ReleaseMeleeStrike(bool bFollowup)
         if (!IsValid(Enemy) || Enemy->bDead) continue;
         ++LastMeleeHitCount;
         const float BeforeHealth = Enemy->Health;
-        if (MeleeOptions.SlowFraction > 0.f) Enemy->ApplySlow(MeleeOptions.SlowFraction, MeleeOptions.SlowDuration);
-        Enemy->TakeHitFrom(Start, Damage, !bMagicalPrimary, WeaponBleed + WolfBleed + PowerBleed, false,
-            URogueRunReport::WeaponSource(GetActiveWeapon()), URogueRunReport::PowerSource(TEXT("Rend")), PowerBleed,bCritical);
+        // Target-condition bonuses belong to the root contact. In particular,
+        // a status applied by that root must not amplify its delayed Echo.
+        const float Conditional = bFollowup?1.f:1.f + (Enemy->IsBleeding() ? MeleeAttackStats.WeaponVsBleedingBonus : 0.f) +
+            (Enemy->IsHexed() || Enemy->GetMovementSlow() > 0.f ? MeleeAttackStats.WeaponVsControlledBonus : 0.f);
+        if (!bFollowup&&MeleeAttackStats.WeaponSlowFraction > 0.f) Enemy->ApplySlow(FMath::Min(.4f, MeleeAttackStats.WeaponSlowFraction), 2.f);
+        if (!bFollowup && MeleeOptions.SlowFraction > 0.f) Enemy->ApplySlow(MeleeOptions.SlowFraction, MeleeOptions.SlowDuration);
+        FRogueDamageHit WeaponHit=RogueDamage::LegacyHit(Damage*Conditional,!bMagicalPrimary,URogueRunReport::WeaponSource(GetActiveWeapon()));
+        WeaponHit.Delivery|=ERogueDamageDelivery::Melee;
+        WeaponHit.BleedDPS=WeaponBleed+WolfBleed+PowerBleed;WeaponHit.SecondaryBleedSource=URogueRunReport::PowerSource(TEXT("Rend"));
+        WeaponHit.SecondaryBleedDPS=PowerBleed;WeaponHit.bCritical=bCritical;
+        WeaponHit.bIsEcho=bFollowup;WeaponHit.bAllowStatus=!bFollowup;
+        WeaponHit.WeaponVolley=MeleeOptions.WeaponVolley?MeleeOptions.WeaponVolley->VolleyNumber:VolleyCount;
+        WeaponHit.EquipmentVolley=MeleeOptions.WeaponVolley;
+        WeaponHit.bAllowEquipmentProcs=!bFollowup&&MeleeOptions.bPrimary&&MeleeOptions.bAllowProcs;
+        Enemy->TakeTypedHitFrom(Start,WeaponHit);
         // One restrained impact fan represents Earthsplitter's full attack;
         // its uncapped damage must not produce an opaque per-enemy FX carpet.
-        if(MeleeEffectId!=TEXT("Earthsplitter")) ARogueVFXSystem::WeaponImpact(this, GetActiveWeapon(), Enemy->GetActorLocation(), bCritical);
-        if (Mode->Divinity && MeleeOptions.bPrimary && MeleeOptions.bAllowProcs)
+        if(!bFollowup && MeleeEffectId!=TEXT("Earthsplitter")) ARogueVFXSystem::WeaponImpact(this, GetActiveWeapon(), Enemy->GetActorLocation(), bCritical);
+        if (!bFollowup && Mode->Divinity && MeleeOptions.bPrimary && MeleeOptions.bAllowProcs)
             Mode->Divinity->OnPrimaryHit(Enemy, FMath::Max(0.f, BeforeHealth - Enemy->Health), bCritical);
     }
-    if (LastMeleeHitCount > 0) AddCameraImpulse(MeleeEffectId==TEXT("Earthsplitter")?(bCritical?.26f:.16f):(bCritical ? .20f : .08f));
+    if (!bFollowup && LastMeleeHitCount > 0) AddCameraImpulse(MeleeEffectId==TEXT("Earthsplitter")?(bCritical?.26f:.16f):(bCritical ? .20f : .08f));
 }
 
 bool ARogueHero::IsPointInCombatView(const FVector& Point, float Margin) const
@@ -630,14 +717,23 @@ void ARogueHero::Tick(float DeltaSeconds)
     Camera->SetRelativeLocation(RestLocation+Shake*CameraImpulse*ShakeScale*7.f);
     if (!Mode) return;
     const bool bPlaying = Mode->Phase == ERoguePhase::Playing;
+    if(bPlaying)NamedItemState.Tick(Mode);
     const bool bWalkingSanctuary = Mode->Phase == ERoguePhase::Preparation && Mode->bInSanctuary && !Mode->bSanctuaryMenuOpen;
     if (Health <= 0.f || Mode->Phase == ERoguePhase::Preparation)
     {
         CancelMeleeCombo();
+        PendingWeaponEcho=FRoguePendingWeaponEcho();
         bAttackPending = false;
     }
     if (!bPlaying && !bWalkingSanctuary) return;
+    if(bPlaying)for(auto It=HealingCooldowns.CreateIterator();It;++It)
+    {
+        It.Value()-=FMath::Max(0.f,DeltaSeconds);
+        if(It.Value()<=0.f)It.RemoveCurrent();
+    }
+    const float InvulnerabilityAtMovementStart = InvulnerabilityRemaining;
     InvulnerabilityRemaining = FMath::Max(0.f, InvulnerabilityRemaining - DeltaSeconds);
+    DodgeInvulnerabilityRemaining = FMath::Max(0.f, DodgeInvulnerabilityRemaining - DeltaSeconds);
     HitFlashRemaining = FMath::Max(0.f, HitFlashRemaining - DeltaSeconds);
     SlowRemaining = FMath::Max(0.f, SlowRemaining - DeltaSeconds);
     if (SlowRemaining <= 0.f) SlowFraction = 0.f;
@@ -655,9 +751,32 @@ void ARogueHero::Tick(float DeltaSeconds)
     const float StepTime = FMath::Min(DeltaSeconds, 0.1f);
     const FVector DesiredDisplacement = Direction * (bDashing && !bBlinkDodge ? DodgeSpeed * (bSwiftStep ? 1.2f : bWolfLunge ? 1.1f : 1.f) : GetEffectiveMoveSpeed()) * StepTime;
     const int32 Steps = FMath::Max(1, FMath::CeilToInt(DesiredDisplacement.Size2D() / 16.f));
+    // Retaliation and death rewards can change the live registry during contact.
+    TArray<TWeakObjectPtr<ARogueEnemy>, TInlineAllocator<128>> ContactEnemies;
+    if (bPlaying) for (ARogueEnemy* Enemy : Mode->Enemies) ContactEnemies.Add(Enemy);
     FVector Position = Start;
     for (int32 Index = 0; Index < Steps; ++Index)
+    {
+        const FVector PreviousPosition = Position;
         Position = ARogueArena::ResolveMovement(Position, Position + DesiredDisplacement / Steps, 24.f, this);
+        Position = RogueEnemyFormations::ResolvePlayerShieldMovement(Mode,PreviousPosition,Position);
+        SetActorLocation(Position);
+        // Timers consume the full frame, while movement is clamped during a hitch.
+        // Sweep only the portion reached after the original immunity expires;
+        // ReceiveDamage still protects later contacts after a newly received hit.
+        const float SegmentDuration = StepTime / Steps;
+        const float SegmentEnd = (Index + 1) * SegmentDuration;
+        if (bPlaying && InvulnerabilityAtMovementStart <= SegmentEnd)
+        {
+            const float ProtectedFraction = SegmentDuration > SMALL_NUMBER ?
+                FMath::Clamp((InvulnerabilityAtMovementStart - Index * SegmentDuration) / SegmentDuration, 0.f, 1.f) : 0.f;
+            const FVector ContactFrom = FMath::Lerp(PreviousPosition, Position, ProtectedFraction);
+            for (const TWeakObjectPtr<ARogueEnemy>& WeakEnemy : ContactEnemies)
+                if (ARogueEnemy* Enemy = WeakEnemy.Get(); Enemy && !Enemy->IsActorBeingDestroyed())
+                    Enemy->TryContactHeroAlongMovement(ContactFrom, Position);
+        }
+        if (bPlaying && (Health <= 0.f || Mode->Phase != ERoguePhase::Playing)) break;
+    }
     SetActorLocation(Position);
     StationaryTime = FVector::DistSquared2D(Start, Position) < .25f ? StationaryTime + DeltaSeconds : 0.f;
     DodgeRemaining = FMath::Max(0.f, DodgeRemaining - DeltaSeconds);
@@ -666,6 +785,12 @@ void ARogueHero::Tick(float DeltaSeconds)
         (bDashing ? FLinearColor(.5f, .85f, 1.2f) : FLinearColor::White);
     Sprite->SetTint(FMath::Lerp(FLinearColor::White, Feedback, FX));
     if (!bPlaying) return;
+    if(PendingWeaponEcho.bActive)
+    {
+        PendingWeaponEcho.Remaining-=FMath::Max(0.f,DeltaSeconds);
+        if(PendingWeaponEcho.Remaining<=0.f)ReleasePendingWeaponEcho();
+        if(Mode->Phase!=ERoguePhase::Playing||Health<=0.f)return;
+    }
     VisualTrailCountdown-=DeltaSeconds;
     if(VisualTrailCountdown<=0.f && FVector::DistSquared2D(Start,Position)>1.f &&
         (bDashing || (Mode->Divinity && (Mode->Divinity->GetRank(TEXT("FleetFoot")) || Mode->Divinity->GetSlipstreamRemaining()>0.f))))
@@ -675,23 +800,48 @@ void ARogueHero::Tick(float DeltaSeconds)
     }
 
     AttackCountdown -= DeltaSeconds;
+    WeaponReleaseRemaining = FMath::Max(0.f, WeaponReleaseRemaining - DeltaSeconds);
+    if (MeleeFollowupsRemaining > 0 && !IsDodging())
+    {
+        MeleeFollowupCountdown -= DeltaSeconds;
+        if (MeleeFollowupCountdown <= 0.f)
+        {
+            --MeleeFollowupsRemaining;
+            ReleaseMeleeStrike(true);
+            // Never catch up several damaging echoes in one hitch frame.
+            MeleeFollowupCountdown = MeleeProfile.FollowupInterval;
+        }
+    }
     if (bAttackPending)
     {
         AttackWindupRemaining -= DeltaSeconds;
-        if (AttackWindupRemaining <= 0.f)
+        if (AttackWindupRemaining <= 0.f && WeaponReleaseRemaining <= 0.f)
         {
             bAttackPending = false;
             FireWeapon();
         }
     }
-    if (Mode->Phase == ERoguePhase::Playing && Health > 0.f && AttackCountdown <= 0.f && !bAttackPending &&
-        MeleeFollowupsRemaining == 0 && !IsDodging()) BeginWeaponAttack();
+    if (Mode->Phase == ERoguePhase::Playing && Health > 0.f && AttackCountdown <= 0.f && !bAttackPending && !IsDodging())
+    {
+        // A hitch must not let subordinate echoes postpone an already-ready
+        // primary cycle. Coalesce the at-most-two overdue hits, with no new proc
+        // or visual, before beginning the next ordinary weapon windup.
+        while (MeleeFollowupsRemaining > 0)
+        {
+            --MeleeFollowupsRemaining;
+            ReleaseMeleeStrike(true);
+        }
+        CancelMeleeCombo();
+        if (Mode->Phase == ERoguePhase::Playing && Health > 0.f) BeginWeaponAttack();
+    }
 }
 
 void ARogueHero::BeginWeaponAttack()
 {
-    ARogueEnemy* Target = IsMeleeWeapon() ? FindMeleeEnemy(GetCurrentMeleeProfile(), bManualAim) : FindVisibleEnemy();
-    if (bManualAim && !IsMeleeWeapon())
+    const bool bNextSpearThrow=GetActiveWeapon()==ERogueWeapon::Spear&&(VolleyCount+1)%3==0;
+    ARogueEnemy* Target = IsMeleeWeapon()&&!bNextSpearThrow ? FindMeleeEnemy(GetCurrentMeleeProfile(), bManualAim) : FindVisibleEnemy();
+    if(bNextSpearThrow&&Target&&FVector::DistSquared2D(GetActorLocation(),Target->GetActorLocation())>FMath::Square(GetPrimaryProjectileRange(GetCombatStats())))Target=nullptr;
+    if (bManualAim && (!IsMeleeWeapon()||bNextSpearThrow))
     {
         Target = nullptr;
         const float SearchRange=FMath::Min(TargetRange,GetPrimaryProjectileRange(GetCombatStats()));
@@ -726,63 +876,97 @@ void ARogueHero::FireWeapon()
     FRogueAudio::Play(this, GetActiveWeapon() == ERogueWeapon::Bow ? TEXT("Bow") :
         GetActiveWeapon() == ERogueWeapon::Staff ? TEXT("Staff") : GetActiveWeapon()==ERogueWeapon::Sword?TEXT("Sword"):TEXT("Spear"));
     const ERogueWeapon WeaponType = GetActiveWeapon();
-    const FRogueWeaponProfile Profile = GetWeaponProfile(WeaponType);
     FRogueStats AttackStats = GetCombatStats();
     const FName EffectId = GetWeaponEffect();
     ++VolleyCount;
-    const bool bExtraVolley = EffectId == TEXT("ArtemisVolley") && VolleyCount % 4 == 0;
+    const bool bArtemisEcho = EffectId == TEXT("ArtemisVolley") && VolleyCount % 4 == 0;
     const bool bTwinRoads = WeaponType == ERogueWeapon::Staff && VolleyCount % 4 == 0 && HasKeystone(TEXT("Hecate.TwinRoads"));
     const bool bTwinTrails = WeaponType == ERogueWeapon::Bow && VolleyCount % 4 == 0 && HasKeystone(TEXT("Atalanta.TwinTrails"));
     const bool bJudgment = WeaponType == ERogueWeapon::Spear && VolleyCount % 5 == 0 && HasKeystone(TEXT("Hoplite.PiercingJudgment"));
-    if (bJudgment) AttackStats.Damage *= 1.5f;
+    const bool bThrownSpear = WeaponType == ERogueWeapon::Spear && VolleyCount % 3 == 0;
+    const bool bGravetideEcho=WeaponType==ERogueWeapon::Sword&&EffectId==TEXT("GravetideFang")&&VolleyCount%3==0;
+    if(bGravetideEcho)AttackStats.bBasicAttackEcho=true;
+    if (VolleyCount % 3 == 0) AttackStats.Damage *= 1.f + AttackStats.FinisherDamageBonus;
+    if (bTwinTrails) AttackStats.Damage *= 1.65f;
+    if (bJudgment) { AttackStats.Damage *= 1.5f; AttackStats.BonusAttackRangeMultiplier *= 1.25f; }
     if (WeaponType == ERogueWeapon::Sword && SignatureAbility == TEXT("ExilesFang") && VolleyCount % 4 == 0) AttackStats.Damage *= 1.4f;
     FRogueProjectileOptions Options;
     Options.ChainCount = Stats.ChainCount;
     Options.ChainRange = Stats.ChainRange;
-    Options.ChainRetention = Stats.ChainDamageRetention;
+    Options.ChainRetention = FMath::Min(.75f, Stats.ChainDamageRetention);
     if (Mode->Divinity) Mode->Divinity->ConfigurePrimaryProjectile(Options);
     if (SignatureAbility == TEXT("Windborne") && WeaponType == ERogueWeapon::Bow && VolleyCount % 3 == 0) ++Options.ChainCount;
     if (bFleetReady) Options.ChainCount += 2;
-    const int32 Count = FMath::Clamp(Stats.ProjectileCount + (bExtraVolley ? 2 : 0) + (bTwinRoads ? 2 : 0) + (bTwinTrails ? 2 : 0), 1, 11);
+    Options.WeaponVolley = MakeShared<FRogueWeaponVolleyBudget>();
+    Options.WeaponVolley->VolleyNumber=VolleyCount;
+    Options.WeaponVolley->RemainingChains = FMath::Clamp(Options.ChainCount, 0, 8);
     bool bFired = false;
-    if (IsMeleeWeapon())
+    if (IsMeleeWeapon()&&!bThrownSpear)
     {
-        // Each independently timed strike is one primary volley. Extra attacks affect the interval,
-        // never create immediate duplicate hits or a non-cancellable burst.
+        // A full-strength attack owns its delayed, reduced-damage echoes.
         MeleeAttackStats = AttackStats;
-        if (bJudgment) MeleeAttackStats.BonusAttackRangeMultiplier *= 1.25f;
-        MeleeAttackStats.ProjectileCount = Count;
         MeleeOptions = Options;
         MeleeEffectId = EffectId;
         MeleeProfile = GetMeleeProfile(MeleeAttackStats, Options.SpeedMultiplier, WeaponType);
         if(WeaponType==ERogueWeapon::Sword && HasKeystone(TEXT("StyxWolf.LonePredator")))
-            MeleeProfile.HalfAngleDegrees=FMath::Min(89.f,MeleeProfile.HalfAngleDegrees+20.f);
+            MeleeProfile.HalfAngleDegrees=FMath::Min(89.f,MeleeProfile.HalfAngleDegrees+12.5f);
         if(WeaponType==ERogueWeapon::Sword && EffectId==TEXT("Earthsplitter"))
             MeleeProfile.HalfAngleDegrees=FMath::Min(179.f,MeleeProfile.HalfAngleDegrees+10.f);
         CancelMeleeCombo();
+        bMeleeAttackCritical=Mode->RunRandom.FRand()<MeleeAttackStats.CritChance;
         ReleaseMeleeStrike(false);
+        const int32 Echoes = MeleeProfile.TotalStrikes - 1;
+        if (Echoes>0)
+        {
+            MeleeFollowupsRemaining = 1;
+            MeleeFollowupCountdown = MeleeProfile.FollowupInterval;
+        }
         bFired = true;
     }
-    else for (int32 Index = 0; Index < Count; ++Index)
+    else
     {
-        // Preserve the aimed center shot when adding projectiles, then alternate fan shots.
-        const float Angle = Index == 0 ? 0.f : ((Index + 1) / 2) * (Index % 2 == 1 ? Profile.FanDegrees : -Profile.FanDegrees);
-        const FVector ShotDirection = Direction.RotateAngleAxis(Angle, FVector::UpVector);
-        ARogueProjectile* Spear = ARogueProjectile::SpawnBounded(GetWorld(), GetActorLocation() + ShotDirection * 34.f);
-        if (!Spear) continue;
-        bFired = true;
-        const bool bCritical = Mode->RunRandom.FRand() < AttackStats.CritChance;
-        const float Damage = AttackStats.Damage * (bCritical ? AttackStats.CritMultiplier : 1.f);
-        const float Bleed = AttackStats.Damage * (EffectId == TEXT("StyxBleed") ? .3f : 0.f);
-        Spear->InitializeWeapon(ShotDirection, Damage, Stats.Pierce + (bJudgment ? 2 : 0), WeaponType, Stats.AreaMultiplier,
-            GetPrimaryProjectileRange(AttackStats), Bleed, bCritical, bMagicalPrimary, EffectId, GetPrimaryRangeMultiplier(AttackStats));
-        Spear->ConfigureOptions(Options);
-        if (Options.BleedDamagePerSecond > 0.f)
-            Spear->SetSecondaryBleedSource(URogueRunReport::PowerSource(TEXT("Rend")), Options.BleedDamagePerSecond);
-        if(!bMagicalPrimary && EffectId.IsNone() && Mode->Divinity)
-        { const FName Power=Mode->Divinity->GetPrimaryVFXPower(); if(!Power.IsNone()) Spear->SetSpellVisual(Power,false); }
+        const FVector ShotDirection = Direction;
+        ARogueProjectile* Spear = ARogueProjectile::SpawnBounded(GetWorld(), GetActorLocation() + ShotDirection * (bThrownSpear?0.f:34.f));
+        if(Spear)
+        {
+            bFired=true;
+            const bool bCritical=Mode->RunRandom.FRand()<AttackStats.CritChance;
+            const float Damage=AttackStats.Damage*(bCritical?AttackStats.CritMultiplier:1.f);
+            const float Bleed=AttackStats.Damage*(AttackStats.WeaponBleedFraction+(EffectId==TEXT("StyxBleed")?.3f:0.f));
+            const int32 Pierce=Stats.Pierce+(bJudgment?2:0);
+            const float TravelRange=GetPrimaryProjectileRange(AttackStats),PrimaryRange=GetPrimaryRangeMultiplier(AttackStats);
+            Spear->InitializeWeapon(ShotDirection,Damage,Pierce,WeaponType,Stats.AreaMultiplier,TravelRange,Bleed,bCritical,bMagicalPrimary,EffectId,PrimaryRange);
+            Spear->ConfigureOptions(Options);
+            if(bThrownSpear){CancelMeleeCombo();LastMeleeHitCount=0;}
+            if(Options.BleedDamagePerSecond>0.f)
+                Spear->SetSecondaryBleedSource(URogueRunReport::PowerSource(TEXT("Rend")),Options.BleedDamagePerSecond);
+            if(!bMagicalPrimary&&EffectId.IsNone()&&Mode->Divinity)
+            {const FName Power=Mode->Divinity->GetPrimaryVFXPower();if(!Power.IsNone())Spear->SetSpellVisual(Power,false);}
+
+            const bool bEchoEnabled=AttackStats.bBasicAttackEcho||AttackStats.MeleeEchoCount>0||AttackStats.ProjectileCount>1||bArtemisEcho||bTwinRoads;
+            if(bEchoEnabled)
+            {
+                // Enablers deduplicate to this single snapshot. Conditional
+                // fourth-attack sources still contribute their listed strength.
+                const float ConditionalBonus=(bArtemisEcho?.20f:0.f)+(bTwinRoads?.20f:0.f);
+                PendingWeaponEcho=FRoguePendingWeaponEcho();PendingWeaponEcho.bActive=true;PendingWeaponEcho.Remaining=.2f;
+                PendingWeaponEcho.Direction=ShotDirection;PendingWeaponEcho.Weapon=WeaponType;
+                PendingWeaponEcho.Damage=Damage*(AttackStats.GetEchoDamageMultiplier()+ConditionalBonus)*FMath::Clamp(Options.DamageMultiplier,.1f,5.f);
+                PendingWeaponEcho.AreaMultiplier=Stats.AreaMultiplier;PendingWeaponEcho.TravelRange=TravelRange;
+                PendingWeaponEcho.PrimaryRangeMultiplier=PrimaryRange;PendingWeaponEcho.Pierce=Pierce;
+                PendingWeaponEcho.bCritical=bCritical;PendingWeaponEcho.bMagical=bMagicalPrimary;PendingWeaponEcho.EffectId=EffectId;
+                PendingWeaponEcho.Options=Options;PendingWeaponEcho.Options.WeaponVolley.Reset();
+                PendingWeaponEcho.Options.bPrimary=false;PendingWeaponEcho.Options.bAllowProcs=false;
+                PendingWeaponEcho.Options.bSecondaryWeaponHit=true;PendingWeaponEcho.Options.bIsEcho=true;
+                PendingWeaponEcho.Options.ChainCount=0;PendingWeaponEcho.Options.SplitCount=0;
+                PendingWeaponEcho.Options.DamageMultiplier=1.f;PendingWeaponEcho.Options.BleedDamagePerSecond=0.f;
+                PendingWeaponEcho.Options.SlowFraction=0.f;PendingWeaponEcho.Options.SlowDuration=0.f;
+                PendingWeaponEcho.Options.StatusPayload=FRogueStatusPayload();
+            }
+        }
     }
     if (!bFired) { --VolleyCount; return; }
+    WeaponReleaseRemaining = RogueWeaponBalance::TechnicalIntervalSafeguard;
     bCounterReady = bFleetReady = false;
     bWolfReprisalReady = false;
     if (Mode->Divinity) Mode->Divinity->OnPrimaryVolley(AttackDirection, VolleyCount);
@@ -806,6 +990,21 @@ void ARogueHero::FireWeapon()
         FRogueAudio::Play(this, TEXT("Hex"));
         AddCameraImpulse(.2f);
     }
+}
+
+void ARogueHero::ReleasePendingWeaponEcho()
+{
+    if(!PendingWeaponEcho.bActive)return;
+    const FRoguePendingWeaponEcho Echo=PendingWeaponEcho;
+    PendingWeaponEcho=FRoguePendingWeaponEcho();
+    if(!Mode||Mode->Phase!=ERoguePhase::Playing||Health<=0.f||Echo.Direction.IsNearlyZero())return;
+    const FVector Spawn=GetActorLocation()+Echo.Direction*(Echo.Weapon==ERogueWeapon::Spear?0.f:34.f);
+    ARogueProjectile* Shot=ARogueProjectile::SpawnBounded(GetWorld(),Spawn);if(!Shot)return;
+    Shot->InitializeWeapon(Echo.Direction,Echo.Damage,Echo.Pierce,Echo.Weapon,Echo.AreaMultiplier,Echo.TravelRange,
+        0.f,Echo.bCritical,Echo.bMagical,Echo.EffectId,Echo.PrimaryRangeMultiplier);
+    Shot->ConfigureOptions(Echo.Options);
+    if(!Echo.bMagical&&Echo.EffectId.IsNone()&&Mode->Divinity)
+    {const FName Power=Mode->Divinity->GetPrimaryVFXPower();if(!Power.IsNone())Shot->SetSpellVisual(Power,false);}
 }
 
 void ARogueHero::PulseDamage(const FVector& Center, float Radius, float Damage, bool bPhysical, float Slow, float SlowDuration, float Bleed, FName SourceId)

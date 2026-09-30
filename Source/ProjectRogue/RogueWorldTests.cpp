@@ -15,6 +15,7 @@
 #include "RoguePlayerController.h"
 #include "RogueExperience.h"
 #include "RogueShrineCatalog.h"
+#include "RogueRunReport.h"
 #include "RogueAudio.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -179,7 +180,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     Hero->Stats.ExperienceMultiplier = 1.2f;
     Mode->ExperienceForNext = 1000;
     for (int32 Index = 0; Index < 5; ++Index) Mode->AddExperience(1);
-    TestEqual(TEXT("Fractional experience bonuses accumulate across individual pickups"), Mode->Experience, 6);
+    TestEqual(TEXT("Reduced XP and fractional bonuses accumulate across individual pickups"), Mode->Experience, 4);
 
     const FVector EnemyPosition(180.f, 0.f, 0.f);
     ARogueEnemy* Enemy = Mode->SpawnEnemy(0, &EnemyPosition);
@@ -194,7 +195,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Returning empties the enemy registry"), Mode->Enemies.Num(), 0);
     Mode->StartRun();
     Mode->AddExperience(1);
-    TestEqual(TEXT("The next run starts without accumulated experience or an unsaved multiplier"), Mode->Experience, 1);
+    TestEqual(TEXT("The next run starts without accumulated experience, fractions or an unsaved multiplier"), Mode->Experience, 0);
     return true;
 }
 
@@ -333,7 +334,7 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Pause freezes shard flight"),Flight->GetActorLocation().Equals(BeforePause));
     TestFalse(TEXT("Pause prevents collecting XP"),Flight->TryCollect());
     F.Mode->TogglePause();
-    int64 AwardedBaseXP=0; int32 LastLevel=F.Mode->Level;
+    int64 AwardedRunXP=0; int32 LastLevel=F.Mode->Level;
     bool SawLevelPause=false; int32 Peak=0;
     for(int32 Frame=0;Frame<3600 && Ledger->GetMagnetPendingCount()>0;++Frame)
     {
@@ -344,14 +345,14 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
             Ledger->Tick(.1f);
             TestEqual(TEXT("Level choices pause the XP stream"),Ledger->GetCollectedShardCount(),Count);
             F.Mode->ChooseBoon(0);
-            // This test measures conservation of base XP, independent of randomly offered XP boons.
+            // This test measures reduced run XP, independent of randomly offered XP boons.
             F.Hero->Stats.ExperienceMultiplier=1.f;
         }
         Ledger->Tick(1.f/60);
         TArray<ARoguePickup*> Pickups;
         for(TActorIterator<ARoguePickup> It(F.World);It;++It) if(!It->IsActorBeingDestroyed()) Pickups.Add(*It);
         for(ARoguePickup* P:Pickups) P->Tick(1.f/60);
-        while(LastLevel<F.Mode->Level) { AwardedBaseXP+=LastLevel==1?6:6+LastLevel*2; ++LastLevel; }
+        while(LastLevel<F.Mode->Level) { AwardedRunXP+=LastLevel==1?6:6+LastLevel*2; ++LastLevel; }
         Peak=FMath::Max(Peak,Ledger->GetActiveShardCount());
     }
     TestTrue(TEXT("A mass collection safely opens and resumes level choices"),SawLevelPause);
@@ -359,7 +360,7 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Every crystal, regardless of its XP tier, requests exactly one pickup note"),FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents-XPNotesBefore,uint64(500));
     TestEqual(TEXT("All magnet flights finish"),Ledger->GetMagnetPendingCount(),0);
     TestEqual(TEXT("Future XP is left on the map"),Ledger->GetOutstandingExperience(),int64(7));
-    TestEqual(TEXT("Collected base XP is conserved across levels"),AwardedBaseXP+F.Mode->Experience,Expected);
+    TestEqual(TEXT("Collected run XP is reduced once and conserved across levels"),AwardedRunXP+F.Mode->Experience,Expected*3/4);
     TestTrue(TEXT("500 flights never exceed 32 simultaneous actors"),Peak<=32);
     while(F.Mode->Phase==ERoguePhase::ChoosingBoon) F.Mode->ChooseBoon(0);
     ARoguePickup* Heart=F.World->SpawnActor<ARoguePickup>(); Heart->InitializeHeart();
@@ -448,7 +449,7 @@ bool FRogueWorldOfferTest::RunTest(const FString& Parameters)
     F.Hero->Health=F.Hero->Stats.MaxHealth;
     const float Health=F.Hero->Health; const int32 EnemyCount=F.Mode->Enemies.Num();
     F.Mode->ChooseWorldInteraction(0);
-    TestEqual(TEXT("Blood oath charges exactly 25 percent maximum health rounded up"),F.Hero->Health,Health-FMath::CeilToFloat(F.Hero->Stats.MaxHealth*.25f));
+    TestEqual(TEXT("Blood oath charges exactly 10 current Life"),F.Hero->Health,Health-10.f);
     TestEqual(TEXT("Blood oath summons five attackers"),F.Mode->Enemies.Num(),EnemyCount+5);
     bool FoundReward=false;
     for(TActorIterator<ARoguePickup> It(F.World);It;++It) if(It->Kind==ERoguePickupKind::Equipment) FoundReward|=It->Item.Rarity!=ERogueRarity::Common;
@@ -485,10 +486,12 @@ bool FRogueTargetExperienceTest::RunTest(const FString& Parameters)
     }
     TestFalse(TEXT("Final crystal is removed exactly once after its physical arrival"),Ledger->IsExperiencePending(Final));
     TestTrue(TEXT("Unrelated distant XP is not swept into final collection"),Ledger->IsExperiencePending(Ordinary));
-    TestEqual(TEXT("A top-tier crystal credits its full value"),F.Mode->Experience,75);
+    TestEqual(TEXT("A top-tier crystal credits 75 percent of its value and retains the fraction"),F.Mode->Experience,56);
     TestEqual(TEXT("One high-value final crystal produces one pickup note"),FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents-AudioBefore,uint64(1));
     TestFalse(TEXT("A collected crystal cannot be paid twice"),Ledger->CollectExperience(Final));
     TestEqual(TEXT("Exactly one ordinary XP remains in the ledger"),Ledger->GetOutstandingExperience(),int64(1));
+    TestTrue(TEXT("The remaining ordinary crystal can still be collected"),Ledger->CollectExperience(Ordinary));
+    TestEqual(TEXT("The final crystal's quarter-point combines with the next ordinary pickup"),F.Mode->Experience,57);
     return true;
 }
 
@@ -499,28 +502,38 @@ bool FRogueDropFrequencyTest::RunTest(const FString& Parameters)
     if(!TestTrue(TEXT("World for drop distribution"),F.Initialize())) return false;
     F.Mode->StartRun(); F.Mode->LootChance=GetDefault<ARogueGameMode>()->LootChance;
     F.Mode->RunRandom.Initialize(917326);
+    // Exercise EnemyDefeated and the real pickup actors, rather than drawing
+    // directly from the chance helper. Larger samples distinguish scarcity from
+    // both disabled drops and the previous rates. This fixed-seed sample expects
+    // 37.5 ordinary gear and 135 elite gear; four-sigma ranges are 12–63
+    // and 89–181, well below the old expectations of 250 and 900. XP stays in
+    // the logical ledger without world ticks; the fixture destroys every drop.
+    constexpr int32 OrdinaryKills=20000;
+    constexpr int32 EliteKills=2000;
     const FVector Far(150000,0,0); ARogueEnemy* Enemy=F.Mode->SpawnEnemy(0,&Far);
-    for(int32 Kill=0;Kill<10000;++Kill) F.Mode->EnemyDefeated(Enemy);
+    if(!TestNotNull(TEXT("Ordinary enemy for real drop callbacks"),Enemy))return false;
+    for(int32 Kill=0;Kill<OrdinaryKills;++Kill) F.Mode->EnemyDefeated(Enemy);
     int32 Gear=0,Hearts=0,Magnets=0;
     for(TActorIterator<ARoguePickup> It(F.World);It;++It)
     { Gear+=It->Kind==ERoguePickupKind::Equipment; Hearts+=It->Kind==ERoguePickupKind::Heart; Magnets+=It->Kind==ERoguePickupKind::Magnet; }
-    TestTrue(TEXT("Regular enemy gear frequency is around the new 1.25 percent rate"),Gear>=80 && Gear<=170);
-    const auto InBinomialBounds=[](int32 Count,float Chance)
+    const auto InBinomialBounds=[](int32 Count,int32 Trials,double Chance)
     {
-        const double Mean=10000.0*Chance;
+        const double Mean=double(Trials)*Chance;
         const double Margin=4.0*FMath::Sqrt(Mean*(1.0-Chance))+1.0;
         return Count>0 && Count>=FMath::FloorToInt(FMath::Max(0.0,Mean-Margin)) && Count<=FMath::CeilToInt(Mean+Margin);
     };
-    TestTrue(TEXT("Heart frequency matches the reduced configured rate within four standard deviations"),InBinomialBounds(Hearts,F.Mode->HeartDropChance));
-    TestTrue(TEXT("Magnet frequency matches its independent configured rate"),InBinomialBounds(Magnets,F.Mode->MagnetDropChance));
-    TestTrue(TEXT("The reduced heart defaults remain weaker and rarer than the old baseline"),
-        GetDefault<ARogueGameMode>()->HeartDropChance<.004f && GetDefault<ARogueGameMode>()->HeartHealingFraction<.25f);
+    // These design targets deliberately do not read the production constants:
+    // accidentally reverting a default must fail even if its helper agrees.
+    TestTrue(TEXT("Regular enemy gear follows the 0.1875 percent scarcity target within four standard deviations"),InBinomialBounds(Gear,OrdinaryKills,.001875));
+    TestTrue(TEXT("Hearts follow the 0.02 percent scarcity target within four standard deviations"),InBinomialBounds(Hearts,OrdinaryKills,.0002));
+    TestTrue(TEXT("Magnet frequency retains its independent 0.12 percent target"),InBinomialBounds(Magnets,OrdinaryKills,.0012));
+    TestEqual(TEXT("Scarcity preserves the existing 15 percent Maximum Life heart restoration"),GetDefault<ARogueGameMode>()->HeartHealingFraction,.15f);
     const int32 BeforeEliteGear=Gear;
     Enemy->Kind=4;
-    for(int32 Kill=0;Kill<100;++Kill) F.Mode->EnemyDefeated(Enemy);
+    for(int32 Kill=0;Kill<EliteKills;++Kill) F.Mode->EnemyDefeated(Enemy);
     Gear=0; for(TActorIterator<ARoguePickup> It(F.World);It;++It) Gear+=It->Kind==ERoguePickupKind::Equipment;
-    TestTrue(TEXT("Elites often drop gear but are no longer guaranteed"),Gear-BeforeEliteGear>=25 && Gear-BeforeEliteGear<=65);
-    AddInfo(FString::Printf(TEXT("10000 regular kills: %d gear, %d hearts, %d magnets; 100 elites: %d gear"),BeforeEliteGear,Hearts,Magnets,Gear-BeforeEliteGear));
+    TestTrue(TEXT("Other elites follow the 6.75 percent gear target within four standard deviations"),InBinomialBounds(Gear-BeforeEliteGear,EliteKills,.0675));
+    AddInfo(FString::Printf(TEXT("%d regular kills: %d gear, %d hearts, %d magnets; %d other elites: %d gear"),OrdinaryKills,BeforeEliteGear,Hearts,Magnets,EliteKills,Gear-BeforeEliteGear));
     return true;
 }
 
@@ -556,7 +569,7 @@ bool FRogueEncounterLifecycleTest::RunTest(const FString& Parameters)
         F.Mode->ChooseWorldInteraction(0);
         TestTrue(TEXT("Accepted trial activates a visible objective"),Ledger->HasActiveEncounter() && !Ledger->GetObjectiveText().IsEmpty());
         if(Kind==ERogueWorldSite::BurialTrial)
-            TestEqual(TEXT("Burial trial pays disclosed health once"),F.Hero->Health,BeforeHealth-FMath::CeilToFloat(F.Hero->Stats.MaxHealth*.2f));
+            TestEqual(TEXT("Burial trial pays exactly 10 current Life once"),F.Hero->Health,BeforeHealth-10.f);
         const float Progress=Ledger->GetObjectiveProgress();
         F.Mode->TogglePause(); Ledger->Tick(100.f);
         TestEqual(TEXT("Pause freezes trial progress"),Ledger->GetObjectiveProgress(),Progress);
@@ -609,6 +622,8 @@ bool FRogueEncounterLifecycleTest::RunTest(const FString& Parameters)
     const FVector WardenPosition=F.Hero->GetActorLocation()+FVector(400,0,0);
     ARogueEnemy* Warden=F.Mode->SpawnEnemy(5,&WardenPosition);
     if(!TestNotNull(TEXT("Warden for same-frame finish"),Warden)) return false;
+    // This fixture tests reward completion after the boss's required patterns.
+    Warden->WardenPhase=3;Warden->bWardenPhasePatternComplete=true;
     Warden->TakeHit(1000000.f,false);
     TestTrue(TEXT("Same-frame Warden death opens the safe collection window"),F.Mode->bVictoryPending);
     for(int32 Step=0;Step<1200&&F.Mode->bVictoryPending;++Step)
@@ -771,7 +786,7 @@ bool FRogueShrineDistributionTest::RunTest(const FString& Parameters)
         for(int32 Id:Offers)
         {
             Unique.Add(Id);Seen.Add(Id);const auto* Gift=RogueShrines::Find(Id);
-            Free|=Gift&&Gift->Duration>0&&Gift->HealthCostFraction==0;
+            Free|=Gift&&Gift->Duration>0&&Gift->LifeCost==0;
         }
         ThreeDistinct&=Offers.Num()==3&&Unique.Num()==3&&Offers==RogueShrines::Offerings(Key);FreeChoice&=Free;
     }
@@ -833,7 +848,7 @@ bool FRogueShrineRewardsTest::RunTest(const FString& Parameters)
         if(Gift.Gift==ERogueShrineGift::DemeterMercy) F.Hero->Health=F.Hero->Stats.MaxHealth*.4f;
         const auto CatalogChoices=F.Mode->GetRunInteractionChoices();const auto* Choice=CatalogChoices.FindByPredicate([Id](const auto& C){return C.ChoiceId==Id;});
         if(!TestTrue(TEXT("Every applicable catalog offering is available at zero obols with its duration"),F.Mode->RunObols==0&&Choice&&Choice->bAvailable&&!Choice->DurationText.IsEmpty())) return false;
-        TestTrue(TEXT("Only a retained health sacrifice needs an offering cost line"),Gift.HealthCostFraction>0?!Choice->CostText.IsEmpty():Choice->CostText.IsEmpty());
+        TestTrue(TEXT("Only a retained Life sacrifice needs an offering cost line"),Gift.LifeCost>0?!Choice->CostText.IsEmpty():Choice->CostText.IsEmpty());
         const int32 Obols=F.Mode->RunObols,Used=Ledger->GetUsedSiteCount();const float Health=F.Hero->Health;
         const int64 GroundObols=F.Mode->Obols->GetOutstandingAmount();
         F.Mode->ChooseWorldInteraction(Id);
@@ -841,8 +856,8 @@ bool FRogueShrineRewardsTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("No Crossroads offering deducts or automatically credits obols"),F.Mode->RunObols,Obols);
         TestEqual(TEXT("Charon's reward drops exactly twenty-two collectible obols"),F.Mode->Obols->GetOutstandingAmount(),GroundObols+(Gift.Gift==ERogueShrineGift::CharonTithe?22:0));
         if(Gift.Duration>0) TestEqual(TEXT("Timed gift uses its exact authored duration"),Ledger->GetBlessingRemaining(Id),Gift.Duration);
-        if(Gift.Gift==ERogueShrineGift::DemeterMercy) TestTrue(TEXT("Mercy restores only eighteen percent and preserves reduced healing"),FMath::IsNearlyEqual(F.Hero->Health,Health+Base.MaxHealth*.18f,.01f));
-        if(Gift.Gift==ERogueShrineGift::CharonTithe) TestEqual(TEXT("The health offering is paid once, rather than blocked by a ward"),F.Hero->Health,Health-FMath::CeilToFloat(Base.MaxHealth*.12f));
+        if(Gift.Gift==ERogueShrineGift::DemeterMercy) TestTrue(TEXT("Mercy restores 20 Life without Maximum Life scaling"),FMath::IsNearlyEqual(F.Hero->Health,FMath::Min(Base.MaxHealth,Health+20.f),.001f));
+        if(Gift.Gift==ERogueShrineGift::CharonTithe) TestEqual(TEXT("The flat 10 Life offering is paid once, rather than blocked by a ward"),F.Hero->Health,Health-10.f);
         if(Gift.Gift==ERogueShrineGift::PoseidonGathering) TestTrue(TEXT("Gathering claims existing logical XP for real flight"),Ledger->GetMagnetPendingCount()>0);
         const int32 Paid=F.Mode->RunObols;const int64 Dropped=F.Mode->Obols->GetOutstandingAmount();const float AfterHealth=F.Hero->Health;F.Mode->ChooseWorldInteraction(Id);
         TestTrue(TEXT("Duplicate choice cannot repeat rewards, health sacrifice or exhaustion"),F.Mode->RunObols==Paid&&F.Mode->Obols->GetOutstandingAmount()==Dropped&&F.Hero->Health==AfterHealth&&Ledger->GetUsedSiteCount()==Used+1);
@@ -852,9 +867,9 @@ bool FRogueShrineRewardsTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Area blessings share the additive area pool for Pan and large melee"),FMath::IsNearlyEqual(F.Hero->Stats.AreaMultiplier,Base.AreaMultiplier+.6f,.001f));
     TestTrue(TEXT("Basic attack range blessings retain their additive reach"),FMath::IsNearlyEqual(F.Hero->Stats.PrimaryAttackRangeMultiplier,Base.PrimaryAttackRangeMultiplier+.45f,.001f));
     TestTrue(TEXT("Free damage and attack speed offerings retain their damage tradeoff"),FMath::IsNearlyEqual(F.Hero->Stats.Damage,Base.Damage*1.2f*.92f,.001f)&&FMath::IsNearlyEqual(F.Hero->Stats.AttackInterval,Base.AttackInterval/1.2f,.001f));
-    TestTrue(TEXT("Movement and pickup offerings retain both movement drawbacks"),FMath::IsNearlyEqual(F.Hero->Stats.MoveSpeed,Base.MoveSpeed*1.1f*.94f*.88f,.001f)&&FMath::IsNearlyEqual(F.Hero->Stats.PickupRadiusMultiplier,Base.PickupRadiusMultiplier*1.5f,.001f));
-    TestTrue(TEXT("The dodge offering retains its recharge improvement"),FMath::IsNearlyEqual(F.Hero->Stats.DodgeCostMultiplier,Base.DodgeCostMultiplier*.8f,.001f));
-    TestTrue(TEXT("Free summon offerings retain damage and capacity"),FMath::IsNearlyEqual(F.Hero->Stats.SummonDamageMultiplier,Base.SummonDamageMultiplier*1.25f*1.12f,.001f)&&F.Hero->Stats.SummonCapacityBonus==Base.SummonCapacityBonus+2);
+    TestTrue(TEXT("Movement and pickup offerings retain both movement drawbacks"),FMath::IsNearlyEqual(F.Hero->Stats.MoveSpeed,Base.MoveSpeed*(1.f+.10f-.06f-.12f),.001f)&&FMath::IsNearlyEqual(F.Hero->Stats.PickupRadiusMultiplier,Base.PickupRadiusMultiplier*1.5f,.001f));
+    TestTrue(TEXT("The dodge offering retains its recharge improvement"),FMath::IsNearlyEqual(F.Hero->Stats.DodgeCostMultiplier,Base.DodgeCostMultiplier-.2f,.001f));
+    TestTrue(TEXT("Free summon offerings retain damage and two passive Bound Shades"),FMath::IsNearlyEqual(F.Hero->Stats.SummonDamageMultiplier,Base.SummonDamageMultiplier*1.25f*1.12f,.001f)&&F.Hero->Stats.SummonCapacityBonus==Base.SummonCapacityBonus+2);
     TestTrue(TEXT("Free summon offerings retain attack speed, health and lifetime"),FMath::IsNearlyEqual(F.Hero->Stats.SummonAttackSpeedMultiplier,Base.SummonAttackSpeedMultiplier*1.25f,.001f)&&FMath::IsNearlyEqual(F.Hero->Stats.SummonHealthMultiplier,Base.SummonHealthMultiplier*1.4f,.001f)&&FMath::IsNearlyEqual(F.Hero->Stats.SummonDurationMultiplier,Base.SummonDurationMultiplier*1.25f*1.4f,.001f));
     TestTrue(TEXT("The free XP offering retains its collection multiplier"),FMath::IsNearlyEqual(F.Hero->Stats.ExperienceMultiplier,Base.ExperienceMultiplier*1.3f,.001f));
     TestTrue(TEXT("Defense and its disclosed vulnerability drawback combine once"),FMath::IsNearlyEqual(Ledger->ModifyIncomingDamage(100),100*.82f*.7f*1.08f,.001f));
@@ -870,6 +885,86 @@ bool FRogueShrineRewardsTest::RunTest(const FString& Parameters)
     F.Mode->ChooseWorldInteraction(14);
     TestTrue(TEXT("A lethal health sacrifice cannot consume the shrine or pay currency"),F.Mode->RunObols==Before&&F.Hero->Health==1&&Ledger->GetUsedSiteCount()==Used);
     F.Mode->CancelWorldInteraction();return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueFlatWorldLifeTest,"ProjectRogue.World.FlatLifeCostsAndDemeterMercy",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueFlatWorldLifeTest::RunTest(const FString& Parameters)
+{
+    RogueWorldTests::FWorldFixture F;
+    if(!TestTrue(TEXT("Flat Life offerings use an isolated authority world"),F.Initialize()))return false;
+    auto Restart=[&]
+    {
+        if(F.Mode->Phase==ERoguePhase::Interacting)F.Mode->CancelWorldInteraction();
+        if(F.Mode->Phase==ERoguePhase::Playing||F.Mode->Phase==ERoguePhase::ChoosingBoon)F.Mode->EndRun(false);
+        F.Mode->ReturnToPreparation();F.Mode->StartRun();F.Mode->ExperienceForNext=100000;
+    };
+    auto Open=[&](ERogueWorldSite Wanted,int32 ChoiceId)
+    {
+        for(int32 X=-14;X<=14;++X)for(int32 Y=-14;Y<=14;++Y)
+        {
+            const FIntPoint Key(X,Y);ERogueWorldSite Kind;FVector Position;
+            if(!URogueExpedition::DescribeSite(Key,Kind,Position)||Kind!=Wanted)continue;
+            if(Kind==ERogueWorldSite::Shrine&&!RogueShrines::Offerings(Key).Contains(ChoiceId))continue;
+            F.Hero->SetActorLocation(FVector(double(Key.X-F.Arena->LogicalOrigin.X)*ARogueArena::ChunkSize,
+                double(Key.Y-F.Arena->LogicalOrigin.Y)*ARogueArena::ChunkSize,0)+Position);
+            F.Arena->RefreshStreaming(F.Hero->GetActorLocation(),true);F.Mode->Expedition->RefreshPresentation();F.Mode->InteractWorld();
+            return F.Mode->HasRunInteractionChoice();
+        }
+        return false;
+    };
+    for(float Maximum:{40.f,400.f})
+    {
+        for(ERogueWorldSite Kind:{ERogueWorldSite::Shrine,ERogueWorldSite::CursedAltar,ERogueWorldSite::BurialTrial,ERogueWorldSite::FruitTree})
+        {
+            Restart();F.Hero->Stats.MaxHealth=Maximum;F.Hero->Health=30.f;
+            const int32 ChoiceId=Kind==ERogueWorldSite::Shrine?int32(ERogueShrineGift::CharonTithe):0;
+            if(!TestTrue(TEXT("A real site opens its Life-sacrifice offer"),Open(Kind,ChoiceId)))return false;
+            auto Choices=F.Mode->GetRunInteractionChoices();
+            const auto* Offer=Choices.FindByPredicate([ChoiceId](const auto& C){return C.ChoiceId==ChoiceId;});
+            if(!TestTrue(TEXT("Every Life sacrifice displays a flat signed -10 Life cost at either Maximum Life"),Offer&&Offer->bAvailable&&Offer->Description.StartsWith(TEXT("-10 Life:"))))return false;
+            const int32 Used=F.Mode->Expedition->GetUsedSiteCount(),Level=F.Mode->Level,Enemies=F.Mode->Enemies.Num();
+            const int64 Obols=F.Mode->Obols->GetOutstandingAmount();
+            for(float Life:{0.f,9.9f,10.f})
+            {
+                F.Hero->Health=Life;Choices=F.Mode->GetRunInteractionChoices();
+                Offer=Choices.FindByPredicate([ChoiceId](const auto& C){return C.ChoiceId==ChoiceId;});
+                TestTrue(TEXT("Current Life at or below ten disables every sacrifice"),Offer&&!Offer->bAvailable);
+                F.Mode->ChooseWorldInteraction(ChoiceId);
+                TestTrue(TEXT("A stale lethal choice cannot spend Life, consume the site or grant its rewards"),F.Hero->Health==Life&&F.Mode->Expedition->GetUsedSiteCount()==Used&&F.Mode->Level==Level&&F.Mode->Enemies.Num()==Enemies&&F.Mode->Obols->GetOutstandingAmount()==Obols&&F.Mode->HasRunInteractionChoice());
+            }
+            F.Hero->Health=10.25f;F.Mode->ChooseWorldInteraction(ChoiceId);
+            TestEqual(TEXT("Every sacrifice deducts exactly ten current Life regardless of Maximum Life"),F.Hero->Health,.25f);
+            TestEqual(TEXT("The accepted sacrifice consumes exactly one site"),F.Mode->Expedition->GetUsedSiteCount(),Used+1);
+            const int64 RewardObols=F.Mode->Obols->GetOutstandingAmount();const int32 RewardEnemies=F.Mode->Enemies.Num();
+            F.Mode->ChooseWorldInteraction(ChoiceId);
+            TestTrue(TEXT("Repeated sacrifice callbacks cannot charge twice or duplicate rewards"),F.Hero->Health==.25f&&F.Mode->Expedition->GetUsedSiteCount()==Used+1&&F.Mode->Obols->GetOutstandingAmount()==RewardObols&&F.Mode->Enemies.Num()==RewardEnemies);
+            if(Kind==ERogueWorldSite::FruitTree)
+            {
+                TestTrue(TEXT("The apple still awards exactly one ordinary run level"),F.Mode->Level==Level+1&&F.Mode->Phase==ERoguePhase::ChoosingBoon);
+                F.Mode->ChooseBoon(0);TestEqual(TEXT("Resolving the apple's run-level upgrade does not heal"),F.Hero->Health,.25f);
+            }
+        }
+        Restart();F.Hero->Stats.MaxHealth=Maximum;F.Hero->Health=Maximum;
+        const int32 Mercy=int32(ERogueShrineGift::DemeterMercy);
+        if(!TestTrue(TEXT("A real shrine offers Demeter's Mercy"),Open(ERogueWorldSite::Shrine,Mercy)))return false;
+        auto Choices=F.Mode->GetRunInteractionChoices();const auto* Offer=Choices.FindByPredicate([Mercy](const auto& C){return C.ChoiceId==Mercy;});
+        TestTrue(TEXT("Mercy states the flat twenty-Life restoration and is disabled at full Life"),Offer&&!Offer->bAvailable&&Offer->Description==TEXT("Restore +20 Life now. Cannot exceed Maximum Life."));
+        const int32 Used=F.Mode->Expedition->GetUsedSiteCount();F.Mode->ChooseWorldInteraction(Mercy);
+        TestTrue(TEXT("Full-Life Mercy remains unused without granting healing"),F.Hero->Health==Maximum&&F.Mode->Expedition->GetUsedSiteCount()==Used&&F.Mode->RunReport->GetSummary().TotalHealing==0.0);
+        F.Hero->Health=5.f;F.Hero->Stats.HealthPickupMultiplier=10.f;
+        F.Mode->ChooseWorldInteraction(Mercy);
+        TestEqual(TEXT("Mercy restores flat twenty Life without Maximum Life or heart-modifier scaling"),F.Hero->Health,25.f);
+        TestEqual(TEXT("Mercy reports exactly the actual twenty Life restored"),F.Mode->RunReport->GetSummary().TotalHealing,20.0);
+        F.Mode->ChooseWorldInteraction(Mercy);
+        TestTrue(TEXT("A consumed Mercy cannot heal twice"),F.Hero->Health==25.f&&F.Mode->Expedition->GetUsedSiteCount()==Used+1&&F.Mode->RunReport->GetSummary().TotalHealing==20.0);
+    }
+    Restart();const float Maximum=F.Hero->Stats.MaxHealth;F.Hero->Health=Maximum-5.f;
+    const int32 Mercy=int32(ERogueShrineGift::DemeterMercy);
+    if(!Open(ERogueWorldSite::Shrine,Mercy))return false;
+    F.Mode->ChooseWorldInteraction(Mercy);
+    TestEqual(TEXT("Mercy's twenty-Life gift clamps to the missing five Life"),F.Hero->Health,Maximum);
+    TestEqual(TEXT("Mercy excludes unused restoration from the report"),F.Mode->RunReport->GetSummary().TotalHealing,5.0);
+    return true;
 }
 
 #endif

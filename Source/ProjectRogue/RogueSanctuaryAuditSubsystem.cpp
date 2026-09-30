@@ -15,6 +15,9 @@
 #include "RogueArtSpriteComponent.h"
 #include "RogueSpriteComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "MaterialShaderPrecompileMode.h"
+#include "AssetCompilingManager.h"
+#include "RenderingThread.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -98,7 +101,7 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
             G->BoonChoiceRarities.IsValidIndex(Slot)&&G->BoonChoiceRarities[Slot]==LockedRarity;
     };
     const auto OpenLevel=[&]()
-    {G->Experience=0;G->Phase=ERoguePhase::Playing;G->AddExperience(G->ExperienceForNext);};
+    {G->Experience=0;G->Phase=ERoguePhase::Playing;G->AddExperience(FMath::CeilToInt(G->ExperienceForNext/.75));};
     if(!Ready)
     {
         Check(!P->IsPersistentProfile(),TEXT("Audit uses a transient profile before changing state"));
@@ -109,11 +112,31 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
         Check(P->SelectCharacter(TEXT("StyxWolf")),TEXT("Existing Keiana is available to audit"));
         ActiveCharacter=P->GetActiveCharacterId();P->Obols=20000;G->Hero->ResetForRun();
         G->Hero->SetActorLocation(FVector(0,65,0));
+        if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelegraphsOnly")))
+        {
+            // A bounded real-cast review skips unrelated menus and retains the
+            // normal gameplay camera. Prepare the production shader before
+            // freezing any short warning at a particular progress sample.
+            auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Environment/M_HostileWarning.M_HostileWarning"));
+            if(!Material){Finish();return;}
+            Material->CacheShaders(EMaterialShaderPrecompileMode::Synchronous);Material->EnsureIsComplete();
+            TArray<UObject*> Assets={Material};FAssetCompilingManager::Get().FinishCompilationForObjects(Assets);FlushRenderingCommands();
+            Check(Material->IsComplete()&&!Material->IsCompiling(),TEXT("Production warning material is compiled before frozen cast captures"));
+            if(Settings){Settings->SetInterfaceScale(1.f);Settings->SetCombatEffectsScale(0.f);}
+            Check(G->SelectExpedition(TEXT("ShoresOfStyx")),TEXT("Focused warning review selects Shores through normal expedition selection"));
+            G->StartRun();G->SetActorTickEnabled(false);G->Hero->SetActorTickEnabled(false);
+            G->Hero->Sprite->SetComponentTickEnabled(false);G->Hero->SetMoveInput(FVector2D::ZeroVector);
+            G->AnnouncementRemaining=0;TelegraphCase=0;Ready=true;Next(23);return;
+        }
         if(Settings){Settings->SetCameraWidth(1030.f);Settings->SetInterfaceScale(1.f);}
         Ready=true;Next(1);return;
     }
-    G->Hero->Health=G->Hero->Stats.MaxHealth;
-    if(StageTime<(Stage>=23?.18f:.65f))return;
+    if(Stage!=27)G->Hero->Health=G->Hero->Stats.MaxHealth;
+    // Let newly spawned body render resources settle while gameplay remains
+    // frozen at zero progress. Recompiling a material already used by live
+    // sprite MIDs can invalidate their bindings in an editor game instance.
+    const float CaptureSettle=(Stage==24&&TelegraphSample==0)||Stage==27?1.f:Stage>=23?.18f:.65f;
+    if(StageTime<CaptureSettle)return;
     if(Stage==1)
     {
         if(!Shot){G->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
@@ -335,7 +358,7 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
                 const float Progress=Material?Material->K2_GetScalarParameterValue(TEXT("Progress")):-1.f;
                 Bound=Bound&&Material&&
                     FMath::IsNearlyEqual(Progress,Expected,.002f)&&FMath::IsNearlyEqual(W->GetCastProgress(),Expected,.002f)&&
-                    W->UsesAnalyticMaterial()&&W->Art->IsVisible()&&W->GetCaster()==TelegraphCaster.Get()&&
+                    W->UsesAnalyticMaterial()&&W->Art->IsVisible()&&W->Art->TranslucencySortPriority==-10&&W->GetCaster()==TelegraphCaster.Get()&&
                     W->GetCastSerial()==TelegraphCaster->GetWarningCastSerial()&&
                     (TelegraphSample<4?W->GetPresentation()==ERogueWarningPresentation::Cast:W->GetPresentation()!=ERogueWarningPresentation::Cast);
             }
@@ -379,8 +402,41 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
             if(TelegraphCaster.IsValid())TelegraphCaster->CancelSpecialAttack();
             bool Cancelled=true;for(const auto& Warning:TelegraphWarnings)
             {if(Warning.IsValid())Warning->Tick(0.f);Cancelled=Cancelled&&(!Warning.IsValid()||Warning->IsActorBeingDestroyed());}
-            Check(Cancelled,TEXT("Cancelling the real attack clears every bound active warning"));ClearTelegraphCapture();Finish();
+            Check(Cancelled,TEXT("Cancelling the real attack clears every bound active warning"));ClearTelegraphCapture();
+            if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelegraphsOnly")))Next(26);else Finish();
         }
+    }
+    else if(Stage==26)
+    {
+        if(!Shot)
+        {
+            // Previous frozen damage samples cannot advance the hero's hit
+            // immunity. Start this independent contact case without that state.
+            G->Hero->ResetForRun();G->Hero->SetActorTickEnabled(false);
+            G->Hero->Sprite->SetComponentTickEnabled(false);
+            TelegraphCase=0;
+            if(!BeginTelegraphCapture()){Finish();return;}
+            AdvanceTelegraphCapture();
+            auto* Enemy=TelegraphCaster.Get();
+            const float Remaining=Enemy->TelegraphRemaining,Health=G->Hero->Health;
+            const uint32 Serial=Enemy->GetWarningCastSerial();const int32 WarningCount=Enemy->AttackWarnings.Num();
+            const FVector CapturedCenter=TelegraphWarnings[0]->GetActorLocation();
+            G->Hero->SetActorLocation(Enemy->GetActorLocation()+RogueWorldProjection::Right()*25.f);
+            Enemy->CloseMeleeCooldownRemaining=0.f;Enemy->Tick(0.f);
+            for(const auto& W:TelegraphWarnings)if(W.IsValid())W->Tick(0.f);
+            Check(G->Hero->Health<Health&&Enemy->GetCloseMeleePhase()==2,
+                TEXT("Near-caster contact deals its immediate real strike during an ongoing ability cast"));
+            Check(Enemy->TelegraphRemaining==Remaining&&Enemy->GetWarningCastSerial()==Serial&&
+                Enemy->AttackWarnings.Num()==WarningCount&&TelegraphWarnings[0]->GetActorLocation().Equals(CapturedCenter)&&
+                Enemy->GetCloseMeleeVisualPhase()==0,
+                TEXT("Contact preserves the captured ability warning, cast clock and main attack animation without adding a melee ground mark"));
+            Next(27);
+        }
+    }
+    else if(Stage==27)
+    {
+        if(!Shot)Screenshot(TEXT("16-Contact-During-Grave-Seal.png"));
+        else {ClearTelegraphCapture();Finish();}
     }
 }
 
@@ -425,7 +481,7 @@ bool URogueSanctuaryAuditSubsystem::BeginTelegraphCapture()
 void URogueSanctuaryAuditSubsystem::AdvanceTelegraphCapture()
 {
     auto* Enemy=TelegraphCaster.Get();if(!Enemy)return;
-    ++TelegraphSample;const float Progress=TelegraphSample*.25f;
+    TelegraphSample+=FParse::Param(FCommandLine::Get(),TEXT("RogueTelegraphsOnly"))?2:1;const float Progress=TelegraphSample*.25f;
     const float TargetRemaining=TelegraphDuration*(1.f-Progress),Dt=FMath::Max(0.f,Enemy->TelegraphRemaining-TargetRemaining);
     Enemy->Tick(Dt);Enemy->Sprite->AdvanceAnimation(Dt);
     for(const auto& Warning:TelegraphWarnings)if(Warning.IsValid())Warning->Tick(0.f);
@@ -460,6 +516,9 @@ void URogueSanctuaryAuditSubsystem::Finish()
     for(const FString& Name:Shots)Check(IFileManager::Get().FileSize(*(OutputFolder/Name))>0,TEXT("Screenshot written: ")+Name);
     int32 W=0,H=0;if(auto* PC=UGameplayStatics::GetPlayerController(this,0))PC->GetViewportSize(W,H);
     FString Report=FString::Printf(TEXT("{\"passes\":%d,\"failures\":%d,\"seconds\":%.3f,\"viewport\":[%d,%d],\"method\":\"Opt-in production sanctuary with transient profile; public HUD actions and two descent resets, real blessing generation and analytic warnings on terrain. Native tests cover save/reload.\",\"checks\":["),Checks.Num()-Failures,Failures,Elapsed,W,H);
+    if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelegraphsOnly")))Report.ReplaceInline(
+        TEXT("Opt-in production sanctuary with transient profile; public HUD actions and two descent resets, real blessing generation and analytic warnings on terrain. Native tests cover save/reload."),
+        TEXT("Focused actual Shores casts at 0/50/100 percent, an active stomp and contact during a captured cast, at normal gameplay zoom with optional combat effects off. No menu coverage. Screenshots require visual review."));
     for(int32 I=0;I<Checks.Num();++I){if(I)Report+=TEXT(",");Report+=JsonQuote(Checks[I]);}Report+=TEXT("],\"screenshots\":[");
     for(int32 I=0;I<Shots.Num();++I){if(I)Report+=TEXT(",");Report+=JsonQuote(Shots[I]);}Report+=TEXT("]}");
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(OutputFolder/TEXT("Report.json")));

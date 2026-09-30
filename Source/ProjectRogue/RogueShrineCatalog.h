@@ -15,7 +15,7 @@ struct FRogueShrineGiftDefinition
     FName Id;
     FString Name,Description;
     float Duration=0.f;
-    float HealthCostFraction=0.f;
+    float LifeCost=0.f;
     int32 SchoolIndex=0;
 };
 namespace RogueShrines

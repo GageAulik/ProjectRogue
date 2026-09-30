@@ -123,7 +123,7 @@ void URogueCrossroadsAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
             }
             Check(Game->Progression->Inventory.Num()>=24,TEXT("Equipment and Forge review use a populated shared collection"));
         }
-        if(Entry.Index==9){HUD->QuestCategory=0;HUD->SelectedQuest=TEXT("Shores.FirstFifty");}
+        if(Entry.Index==9){HUD->QuestCategory=0;HUD->QuestPage=0;HUD->SelectedQuest=TEXT("Shores.FirstFifty");}
         if(Entry.Index==8)
         {
             Game->Progression->EnsureDealerStock();
@@ -132,7 +132,7 @@ void URogueCrossroadsAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
     }
     else if(Entry.Kind==2)
     {
-        Game->OpenSanctuaryMenu(9);HUD->QuestCategory=Entry.Index;HUD->SelectedQuest=NAME_None;
+        Game->OpenSanctuaryMenu(9);HUD->QuestCategory=Entry.Index;HUD->QuestPage=0;HUD->SelectedQuest=NAME_None;
         Check(RogueQuests::Category(Entry.Index).Num()>0,TEXT("A separate character storyboard exists: ")+FString::FromInt(Entry.Index));
     }
     else if(Entry.Kind==3)
@@ -165,7 +165,7 @@ void URogueCrossroadsAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
     }
     else if(Entry.Kind==4||Entry.Kind==5)
     {
-        Game->StartRun();Game->Hero->Health=Entry.Kind==4&&Entry.Index==0?50.f:70.f;
+        Game->StartRun();Game->Hero->Health=Entry.Kind==4&&Entry.Index==0?10.f:70.f;
         ARogueArena* Arena=nullptr;for(TActorIterator<ARogueArena> It(GetWorld());It;++It){Arena=*It;break;}
         ERogueWorldSite Kind;FVector Relative;const FIntPoint Key(-1,0);
         if(Arena&&URogueExpedition::DescribeSite(Key,Kind,Relative))
@@ -254,6 +254,16 @@ void URogueCrossroadsAudit::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
     const FVector2D End=HUD->UIOrigin+FVector2D(1440,900)*HUD->UIScale;
     Check(HUD->UIOrigin.X>=-.5f&&HUD->UIOrigin.Y>=-.5f&&End.X<=W+.5f&&End.Y<=H+.5f,TEXT("The complete interface fits the viewport: ")+CurrentShot);
     const auto& Entry=Scenes[Scene];
+    if((Entry.Kind==1&&Entry.Index==9)||Entry.Kind==2)
+    {
+        const auto IDs=RogueQuests::Category(HUD->QuestCategory);bool Fits=true;
+        for(int32 Index=0;Index<FMath::Min(7,IDs.Num());++Index)
+        {
+            const auto* Box=HUD->GetHitBoxWithName(FName(*(TEXT("QuestNode_")+IDs[Index].ToString())));
+            Fits&=Box&&Box->Contains(HUD->UIOrigin+FVector2D(158+Index*66,360)*HUD->UIScale);
+        }
+        Check(Fits&&HUD->QuestPage==0,TEXT("Revised quest board has seven reachable columns on its first page"));
+    }
     if((Entry.Kind==1&&Entry.Index!=2)||Entry.Kind==2||Entry.Kind==4)
         Check(HUD->MenuSceneMaterials.Num()==8&&HUD->MenuTheme!=INDEX_NONE,TEXT("Production illustrated menu material is active: ")+CurrentShot);
     if(Entry.Kind==4)
@@ -313,9 +323,9 @@ void URogueCrossroadsAudit::AfterCapture(ARogueGameMode* Game,ARogueHUD* HUD)
         const float Before=Game->Hero->Health;const int32 BeforeLevel=Game->Level;
         if(Click(HUD,TEXT("WorldChoice0"),FVector2D(.08,.88)))
         {
-            Check(Game->Hero->Health==Before-50.f&&Game->Phase==ERoguePhase::ChoosingBoon,TEXT("A click near the pane edge applies the real sacrifice and starts its blessing sequence"));
+            Check(Game->Hero->Health==Before-10.f&&Game->Phase==ERoguePhase::ChoosingBoon,TEXT("A click near the pane edge applies the real sacrifice and starts its blessing sequence"));
             int32 Count=0;while(Game->Phase==ERoguePhase::ChoosingBoon&&Count<4){Game->ChooseBoon(0);++Count;}
-            Check(Count==2&&Game->Level==BeforeLevel+2,TEXT("Rendered Fruit choice resolves two actual run levels"));
+            Check(Count==1&&Game->Level==BeforeLevel+1,TEXT("Rendered Fruit choice resolves exactly one run level"));
         }
     }
 }
@@ -357,7 +367,7 @@ void URogueCrossroadsAudit::Tick(float DeltaTime)
         Profile->SelectCharacter(TEXT("Hecate"));
         FRandomStream GearRandom(13092026);
         const FName LoadoutBases[]={TEXT("BronzeCuirass"),TEXT("BronzeGreaves"),TEXT("GorgonCharm"),
-            TEXT("BronzeWarBelt"),TEXT("BronzeGauntlets"),TEXT("SignetOfValor"),TEXT("MoonstoneRing")};
+            TEXT("BronzeWarBelt"),TEXT("BronzeGauntlets"),TEXT("SignetOfValor"),TEXT("MoonstoneRing"),TEXT("OracleHood")};
         TSet<FName> Missing;for(FName Base:LoadoutBases)Missing.Add(Base);
         TSet<FName> Bases;for(const auto& Item:Profile->Inventory)Bases.Add(Item.BaseId);
         TMap<FName,FGuid> LoadoutItems;
@@ -392,8 +402,8 @@ void URogueCrossroadsAudit::Tick(float DeltaTime)
             const auto* View=Profile->CreateCharacterView(Character);
             Check(View&&View->Inventory.Num()==Profile->Inventory.Num(),TEXT("Seeded equipment remains shared for ")+Character.ToString());
         }
-        Check(Profile->GetPrimaryWeapon()==ERogueWeapon::Staff&&Profile->Equipped.Num()==8&&
-            !Profile->Equipped.Contains(FGuid()),TEXT("The inspected Hecate loadout has all eight compatible slots occupied"));
+        Check(Profile->GetPrimaryWeapon()==ERogueWeapon::Staff&&Profile->Equipped.Num()==9&&
+            !Profile->Equipped.Contains(FGuid()),TEXT("The inspected Hecate loadout has all nine compatible slots occupied"));
         for(FName Character:{FName(TEXT("FallenHoplite")),FName(TEXT("Hecate")),FName(TEXT("Atalanta")),FName(TEXT("StyxWolf"))})
         {
             FRogueQuestRunSnapshot Snapshot;Snapshot.RunId=FGuid::NewGuid();Snapshot.MapId=TEXT("ShoresOfStyx");Snapshot.CharacterId=Character;
@@ -411,6 +421,12 @@ void URogueCrossroadsAudit::Tick(float DeltaTime)
         Scenes.Add({TEXT("21-World-Dealer"),0,1});Scenes.Add({TEXT("22-World-Fruit-Tree"),5,0});
         Scenes.Add({TEXT("23-Charons-Tithe-Life-Cost"),6,0});Scenes.Add({TEXT("24-Cursed-Altar-Life-Cost"),6,1});
         Scenes.Add({TEXT("25-Burial-Trial-Life-Cost"),6,2});
+        FString SceneFilter;
+        if(FParse::Value(FCommandLine::Get(),TEXT("RogueCrossroadsScene="),SceneFilter))
+        {
+            Scenes.RemoveAll([&](const FScene& Entry){return Entry.Name!=SceneFilter;});
+            if(Scenes.IsEmpty()){Check(false,TEXT("Requested review scene exists: ")+SceneFilter);Finish();return;}
+        }
     }
     if(!bPrepared){Prepare(Game,HUD,Settings);return;}
     if(Now-PreparedAt<.4||GFrameCounter<=PreparedFrame+3)return;

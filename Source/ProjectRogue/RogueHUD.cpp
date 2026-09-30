@@ -1,4 +1,5 @@
 #include "RogueHUD.h"
+#include "RogueNumberFormatting.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueBlessingLayout.h"
 #include "RogueArtPreviewSubsystem.h"
@@ -11,6 +12,7 @@
 #include "RogueAudio.h"
 #include "RogueSettings.h"
 #include "RogueWorldInteraction.h"
+#include "RogueScarcityVisualAudit.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueAnimationProfile.h"
 #include "RogueItemArt.h"
@@ -78,6 +80,8 @@ void ARogueHUD::SetPreparationTab(int32 Tab)
     if(NewTab==8){DealerCharacterView=nullptr;TooltipItemId.Invalidate();}
     if (PreparationTab != NewTab) FRogueAudio::Play(this, TEXT("Menu"));
     CancelGearDrag();
+    ResetSalvageMode();
+    if(NewTab==5 && PreparationTab!=5) ForgeTab=0;
     PreparationTab = NewTab;
     SanctuaryUpgradeStatus.Reset();
     if(NewTab==7&&Profile()&&UpgradeCharacterId.IsNone()) UpgradeCharacterId=Profile()->GetActiveCharacterId();
@@ -124,7 +128,8 @@ void ARogueHUD::Button(FName Id, const FString& Value, float X, float Y, float W
     bKeywordCaptureSuppressed=bDrawingKeywordInspector||(!Id.ToString().StartsWith(TEXT("Affix")));
     Label(Value,X+W*.5f,Y+(H-TextHeight)*.5f,TextSize,bEnabled?RogueUI::Ivory:RogueUI::Muted,InnerWidth,true,InnerHeight,true);
     bKeywordCaptureSuppressed=WasSuppressed;
-    if (bEnabled) AddHitBox(UIOrigin + FVector2D(X, Y) * UIScale, FVector2D(W, H) * UIScale, Id, true,bDrawingKeywordInspector?160:0);
+    const bool bSalvageModalButton=Id==TEXT("ConfirmSalvageItem")||Id==TEXT("CancelSalvageItem");
+    if (bEnabled) AddHitBox(UIOrigin + FVector2D(X, Y) * UIScale, FVector2D(W, H) * UIScale, Id, true,bSalvageModalButton?210:bDrawingKeywordInspector?160:0);
 }
 
 void ARogueHUD::Bar(float X, float Y, float W, float H, float Ratio, FLinearColor Color)
@@ -178,10 +183,14 @@ void ARogueHUD::DrawHUD()
     else Pointer = FVector2D(-1000.f, -1000.f);
     HandleSettingsDrag();
     BeginKeywordFrame();
-    ON_SCOPE_EXIT {EndKeywordFrame();DrawKeywordInspector();};
+    ON_SCOPE_EXIT {EndKeywordFrame();DrawKeywordInspector();DrawSalvageOverlay();};
 
     ARogueGameMode* Game = Mode();
     if (!Game) return;
+    if(auto* Audit=GetWorld()->GetSubsystem<URogueScarcityVisualAudit>();Audit&&Audit->WantsArtComparison())
+    {DrawScarcityArtAudit();return;}
+    if(!Game->bRunOverviewOpen||RunOverviewTab!=0)
+    {BuildHoverId=NAME_None;BuildTooltipBounds=FBox2D(ForceInit);BuildTooltipScroll=0.f;BuildTooltipText.Reset();BuildHoverRegions.Reset();}
     if(Game->Phase!=ERoguePhase::ChoosingBoon||Game->bRunOverviewOpen) ArmedGiftAction=NAME_None;
     if(auto* Preview=GetWorld()->GetSubsystem<URogueArtPreviewSubsystem>())
     {
@@ -199,7 +208,8 @@ void ARogueHUD::DrawHUD()
     else
     {
         DrawPlaying(Game);
-        if(Game->bRunOverviewOpen) { DrawRunOverview(Game,Profile()); DrawGearOverlay(); return; }
+        if(Game->Phase==ERoguePhase::Playing&&!Game->bRunOverviewOpen)DrawPowerScrollMarkers(Game);
+        if(Game->bRunOverviewOpen) { DrawRunOverview(Game,Profile()); DrawGearOverlay(); DrawEvolutionNotice(Game); return; }
         if (Game->Phase == ERoguePhase::ChoosingBoon) DrawBoons(Game);
         else if (Game->Phase == ERoguePhase::Interacting) DrawWorldInteraction(Game);
         else if (Game->Phase == ERoguePhase::Paused) { if (bPauseSettings) DrawSettings(true); else DrawPause(); }
@@ -207,6 +217,7 @@ void ARogueHUD::DrawHUD()
     }
     DrawNearbyInteractionPrompt(Game);
     DrawGearOverlay();
+    DrawEvolutionNotice(Game);
 }
 
 void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression)
@@ -221,7 +232,7 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
     Label(PreparationTab==6?TEXT("DIFFICULTY"):PreparationTab==7?TEXT("BLESSING UPGRADES"):PreparationTab==8?TEXT("SHADY DEALER"):PreparationTab==9?TEXT("QUESTS"):TEXT("CHRONICLES OF STYX"),102,60,28,RogueUI::Ivory,830,false,43,true);
     const URogueCharacterDefinition* Character=Progression?Progression->GetCharacterDefinition():nullptr;
     Label(bUpgradeMenu?(PreparationTab==6?TEXT("Sanctuary  /  Difficulty"):PreparationTab==8?TEXT("Sanctuary  /  Equipment trader"):PreparationTab==9?TEXT("Sanctuary  /  Chapters and stories"):TEXT("Sanctuary  /  Permanent upgrades")):Character?Character->DisplayName.ToString()+TEXT("  /  Sanctuary"):TEXT("Sanctuary"),104,100,13,RogueUI::Muted,820,false,24);
-    Label(TEXT("OBOLS"),1232,60,11,RogueUI::Gold,108,true,20);
+    Label(TEXT("OBOLS"),1232,53,11,RogueUI::Gold,108,true,27);
     Label(Progression?FString::FromInt(Progression->Obols):TEXT("--"),1232,80,26,RogueUI::Ivory,150,true,37);
     struct FTab { const TCHAR* Name; int32 Id; float Width; };
     const FTab Tabs[]={{TEXT("Embark"),0,130},{TEXT("Equipment"),1,146},{TEXT("Talents"),2,132},{TEXT("Characters"),4,150},{TEXT("Forge"),5,120},{TEXT("Settings"),3,130}};
@@ -243,6 +254,8 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
     const bool bPending=Progression->HasAnyPendingReroll();
     if (bPending && (PreparationTab!=5 || !EquipmentView() || !EquipmentView()->HasPendingReroll()))
         Button(TEXT("ResumeForge"),TEXT("A FORGE CHOICE IS WAITING  —  REVIEW OLD / NEW ROLL"),312,840,816,34,true,true);
+    else if(Progression->LastSaveSucceeded&&PreparationTab==9)
+        Label(TEXT("Arrows / D-pad: Focus     Enter / A: Select     Q,E / LB,RB: Category     PgUp,PgDn / LT,RT: Board     Esc / B: Back"),720,851,12,RogueUI::Muted,1210,true,25);
     else if(Progression->LastSaveSucceeded&&(PreparationTab==1||PreparationTab==2||PreparationTab==5||bUpgradeMenu))
         Label(TEXT("Hold ALT to inspect dotted-underlined terms."),720,851,13,RogueUI::Gold,1210,true,25);
     else Label(Progression->LastSaveSucceeded?TEXT("Your character, equipment and talents are saved between descents."):
@@ -250,8 +263,17 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
 }
 void ARogueHUD::Icon(FName Name, float X, float Y, float Size, FLinearColor Tint)
 {
+    const int32 ScarcityCell=RogueScarcityItems::ArtIndex(Name);
+    if(ScarcityCell!=INDEX_NONE)
+    {
+        // Never briefly render the finely detailed source while the coarse shader loads.
+        SampledMasteryIcon(16+ScarcityCell,X+3,Y+3,Size-6,Tint);
+        return;
+    }
+    const int32 HelmCell=RogueItemArt::HelmIndex(Name);
+    if(HelmCell!=INDEX_NONE&&SampledMasteryIcon(12+HelmCell,X+3,Y+3,Size-6,Tint))return;
     FVector2D RelicUV, RelicSize;
-    UTexture2D* ItemTexture=(Name==TEXT("Earthsplitter")||Name==TEXT("PackwardensBond"))?UIArt.FindRef(Name).Get():RogueItemArt::WolfRelicIndex(Name)!=INDEX_NONE?UIArt.FindRef(TEXT("WolfRelics")).Get():RogueEquipmentArt::ExpansionIndex(Name)!=INDEX_NONE?UIArt.FindRef(TEXT("EquipmentExpansion")).Get():RogueItemArt::IsVariant(Name)?UIArt.FindRef(TEXT("EquipmentVariants")).Get():RelicIconAtlas.Get();
+    UTexture2D* ItemTexture=RogueItemArt::HelmIndex(Name)!=INDEX_NONE?UIArt.FindRef(TEXT("HelmIcons")).Get():(Name==TEXT("Earthsplitter")||Name==TEXT("PackwardensBond"))?UIArt.FindRef(Name).Get():RogueItemArt::WolfRelicIndex(Name)!=INDEX_NONE?UIArt.FindRef(TEXT("WolfRelics")).Get():RogueEquipmentArt::ExpansionIndex(Name)!=INDEX_NONE?UIArt.FindRef(TEXT("EquipmentExpansion")).Get():RogueItemArt::IsVariant(Name)?UIArt.FindRef(TEXT("EquipmentVariants")).Get():RelicIconAtlas.Get();
     if (ItemTexture && RogueItemArt::GetUV(Name,RelicUV,RelicSize))
     {
         const FVector2D Inset(.5/ItemTexture->GetSizeX(),.5/ItemTexture->GetSizeY()); RelicUV+=Inset; RelicSize-=Inset*2;
@@ -309,16 +331,19 @@ void ARogueHUD::DrawSanctuary(ARogueGameMode* Game)
 void ARogueHUD::DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression)
 {
     Panel(72,192,804,623,true);
-    Label(TEXT("I  /  THE FIRST DESCENT"),104,225,13,RogueUI::Gold,737,false,26,true);
-    Label(TEXT("THE SHORES OF STYX"),102,271,37,RogueUI::Ivory,740,false,65,true);
+    const bool Desert=Game&&Game->SelectedMapId==TEXT("AshenDunes"),Unlocked=Progression->IsExpeditionUnlocked(TEXT("AshenDunes"));
+    Button(TEXT("Expedition_ShoresOfStyx"),TEXT("I  /  SHORES OF STYX"),104,213,355,38,true,!Desert);
+    Button(TEXT("Expedition_AshenDunes"),Unlocked?TEXT("II  /  ASHEN DUNES"):TEXT("II  /  ASHEN DUNES  [LOCKED]"),473,213,371,38,Unlocked,Desert);
+    Label(Desert?TEXT("THE ASHEN DUNES"):TEXT("THE SHORES OF STYX"),102,275,37,RogueUI::Ivory,740,false,65,true);
     Meander(104,352,733,RogueUI::Bronze);
-    Label(TEXT("Broken temples. Restless dead. One passage through the Underworld."),104,397,23,RogueUI::Ivory,727,false,96);
-    const float Minutes=Game?Game->RunDuration/60.f:15.f;
+    Label(Desert?TEXT("Buried temples. Bronze guardians. A harder passage beneath the burning sky."):TEXT("Broken temples. Restless dead. One passage through the Underworld."),104,385,23,RogueUI::Ivory,727,false,96);
+    Label(!Unlocked?TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."):Desert?TEXT("Chapter II  /  Stronger enemies and new discoveries"):TEXT("Chapter I  /  The first descent"),104,485,14,RogueUI::Gold,727,false,36);
+    const float Minutes=Desert?20.f:15.f;
     Label(FString::Printf(TEXT("%.0f MINUTES"),Minutes),104,531,26,RogueUI::Gold,328,false,43,true);
     Label(TEXT("Survive the rising horde"),104,579,16,RogueUI::Muted,340,false,54);
     Label(TEXT("ONE GUARDIAN"),492,531,26,RogueUI::Gold,350,false,43,true);
-    Label(TEXT("Defeat the final boss"),492,579,16,RogueUI::Muted,341,false,54);
-    Label(TEXT("Collect experience, divine boons and rare equipment. Explore shrines and trials beyond the beaten path."),104,652,17,RogueUI::Ivory,727,false,66);
+    Label(Desert?TEXT("Face Talos, the Last Sentinel"):TEXT("Defeat the Stygian Warden"),492,579,16,RogueUI::Muted,341,false,54);
+    Label(Desert?TEXT("Seek six Power Scrolls, guarded treasuries and broken obelisks. The final guardian arrives at twenty minutes."):TEXT("Collect experience, divine boons and rare equipment. Explore shrines and trials beyond the beaten path."),104,652,17,RogueUI::Ivory,727,false,66);
     Button(TEXT("Start"),Progression->HasAnyPendingReroll()?TEXT("RESOLVE YOUR FORGE CHOICE FIRST"):TEXT("BEGIN THE DESCENT  [ENTER]"),104,748,740,45,!Progression->HasAnyPendingReroll(),true);
     Panel(900,192,468,623);
     const URogueCharacterDefinition* Character=Progression->GetCharacterDefinition();
@@ -331,7 +356,7 @@ void ARogueHUD::DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression)
     const FRogueStats Stats=ARogueHero::ApplyWeaponProfile(Progression->CalculateStats({}),Weapon?Weapon->WeaponType:ERogueWeapon::Spear);
     struct FSummary {const TCHAR* Name; FString Value;};
     const FSummary Rows[]={
-        {TEXT("Basic attack damage"),RogueUI::StatNumber(Stats.Damage*Stats.BasicAttackDamageMultiplier)}, {TEXT("Maximum health"),RogueUI::StatNumber(Stats.MaxHealth)},
+        {TEXT("Basic attack damage"),RogueNumberFormatting::Whole(Stats.Damage*Stats.BasicAttackDamageMultiplier)}, {TEXT("Maximum health"),RogueUI::StatNumber(Stats.MaxHealth)},
         {TEXT("Stamina"),RogueUI::StatNumber(Stats.MaxStamina)}, {TEXT("Critical chance"),FString::Printf(TEXT("%.0f%%"),Stats.CritChance*100)},
         {(Progression->GetPrimaryWeapon()==ERogueWeapon::Spear||Progression->GetPrimaryWeapon()==ERogueWeapon::Sword)?TEXT("Attack interval"):TEXT("Projectiles"),(Progression->GetPrimaryWeapon()==ERogueWeapon::Spear||Progression->GetPrimaryWeapon()==ERogueWeapon::Sword)?FString::Printf(TEXT("%.2fs"),Stats.AttackInterval):FString::FromInt(Stats.ProjectileCount)}};
     for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)
@@ -356,8 +381,9 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
     while(HeadingSize>12.f&&(MeasureLineHeight(HeadingSize,true)>40.f||MeasureLabel(TEXT("Echoes of Olympus"),HeadingSize,true)>500.f)) HeadingSize-=.5f;
     Label(TEXT("Echoes of Olympus"),720,67.f-MeasureLineHeight(HeadingSize,true)*.5f,HeadingSize,RogueUI::Ivory,500,true,40,true);
     float SubtitleSize=12.f;
-    while(SubtitleSize>8.f&&(MeasureLineHeight(SubtitleSize,true)>20.f||MeasureLabel(TEXT("CHOOSE A BLESSING"),SubtitleSize,true)>260.f)) SubtitleSize-=.5f;
-    Label(TEXT("CHOOSE A BLESSING"),720,114.f-FMath::Min(20.f,MeasureLineHeight(SubtitleSize,true))*.5f,SubtitleSize,RogueUI::Ivory,260,true,20,true);
+    while(SubtitleSize>8.f&&(MeasureLineHeight(SubtitleSize,true)>26.f||MeasureLabel(TEXT("CHOOSE A BLESSING"),SubtitleSize,true)>260.f)) SubtitleSize-=.5f;
+    const bool bScroll=Game->ActivePowerScrollId!=0;
+    Label(bScroll?TEXT("CHOOSE A POWER"):TEXT("CHOOSE AN UPGRADE"),720,114.f-MeasureLineHeight(SubtitleSize,true)*.5f,SubtitleSize,RogueUI::Ivory,260,true,26,true);
 
     const auto& Definitions=URogueProgression::GetBoons();
     const int32 Count=FMath::Min(3,Game->BoonChoices.Num());
@@ -369,16 +395,7 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
     for(int32 Choice=0;Choice<Count;++Choice)
         if(RogueBlessingLayout::CardBounds(Choice,Count).IsInsideOrOn(Pointer)) GiftHover=Choice;
 
-    // Presentation categories describe the trigger shown by the existing effect
-    // text. They never supply power values or change eligibility or behavior.
-    static const TSet<FName> CastPowers={TEXT("Thunderbolt"),TEXT("Stormchain"),TEXT("StaticField"),TEXT("HighVoltage"),TEXT("OlympianTempest"),
-        TEXT("BloodNova"),TEXT("WarCry"),TEXT("FrostNova"),TEXT("DeepFreeze"),TEXT("EternalWinter"),TEXT("TidalWave"),TEXT("Undertow"),
-        TEXT("Seafoam"),TEXT("Deluge"),TEXT("SacredGround"),TEXT("StolenTime"),TEXT("Thornlash")};
-    static const TSet<FName> AttackPowers={TEXT("IonSparks"),TEXT("Rend"),TEXT("ExecutionersDue"),TEXT("Winterbite"),TEXT("Riptide"),
-        TEXT("DivineReprisal"),TEXT("HuntersMark"),TEXT("Ricochet"),TEXT("Farsight"),TEXT("SilverVolley"),TEXT("PredatorsFocus"),TEXT("WildHunt"),TEXT("TitansReach")};
-    static const TSet<FName> DashPowers={TEXT("GlacialTrail"),TEXT("Breakwater"),TEXT("Slipstream"),TEXT("SecondWind")};
-    static const TSet<FName> SummonPowers={TEXT("AsphodelLegion"),TEXT("ShadesOfStyx"),TEXT("OssuaryArchers"),TEXT("GraveCaptain"),
-        TEXT("SoulHarvest"),TEXT("ArmyOfForgotten"),TEXT("ProcessionOfStyx"),TEXT("AlphaPack")};
+    // The same acquisition category is shown by choices and owned build details.
     const FLinearColor BodyColor(.86f,.85f,.80f,1),QuietColor(.59f,.60f,.58f,1),NextColor(.48f,.73f,.51f,1);
 
     for(int32 Choice=0;Choice<Count;++Choice)
@@ -387,8 +404,9 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         const auto& Boon=Definitions[Index];
         const FBox2D Card=RogueBlessingLayout::CardBounds(Choice,Count);
         const float X=Card.Min.X;
+        const FString CategoryLabel=FString::Printf(TEXT("%s  /  %s"),*URogueDivinity::GetCategoryName(Boon.Id),*Boon.Deity);
         BeginKeywordSource(FName(*FString::Printf(TEXT("Gift%d"),Choice)),Boon.Name,Card,
-            Game->Divinity?Game->Divinity->DescribeChoice(Choice):Boon.Description);
+            CategoryLabel+TEXT("\n\n")+(Game->Divinity?Game->Divinity->DescribeChoice(Choice):Boon.Description));
         const ERogueRarity Rarity=Game->BoonChoiceRarities.IsValidIndex(Choice)?Game->BoonChoiceRarities[Choice]:ERogueRarity::Common;
         const FLinearColor Quality=Rarity==ERogueRarity::Common?RogueUI::Ivory:URogueProgression::RarityColor(Rarity);
         const bool bFocused=bGiftKeyboardFocus?GiftFocus==Choice:GiftHover==Choice;
@@ -399,15 +417,13 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
             bFocused?FLinearColor(1.30f,1.16f,.90f,1.f):FLinearColor(.78f,.78f,.78f,1.f));
         DiamondPowerIcon(Boon.IconIndex,X+153,188,98);
         Label(Boon.Name,X+202,326,23,Quality,288,true,54);
-        const int32 CurrentRank=Game->BoonRank(Index),NextRank=FMath::Min(CurrentRank+1,Boon.MaxRank);
-        const FString RankText=CurrentRank>=Boon.MaxRank?FString::Printf(TEXT("Rank %d  /  Max rank"),CurrentRank):
+        const int32 CurrentRank=Game->BoonRank(Index);
+        const int32 NextRank=Game->Divinity?Game->Divinity->GetNextRank(Index):CurrentRank;
+        const FString RankText=!Boon.bRepeatable&&CurrentRank>=Boon.MaxRank?FString::Printf(TEXT("Rank %d  /  Max rank"),CurrentRank):
             CurrentRank>0?FString::Printf(TEXT("Rank %d  →  %d"),CurrentRank,NextRank):FString::Printf(TEXT("Rank %d"),NextRank);
         Label(RankText,X+202,384,13,BodyColor,288,true,25);
         Label(URogueProgression::RarityName(Rarity),X+202,414,16,Quality,288,true,28);
-        const TCHAR* Kind=Boon.Id==TEXT("BirdSwarm")?TEXT("Aura"):Boon.Id==TEXT("StoneWard")?TEXT("Orbit"):
-            SummonPowers.Contains(Boon.Id)?TEXT("Summon"):DashPowers.Contains(Boon.Id)?TEXT("Dash"):
-            AttackPowers.Contains(Boon.Id)?TEXT("Attack"):CastPowers.Contains(Boon.Id)?TEXT("Cast"):TEXT("Passive");
-        Label(FString::Printf(TEXT("%s  /  %s"),Kind,*Boon.Deity),X+202,450,14,QuietColor,288,true,28);
+        Label(CategoryLabel,X+202,450,14,QuietColor,288,true,28);
         Rect(X+58,491,288,1,FLinearColor(.23f,.20f,.16f,1));
 
         // Keep all authoritative descriptions and current/next values. Measure
@@ -471,7 +487,8 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         EndKeywordSource();
     }
     DrawBlessingActions(Game);
-    Label(TEXT("Click or [1 / 2 / 3] choose  /  Hold ALT to inspect underlined terms  /  [TAB] your build"),640,877,11,QuietColor,1160,true,27);
+    Label(bScroll?TEXT("[1 / 2 / 3] Choose  /  [ESC] Leave scroll  /  Hold ALT to inspect  /  [TAB] Your build"):
+        TEXT("Click or [1 / 2 / 3] choose  /  Hold ALT to inspect underlined terms  /  [TAB] your build"),640,877,11,QuietColor,1160,true,27);
 }
 
 bool ARogueHUD::ChooseGift(int32 Choice)
@@ -519,6 +536,8 @@ void ARogueHUD::DrawPause()
 }
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
+    if(bSalvageClickDrain) return;
+    if(ConfirmSalvageItemId.IsValid()) { HandleSalvageClick(BoxName.ToString()); return; }
     if(HandleKeywordClick(BoxName))return;
     Super::NotifyHitBoxClick(BoxName);
     ARogueGameMode* Game = Mode();
@@ -531,8 +550,20 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
     }
     if(Game->bRunOverviewOpen)
     {
+        if(Id==TEXT("OpenEvolution"))
+        {bEvolutionSelectionOpen=true;SelectedEvolutionParent=NAME_None;ClearRunOverviewFocus();return;}
+        if(bEvolutionSelectionOpen)
+        {
+            if(Id==TEXT("EvolutionBack"))NavigateRunOverviewBack();
+            else if(Id.StartsWith(TEXT("EvolutionParent."))&&Game->Divinity)
+            {const FName Parent(*Id.RightChop(16));if(Game->Divinity->IsEvolutionEligible(Parent))SelectedEvolutionParent=Parent;}
+            else if(Id.StartsWith(TEXT("EvolutionSelect."))&&Game->Divinity)
+            {if(Game->Divinity->TryAscend(FName(*Id.RightChop(16)))){bEvolutionSelectionOpen=false;SelectedEvolutionParent=NAME_None;}}
+            return;
+        }
         if(Id==TEXT("CloseOverview")) Game->ToggleRunOverview();
-        else if(Id.StartsWith(TEXT("OverviewTab"))) { RunOverviewTab=FMath::Clamp(FCString::Atoi(*Id.Mid(11)),0,2); bConfirmRespec=false; }
+        else if(Id==TEXT("OverviewBack")) NavigateRunOverviewBack();
+        else if(Id.StartsWith(TEXT("OverviewTab"))) SetRunOverviewTab(FCString::Atoi(*Id.Mid(11)));
         else if(RunOverviewTab==0&&Id.StartsWith(TEXT("OverviewSchool"))) { OverviewSchool=FCString::Atoi(*Id.Mid(14)); OverviewPowerPage=0; }
         else if(RunOverviewTab==0&&Id==TEXT("OverviewPrev")) OverviewPowerPage=FMath::Max(0,OverviewPowerPage-1);
         else if(RunOverviewTab==0&&Id==TEXT("OverviewNext")) ++OverviewPowerPage;
@@ -547,7 +578,7 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
             for(const auto* Character:Account->GetAvailableCharacters())
                 if(URogueProgression* View=Account->CreateCharacterView(Character->CharacterId); View&&View->HasPendingReroll())
                 { InspectedCharacterId=Character->CharacterId; RefreshEquipmentView(); break; }
-        Game->OpenSanctuaryMenu(5); return;
+        Game->OpenSanctuaryMenu(5); SetForgeTab(0); return;
     }
     if (Game->Phase == ERoguePhase::Interacting)
     {
@@ -572,8 +603,12 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
     if (Game->Phase == ERoguePhase::Preparation && Game->bSanctuaryMenuOpen)
     {
         URogueProgression* Progression = Profile();
-        if (Id == TEXT("CloseSanctuary")) { Game->CloseSanctuaryMenu(); ConfirmSalvage = INDEX_NONE; bConfirmRespec = false; }
+        if (Id == TEXT("CloseSanctuary")) { ResetSalvageMode(); Game->CloseSanctuaryMenu(); ConfirmSalvage = INDEX_NONE; bConfirmRespec = false; }
         else if (Id.StartsWith(TEXT("Tab"))) SetPreparationTab(FCString::Atoi(*Id.Mid(3)));
+        else if (PreparationTab==0&&Id.StartsWith(TEXT("Expedition_")))
+        {
+            if(Game->SelectExpedition(FName(*Id.Mid(11))))FRogueAudio::Play(this,TEXT("Menu"));
+        }
         else if (Id == TEXT("Start") && Progression && PreparationTab == 0 && !Progression->HasAnyPendingReroll())
         {
             bPauseSettings = false;

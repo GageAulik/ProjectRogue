@@ -1,10 +1,17 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "RogueEquipmentArtRegions.h"
+#include "RogueScarcityItems.h"
+#include "RogueScarcityItemArt.h"
 
 /** Stable base/named IDs select original whole-sheet artwork everywhere an item appears. */
 namespace RogueItemArt
 {
+    inline int32 HelmIndex(FName Name)
+    {
+        static const TArray<FName> Names={TEXT("CorinthianHelm"),TEXT("OracleHood"),TEXT("LaurelCirclet"),TEXT("WolfguardHelm")};
+        return Names.IndexOfByKey(Name);
+    }
     inline int32 WolfRelicIndex(FName Name)
     {
         if(Name==TEXT("ExilesSword") || Name==TEXT("RiversteelSword")) return 0;
@@ -22,6 +29,8 @@ namespace RogueItemArt
     inline bool IsVariant(FName Name) { return VariantIndex(Name)!=INDEX_NONE; }
     inline const TCHAR* TexturePath(FName Name=NAME_None)
     {
+        if(RogueScarcityItems::ArtIndex(Name)!=INDEX_NONE)return TEXT("/Game/Art/Scarcity/T_EquipmentIcons.T_EquipmentIcons");
+        if(HelmIndex(Name)!=INDEX_NONE) return TEXT("/Game/Art/Host/T_HelmIcons.T_HelmIcons");
         if(Name==TEXT("Earthsplitter")) return TEXT("/Game/Art/Ascendant/T_Earthsplitter.T_Earthsplitter");
         if(Name==TEXT("PackwardensBond")) return TEXT("/Game/Art/Ascendant/T_PackwardensBond.T_PackwardensBond");
         if(WolfRelicIndex(Name)!=INDEX_NONE) return TEXT("/Game/Art/Wayfarer/T_WolfRelics.T_WolfRelics");
@@ -30,6 +39,10 @@ namespace RogueItemArt
     }
     inline bool GetUV(FName Name, FVector2D& UV, FVector2D& UVSize)
     {
+        const int32 Scarcity=RogueScarcityItems::ArtIndex(Name);
+        if(Scarcity!=INDEX_NONE)return RogueScarcityItemArt::GetUV(Scarcity,UV,UVSize);
+        const int32 Helm=HelmIndex(Name);
+        if(Helm!=INDEX_NONE) { UV=FVector2D((Helm%2)*.5f,(Helm/2)*.5f); UVSize=FVector2D(.5f,.5f); return true; }
         if(Name==TEXT("Earthsplitter") || Name==TEXT("PackwardensBond"))
         {
             UV=FVector2D::ZeroVector; UVSize=FVector2D(1,1); return true;

@@ -1,4 +1,5 @@
 #include "RogueHUD.h"
+#include "RogueNumberFormatting.h"
 #include "RogueProgression.h"
 #include "Misc/ScopeExit.h"
 
@@ -7,10 +8,13 @@ void ARogueHUD::DrawForge(URogueProgression* Progression)
     const FLinearColor Ivory(.93f,.86f,.69f,1),Muted(.55f,.56f,.51f,1),Gold(.83f,.58f,.25f,1),Green(.23f,.8f,.47f,1);
     bGearReadOnly=false; bGearForge=true;
     URogueProgression* View=EquipmentView(); if(!View) return;
-    DrawGearCollection(View); ArtFrame(TEXT("StonePanel"),96,13,816,192,552,623);
+    DrawGearCollection(ForgeTab==1?Progression:View); ArtFrame(TEXT("StonePanel"),96,13,816,192,552,623);
     BeginKeywordSource(TEXT("Forge"),TEXT("Forge"),FBox2D(FVector2D(816,192),FVector2D(1368,815)));
     ON_SCOPE_EXIT {EndKeywordSource();};
-    DrawGearCharacterHeader(View,816,552,true);
+    Label(TEXT("HEPHAESTUS' FORGE"),1092,211,17,Gold,496,true,31,true);
+    Button(TEXT("ForgeReforgeTab"),TEXT("REFORGE"),846,253,238,35,true,ForgeTab==0);
+    Button(TEXT("ForgeSalvageTab"),TEXT("SALVAGE"),1100,253,238,35,true,ForgeTab==1);
+    if(ForgeTab==1) { DrawSalvage(Progression); return; }
     if(View->HasPendingReroll()) AnvilItemId=View->GetPendingReroll().ItemId;
     const int32 Index=View->FindItemIndex(AnvilItemId);
     const FRogueItem* Item=View->Inventory.IsValidIndex(Index)?&View->Inventory[Index]:nullptr;
@@ -75,8 +79,8 @@ void ARogueHUD::DrawForge(URogueProgression* Progression)
             FRogueAffixRoll High;High.Type=O.Type;High.Value=O.Maximum;
             Low=URogueProgression::ResolveAffixForWeapon(Low,View->GetPrimaryWeapon());
             High=URogueProgression::ResolveAffixForWeapon(High,View->GetPrimaryWeapon());
-            const FString Range=FString::Printf(TEXT("%s - %s"),*FString::SanitizeFloat(Low.Value,0),*FString::SanitizeFloat(High.Value,0));
-            Label(FString::Printf(TEXT("%s   %.1f%%"),*Range,Total?100.f*O.Weight/Total:0),1230,Y,13,Green,214,true,26);
+            const FString Range=FString::Printf(TEXT("%s - %s"),*RogueNumberFormatting::Whole(Low.Value),*RogueNumberFormatting::Whole(High.Value));
+            Label(FString::Printf(TEXT("%s   %.0f%%"),*Range,Total?100.f*O.Weight/Total:0),1230,Y,13,Green,214,true,26);
         }
         Button(TEXT("ForgePoolPrev"),TEXT("<"),846,677,43,27,CraftPoolPage>0);
         Label(FString::Printf(TEXT("Pool %d / %d"),CraftPoolPage+1,Pages),1092,680,11,Muted,140,true,24);

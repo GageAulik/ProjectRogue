@@ -33,6 +33,10 @@ public:
     UFUNCTION(BlueprintCallable) void RestoreDefaults();
 private:
     friend class URogueCrossroadsAudit;
+    friend class URogueQuestMasteryAudit;
+    friend class URogueQuestBoardAudit;
+    friend class URoguePowerMotionAudit;
+    friend class URogueAscensionAudit;
     friend class URogueFormationAudit;
     friend class URogueWaterAudit;
     friend class URogueWardenAudit;

@@ -9,6 +9,7 @@
 #include "RogueVFX.h"
 #include "RogueProgression.h"
 #include "RogueWarningSigil.h"
+#include "RogueValidationHelpers.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -36,9 +37,9 @@ bool FRogueSpiritFlockTest::RunTest(const FString& Parameters)
     const int32 Power=URogueDivinity::FindPower(TEXT("BirdSwarm"));
     const auto Grant=[&]()
     {
-        const int32 Before=Game->BoonRank(Power);Game->Phase=ERoguePhase::ChoosingBoon;
-        Game->BoonChoices={Power};Game->BoonChoiceRarities={ERogueRarity::Common};Game->ChooseBoon(0);
-        return Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Power)==Before+1;
+        const int32 Before=Game->BoonRank(Power);
+        return RogueValidation::GrantDiagnosticPowerRank(Game,TEXT("BirdSwarm"))&&
+            Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Power)==Before+1;
     };
     if(!TestTrue(TEXT("Preview uses a real rank-one Bird Swarm acquisition"),Grant()))return false;
     Game->Divinity->Tick(0.f);

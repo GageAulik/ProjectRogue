@@ -258,7 +258,7 @@ void URogueAscensionValidationSubsystem::Tick(float Dt)
         SetPower(TEXT("ArmyOfForgotten"),1,ERogueRarity::Legendary);SetPower(TEXT("ProcessionOfStyx"),1,ERogueRarity::Legendary);Hero->RefreshStats();
         for(int32 I=0;I<16;++I) {const FVector P=Hero->GetActorLocation()+FVector(320,0,0).RotateAngleAxis(I*22.5f,FVector::UpVector);G->SpawnEnemy(I%4,&P);}++Stage;break;
     case 22: if(Elapsed<57) break;
-        {const auto S=G->Summons->GetSnapshot();Check(S.Warriors>0&&S.Ghosts>0&&S.Archers>0&&S.Captains>0,TEXT("Skeleton warriors, ghosts, archers and captain coexist"));Check(S.ActiveCount>8&&S.ActiveCount<=S.Capacity&&S.PoolCount<=24,TEXT("Expanded armies obey shared capacity and actor pool"));}
+        {const auto S=G->Summons->GetSnapshot();Check(S.Warriors>0&&S.Ghosts>0&&S.Archers>0&&S.Captains>0,TEXT("Skeleton warriors, ghosts, archers and captain coexist"));Check(S.ActiveCount>24&&S.Capacity==S.ActiveCount&&S.PoolCount>=S.ActiveCount,TEXT("Expanded armies coexist beyond the former shared actor pool"));}
         Check(Hero->GetActiveWeapon()==ERogueWeapon::Staff&&Hero->IsMagicalPrimary(),TEXT("Hecate's magical staff profile is active"));if(!Shot(TEXT("16-HecateArmies.png"))) break;++Stage;break;
     case 23: if(Elapsed<59) break;G->ToggleRunOverview();if(H){H->NotifyHitBoxClick(TEXT("OverviewTab0"));H->NotifyHitBoxClick(TEXT("OverviewSchool6"));}SavePauseSnapshot();++Stage;break;
     case 24: if(Elapsed<61) break;if(!Shot(TEXT("17-HadesPowerDetails.png"))) break;if(H)H->NotifyHitBoxClick(TEXT("OverviewNext"));++Stage;break;
@@ -268,7 +268,7 @@ void URogueAscensionValidationSubsystem::Tick(float Dt)
     case 27: if(Elapsed<69) break;if(!Shot(TEXT("19b-HadesBoonCards.png"))) break;G->ChooseBoon(2);bHoldChoice=false;bStress=true;LastFill=0;++Stage;break;
     case 28: if(Elapsed<103) break;bStress=false;Hero->SetMoveInput(FVector2D::ZeroVector);
         Check(FrameTimes.Num()>100&&MaximumEnemies>=140,TEXT("Rendered stress sustained a measured large crowd"));
-        Check(MaximumProjectiles<=384&&MaximumSummons<=24,TEXT("Observed projectile and summon counts stayed bounded"));
+        Check(MaximumProjectiles<=384&&MaximumSummons>24,TEXT("Projectile safety remains bounded while the uncapped army stays expanded"));
         Check(G->Kills>0,TEXT("Ordinary combat attacks and armies defeated enemies"));
         if(Arena){RebaseBefore=Arena->RebaseCount;Hero->SetActorLocation(FVector(27000,0,0));}++Stage;break;
     case 29: if(Elapsed<108) break;

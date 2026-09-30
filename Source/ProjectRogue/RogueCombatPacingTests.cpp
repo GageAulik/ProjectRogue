@@ -35,14 +35,14 @@ bool FRogueCombatPacingTest::RunTest(const FString& Parameters)
         {
             Base.ProjectileCount=Count;
             const FRogueStats Actual=ARogueHero::ApplyWeaponProfile(Base,Weapon);
-            TestTrue(FString::Printf(TEXT("%s with %d attacks yields 2/N second cadence"),*URogueProgression::WeaponName(Weapon),Count),
-                FMath::IsNearlyEqual(Actual.AttackInterval,2.f/Count,.00001f));
+            TestTrue(FString::Printf(TEXT("%s with %d attacks keeps the two-second primary cycle"),*URogueProgression::WeaponName(Weapon),Count),
+                FMath::IsNearlyEqual(Actual.AttackInterval,2.f,.00001f));
         }
     }
     FRogueStats Ranged; Ranged.ProjectileCount=1;
     const float BowInterval=ARogueHero::ApplyWeaponProfile(Ranged,ERogueWeapon::Bow).AttackInterval;
-    Ranged.ProjectileCount=3;
-    TestEqual(TEXT("Ranged multishot retains its firing interval"),ARogueHero::ApplyWeaponProfile(Ranged,ERogueWeapon::Bow).AttackInterval,BowInterval);
+    Ranged.bBasicAttackEcho=true;
+    TestEqual(TEXT("A ranged Echo retains its originating attack interval"),ARogueHero::ApplyWeaponProfile(Ranged,ERogueWeapon::Bow).AttackInterval,BowInterval);
     TestTrue(TEXT("A sword can cut a target inside its broad forward arc"),ARogueHero::SwordHitsTarget(FVector::ZeroVector,FVector::ForwardVector,140,55,FVector(80,90,0),10));
     TestFalse(TEXT("The narrow spear does not silently inherit the sword arc"),ARogueHero::MeleeHitsTarget(FVector::ZeroVector,FVector::ForwardVector,180,36,FVector(80,90,0),10));
     TestFalse(TEXT("The sword cannot hit directly behind the wolf"),ARogueHero::SwordHitsTarget(FVector::ZeroVector,FVector::ForwardVector,140,55,FVector(-50,0,0),10));
@@ -97,27 +97,28 @@ bool FRogueCombatPacingTest::RunTest(const FString& Parameters)
     };
 
     Reset(); Hero->Stamina=0; Hero->TryDodge();
-    TestEqual(TEXT("Derived stamina is never an independent dodge gate"),Hero->GetDodgeCharges(),1);
-    TestTrue(TEXT("One spend shows half of the two-charge display"),FMath::IsNearlyEqual(Hero->Stamina,50.f));
-    Hero->TryDodge();TestEqual(TEXT("An active dodge cannot spend another charge"),Hero->GetDodgeCharges(),1);
+    TestEqual(TEXT("Derived stamina is never an independent dodge gate"),Hero->GetDodgeCharges(),0);
+    TestTrue(TEXT("Spending the single charge empties its display"),FMath::IsNearlyZero(Hero->Stamina));
+    Hero->TryDodge();TestEqual(TEXT("An active dodge cannot spend another charge"),Hero->GetDodgeCharges(),0);
     Hero->Tick(.2f);Hero->TryDodge();
-    TestEqual(TEXT("The second charge is available immediately after the first dodge finishes"),Hero->GetDodgeCharges(),0);
+    TestEqual(TEXT("A finished dodge does not grant a second charge"),Hero->GetDodgeCharges(),0);
     const float Remaining=Hero->GetDodgeRechargeRemaining();
     Hero->Tick(Remaining-.01f);TestEqual(TEXT("The first sequential charge is not restored early"),Hero->GetDodgeCharges(),0);
     Hero->Tick(.02f);TestEqual(TEXT("Only one charge returns after the first recovery period"),Hero->GetDodgeCharges(),1);
-    TestTrue(TEXT("The second spent charge still needs its own full recovery"),Hero->GetDodgeRechargeRemaining()>4.9f);
+    TestEqual(TEXT("A restored charge has no extra hidden capacity"),Hero->GetMaxDodgeCharges(),1);
+    Hero->TryDodge();
     const float PausedProgress=Hero->GetDodgeRechargeProgress();Mode->Phase=ERoguePhase::ChoosingBoon;Hero->Tick(20);
     TestEqual(TEXT("Choice menus freeze charge recovery"),Hero->GetDodgeRechargeProgress(),PausedProgress);
-    Mode->Phase=ERoguePhase::Playing;Hero->Tick(5);
-    TestTrue(TEXT("Two periods restore exactly two charges and a full display"),Hero->GetDodgeCharges()==2&&FMath::IsNearlyEqual(Hero->Stamina,100.f));
+    Mode->Phase=ERoguePhase::Playing;Hero->Tick(6);
+    TestTrue(TEXT("A full recovery restores exactly one charge and its display"),Hero->GetDodgeCharges()==1&&FMath::IsNearlyEqual(Hero->Stamina,100.f));
     Hero->Stats.MaxStamina=125;Hero->Stats.DodgeCostMultiplier=.8f;Hero->Stats.CooldownMultiplier=.75f;
-    TestTrue(TEXT("Stamina, old cost reduction and cooldown multiply charge recovery coherently"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(),2.4f,.001f));
+    TestTrue(TEXT("Stamina and additive recharge bonuses combine without the power cooldown multiplier"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(),6.f/1.4f,.001f));
     Hero->TryDodge();Hero->Tick(.6f);const float Fraction=Hero->GetDodgeRechargeProgress();Hero->Stats.MaxStamina=250;
-    TestTrue(TEXT("Changing recovery stats preserves earned progress"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeProgress(),Fraction)&&FMath::IsNearlyEqual(Hero->GetDodgeRechargeRemaining(),(1-Fraction)*1.2f,.001f));
-    Hero->ResetForRun();TestEqual(TEXT("Run reset restores both charges"),Hero->GetDodgeCharges(),2);
+    TestTrue(TEXT("Changing recovery stats preserves earned progress"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeProgress(),Fraction)&&FMath::IsNearlyEqual(Hero->GetDodgeRechargeRemaining(),(1-Fraction)*3.5f,.001f));
+    Hero->ResetForRun();TestEqual(TEXT("Run reset restores the single charge"),Hero->GetDodgeCharges(),1);
 
     Reset();Hero->SetMoveInput(FVector2D(0,1));Hero->Tick(.1f);
-    TestTrue(TEXT("Actual normal movement applies the central ten-percent reduction"),FMath::IsNearlyEqual(Hero->GetActorLocation().Y,37.8f,.01f));
+    TestTrue(TEXT("Actual normal movement applies the central movement pacing"),FMath::IsNearlyEqual(Hero->GetActorLocation().Y,420.f*ARogueHero::MovementPacingMultiplier*.1f,.01f));
     Reset();ARogueEnemy* Left=EnemyAt(FVector(-70,0,0));ARogueEnemy* Right=EnemyAt(FVector(130,0,0));
     Hero->SetManualAim(true,FVector(500,0,0));Hero->SetMoveInput(FVector2D(0,1));Hero->BeginWeaponAttack();
     TestTrue(TEXT("Cursor aim selects the requested direction instead of the nearer enemy"),Hero->AttackDirection.Equals(FVector::ForwardVector,.001));
@@ -139,22 +140,23 @@ bool FRogueCombatPacingTest::RunTest(const FString& Parameters)
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.LonePredator"));Center=EnemyAt(FVector(100,0,0));
     TestTrue(TEXT("The preserved keystone ID no longer grants the replaced solitary damage bonus"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,90.f,.001f));
     const auto BaseSweep=ARogueHero::GetMeleeProfile(Hero->GetCombatStats(),1.f,ERogueWeapon::Sword);
-    TestTrue(TEXT("Colossus Fang widens the actual sword arc by twenty degrees per side"),FMath::IsNearlyEqual(Hero->GetCurrentMeleeProfile().HalfAngleDegrees,FMath::Min(89.f,BaseSweep.HalfAngleDegrees+20.f)));
+    TestTrue(TEXT("Colossus Fang widens the actual sword arc by twelve and a half degrees per side"),FMath::IsNearlyEqual(Hero->GetCurrentMeleeProfile().HalfAngleDegrees,FMath::Min(89.f,BaseSweep.HalfAngleDegrees+12.5f)));
     EnemyAt(FVector(200,0,0));TestTrue(TEXT("Extra close foes do not remove Colossus Fang's sweep"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,90.f,.001f));
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.BloodMoon"));Center=EnemyAt(FVector(100,0,0));Hero->VolleyCount=4;Hero->FireWeapon();
     const float BeforeBleed=Center->Health;TestTrue(TEXT("Fifth sword strike actually applies Blood Moon bleed"),Center->IsBleeding());Center->Tick(.5f);
     TestTrue(TEXT("Blood Moon deals its expected half-second damage without a duplicate direct impact"),FMath::IsNearlyEqual(BeforeBleed-Center->Health,13.5f,.01f));
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.MoonlitReprisal"));Hero->TryDodge();
-    TestTrue(TEXT("Wolf dodge arms a sixty-percent sword reprisal"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,144.f,.001f));Hero->FireWeapon();
+    TestTrue(TEXT("Wolf dodge arms a thirty-five-percent sword reprisal"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,121.5f,.001f));Hero->FireWeapon();
     TestTrue(TEXT("The reprisal is consumed by one release"),FMath::IsNearlyEqual(Hero->GetCombatStats().Damage,90.f,.001f));
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.Gravehide"));Hero->ReceiveDamage(20);Hero->InvulnerabilityRemaining=0;Hero->ReceiveDamage(20);
     TestTrue(TEXT("Gravehide protects subsequent hits, not the triggering hit"),FMath::IsNearlyEqual(Hero->Health,65.f));
     Hero->Tick(2.1f);Hero->InvulnerabilityRemaining=0;Hero->ReceiveDamage(20);
     TestTrue(TEXT("Expired Gravehide cannot retrigger during its six-second recovery"),FMath::IsNearlyEqual(Hero->Health,45.f)&&Hero->GravehideRemaining<=0);
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.LastOfThePack"));const float HealthyInterval=Hero->GetCombatStats().AttackInterval;Hero->Health=39;
-    TestTrue(TEXT("Last of the Pack accelerates the sword only below forty percent health"),FMath::IsNearlyEqual(Hero->GetCombatStats().AttackInterval,HealthyInterval/1.3f,.00001f));
+    TestEqual(TEXT("Last of the Pack no longer accelerates low-health attacks"),Hero->GetCombatStats().AttackInterval,HealthyInterval);
+    Hero->ReceiveDamage(20);TestTrue(TEXT("Last of the Pack reduces actual low-health damage by fifteen percent"),FMath::IsNearlyEqual(Hero->Health,22.f,.001f));
     Reset(TEXT("StyxWolf"),TEXT("StyxWolf.RiverRunner"));Hero->RefreshStats();
-    TestTrue(TEXT("River Runner's passive reduction is aggregated once"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(),3.5f,.001f));
+    TestTrue(TEXT("River Runner's additive recharge bonus is aggregated once"),FMath::IsNearlyEqual(Hero->GetDodgeRechargeDuration(),6.f/1.3f,.001f));
 
     Reset();const int32 WardIndex=URogueDivinity::FindPower(TEXT("RimeWard"));Mode->BoonRanks[WardIndex]=1;
     const float WardDelay=Mode->Divinity->GetRimeWardRechargeDuration();TestTrue(TEXT("Ward begins with a delay longer than the old four-second reduction"),WardDelay>7.f);
@@ -165,64 +167,31 @@ bool FRogueCombatPacingTest::RunTest(const FString& Parameters)
     Mode->Phase=ERoguePhase::Paused;Mode->Divinity->Tick(30);TestFalse(TEXT("Paused time cannot recharge the consumed ward"),Mode->Divinity->IsRimeWardReady());
     Mode->Phase=ERoguePhase::Playing;Mode->Divinity->Tick(WardDelay-.01f);TestFalse(TEXT("A hit restarts the full safe interval"),Mode->Divinity->IsRimeWardReady());
     Mode->Divinity->Tick(.02f);TestTrue(TEXT("The single-hit ward can recharge after another full safe interval"),Mode->Divinity->IsRimeWardReady());
-    Reset();Hero->Health=50;Hero->Heal(20);TestTrue(TEXT("Recurrent combat healing is reduced to sixty-five percent"),FMath::IsNearlyEqual(Hero->Health,63.f));
-    Hero->Heal(-20);TestTrue(TEXT("Negative healing cannot injure the hero"),FMath::IsNearlyEqual(Hero->Health,63.f));
+    Reset();Hero->Health=50;Hero->Heal(.2f);TestTrue(TEXT("Healing preserves its authored decimal amount"),FMath::IsNearlyEqual(Hero->Health,50.2f));
+    Hero->Heal(-20);TestTrue(TEXT("Negative healing cannot injure the hero"),FMath::IsNearlyEqual(Hero->Health,50.2f));
     Hero->Health=0;Hero->Heal(100);TestEqual(TEXT("Combat healing cannot resurrect a dead hero"),Hero->Health,0.f);
 
     const int32 SilverIndex=URogueDivinity::FindPower(TEXT("SilverVolley"));
-    if(!TestTrue(TEXT("Silver Volley exists for real acquisition tests"),SilverIndex!=INDEX_NONE)) return false;
     for(const FName Character:{FName(TEXT("FallenHoplite")),FName(TEXT("StyxWolf"))})
     {
-        Reset(Character);Hero->RefreshStats();
-        const float BaseCycle=Hero->GetCombatStats().AttackInterval;
-        TestEqual(TEXT("Starter melee begins with one attack per cycle"),Hero->Stats.ProjectileCount,1);
-        ARogueEnemy* CadenceTarget=EnemyAt(FVector(100,0,0));CadenceTarget->Health=CadenceTarget->MaxHealth=100000.f;
-        Mode->Enemies.Add(CadenceTarget); // One strike must still damage a duplicate registry entry only once.
-        for(int32 Rank=0;Rank<=3;++Rank)
-        {
-            if(Rank>0)
-            {
-                Mode->Phase=ERoguePhase::ChoosingBoon;
-                Mode->BoonChoices={SilverIndex};Mode->BoonChoiceRarities={ERogueRarity::Common};
-                Mode->ChooseBoon(0);
-                TestTrue(TEXT("Choosing the real Common offer acquires exactly one rank and resumes play"),
-                    Mode->BoonRank(SilverIndex)==Rank&&Mode->Phase==ERoguePhase::Playing&&Mode->BoonChoices.IsEmpty());
-            }
-            const int32 Total=1+Rank;
-            TestEqual(TEXT("Common Silver Volley progresses total attacks 1, 2, 3, 4"),Hero->Stats.ProjectileCount,Total);
-            const float Interval=Hero->GetCombatStats().AttackInterval;
-            TestTrue(TEXT("Each acquisition divides the original cycle by the total, never the previous period"),
-                FMath::IsNearlyEqual(Interval,BaseCycle/Total,.00001f));
-            for(int32 Refresh=0;Refresh<5;++Refresh)Hero->RefreshStats();
-            TestTrue(TEXT("Repeated stat refresh cannot re-add Silver Volley or divide cadence twice"),
-                Hero->Stats.ProjectileCount==Total&&FMath::IsNearlyEqual(Hero->GetCombatStats().AttackInterval,Interval,.00001f));
-
-            Hero->ResetForRun();Hero->SetManualAim(true,CadenceTarget->GetActorLocation());
-            Mode->RunReport->BeginRun(Mode);
-            constexpr float TickStep=1.f/120.f;
-            TArray<float> Releases;float Elapsed=0.f;bool bOneReleasePerTick=true;
-            const int32 RequiredReleases=Total+2;
-            for(int32 Frame=0;Frame<1200&&Releases.Num()<RequiredReleases;++Frame)
-            {
-                const int32 Before=Hero->GetReleasedMeleeStrikeCount();Hero->Tick(TickStep);Elapsed+=TickStep;
-                const int32 Released=Hero->GetReleasedMeleeStrikeCount()-Before;
-                bOneReleasePerTick&=Released>=0&&Released<=1;
-                if(Released>0)Releases.Add(Elapsed);
-            }
-            TestEqual(TEXT("The real attack tick releases a complete measured melee cycle"),Releases.Num(),RequiredReleases);
-            TestTrue(TEXT("Extra attacks never create duplicate same-tick melee bursts"),bOneReleasePerTick&&Hero->GetPendingMeleeFollowups()==0);
-            for(int32 I=1;I<Releases.Num();++I)
-                TestTrue(TEXT("Successive real strikes are evenly spaced at base-cycle / total within one simulation frame"),
-                    FMath::Abs((Releases[I]-Releases[I-1])-Interval)<=TickStep+.0005f);
-            if(Releases.Num()>Total)
-                TestTrue(TEXT("A complete set of N separately released attacks spans the original cycle"),
-                    FMath::Abs((Releases[Total]-Releases[0])-BaseCycle)<=TickStep*Total+.001f);
-            const FName Source=URogueRunReport::WeaponSource(Hero->GetActiveWeapon());
-            const FRogueDamageEntry* Recorded=Mode->RunReport->GetSummary().Damage.FindByPredicate(
-                [Source](const FRogueDamageEntry& Entry){return Entry.SourceId==Source;});
-            TestTrue(TEXT("Each timed strike records exactly one real hit, despite duplicate target registration"),
-                Recorded&&Recorded->Hits==RequiredReleases&&Hero->GetLastMeleeHitCount()==1);
-        }
+        Reset(Character); Hero->RefreshStats();
+        ARogueEnemy* Target=EnemyAt(FVector(100,0,0));Target->Health=Target->MaxHealth=100000.f;
+        Mode->Enemies.Add(Target);
+        Mode->BoonRanks[SilverIndex]=3;Mode->BoonRarities[SilverIndex]=ERogueRarity::Legendary;Hero->RefreshStats();
+        Hero->Stats.CritChance=0;Hero->Stats.AttackInterval=1.2f;Hero->SetManualAim(true,Target->GetActorLocation());
+        const float PrimaryDamage=Hero->GetCombatStats().Damage;
+        const float ExpectedEchoDamage=PrimaryDamage*Hero->GetCombatStats().GetEchoDamageMultiplier();
+        Hero->VolleyCount=0;Hero->FireWeapon();Hero->AttackCountdown=10.f;
+        const float FirstHealth=Target->Health;
+        TestEqual(TEXT("Highest Silver queues exactly one delayed Echo"),Hero->GetPendingMeleeFollowups(),1);
+        Hero->Tick(.199f);TestEqual(TEXT("Echo cannot arrive before its two-tenths-second delay"),Target->Health,FirstHealth);
+        Hero->Tick(.002f);
+        const float EchoDamage=FirstHealth-Target->Health;
+        TestTrue(TEXT("A Legendary rank-three Silver Echo uses base fifty percent plus two points per scaled value"),FMath::IsNearlyEqual(EchoDamage,ExpectedEchoDamage,.02f));
+        TestEqual(TEXT("Echo does not increment the primary volley or proc cadence"),Hero->VolleyCount,1);
+        const float AfterEcho=Target->Health;Hero->Tick(.2f);
+        TestEqual(TEXT("The originating action cannot create a second Echo"),Target->Health,AfterEcho);
+        Hero->TryDodge();TestEqual(TEXT("Dodge cancels remaining echoes immediately"),Hero->GetPendingMeleeFollowups(),0);
     }
     return true;
 }

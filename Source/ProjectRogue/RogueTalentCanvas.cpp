@@ -270,7 +270,8 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
     }
     Label(FString::Printf(TEXT("Talent points: %d/%d"),Progression->GetAvailableTalentPoints(),Progression->GetEarnedTalentPoints()),720,148,17,Gold,490,true,32,true);
     Label(ReadOnly?TEXT("Inspect your path"):TEXT("Click a talent to spend 1 point"),720,187,11,Muted,450,true,24);
-    Button(ReadOnly?TEXT("CloseOverview"):TEXT("CloseSanctuary"),TEXT("BACK  [TAB]"),62,833,215,40);
+    Button(ReadOnly?TEXT("OverviewBack"):TEXT("CloseSanctuary"),ReadOnly?TEXT("BACK  [ESC]"):TEXT("BACK  [TAB]"),62,833,215,40);
+    if(ReadOnly) Button(TEXT("CloseOverview"),TEXT("RETURN TO RUN  [TAB]"),1094,833,284,40);
     Button(TEXT("TreeFit"),TEXT("FIT TREE"),62,782,158,35);
     const int32 ResetCost=Progression->GetRespecCost();
     if(!ReadOnly) Button(TEXT("ReviewRespec"),FString::Printf(TEXT("RESET / %d OBOLS"),ResetCost),1134,833,244,40,Progression->GetSpentTalentPoints()>0);

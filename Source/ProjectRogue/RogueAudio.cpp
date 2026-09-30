@@ -50,7 +50,7 @@ namespace RogueSound
         TWeakObjectPtr<URogueAudioState> Owner;
         TMap<FName,FCachedCue> Cues;
         FRogueAudioSchedule Schedule;
-        uint64 Sampled=0,Fallback=0;
+        uint64 Sampled=0,Fallback=0,ImmediateRequested=0,ImmediateStarted=0;
         float CombatGain=1.f;
         double LastMixAt=0;
         float SlotGains[FRogueAudioSchedule::MaxVoices]={};
@@ -58,14 +58,22 @@ namespace RogueSound
     // UObjects are held by the registered per-instance owner, never this map.
     TMap<TWeakObjectPtr<UGameInstance>,FScene> Cache;
 
+    struct FXPVoice
+    {
+        FName Cue;
+        TWeakObjectPtr<USoundWaveProcedural> Wave;
+        TWeakObjectPtr<UAudioComponent> Voice;
+        double EndAt=0.;
+        float Gain=1.f;
+    };
     struct FXPSource
     {
         FRogueXPMixer Mixer;
-        TWeakObjectPtr<USoundWaveProcedural> Wave;
-        TWeakObjectPtr<UAudioComponent> Voice;
+        TArray<FXPVoice> Playing;
         TArray<float> Samples;
         TArray<uint8> PCM;
-        float QuietSeconds = 0.f;
+        TMap<FName,uint64> Sequences;
+        uint64 Started=0,Completed=0,Dropped=0;
     };
     TMap<TWeakObjectPtr<UGameInstance>, FXPSource> XPSources;
 
@@ -73,6 +81,66 @@ namespace RogueSound
     {
         const auto* Preferences=Instance?Instance->GetSubsystem<URogueSettings>():nullptr;
         return Preferences?Preferences->GetEffectsGain():1.f;
+    }
+
+    void ReleaseXPVoice(UGameInstance* Instance,FXPVoice& Playing)
+    {
+        if(auto* Voice=Playing.Voice.Get())
+        {Voice->SetVolumeMultiplier(0.f);Voice->Stop();Voice->DestroyComponent();Instance->UnregisterReferencedObject(Voice);}
+        if(auto* Wave=Playing.Wave.Get())
+        {Wave->ResetAudio();Instance->UnregisterReferencedObject(Wave);}
+    }
+    void UpdateXP(UGameInstance* Instance,FXPSource& Source,bool bDiscardAll)
+    {
+        const double Now=FPlatformTime::Seconds();
+        for(int32 Index=Source.Playing.Num()-1;Index>=0;--Index)
+        {
+            auto& Playing=Source.Playing[Index];auto* Voice=Playing.Voice.Get();
+            const bool bDiscard=bDiscardAll||EffectsGain(Instance)<=0.f;
+            if(bDiscard||!Voice||!Voice->IsPlaying()||Now>=Playing.EndAt)
+            {
+                if(Playing.Cue==TEXT("XP"))
+                {if(!bDiscard&&Now>=Playing.EndAt)++Source.Completed;else ++Source.Dropped;}
+                ReleaseXPVoice(Instance,Playing);Source.Playing.RemoveAtSwap(Index,1,EAllowShrinking::No);
+            }
+            else Voice->SetVolumeMultiplier(Playing.Gain*EffectsGain(Instance));
+        }
+    }
+    bool StartPickup(UWorld* World,UGameInstance* Instance,FXPSource& Source,FName Cue,
+        const TArray<uint8>& PCM,float Duration,float Gain,float Pitch=1.f)
+    {
+        FXPVoice Playing;Playing.Cue=Cue;Playing.Gain=Gain;auto* Wave=NewObject<USoundWaveProcedural>(Instance);
+        Wave->SetSampleRate(FRogueXPMixer::SampleRate);Wave->NumChannels=1;
+        Wave->Duration=Duration;
+        Wave->SoundGroup=SOUNDGROUP_Effects;Wave->bLooping=false;
+        Wave->VirtualizationMode=EVirtualizationMode::Disabled;
+        Wave->QueueAudio(PCM.GetData(),PCM.Num());
+        Instance->RegisterReferencedObject(Wave);Playing.Wave=Wave;
+        auto* Voice=UGameplayStatics::CreateSound2D(World,Wave,Gain*EffectsGain(Instance),Pitch,0.f,nullptr,false,false);
+        if(!Voice){if(Cue==TEXT("XP"))++Source.Dropped;ReleaseXPVoice(Instance,Playing);return false;}
+        Instance->RegisterReferencedObject(Voice);Playing.Voice=Voice;
+        Voice->bOverridePriority=true;Voice->Priority=Cue==TEXT("XP")?100.f:80.f;
+        Voice->Play();
+        if(!Voice->IsPlaying()){if(Cue==TEXT("XP"))++Source.Dropped;ReleaseXPVoice(Instance,Playing);return false;}
+        if(Cue==TEXT("XP"))++Source.Started;
+        // Only the ordinary short device-buffer allowance follows the existing
+        // original note; interrupted voices are released and never restarted.
+        Playing.EndAt=FPlatformTime::Seconds()+Duration/Pitch+.08;
+        Source.Playing.Add(MoveTemp(Playing));return true;
+    }
+    void PlayXP(UWorld* World,UGameInstance* Instance,FXPSource& Source)
+    {
+        // Render just this original note and start it at collection time. There
+        // is no shared PCM transport, admission queue, cooldown or XP voice cap.
+        UpdateXP(Instance,Source,false);
+        Source.Mixer.AddEvent();Source.Mixer.Render(FRogueXPMixer::NoteSamples,Source.Samples);
+        Source.PCM.SetNumUninitialized(Source.Samples.Num()*sizeof(int16));
+        for(int32 Index=0;Index<Source.Samples.Num();++Index)
+        {
+            const int16 Sample=static_cast<int16>(FMath::RoundToInt(Source.Samples[Index]*32767.f));
+            FMemory::Memcpy(Source.PCM.GetData()+Index*sizeof(int16),&Sample,sizeof(int16));
+        }
+        StartPickup(World,Instance,Source,TEXT("XP"),Source.PCM,float(FRogueXPMixer::NoteSamples)/FRogueXPMixer::SampleRate,1.f);
     }
 
     bool Define(FName Cue, FDefinition& Result)
@@ -295,18 +363,7 @@ namespace RogueSound
         if(Scene.Cues.Contains(Cue))return true;
         FDefinition Definition;if(!Define(Cue,Definition))return false;
         FCachedCue& Entry=Scene.Cues.Add(Cue);Entry.Definition=MoveTemp(Definition);
-        FRogueAudioPolicy Policy;Policy.Cue=Cue;Policy.Cooldown=Entry.Definition.Cooldown;
-        Policy.Duration=Entry.Definition.Duration/.965f+.08f;
-        const FString Name=Cue.ToString();
-        Policy.bWarning=Name.StartsWith(TEXT("Elite"))||Name.StartsWith(TEXT("Warden"))||Name.StartsWith(TEXT("Asterion"));
-        Policy.bCombat=Cue==TEXT("Sword")||Cue==TEXT("Spear")||Cue==TEXT("Bow")||Cue==TEXT("Staff")||Name.EndsWith(TEXT("Impact"))||
-            Cue==TEXT("WolfBite")||Cue==TEXT("EnemyDeath")||Cue==TEXT("Hex");
-        Policy.bPreserveEvents=Cue==TEXT("Loot")||Cue==TEXT("Health")||Cue==TEXT("Magnet")||Cue==TEXT("LevelUp");
-        Policy.Priority=Policy.bWarning?(Name.StartsWith(TEXT("Warden"))?120:Name.StartsWith(TEXT("Asterion"))?110:100):
-            Policy.bPreserveEvents?80:Policy.bCombat?20:50;
-        Policy.MaxConcurrent=Policy.bCombat?2:1;
-        if(Cue==TEXT("Defeat")||Cue==TEXT("Victory"))Policy.Priority=130;
-        if(Cue==TEXT("RimeWardShatter"))Policy.Priority=85;
+        FRogueAudioPolicy Policy;FRogueAudio::GetCuePolicy(Cue,Policy);
         Entry.SampleVolume=Policy.bWarning?.36f:Policy.bCombat?.20f:.22f;
         if(Cue==TEXT("EarthsplitterImpact"))Entry.SampleVolume=.32f;
         if(Cue==TEXT("Staff")||Cue==TEXT("ArcaneImpact")||Cue==TEXT("ArrowImpact"))Entry.SampleVolume=.14f;
@@ -389,12 +446,36 @@ namespace RogueSound
     }
 }
 
+bool FRogueAudio::GetCuePolicy(FName Cue,FRogueAudioPolicy& Out)
+{
+    if(Cue==TEXT("XP"))
+    {Out=FRogueAudioPolicy();Out.Cue=Cue;Out.bImmediate=true;Out.Cooldown=0.f;Out.MaxConcurrent=MAX_int32;Out.Duration=.12f;return true;}
+    Cue=RogueSound::Canonical(Cue);RogueSound::FDefinition Definition;
+    if(!RogueSound::Define(Cue,Definition))return false;
+    Out=FRogueAudioPolicy();Out.Cue=Cue;Out.Cooldown=Definition.Cooldown;
+    Out.Duration=Definition.Duration/.965f+.08f;
+    const FString Name=Cue.ToString();
+    Out.bWarning=Name.StartsWith(TEXT("Elite"))||Name.StartsWith(TEXT("Warden"))||Name.StartsWith(TEXT("Asterion"));
+    Out.bCombat=Cue==TEXT("Sword")||Cue==TEXT("Spear")||Cue==TEXT("Bow")||Cue==TEXT("Staff")||Name.EndsWith(TEXT("Impact"))||
+        Cue==TEXT("WolfBite")||Cue==TEXT("EnemyDeath")||Cue==TEXT("Hex");
+    // Important live reward voices retain their priority, never a replay queue.
+    Out.bPreserveEvents=Cue==TEXT("Loot")||Cue==TEXT("Health")||Cue==TEXT("Magnet")||Cue==TEXT("LevelUp");
+    Out.Priority=Out.bWarning?(Name.StartsWith(TEXT("Warden"))?120:Name.StartsWith(TEXT("Asterion"))?110:100):
+        Out.bPreserveEvents?80:Out.bCombat?20:50;
+    Out.MaxConcurrent=Out.bCombat?2:1;
+    if(Out.bPreserveEvents){Out.bImmediate=true;Out.Cooldown=0.f;Out.MaxConcurrent=MAX_int32;}
+    if(Cue==TEXT("Defeat")||Cue==TEXT("Victory"))Out.Priority=130;
+    if(Cue==TEXT("RimeWardShatter"))Out.Priority=85;
+    return true;
+}
+
 void FRogueAudio::Play(const UObject* WorldContext, FName Cue)
 {
     if (!IsInGameThread() || !GEngine || !WorldContext) return;
     UWorld* World = GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull);
     UGameInstance* Instance = World ? World->GetGameInstance() : nullptr;
     if (!World || !Instance || World->GetNetMode() == NM_DedicatedServer || !World->AllowAudioPlayback()) return;
+    if(RogueSound::EffectsGain(Instance)<=0.f)return;
 
     for (auto It = RogueSound::Cache.CreateIterator(); It; ++It)
     {
@@ -404,12 +485,22 @@ void FRogueAudio::Play(const UObject* WorldContext, FName Cue)
     if (Cue == TEXT("XP"))
     {
         RogueSound::FXPSource& Source = RogueSound::XPSources.FindOrAdd(Instance);
-        Source.Mixer.AddEvent();
-        Source.QuietSeconds = 0.f;
+        RogueSound::PlayXP(World,Instance,Source);
         return;
     }
     Cue=RogueSound::Canonical(Cue);
     auto& Scene=RogueSound::SceneFor(Instance);if(!RogueSound::Prepare(Scene,Cue))return;
+    FRogueAudioPolicy Policy;GetCuePolicy(Cue,Policy);
+    if(Policy.bImmediate)
+    {
+        auto& Source=RogueSound::XPSources.FindOrAdd(Instance);RogueSound::UpdateXP(Instance,Source,false);
+        auto& Entry=Scene.Cues[Cue];int32 Variant=0;float Pitch=1.f;
+        FRogueAudioSchedule::Variation(Cue,Source.Sequences.FindOrAdd(Cue)++,0,Variant,Pitch);
+        ++Scene.ImmediateRequested;
+        if(RogueSound::StartPickup(World,Instance,Source,Cue,Entry.PCM,Entry.Definition.Duration,Entry.Definition.Volume,Pitch))
+        {++Scene.ImmediateStarted;++Scene.Fallback;}
+        return;
+    }
     const double Now=FPlatformTime::Seconds();Scene.Schedule.Request(Cue,Now);RogueSound::Flush(Scene,World,Now);
 }
 
@@ -422,67 +513,7 @@ void FRogueAudio::Tick(const UObject* WorldContext, float DeltaTime)
     if(auto* Scene=RogueSound::Cache.Find(Instance))RogueSound::Flush(*Scene,World,FPlatformTime::Seconds());
     RogueSound::FXPSource* Source = RogueSound::XPSources.Find(Instance);
     if (!Source) return;
-    if (!Source->Mixer.IsIdle())
-    {
-        Source->QuietSeconds = 0.f;
-        USoundWaveProcedural* Wave = Source->Wave.Get();
-        if (!Wave)
-        {
-            Wave = NewObject<USoundWaveProcedural>(Instance);
-            Wave->SetSampleRate(FRogueXPMixer::SampleRate);
-            Wave->NumChannels = 1;
-            Wave->Duration = INDEFINITELY_LOOPING_DURATION;
-            Wave->SoundGroup = SOUNDGROUP_Effects;
-            Wave->bLooping = false;
-            Wave->VirtualizationMode = EVirtualizationMode::PlayWhenSilent;
-            // One protected UE voice carries every note, instead of competing
-            // for a new engine voice for each individual collected shard.
-            Wave->Priority = 100.f;
-            Wave->bBypassVolumeScaleForPriority = true;
-            Instance->RegisterReferencedObject(Wave);
-            Source->Wave = Wave;
-        }
-        UAudioComponent* Voice = Source->Voice.Get();
-        if (!Voice)
-        {
-            Voice = UGameplayStatics::CreateSound2D(World, Wave, RogueSound::EffectsGain(Instance), 1.f, 0.f, nullptr, false, false);
-            if (!Voice) return; // Retain pending notes until an audio device is available.
-            Instance->RegisterReferencedObject(Voice);
-            Source->Voice = Voice;
-        }
-        Voice->SetVolumeMultiplier(RogueSound::EffectsGain(Instance));
-        // At most 64 ms of queued PCM, refilled independently of simulation phase.
-        // A late game tick delays playback; it never discards queued shard events.
-        constexpr int32 TargetSamples = 1536;
-        const int32 SamplesQueued = FMath::Max(0, Wave->GetAvailableAudioByteCount() / int32(sizeof(int16)));
-        const int32 SamplesNeeded = FMath::Max(0, TargetSamples - SamplesQueued);
-        if (SamplesNeeded > 0)
-        {
-            Source->Mixer.Render(SamplesNeeded, Source->Samples);
-            Source->PCM.SetNumUninitialized(SamplesNeeded * sizeof(int16));
-            for (int32 Index = 0; Index < SamplesNeeded; ++Index)
-            {
-                const int16 Sample = static_cast<int16>(FMath::RoundToInt(Source->Samples[Index] * 32767.f));
-                FMemory::Memcpy(Source->PCM.GetData() + Index * sizeof(int16), &Sample, sizeof(int16));
-            }
-            Wave->QueueAudio(Source->PCM.GetData(), Source->PCM.Num());
-        }
-        if (!Voice->IsPlaying()) Voice->Play();
-    }
-    else
-    {
-        if (UAudioComponent* Voice=Source->Voice.Get()) Voice->SetVolumeMultiplier(RogueSound::EffectsGain(Instance));
-        USoundWaveProcedural* Wave = Source->Wave.Get();
-        // The device may have pulled the final PCM into its own render buffer.
-        // Leave a short grace period after the queue drains so no tail is cut.
-        if (!Wave || Wave->GetAvailableAudioByteCount() <= 0)
-        {
-            Source->QuietSeconds += FMath::Clamp(DeltaTime, 0.f, .1f);
-            if (Source->QuietSeconds >= .18f)
-                if (UAudioComponent* Voice = Source->Voice.Get()) if (Voice->IsPlaying()) Voice->Stop();
-        }
-        else Source->QuietSeconds = 0.f;
-    }
+    RogueSound::UpdateXP(Instance,*Source,false);
 }
 
 void FRogueAudio::RefreshVolumes(const UObject* WorldContext)
@@ -491,9 +522,12 @@ void FRogueAudio::RefreshVolumes(const UObject* WorldContext)
     UWorld* World=GEngine->GetWorldFromContextObject(WorldContext,EGetWorldErrorMode::ReturnNull);
     UGameInstance* Instance=World?World->GetGameInstance():WorldContext->GetTypedOuter<UGameInstance>();
     if(!Instance) return;
-    if(auto* Scene=RogueSound::Cache.Find(Instance)) RogueSound::UpdateMix(*Scene,FPlatformTime::Seconds());
+    if(auto* Scene=RogueSound::Cache.Find(Instance))
+    {
+        RogueSound::UpdateMix(*Scene,FPlatformTime::Seconds());
+    }
     if(auto* Source=RogueSound::XPSources.Find(Instance))
-        if(auto* Voice=Source->Voice.Get()) Voice->SetVolumeMultiplier(RogueSound::EffectsGain(Instance));
+        RogueSound::UpdateXP(Instance,*Source,RogueSound::EffectsGain(Instance)<=0.f);
 }
 
 FRogueXPDiagnostics FRogueAudio::GetXPDiagnostics(const UObject* WorldContext)
@@ -505,11 +539,14 @@ FRogueXPDiagnostics FRogueAudio::GetXPDiagnostics(const UObject* WorldContext)
     const RogueSound::FXPSource* Source = Instance ? RogueSound::XPSources.Find(Instance) : nullptr;
     if (!Source) return Result;
     Result.RequestedEvents = Source->Mixer.GetRequestedCount();
-    Result.EmittedEvents = Source->Mixer.GetEmittedCount();
-    Result.CompletedEvents = Source->Mixer.GetCompletedCount();
-    Result.ActiveNotes = Source->Mixer.GetActiveNoteCount();
-    if (USoundWaveProcedural* Wave = Source->Wave.Get()) Result.QueuedBytes = FMath::Max(0, Wave->GetAvailableAudioByteCount());
-    if (const UAudioComponent* Voice = Source->Voice.Get()) Result.bVoicePlaying = Voice->IsPlaying();
+    Result.EmittedEvents = Source->Started;
+    Result.CompletedEvents = Source->Completed;
+    Result.DiscardedEvents = Source->Dropped;
+    // QueuedBytes describes deferred transport, which no longer exists. Each
+    // active component contains only its own already-started note's PCM.
+    for(const auto& Playing:Source->Playing)
+        if(Playing.Cue==TEXT("XP"))
+        {++Result.ActiveNotes;if(const auto* Voice=Playing.Voice.Get())Result.bVoicePlaying|=Voice->IsPlaying();}
     return Result;
 }
 
@@ -520,15 +557,7 @@ void FRogueAudio::Shutdown(const UObject* WorldContext)
     UGameInstance* Instance = World ? World->GetGameInstance() : nullptr;
     if (!Instance) return;
     if (RogueSound::FXPSource* Source = RogueSound::XPSources.Find(Instance))
-    {
-        if (UAudioComponent* Voice = Source->Voice.Get())
-        {
-            Voice->Stop();
-            Voice->DestroyComponent();
-            Instance->UnregisterReferencedObject(Voice);
-        }
-        if (USoundWaveProcedural* Wave = Source->Wave.Get()) Instance->UnregisterReferencedObject(Wave);
-    }
+        RogueSound::UpdateXP(Instance,*Source,true);
     RogueSound::XPSources.Remove(Instance);
     if (RogueSound::FScene* Scene = RogueSound::Cache.Find(Instance))
     {
@@ -559,7 +588,7 @@ FRogueAudioDiagnostics FRogueAudio::GetDiagnostics(const UObject* WorldContext)
     UWorld* World=GEngine->GetWorldFromContextObject(WorldContext,EGetWorldErrorMode::ReturnNull);
     const auto* Scene=World&&World->GetGameInstance()?RogueSound::Cache.Find(World->GetGameInstance()):nullptr;
     if(!Scene)return Result;
-    Result.RequestedEvents=Scene->Schedule.RequestedCount;Result.StartedEvents=Scene->Schedule.StartedCount;
+    Result.RequestedEvents=Scene->Schedule.RequestedCount+Scene->ImmediateRequested;Result.StartedEvents=Scene->Schedule.StartedCount+Scene->ImmediateStarted;
     Result.SampledEvents=Scene->Sampled;Result.FallbackEvents=Scene->Fallback;
     Result.DroppedEvents=Scene->Schedule.DroppedCount;Result.PreemptedVoices=Scene->Schedule.PreemptedCount;
     Result.PendingProtectedEvents=Scene->Schedule.ProtectedPendingCount();Result.ActiveEffectVoices=Scene->Schedule.ActiveCount();

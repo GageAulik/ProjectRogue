@@ -55,6 +55,9 @@ public:
     static FVector FindGroundSteeringTarget(const FVector& From,const FVector& Goal,float Radius,const UObject* WorldContext=nullptr);
     UFUNCTION(BlueprintCallable, CallInEditor, Category="Arena") void BuildArena();
     void SetSanctuary(bool bEnabled);
+    void SetExpeditionMap(FName MapId);
+    bool IsAshenDunesMap() const { return ExpeditionMapId==TEXT("AshenDunes"); }
+    int32 BreakDunesColumnsAlongLine(const FVector& From,const FVector& To,float HalfWidth);
     void RefreshStreaming(const FVector& Position, bool bImmediate = false);
     void RebaseIfNeeded();
     int32 GetActiveChunkCount() const { return Chunks.Num(); }
@@ -77,7 +80,11 @@ public:
     UPROPERTY(EditAnywhere, Category="Arena") int32 DecorationSeed = 714;
 private:
     friend class FRogueFormationMotionTest;
+    friend class FRogueShieldBlockingTest;
     friend class FRogueEnvironmentLightingTest;
+    friend class FRogueUndertowTest;
+    friend class FRogueDunesTerrainTest;
+    friend class FRogueEnemyCloseMeleeTest;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Pieces;
     struct FScenery
     {
@@ -116,6 +123,10 @@ private:
     void BuildSanctuary();
     void BuildSanctuaryUpgrades();
     void BuildChunk(FIntPoint Coordinate);
+    void BuildDunesChunk(FIntPoint Coordinate);
+    UStaticMeshComponent* DunesProp(FName Name,FVector Position,float Width,float Height);
+    FName ExpeditionMapId=TEXT("ShoresOfStyx");
+    TSet<FIntPoint> BrokenDunesColumns;
     void RemoveChunk(FIntPoint Coordinate);
     void Track(UStaticMeshComponent* Component);
     void UpdateScenery(float DeltaSeconds);

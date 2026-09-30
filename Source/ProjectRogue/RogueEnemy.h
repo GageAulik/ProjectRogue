@@ -3,11 +3,16 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "RogueEnemyFormations.h"
+#include "RogueDamage.h"
 #include "RogueEnemy.generated.h"
 
 class ARogueGameMode;
 class URogueSpriteComponent;
 class ARogueWarningSigil;
+class URogueArtSpriteComponent;
+
+// Run-local variants retain their ordinary enemy kind and reward identity.
+enum class ERogueDunesLateVariant : uint8 { None, ArmoredVanguard, VeteranSpellcaster };
 
 USTRUCT(BlueprintType)
 struct PROJECTROGUE_API FRogueEnemySpec
@@ -21,6 +26,7 @@ struct PROJECTROGUE_API FRogueEnemySpec
     UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="1")) float Radius = 28.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="1")) float SpriteWidth = 84.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0", ClampMax="0.95")) float PhysicalResistance = 0.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FRogueDamageTypeValues TypeResistances;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(ClampMin="0")) float BaseShield = 0.f;
 };
 
@@ -28,6 +34,7 @@ UCLASS()
 class PROJECTROGUE_API ARogueEnemy : public AActor
 {
     GENERATED_BODY()
+    friend class FRogueAscensionBalanceTest;
 public:
     static constexpr float EliteShieldHalfAngle=65.f;
     static constexpr float EliteBashRange=270.f;
@@ -38,13 +45,28 @@ public:
     static constexpr int32 MinibossKind=12;
     static constexpr int32 ShieldSkeletonKind=13;
     static constexpr int32 WhirlBatKind=14;
+    // Append-only identities: existing saved/report enemy kinds retain their numbers.
+    static constexpr int32 DuneHopliteKind=15;
+    static constexpr int32 SandScorpionKind=16;
+    static constexpr int32 EmberLamiaKind=17;
+    static constexpr int32 BronzeSentinelKind=18;
+    static constexpr int32 SandboundShadeKind=19;
+    static constexpr int32 SpearCommanderKind=20;
+    static constexpr int32 ScorpionMinibossKind=21;
+    static constexpr int32 EliteLamiaKind=22;
+    static constexpr int32 BronzeGuardianKind=23;
+    static constexpr int32 TalosKind=24;
+    static bool IsDunesKind(int32 EnemyKind) {return EnemyKind>=DuneHopliteKind&&EnemyKind<=TalosKind;}
     static constexpr float ShieldBreakStaggerDuration=.9f;
     static constexpr float AsterionChargeLength=480.f;
     static constexpr float AsterionChargeHalfWidth=62.f;
     static constexpr float AsterionStompInnerRadius=140.f;
     static constexpr float AsterionStompOuterRadius=390.f;
+    static constexpr float HoundEngagementRange=430.f;
+    static constexpr float HoundOrbitDuration=1.8f;
     ARogueEnemy();
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void ApplyWorldOffset(const FVector& InOffset, bool bWorldShift) override;
     UPROPERTY(BlueprintReadOnly) float Health = 35.f;
@@ -56,9 +78,21 @@ public:
     UPROPERTY(BlueprintReadOnly) float TelegraphRemaining = 0.f;
     UPROPERTY(BlueprintReadOnly) FVector TelegraphTarget = FVector::ZeroVector;
     UPROPERTY(BlueprintReadOnly) bool bDead = false;
+    // Ambient enemies requested during Final Surge keep their reduced-XP identity
+    // even if they survive past the Warden deadline.
+    bool bFinalSurgeSpawn = false;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Sprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> ShieldSprite;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> DunesArt;
+    UPROPERTY(Transient) TArray<TObjectPtr<URogueArtSpriteComponent>> DunesColumns;
     void Initialize(int32 InKind, float DifficultyScale);
+    bool ConfigureDunesLateVariant(ERogueDunesLateVariant Variant);
+    ERogueDunesLateVariant GetDunesLateVariant() const { return DunesLateVariant; }
+    void TakeTypedHit(const FRogueDamageHit& Hit);
+    void TakeTypedHitFrom(const FVector& AttackOrigin,const FRogueDamageHit& Hit);
+    void ApplyStatus(const FRogueStatusPayload& Payload,FName SourceId,bool bFromSummon=false);
+    float GetStatusRemaining(ERogueStatusEffect Effect) const;
+    float GetResistance(ERogueDamageType Type) const;
     void TakeHit(float Amount, bool bPhysical = true, float BleedDamagePerSecond = 0.f, bool bFromSummon = false,
         FName SourceId = NAME_None, FName SecondaryBleedSource = NAME_None, float SecondaryBleedDPS = 0.f, bool bCritical = false);
     void TakeHitFrom(const FVector& AttackOrigin, float Amount, bool bPhysical = true, float BleedDamagePerSecond = 0.f, bool bFromSummon = false,
@@ -67,10 +101,21 @@ public:
     float GetShieldRatio() const { return MaxShield>0.f?Shield/MaxShield:0.f; }
     float GetShieldBreakStaggerRemaining() const { return ShieldBreakStaggerRemaining; }
     float GetShieldMeleeRecoveryRemaining() const { return ShieldMeleeRecoveryRemaining; }
+    /** 0 idle, 2 immediate impact, 3 follow-through; contact has no windup. */
+    int32 GetCloseMeleePhase() const;
+    int32 GetCloseMeleeVisualPhase() const;
+    float GetCloseMeleeProgress() const;
+    float GetCloseMeleeRange() const;
+    float GetCloseMeleeHalfAngle() const {return 70.f;}
     void ConfigureFormation(ERogueEnemyFormationRole Role,FVector Anchor,FVector Forward,int32 Slot,int32 MemberCount,
         float InitialRadius=800.f,float Rotation=1.f,float PhaseOffset=0.f,int32 GroupId=0);
     FRogueEnemyFormationSnapshot GetFormationSnapshot() const { return Formation; }
+    void SetTerrainRingPath(TSharedPtr<const FRogueShieldRingPath> Path);
+    void SetShieldPincerPath(TSharedPtr<const FRogueShieldPincerPath> Path);
     bool HasActiveFormation() const { return Formation.bActive; }
+    bool BlocksPlayerMovement() const { return Kind==ShieldSkeletonKind&&Shield>0.f&&!bDead&&!IsActorBeingDestroyed(); }
+    bool IsIntactShieldRingMember() const { return Kind==ShieldSkeletonKind&&Shield>0.f&&!bDead&&!IsActorBeingDestroyed()&&Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldRing; }
+    bool IsIntactShieldPincerMember() const { return BlocksPlayerMovement()&&Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldPincer; }
     void ReleaseFormation();
     ERogueHoundPhase GetHoundPhase() const { return HoundPhase; }
     bool IsShieldRaised() const;
@@ -84,12 +129,22 @@ public:
     void ApplySlow(float Fraction, float Duration);
     float GetSlowFraction() const { return SlowFraction; }
     float GetSlowRemaining() const { return SlowRemaining; }
+    float GetMovementSlow() const { return FMath::Max(SlowFraction*(IsMajorBossKind(Kind)?.5f:1.f),Frost.Remaining>0.f?Frost.Magnitude:0.f); }
     void ApplyHex(float Duration, float Vulnerability = .2f);
     bool IsBleeding() const { return BleedRemaining > 0.f || BleedPerSecond > 0.f; }
     bool IsHexed() const { return HexRemaining > 0.f; }
-    static bool IsEliteKind(int32 EnemyKind) { return EnemyKind == 4 || EnemyKind == 10 || EnemyKind == 11 || EnemyKind == MinibossKind; }
-    static bool IsMajorBossKind(int32 EnemyKind) { return EnemyKind == 5 || EnemyKind == MinibossKind; }
-    bool HasCommittedAttack() const { return TelegraphRemaining>0.f || ChargeRemaining>0.f || EliteActiveRemaining>0.f || MinibossActiveRemaining>0.f; }
+    static bool IsEliteKind(int32 EnemyKind) { return EnemyKind == 4 || EnemyKind == 10 || EnemyKind == 11 || EnemyKind == MinibossKind || (EnemyKind>=SpearCommanderKind&&EnemyKind<=BronzeGuardianKind); }
+    static bool IsMajorBossKind(int32 EnemyKind) { return EnemyKind == 5 || EnemyKind == MinibossKind || EnemyKind==ScorpionMinibossKind || EnemyKind==TalosKind; }
+    bool HasCommittedAttack() const { return TelegraphRemaining>0.f || ChargeRemaining>0.f || EliteActiveRemaining>0.f || MinibossActiveRemaining>0.f || DunesActiveRemaining>0.f; }
+    float GetDunesPhaseDamageFloor() const;
+    int32 GetDunesVisualPose() const;
+    FVector2D GetDunesArtDimensions() const {return DunesArtSize;}
+    float GetDunesStandingWidth() const;
+    int32 GetDunesPhase() const {return DunesPhase;}
+    int32 GetDunesAttackId() const {return DunesAttack;}
+    FString GetDunesAttackName() const;
+    float GetDunesRecoveryRemaining() const {return DunesRecoveryRemaining;}
+    bool IsDunesCoreExposed() const {return Kind==TalosKind&&DunesRecoveryRemaining>0.f&&DunesPattern>0;}
     int32 GetMinibossAttackId() const { return MinibossAttack; }
     FVector GetMinibossOrigin() const { return MinibossOrigin; }
     FVector GetMinibossAim() const { return MinibossAim; }
@@ -98,10 +153,11 @@ public:
     float GetMinibossWaveRadius() const { return MinibossWaveRadius; }
     float GetMinibossPreviousWaveRadius() const { return MinibossPreviousWaveRadius; }
     uint32 GetWarningCastSerial() const { return WarningCastSerial; }
-    float GetWarningActiveRemaining() const { return FMath::Max3(ChargeRemaining,EliteActiveRemaining,MinibossActiveRemaining); }
+    float GetWarningActiveRemaining() const { return FMath::Max(FMath::Max3(ChargeRemaining,EliteActiveRemaining,MinibossActiveRemaining),DunesActiveRemaining); }
     FString GetMinibossAttackName() const;
     static bool PointInCone(const FVector& Origin, const FVector& Direction, const FVector& Point, float Range, float HalfAngleDegrees);
     int32 GetWardenPhase() const { return WardenPhase; }
+    bool HasCompletedWardenPhasePattern() const { return bWardenPhasePatternComplete; }
     FString GetWardenAttackName() const;
     float GetWardenRecoveryRemaining() const { return WardenRecoveryRemaining; }
     int32 GetWardenAttackId() const { return WardenAttack; }
@@ -113,8 +169,12 @@ public:
     void CancelSpecialAttack(bool bSuccessfulRelease=false);
     bool CanRelocateForPursuit() const;
     bool RelocateForPursuit(const FVector& Position);
+    // Only a previously warned charge/lunge can strike along a movement path.
+    void TryContactHeroAlongMovement(const FVector& From,const FVector& To);
     bool DefeatByOdynLightning();
 private:
+    friend class FRogueFormationBlockerCacheTest;
+    FDelegateHandle SeparationTransformHandle;
     friend class URogueSanctuaryAuditSubsystem;
     friend class FRogueWeaponsAndEnemiesTest;
     friend class FRogueAnimationTest;
@@ -131,17 +191,49 @@ private:
     friend class FRogueMinibossTest;
     friend class FRogueWarningCastTest;
     friend class FRogueShieldFormationTest;
+    friend class FRogueShieldPincerTest;
+    friend class URogueShieldPincerVisualAudit;
     friend class FRogueFormationMotionTest;
+    friend class FRogueShieldBlockingTest;
     friend class FRogueFlyingContactTest;
     friend class FRogueArcherSpawnGateTest;
     friend class FRogueArcherCommanderGateTest;
     friend class URogueFormationAudit;
     friend class FRogueHoundBehaviorTest;
     friend class FRogueShieldMeleeTest;
+    friend class FRogueTypedDamageTest;
+    friend class FRogueWeaponUpgradeDamageTest;
+    friend class FRogueHeroContactSweepTest;
+    friend class FRogueWardenPhaseMinimumTest;
+    friend class FRogueObolMagnetVictoryTest;
+    friend class FRogueVictoryCollectionTest;
+    friend class FRogueEncounterLifecycleTest;
+    friend class FRogueOdynLightningTest;
+    friend class FRogueCasterProjectileArtTest;
+    friend class URogueCasterProjectileVisualAudit;
+    friend class FRogueDunesCombatTest;
+    friend class FRogueDunesMotionLifecycleTest;
+    friend class URogueDunesVisualAudit;
+    friend class FRogueDunesWarningsTest;
+    friend class FRogueDunesBoltTest;
+    friend class FRogueEnemyCloseMeleeTest;
+    friend class FRogueProjectilePersistenceTest;
+    friend class FRogueDunesLateVariantTest;
+    friend class URogueDunesLateAudit;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     float MoveSpeed = 110.f;
     float ContactDamage = 9.f;
     float PhysicalResistance = 0.f;
+    FRogueDamageTypeValues TypeResistances;
+    struct FActiveStatus
+    {
+        float Remaining=0.f,Magnitude=0.f,DPS=0.f;
+        FName SourceId;
+        bool bFromSummon=false;
+    };
+    // Fixed-size effects: no unbounded per-source stacks or recursive proc chains.
+    FActiveStatus Burning,Electrified,Frost,Decay;
+    void TickStatuses(float DeltaSeconds);
     float ShieldBreakStaggerRemaining=0.f;
     FVector ShieldBreakRetreatDirection=FVector::ZeroVector;
     float ShieldMeleeRecoveryRemaining=0.f;
@@ -152,6 +244,11 @@ private:
     bool bOwnsMovementThisTick=false;
     float ContactCountdown = 0.f;
     float AttackCountdown = 2.f;
+    float CloseMeleeImpactRemaining=0.f,CloseMeleeRecoveryRemaining=0.f,CloseMeleeCooldownRemaining=0.f;
+    bool bCloseMeleeOwnsVisual=false;
+    FVector CloseMeleeOrigin=FVector::ZeroVector,CloseMeleeAim=FVector::ForwardVector;
+    bool TickCloseMelee(float DeltaSeconds,FVector& MoveDirection);
+    bool CloseMeleeContains(const FVector& Point) const;
     float SlowRemaining = 0.f;
     float SlowFraction = 0.f;
     float BleedRemaining = 0.f;
@@ -171,6 +268,7 @@ private:
     FLinearColor BaseTint = FLinearColor::White;
     int32 BossPattern = 0;
     int32 WardenPhase = 1;
+    bool bWardenPhasePatternComplete = false;
     int32 WardenAttack = 0;
     float WardenRecoveryRemaining = 0.f;
     FVector WardenOrigin = FVector::ZeroVector;
@@ -229,14 +327,55 @@ private:
     void TrackWarning(ARogueWarningSigil* Warning);
     void CompleteWarningCast(bool bPersistent=false);
     FName DamageSource(const TCHAR* Attack) const;
-    void Die();
+    void Die(bool bSuppressGameplayKillEffects = false);
     void FireOrb(const FVector& Direction, float Speed = 330.f, FName Appearance = TEXT("Orb"), FName SourceId = NAME_None);
     void TickSpecialAttack(float DeltaSeconds, const FVector& ToHero, FVector& MoveDirection);
     bool TickFormationMovement(float DeltaSeconds,FVector& MoveDirection);
+    void TickShieldRingMovement(float DeltaSeconds);
+    void TickShieldPincerMovement(float DeltaSeconds);
     void TickHoundBehavior(float DeltaSeconds,const FVector& ToHero,FVector& MoveDirection);
     void TickShieldMelee(float DeltaSeconds,const FVector& ToHero,FVector& MoveDirection);
     FVector ResolveEnemyMovement(FVector From,FVector To) const;
-    void ApplyDamageToPools(float Amount,FName SourceId,bool bCritical=false,FName SecondarySource=NAME_None,float SecondaryFraction=0.f);
+    bool CanDealBodyContact() const;
+    void TryContactHeroAt(const FVector& EnemyPosition,const FVector& HeroFrom,const FVector& HeroTo);
+    void ApplyDamageToPools(float Amount,FName SourceId,bool bCritical=false,FName SecondarySource=NAME_None,float SecondaryFraction=0.f,
+        ERogueDamageType Type=ERogueDamageType::Physical,ERogueDamageDelivery Delivery=ERogueDamageDelivery::None);
     void BreakShield();
     void UpdateShieldVisual();
+    struct FDunesFootprint
+    {
+        FVector A=FVector::ZeroVector,B=FVector::ZeroVector;
+        float Radius=0.f,HalfAngle=0.f;
+        uint8 Shape=0; // circle, lane, cone; warnings and damage share these exact bounds.
+    };
+    TArray<FDunesFootprint> DunesFootprints;
+    TArray<FVector> DunesShotDirections;
+    TArray<TWeakObjectPtr<AActor>> DunesProjectiles;
+    TSet<TWeakObjectPtr<AActor>> DunesHitVictims;
+    int32 DunesPhase=1,DunesPattern=0,DunesAttack=0,DunesStep=0,DunesStepCount=1;
+    float DunesActiveRemaining=0.f,DunesRecoveryRemaining=0.f,DunesVisualAge=0.f,DunesWindup=1.f;
+    float DunesDeathAge=0.f;
+    FVector DunesPreviousVisualLocation=FVector::ZeroVector;
+    FVector DunesOrigin=FVector::ZeroVector,DunesAim=FVector::ForwardVector,DunesEnd=FVector::ZeroVector;
+    FVector2D DunesArtSize=FVector2D(100,100);
+    FName DunesArtName;
+    ERogueDunesLateVariant DunesLateVariant=ERogueDunesLateVariant::None;
+    int32 LastDunesArtPose=INDEX_NONE;
+    TArray<FVector2D> DunesColumnSizes;
+    TArray<int32> DunesColumnLanes;
+    TArray<FVector2D> DunesColumnSpans;
+    bool bDunesPhasePatternComplete=false,bDunesMoving=false;
+    bool bDunesCharge=false,bDunesProjectileCast=false,bDunesHasArt=false;
+    void InitializeDunes();
+    float GetDunesVolleyBend(int32 Shot) const;
+    float GetDunesVolleyAngle(int32 Shot,int32 Count) const;
+    void TickDunesAttack(float DeltaSeconds,const FVector& ToHero,FVector& MoveDirection);
+    void BeginDunesWarning(bool bContinue=false);
+    void ReleaseDunesAttack();
+    void FinishDunesAttack();
+    void CancelDunesAttack();
+    void UpdateDunesArt(float DeltaSeconds);
+    bool DunesContainsPoint(const FVector& Point) const;
+    void DamageDunesVictims();
+    FVector ClipDunesLane(FVector Start,FVector End,float Radius) const;
 };

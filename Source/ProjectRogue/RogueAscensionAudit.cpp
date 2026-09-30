@@ -1,0 +1,354 @@
+#include "RogueAscensionAudit.h"
+#include "RogueGameMode.h"
+#include "RogueHero.h"
+#include "RogueEnemy.h"
+#include "RogueArena.h"
+#include "RogueProgression.h"
+#include "RogueDivinity.h"
+#include "RoguePowerAscension.h"
+#include "RoguePowerScrolls.h"
+#include "RogueExpedition.h"
+#include "RogueSettings.h"
+#include "RogueProjectile.h"
+#include "RogueSummon.h"
+#include "RogueSummonDirector.h"
+#include "RogueSpriteComponent.h"
+#include "RogueArtSpriteComponent.h"
+#include "RogueVFX.h"
+#include "RogueWorldProjection.h"
+#include "RogueAudio.h"
+#include "RogueHUD.h"
+#include "RoguePickup.h"
+#include "RogueDivineSparkArt.h"
+#include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
+#include "HAL/PlatformTime.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/FileManager.h"
+#include "UnrealClient.h"
+
+namespace RogueAscensionReview
+{
+constexpr int32 FPS=12,Frames=61;
+constexpr float TargetLife=100000.f;
+FString AscensionJson(FString Value)
+{
+    Value.ReplaceInline(TEXT("\\"),TEXT("\\\\"));Value.ReplaceInline(TEXT("\""),TEXT("\\\""));
+    Value.ReplaceInline(TEXT("\n"),TEXT("\\n"));Value.ReplaceInline(TEXT("\r"),TEXT("\\r"));return TEXT("\"")+Value+TEXT("\"");
+}
+FString Array(const TArray<FString>& Values){return TEXT("[")+FString::Join(Values,TEXT(","))+TEXT("]");}
+FString ClipName(FName Id){return Id.ToString().Replace(TEXT("PowerAscension."),TEXT(""));}
+bool UIOnly(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionUIOnly"));}
+}
+bool URogueAscensionAudit::ShouldCreateSubsystem(UObject* Outer) const
+{return Super::ShouldCreateSubsystem(Outer)&&FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionAudit"));}
+bool URogueAscensionAudit::DoesSupportWorldType(EWorldType::Type Type) const{return Type==EWorldType::Game;}
+void URogueAscensionAudit::Check(bool Passed,const FString& Description)
+{
+    Checks.Add(FString(Passed?TEXT("PASS "):TEXT("FAIL "))+Description);Failures+=Passed?0:1;
+    UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION AUDIT %s: %s"),Passed?TEXT("PASS"):TEXT("FAIL"),*Description);
+}
+void URogueAscensionAudit::ProtectPlayerFiles()
+{
+    ProtectedRoots={FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Saved")),FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()/TEXT("Packaged/Windows/ProjectRogue/Saved"))};
+    for(const auto& Root:ProtectedRoots)
+    {
+        TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/TEXT("SaveGames")),TEXT("*.sav"),true,false);
+        for(const TCHAR* Relative:{TEXT("Config/Windows/GameUserSettings.ini"),TEXT("Config/WindowsEditor/GameUserSettings.ini")})
+        {const FString Path=Root/Relative;if(IFileManager::Get().FileExists(*Path))Files.Add(Path);else AbsentFiles.Add(Path);}
+        for(const auto& File:Files){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*File),TEXT("Player file readable: ")+File);ProtectedFiles.Add(File,MoveTemp(Bytes));}
+    }
+}
+void URogueAscensionAudit::FreezeActors()
+{
+    for(TActorIterator<AActor> It(GetWorld());It;++It)
+    {
+        It->SetActorTickEnabled(false);
+        TArray<URogueSpriteComponent*> Sprites;It->GetComponents(Sprites);for(auto* Sprite:Sprites)Sprite->SetComponentTickEnabled(false);
+        TArray<URogueArtSpriteComponent*> Art;It->GetComponents(Art);for(auto* Sprite:Art)Sprite->SetComponentTickEnabled(false);
+    }
+    auto* Game=GetWorld()->GetAuthGameMode<ARogueGameMode>();if(Game&&Game->Summons)Game->Summons->SetComponentTickEnabled(false);
+    if(auto* PC=UGameplayStatics::GetPlayerController(this,0))if(PC->PlayerCameraManager)PC->PlayerCameraManager->UpdateCamera(0.f);
+}
+bool URogueAscensionAudit::FindFixtureGround(ARogueGameMode* Game)
+{
+    Aim=RogueWorldProjection::Right().GetSafeNormal2D();Side=RogueWorldProjection::Down().GetSafeNormal2D();
+    ARogueArena* Arena=nullptr;for(TActorIterator<ARogueArena> It(GetWorld());It;++It){Arena=*It;break;}
+    const FVector Start=Game->Hero->GetActorLocation();
+    for(int32 Ring=0;Ring<=8;++Ring)for(int32 I=0;I<(Ring?24:1);++I)
+    {
+        const FVector Candidate=Start+FVector::ForwardVector.RotateAngleAxis(I*15.f,FVector::UpVector)*(Ring*256.f);
+        if(Arena)Arena->RefreshStreaming(Candidate,true);
+        bool Clear=ARogueArena::IsPositionClear(Candidate,36.f,this);
+        for(int32 J=0;J<16&&Clear;++J)
+        {
+            const FVector P=Candidate+Aim.RotateAngleAxis(J*22.5f,FVector::UpVector)*230.f;
+            Clear=ARogueArena::IsPositionClear(P,24.f,this)&&ARogueHero::HasClearMeleePath(this,Candidate,P,8.f);
+        }
+        if(Clear){Origin=Candidate;return true;}
+    }
+    return false;
+}
+void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
+{
+    using namespace RogueAscensionReview;const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);
+    if(!Definition){Check(false,TEXT("Requested branch exists"));Finish();return;}
+    auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
+    Game->Progression=URogueProgression::CreateTransientProfile(GetWorld()->GetGameInstance());Game->Progression->SelectCharacter(TEXT("Hecate"));
+    for(ARogueEnemy* Enemy:Game->Enemies)if(IsValid(Enemy))Enemy->Destroy();Game->Enemies.Reset();Game->Boss=nullptr;
+    for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)It->Destroy();if(Game->Summons)Game->Summons->Reset();
+    D->Reset();Game->BoonRanks.Init(0,D->GetDefinitions().Num());Game->BoonRarities.Init(ERogueRarity::Common,D->GetDefinitions().Num());
+    Game->BoonChoices.Reset();Game->BoonChoiceRarities.Reset();Game->ActivePowerScrollId=0;Game->AnnouncementRemaining=0.f;
+    Hero->ResetForRun();Hero->SetActorLocation(Origin);Hero->SetMoveInput(FVector2D::ZeroVector);Hero->SetManualAim(true,Origin+Aim*1000.f);
+    Hero->Sprite->SetWorldFacing(Aim);Game->Level=20;Game->RunTime=480.f;
+    Game->BoonRanks[D->FindPower(Definition->ParentId)]=1;
+    // Isolated visual fixture seeds earned eligibility; state automation exercises purchases.
+    D->EvolutionImprovements.Add(Definition->ParentId,3);D->DivineSparkCount=1;
+    Game->bRunOverviewOpen=true;Game->Phase=ERoguePhase::Paused;
+    Check(D->TryAscend(Definition->Id),TEXT("Real selection transaction commits: ")+Definition->Id.ToString());
+    Game->bRunOverviewOpen=false;Game->Phase=ERoguePhase::Playing;D->EvolutionNotices.Reset();
+    const auto Give=[&](FName Id,int32 Rank=1){const int32 Index=D->FindPower(Id);if(Index!=INDEX_NONE)Game->BoonRanks[Index]=Rank;};
+    if(Definition->ParentId==TEXT("MoonScythe"))
+    {Give(TEXT("PowerEvolution.MoonScythe.TwinMoons"),2);Give(TEXT("PowerEvolution.MoonScythe.ReturnFlight"));}
+    if(Definition->ParentId==TEXT("Thornlash"))Give(TEXT("PowerEvolution.Thornlash.Branching"));
+    if(Definition->ParentId==TEXT("Thunderbolt"))Give(TEXT("Stormchain"),2);
+    Hero->RefreshStats();Hero->Health=Hero->Stats.MaxHealth;
+    Targets.Reset();ProjectileOrigins.Reset();FrameReports.Reset();Frame=0;SimulationTime=Damage=MaxTravel=0.f;
+    MaxProjectiles=MaxSummonAttacks=VisualFrames=0;bTriggered=false;
+    const auto Add=[&](FVector P,int32 Kind)
+    {
+        if(!ARogueArena::IsPositionClear(P,24.f,this))return;
+        auto* Enemy=GetWorld()->SpawnActor<ARogueEnemy>(P,FRotator::ZeroRotator);if(!Enemy)return;
+        Enemy->Initialize(Kind,1.f);Enemy->Health=Enemy->MaxHealth=TargetLife;Enemy->SetActorTickEnabled(false);
+        Game->Enemies.Add(Enemy);Targets.Add(Enemy);
+    };
+    for(int32 Ring=0;Ring<3;++Ring)for(int32 I=0;I<12;++I)
+        Add(Origin+Aim.RotateAngleAxis(I*30.f,FVector::UpVector)*(100.f+Ring*75.f),0);
+    for(int32 Row=-1;Row<=1;++Row)for(int32 I=0;I<4;++I)Add(Origin+Aim*(320.f+I*70.f)+Side*(Row*65.f),0);
+    Add(Origin+Aim*300.f+Side*100.f,4);
+    Check(Targets.Num()>=24,TEXT("Dense target scene includes reachable enemies: ")+ClipName(Definition->Id));
+    if(Definition->ParentId==TEXT("SoulHarvest"))D->Souls=12;
+    D->Tick(.001f);D->Timers.Add(Definition->ParentId,1000.f);
+    if(Definition->ParentId==TEXT("IonSparks")||Definition->ParentId==TEXT("SearingBrand")||Definition->ParentId==TEXT("Retaliation")||Definition->ParentId==TEXT("FuneralRites"))D->Timers.Add(Definition->ParentId,0.f);
+    ARogueVFXSystem::Get(this)->Tick(.001f);Sample(Game);FreezeActors();
+    bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
+}
+void URogueAscensionAudit::Advance(ARogueGameMode* Game)
+{
+    const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);if(!Definition)return;
+    const FName Id=Definition->ParentId;auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
+    for(int32 Step=0;Step<5;++Step)
+    {
+        constexpr float Dt=1.f/60.f;SimulationTime+=Dt;
+        if(Id==TEXT("CinderTrail")||Id==TEXT("MoonScythe"))
+            Hero->SetActorLocation(ARogueArena::ResolveMovement(Hero->GetActorLocation(),Origin+Side*(FMath::Sin(SimulationTime)*85.f),24.f,this));
+        if(!bTriggered&&SimulationTime>=(Id==TEXT("SearingBrand")?1.2f:.2f))
+        {
+            bTriggered=true;auto* Target=Targets.IsEmpty()?nullptr:Targets[0].Get();
+            if((Id==TEXT("IonSparks")||Id==TEXT("SearingBrand"))&&Target)D->OnPrimaryHit(Target,100.f,true);
+            else if(Id==TEXT("Riptide")||Id==TEXT("DivineReprisal"))D->OnPrimaryVolley(Aim,60);
+            else if(Id==TEXT("Retaliation"))D->OnHeroDamaged(1.f);
+            else if(Id==TEXT("FuneralRites")&&Target)D->OnEnemyKilled(Target->GetActorLocation(),false,false,true);
+        }
+        D->Tick(Dt);
+        if(Game->Summons)Game->Summons->TickComponent(Dt,LEVELTICK_All,nullptr);
+        TArray<TWeakObjectPtr<ARogueSummon>> Allies;
+        for(TActorIterator<ARogueSummon> It(GetWorld());It;++It)if(It->IsActive())Allies.Add(*It);
+        for(auto Ally:Allies)if(Ally.IsValid())Ally->Tick(Dt);
+        TArray<TWeakObjectPtr<ARogueProjectile>> Projectiles;
+        for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)if(!It->IsActorBeingDestroyed())Projectiles.Add(*It);
+        for(auto Shot:Projectiles)if(Shot.IsValid()&&!Shot->IsActorBeingDestroyed())Shot->Tick(Dt);
+        ARogueVFXSystem::Get(this)->Tick(Dt);Hero->Sprite->AdvanceAnimation(Dt);Sample(Game);
+    }
+    FreezeActors();bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
+}
+void URogueAscensionAudit::Sample(ARogueGameMode* Game)
+{
+    using namespace RogueAscensionReview;Damage=0.f;
+    for(auto Target:Targets)if(Target.IsValid())Damage+=FMath::Max(0.f,TargetLife-Target->Health);
+    int32 Projectiles=0,SummonAttacks=0;
+    for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)if(!It->IsActorBeingDestroyed())
+    {
+        ++Projectiles;auto& Start=ProjectileOrigins.FindOrAdd(*It,It->GetActorLocation());
+        MaxTravel=FMath::Max(MaxTravel,float(FVector::Dist2D(Start,It->GetActorLocation())));
+    }
+    for(TActorIterator<ARogueSummon> It(GetWorld());It;++It)if(It->IsActive())SummonAttacks+=It->GetAscensionAttackCount();
+    MaxProjectiles=FMath::Max(MaxProjectiles,Projectiles);MaxSummonAttacks=FMath::Max(MaxSummonAttacks,SummonAttacks);
+    if(auto* VFX=ARogueVFXSystem::Get(this,false))VisualFrames=FMath::Max(VisualFrames,VFX->GetSnapshot().FrameChanges);
+}
+void URogueAscensionAudit::FinishClip(ARogueGameMode* Game)
+{
+    using namespace RogueAscensionReview;Sample(Game);const auto& Runtime=Game->Divinity->GetAscensionRuntime();
+    const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);
+    const bool Delivered=Damage>0.f;Check(Delivered,TEXT("Recorded actual enemy damage: ")+ClipName(Selected[Clip]));
+    Check(Runtime.GetCommittedCastCount()>0||MaxSummonAttacks>0||MaxProjectiles>0,
+        TEXT("Observed transformed cast, projectile or summon attack: ")+ClipName(Selected[Clip]));
+    ClipReports.Add(FString::Printf(TEXT("{\"id\":%s,\"parent\":%s,\"branch\":%d,\"frames\":%d,\"seconds\":%.4f,\"actual_damage\":%.4f,\"casts\":%d,\"hits\":%d,\"summon_attacks\":%d,\"max_projectiles\":%d,\"max_projectile_travel\":%.4f,\"vfx_frame_changes\":%d,\"frame_observations\":%s}"),
+        *AscensionJson(Selected[Clip].ToString()),*AscensionJson(Definition->ParentId.ToString()),Definition->Branch,Frame,SimulationTime,Damage,
+        Runtime.GetCommittedCastCount(),Runtime.GetDeliveredHitCount(),MaxSummonAttacks,MaxProjectiles,MaxTravel,VisualFrames,*Array(FrameReports)));
+}
+void URogueAscensionAudit::PrepareUI(ARogueGameMode* Game)
+{
+    auto* PC=UGameplayStatics::GetPlayerController(this,0);auto* HUD=PC?Cast<ARogueHUD>(PC->GetHUD()):nullptr;
+    if(!HUD){Check(false,TEXT("Real game HUD available for evolution UI"));Finish();return;}
+    auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
+    if(UIStage==0)
+    {
+        Game->bRunOverviewOpen=false;Game->Phase=ERoguePhase::Playing;
+        D->Reset();if(Game->Summons)Game->Summons->Reset();
+        for(ARogueEnemy* E:Game->Enemies)if(IsValid(E))E->Destroy();Game->Enemies.Reset();
+        for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)It->Destroy();
+        Game->BoonRanks.Init(0,D->GetDefinitions().Num());Game->BoonRarities.Init(ERogueRarity::Common,D->GetDefinitions().Num());
+        Hero->SetActorLocation(Origin);
+        // UI capture teleports while actor ticking is suspended. Refresh the
+        // destination floor before capturing the second resolution's marker.
+        for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(Origin,true);
+        D->StartDivineSpark();HUD->ResetRunOverview();
+        PC->ConsoleCommand(Resolution==0?TEXT("r.SetRes 1920x1080w"):TEXT("r.SetRes 1600x900w"),false);
+        CurrentShot=FString::Printf(TEXT("UI-%d-SparkMarker.png"),Resolution==0?1920:1600);
+    }
+    else if(UIStage==1)
+    {
+        FVector P;if(D->GetDivineSparkMarker(P))
+        {
+            Hero->SetActorLocation(P-Side*160.f);
+            for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(Hero->GetActorLocation(),true);
+            D->TickDivineSpark(1.f);
+            Check(D->GetDivineSparkActor()!=nullptr,TEXT("Actual Spark actor appears on reachable terrain"));
+        }
+        CurrentShot=FString::Printf(TEXT("UI-%d-SparkWorld.png"),Resolution==0?1920:1600);
+    }
+    else if(UIStage==2)
+    {
+        Hero->SetActorLocation(Origin);
+        Game->BoonRanks[D->FindPower(TEXT("MoonScythe"))]=1;D->StartRunChoices();
+        const int32 Volley=D->FindPower(TEXT("PowerEvolution.MoonScythe.TwinMoons"));
+        for(int32 I=0;I<3;++I)
+        {
+            Game->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices();Game->BoonChoices={Volley};Game->BoonChoiceRarities={ERogueRarity::Common};
+            Check(D->AcquireChoice(0),TEXT("UI fixture purchases Lunar Volley through actual commitment"));
+        }
+        D->GenerateChoices();Game->BoonChoices={Volley};Game->BoonChoiceRarities={ERogueRarity::Common};Game->Phase=ERoguePhase::ChoosingBoon;
+        D->EvolutionNoticeRemaining=30.f;
+        CurrentShot=FString::Printf(TEXT("UI-%d-QueuedThirdUpgradeNotice.png"),Resolution==0?1920:1600);
+    }
+    else if(UIStage==3)
+    {
+        D->EvolutionNotices.Reset();D->DivineSparkCount=1;Game->bRunOverviewOpen=true;Game->Phase=ERoguePhase::Paused;HUD->ResetRunOverview();
+        CurrentShot=FString::Printf(TEXT("UI-%d-EligibleOverview.png"),Resolution==0?1920:1600);
+    }
+    else if(UIStage==4)
+    {
+        for(FName Id:{FName(TEXT("Thunderbolt")),FName(TEXT("BirdSwarm")),FName(TEXT("StoneWard")),FName(TEXT("Thornlash")),FName(TEXT("AlphaPack"))})
+        {Game->BoonRanks[D->FindPower(Id)]=1;D->EvolutionImprovements.Add(Id,3);}
+        HUD->NotifyHitBoxClick(TEXT("OpenEvolution"));
+        CurrentShot=FString::Printf(TEXT("UI-%d-AllSixEligible.png"),Resolution==0?1920:1600);
+    }
+    else
+    {
+        HUD->NotifyHitBoxClick(TEXT("EvolutionParent.MoonScythe"));
+        CurrentShot=FString::Printf(TEXT("UI-%d-BranchChoice.png"),Resolution==0?1920:1600);
+    }
+    HUD->bShowHUD=true;PC->SetMouseLocation(4,4);FreezeActors();bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
+}
+void URogueAscensionAudit::Finish()
+{
+    using namespace RogueAscensionReview;if(bFinished)return;bFinished=true;
+    Check(UIOnly()||ClipReports.Num()==Selected.Num(),TEXT("Every requested Evolution clip completed"));
+    Check(UIOnly()||Shots.Num()==Selected.Num()*Frames,TEXT("Every requested twelve-FPS frame was captured"));
+    Check(UIShots.Num()==12,TEXT("Spark, notice, overview and selection captured at both resolutions"));
+    for(const auto& Pair:ProtectedFiles){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*Pair.Key)&&Bytes==Pair.Value,TEXT("Player file unchanged: ")+Pair.Key);}
+    for(const auto& Path:AbsentFiles)Check(!IFileManager::Get().FileExists(*Path),TEXT("No absent preferences created: ")+Path);
+    for(const auto& Root:ProtectedRoots)
+    {TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/TEXT("SaveGames")),TEXT("*.sav"),true,false);for(const auto& File:Files)Check(ProtectedFiles.Contains(File),TEXT("No player save created: ")+File);}
+    TArray<FString> QuotedChecks,QuotedUI;for(const auto& Entry:Checks)QuotedChecks.Add(AscensionJson(Entry));for(const auto& Entry:UIShots)QuotedUI.Add(AscensionJson(Entry));
+    const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"capture_fps\":12,\"simulation_hz\":60,\"camera_width\":%.4f,\"fixture\":\"Transient rank-one powers with seeded earned eligibility, real Evolution transaction, controlled high-Life stationary enemies including an elite, fixed-step production attacks. Triggered powers receive their real critical/volley/damage/kill callback. Moon Scythe owns two Lunar Volley upgrades and Return Flight. Not acquisition, balance or human-playtest evidence.\",\"checks\":%s,\"clips\":%s,\"ui_shots\":%s}"),
+        *AscensionJson(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,CameraWidth,*Array(QuotedChecks),*Array(ClipReports),*Array(QuotedUI));
+    const bool Saved=FFileHelper::SaveStringToFile(Report,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+    FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION AUDIT COMPLETE checks=%d failures=%d saved=%d"),Checks.Num(),Failures,Saved);
+    FPlatformMisc::RequestExitWithStatus(false,Failures||!Saved?1:0);
+}
+void URogueAscensionAudit::Tick(float DeltaTime)
+{
+    using namespace RogueAscensionReview;if(bFinished)return;const double Now=FPlatformTime::Seconds();if(!Started)Started=Now;
+    if(Now-Started>2400){Check(false,TEXT("Evolution recording finishes within its time limit"));Finish();return;}
+    auto* Game=GetWorld()->GetAuthGameMode<ARogueGameMode>();auto* PC=UGameplayStatics::GetPlayerController(this,0);
+    auto* Settings=GetWorld()->GetGameInstance()?GetWorld()->GetGameInstance()->GetSubsystem<URogueSettings>():nullptr;
+    if(!Game||!PC||!Settings||!Game->Hero||!Game->Progression||!Game->Divinity||Now-Started<4)return;
+    if(Folder.IsEmpty())
+    {
+        FString Label;if(!FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionLabel="),Label))Label=FDateTime::UtcNow().ToString(TEXT("%Y%m%d-%H%M%S"));
+        Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Validation/Ascension")/FPaths::MakeValidFileName(Label));IFileManager::Get().MakeDirectory(*Folder,true);
+        FString Filter;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionOnly="),Filter,false);int32 Branch=0;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionBranch="),Branch);
+        TArray<FString> Parents;Filter.ParseIntoArray(Parents,TEXT(","),true);
+        for(const auto& Definition:RoguePowerAscension::GetDefinitions())if((Parents.IsEmpty()||Parents.Contains(Definition.ParentId.ToString()))&&(!Branch||Definition.Branch==Branch))Selected.Add(Definition.Id);
+        Check(!Selected.IsEmpty(),TEXT("Power/branch filter resolves real Evolutions"));
+        ProtectPlayerFiles();Check(!Game->Progression->IsPersistentProfile()&&!Settings->bPersistent,TEXT("Detached profile and preferences before capture"));
+        if(Selected.IsEmpty()||Game->Progression->IsPersistentProfile()||Settings->bPersistent){Finish();return;}
+        Game->Progression=URogueProgression::CreateTransientProfile(GetWorld()->GetGameInstance());Game->StartRun();
+        // Keep the UI assets resident throughout the long combat capture pass.
+        // Editor texture/material compilation must finish before an evidence shot.
+        SparkCaptureTexture=RogueDivineSparkArt::Texture();
+        SparkCaptureMaterial=RogueDivineSparkArt::MarkerMaterial();
+        Settings->SetCameraShakeScale(0);Settings->SetCombatEffectsScale(1.f);Settings->SetShowDamageNumbers(false);
+        PC->ConsoleCommand(TEXT("r.SetRes 1920x1080w"),false);if(PC->GetHUD())PC->GetHUD()->bShowHUD=false;
+        CameraWidth=Game->Hero->Camera->OrthoWidth;
+        Check(FMath::IsNearlyEqual(CameraWidth,RogueWorldProjection::CameraWidthFromPreference(Settings->CameraWidth),.01f),TEXT("Normal gameplay zoom retained"));
+        const bool Clear=FindFixtureGround(Game);Check(Clear,TEXT("Production terrain supplies reachable dense target positions"));
+        if(!Clear){Finish();return;}bUI=UIOnly();FreezeActors();return;
+    }
+    if(!bPrepared){if(bUI)PrepareUI(Game);else Prepare(Game);return;}
+    if(GFrameCounter<=PreparedFrame+2||Now-PreparedAt<(bUI||Frame==0?.4:.025))return;
+    if(bUI&&UIStage<=1&&!bShot)
+    {
+        bool bTextureCompiling=false;
+#if WITH_EDITOR
+        bTextureCompiling=SparkCaptureTexture&&SparkCaptureTexture->IsCompiling();
+#endif
+        bool bArtReady=SparkCaptureTexture&&SparkCaptureTexture->GetResource()&&SparkCaptureMaterial&&
+            SparkCaptureMaterial->IsComplete()&&!SparkCaptureMaterial->IsCompiling()&&!bTextureCompiling;
+        if(!bArtReady)
+        {
+            const FString State=FString::Printf(TEXT("Spark readiness: texture=%d resource=%d texture_compiling=%d material=%d material_complete=%d material_compiling=%d"),
+                SparkCaptureTexture!=nullptr,SparkCaptureTexture&&SparkCaptureTexture->GetResource()!=nullptr,bTextureCompiling,
+                SparkCaptureMaterial!=nullptr,SparkCaptureMaterial&&SparkCaptureMaterial->IsComplete(),SparkCaptureMaterial&&SparkCaptureMaterial->IsCompiling());
+            if(!bSparkReadinessLogged){UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION %s"),*State);bSparkReadinessLogged=true;}
+            if(Now-PreparedAt<60.f)return;
+            Check(false,State);Finish();return;
+        }
+    }
+    if(!bShot)
+    {
+        if(bUI)UIShots.Add(CurrentShot);
+        else
+        {
+            CurrentShot=FString::Printf(TEXT("%s-%04d.png"),*ClipName(Selected[Clip]),Frame);Shots.Add(CurrentShot);Sample(Game);
+            FrameReports.Add(FString::Printf(TEXT("{\"frame\":%d,\"time\":%.5f,\"damage\":%.5f,\"hits\":%d,\"summon_attacks\":%d,\"travel\":%.4f}"),
+                Frame,SimulationTime,Damage,Game->Divinity->GetAscensionRuntime().GetDeliveredHitCount(),MaxSummonAttacks,MaxTravel));
+        }
+        FScreenshotRequest::RequestScreenshot(Folder/CurrentShot,false,false,false,FIntRect(),true);bShot=true;ShotAt=Now;return;
+    }
+    if(Now-ShotAt<.025)return;
+    if(IFileManager::Get().FileSize(*(Folder/CurrentShot))<=1024)
+    {if(Now-ShotAt<5)return;Check(false,TEXT("Screenshot not written: ")+CurrentShot);Finish();return;}
+    if(bUI)
+    {
+        if(++UIStage>=6){UIStage=0;if(++Resolution>=2){Finish();return;}}
+        bPrepared=false;return;
+    }
+    if(++Frame>=Frames)
+    {
+        FinishClip(Game);if(++Clip>=Selected.Num())bUI=true;bPrepared=false;return;
+    }
+    Advance(Game);
+}

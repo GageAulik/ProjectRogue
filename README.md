@@ -6,9 +6,91 @@ An original Greek mythology action roguelite built in Unreal Engine 5.8 C++. Cho
 
 ## Play
 
+The current packaged release is **0.23.0-evolutions**. Open
+`Releases/ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64/Play.bat`, or share
+`Releases/ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64.zip`.
+The r2 package records its source commit. Earlier local builds remain available
+as launcher fallbacks.
+Upgrade an acquired power three times, collect the yellow-marked Divine Spark,
+and choose one of two Evolutions from your Powers overview. There are 58
+branches across 29 ordinary powers, with one Spark on each map. Your weapon,
+six Power Scrolls, power rank, rarity and learned upgrades keep their existing
+roles. Legendary-only signature powers remain deferred. See the
+[0.23.0 patch notes](Docs/PatchNotes-0.23.0.md),
+[Evolution rules](Docs/PowerEvolutions.md),
+[verification and comparisons](Docs/Validation-Evolutions-0.23.0.md), and
+[58 gameplay clips and UI review](Saved/Validation/EvolutionFinalReview/Review.html).
+
+The preceding 0.22.1 release made Lunar Volley add another simultaneous Moon Scythe every time it is
+selected. Attack-frequency upgrades show their real current and next interval,
+and choices that cannot improve the effective result are filtered out. See the
+[0.22.1 patch notes](Docs/PatchNotes-0.22.1.md),
+[Lunar Volley rules](Docs/LunarVolleyAndCadence.md), and
+[focused checks and review media](Docs/Validation-LunarVolley-0.22.1.md).
+
+The preceding 0.22.0 release added 76 ordinary upgrade tracks across 38 independent powers,
+distinct power travel and impact behavior, and character-first quest navigation
+with chapters on the right. Evolutions were deferred in that release. See the
+[0.22.0 patch notes](Docs/PatchNotes-0.22.0.md),
+[implementation and verification](Docs/Validation-PowerRetrofit.md),
+[upgrade families](Docs/PowerUpgradeCoverage.md),
+[numerical ledger](Docs/PowerNumericalLedger-0.22.0.csv), and
+[controlled balance results](Docs/Balance-PowerRetrofit.md).
+Sacred Ground and Eternal Winter are balance priorities for the next human playtest.
+
+The Ashen Dunes now builds toward 2×, 2.5× and 3× density settings during its
+final five minutes, with tougher Armored Vanguards and Veteran Spellcasters.
+Normal-difficulty comparisons confirmed substantially more nearby enemies;
+maximum-crowd performance still needs human playtesting. The verification
+notes below record the completed checks and limits.
+Enemy contact melee now strikes immediately and remains available during casts.
+Fired projectiles persist after their source dies. Both maps use clean ground
+warning boundaries, restrained interiors and cast-progress fills.
+Shield Pincers now approach from above and below in the Ashen Dunes at 8:20
+and 16:30: two full-width walls, each four rows deep, with breakable shield gaps.
+Desert enemies now have authored attack animations and clearer warnings;
+every enemy on both maps can make a visible close-range melee attack.
+Defeat the Stygian Warden to unlock **the Ashen Dunes**, a twenty-minute desert
+expedition with new enemies, discoveries, thirteen achievements and Talos.
+See [the Ashen Dunes guide](Docs/AshenDunes.md),
+[0.21.4 patch notes](Docs/PatchNotes-0.21.4.md),
+[0.21.4 density, visual and performance verification](Docs/Validation-DunesLate-0.21.4.md),
+[0.21.3 patch notes](Docs/PatchNotes-0.21.3.md),
+[0.21.3 combat and warning verification](Docs/Validation-CombatClarity-0.21.3.md),
+[0.21.2 patch notes](Docs/PatchNotes-0.21.2.md),
+[0.21.2 encounter verification](Docs/Validation-ShieldPincer-0.21.2.md),
+[0.21.1 patch notes](Docs/PatchNotes-0.21.1.md),
+[0.21.1 combat and animation verification](Docs/Validation-DunesMotion-0.21.1.md),
+[0.21.0 patch notes](Docs/PatchNotes-0.21.0.md),
+[0.21.0 verification and bounded simulations](Docs/Validation-AshenDunes-0.21.0.md),
+[0.20.3 patch notes](Docs/PatchNotes-0.20.3.md),
+[0.20.3 verification](Docs/Validation-Progression-0.20.3.md),
+[0.20.3 character balance audit](Docs/BalanceAudit-0.20.3.md),
+[0.20.2 patch notes](Docs/PatchNotes-0.20.2.md),
+[0.20.2 verification](Docs/Validation-Refinement-0.20.2.md),
+[0.20.1 patch notes](Docs/PatchNotes-0.20.1.md),
+[0.20.1 validation](Docs/Validation-Balance-0.20.1.md),
+[0.20.0 patch notes](Docs/PatchNotes-0.20.0.md),
+[0.20.0 balance notes](Docs/Balance-Echo-Uncapped-Armies.md),
+[0.19.5 patch notes](Docs/PatchNotes-0.19.5.md),
+[0.19.5 verification](Docs/RingApproach-0.19.5.md),
+[0.19.4 patch notes](Docs/PatchNotes-0.19.4.md),
+[0.19.4 verification](Docs/RingDelivery-0.19.4.md),
+[0.19.3 patch notes](Docs/PatchNotes-0.19.3.md),
+[0.19.3 verification](Docs/Rings-0.19.3.md),
+[0.19.2 patch notes](Docs/PatchNotes-0.19.2.md),
+[0.19.2 verification](Docs/Tides-0.19.2.md),
+[0.19.1 patch notes](Docs/PatchNotes-0.19.1.md),
+[0.19.1 verification](Docs/Refinement-0.19.1.md),
+[0.19.0 patch notes](Docs/PatchNotes-0.19.0.md),
+[scarcity verification](Docs/ScarcityMilestone.md),
+[0.18.3 patch notes](Docs/PatchNotes-0.18.3.md),
+[Restless Host patch notes](Docs/PatchNotes-0.18.1.md) and
+[gameplay, artwork and performance verification](Docs/HostMilestone.md).
+
 Run **`Play.bat`**. Walk north to the gate, press **E**, then choose **Embark** or press **Enter**. The armory is west, talent shrine east, character memorial southwest and forge southeast. Closing a sanctuary panel restores safe walking. Every panel is also available through the menu tabs.
 
-The launcher prefers `Packaged/Windows/ProjectRogue.exe` and falls back to the installed Unreal engine. Keep the entire packaged `Windows` folder together. Packages are snapshots and must be rebuilt after source or asset changes. For development, open `ProjectRogue.uproject` and play `/Game/Maps/ShoresOfStyx`. See [Docs/LobbyTypography.md](Docs/LobbyTypography.md) for the current blessing cards, typography and scenery fix. [Docs/Refinement.md](Docs/Refinement.md) retains world/effect provenance and focused validation commands; its earlier gift presentation is superseded. [Docs/Validation-UIPolish.md](Docs/Validation-UIPolish.md) and [Docs/Validation.md](Docs/Validation.md) retain dated evidence for earlier revisions; those results do not certify the current source or package.
+The launcher first checks for `Releases/ChroniclesOfStyx-0.23.0-evolutions-Windows-x64`, then previous 0.22.1, 0.22.0, 0.21.4, 0.21.3, 0.21.2, 0.21.1, 0.21.0, 0.20.3, 0.20.2, 0.20.1, 0.20.0, 0.19.5, 0.19.4, 0.19.3, 0.19.2, 0.19.1, 0.19.0, 0.18.3, 0.18.2 and 0.18.1 releases, then `Packaged/Windows/ProjectRogue.exe`, and falls back to the installed Unreal engine. Keep the entire release folder together. Packages are snapshots and must be rebuilt after source or asset changes. For development, open `ProjectRogue.uproject` and play `/Game/Maps/ShoresOfStyx`. See [Docs/LobbyTypography.md](Docs/LobbyTypography.md) for the current blessing cards, typography and scenery fix. [Docs/Refinement.md](Docs/Refinement.md) retains world/effect provenance and focused validation commands; its earlier gift presentation is superseded. [Docs/Validation-UIPolish.md](Docs/Validation-UIPolish.md) and [Docs/Validation.md](Docs/Validation.md) retain dated evidence for earlier revisions; those results do not certify the current source or package.
 
 | Input | Action |
 | --- | --- |
@@ -17,7 +99,7 @@ The launcher prefers `Packaged/Windows/ProjectRogue.exe` and falls back to the i
 | I / T / O | Sanctuary equipment / talents / settings |
 | Tab | Inspect the current run, including over a boon or world offering; close the overview to return to that exact screen |
 | Escape | Close the overview first; otherwise pause/resume, close a sanctuary panel or leave an uncommitted world offering |
-| Space | Dodge, blink or Swift Step; base cost 35 stamina |
+| Space | Dodge, blink or Swift Step; one stored charge, 6s base recharge |
 | Automatic | Aim at visible enemies and attack with the character's weapon |
 | 1 / 2 / 3 | Choose a boon or world offering; no talent-route shortcuts |
 | Left / right in gift cards | Move the highlighted gift; Enter accepts it |
@@ -56,7 +138,7 @@ The full-screen tree has original Greek goddess and temple background art, a com
 
 ## Divine powers and armies
 
-**61 powers** span Zeus, Ares, Demeter, Poseidon, Athena, Artemis, Hades, Hermes and Pan. Rank and rarity are separate: ordinary powers have up to three ranks, and a higher-rarity offer can improve a power already at its rank limit. Rarity never decreases. Legendary-only gifts have their own run-level, school and prerequisite requirements.
+**38 independent powers** span Zeus, Ares, Demeter, Poseidon, Athena, Artemis, Hades, Hermes and Pan. Six collected Power Scrolls are the only acquisition route; ordinary level-ups improve owned powers, weapons and passives. The 76 new ordinary upgrade tracks supplement existing upgrades and specializations without using another power slot. Rank and rarity are separate, and a higher-rarity offer can improve an eligible power already at its rank limit. Rarity never decreases. Legendary-only gifts retain their run-level, school and prerequisite requirements.
 
 Choose among three complete illustrated cards on a black background, beneath the “Echoes of Olympus” header. Thin bronze frames carry small Greek meanders and laurels, with a diamond power icon, readable power name, compact type/school label, rank and rarity. Current effect values are gray and next values green. Amber highlights show the hovered or keyboard-focused card. Each original frame keeps its full proportions; the older ornate deity panes are superseded. Click anywhere on a card, use 1/2/3, or move focus with left/right and press Enter. A displayed-offer guard prevents repeated input from accepting a queued gift before its new cards have rendered. Gifts include periodic attacks, bleed/frost, defense/healing, mobility, critical effects and finite projectile chains. Ricochet is eligible from the first level-up; chaining also appears on gear and Atalanta's permanent tree.
 
@@ -66,9 +148,9 @@ Primary projectiles finish their available pierce before chaining to another unh
 
 ## Equipment and the forge
 
-There are **15 equipment bases**, each with its own illustration, across weapons, armor, boots and amulets. The six named weapons retain their separate artwork, giving each character two ordinary and two named weapon appearances. Stable base/named IDs select artwork consistently without altering the item's identity or rolls. Common, Magic and Rare items carry zero, one and two ordinary modifiers. Nineteen modifier types include Strength, health, stamina, attack/movement speed, critical chance/damage, projectiles, piercing, area, recovery, chaining and summon properties. Compatibility restricts each item slot's pool. Every base has inherent properties.
+Equipment covers weapons, armor, boots, necklaces, rings, gloves, belts and helms. Stable base/named IDs select artwork consistently without altering the item's identity or rolls. Common, Magic and Rare items carry zero, one and two ordinary modifiers. Modifiers include Strength, Life, stamina, attack/movement speed, critical chance/damage, projectiles, piercing, area, recovery, chaining and summon properties. Compatibility restricts each item slot's pool. Every base has inherent properties. The full named catalog now has 26 items, including the sixteen additions detailed below.
 
-**Unique** is orange and **Legendary** red. Each named weapon has its own illustrated icon, two ordinary modifiers and an immutable power:
+**Unique** is orange and **Legendary** red. Named equipment has its own icon, ordinary modifiers and an immutable special effect. Original weapon examples include:
 
 | Rarity | Named weapon | Power |
 | --- | --- | --- |
@@ -95,14 +177,20 @@ Reliquaries offer obols, experience and possible gear. Divine shrines offer **th
 | --- | --- |
 | Bronze Watch | Defeat a minotaur guardian |
 | Hecate's Vigil | Survive 35 seconds inside the grounds |
-| Oathbound Dead | Sacrifice 20% maximum health, then defeat three guardians |
+| Oathbound Dead | Sacrifice 10 Life, then defeat three guardians |
 | Forgotten Vault | Defeat three empowered guardians for a named weapon |
 
 Only one trial runs at a time. Spending eight seconds outside its 600-unit boundary abandons it; each site permits one attempt. Successful trial equipment remains recorded across unloading/rebasing and is secured on victory; collect it to retain it on defeat. Ordinary unclaimed non-XP drops can be culled after traveling far away.
 
-Larger XP shards and equipment have colored halos. Rare hearts restore 25% maximum health before talent modifiers and remain available at full health. Magnets recall **all existing uncollected XP**, including distant unloaded records. Shards arrive before awarding XP. Physical shard actors remain capped even when the logical ledger is larger.
+Larger XP shards and equipment have colored halos. Equipment artwork, halos and named badges are half their previous dimensions; collection range is unchanged. Rare hearts still restore **15% Maximum Life** before existing talent modifiers. Magnets recall **all existing uncollected XP**, including distant unloaded records. Shards arrive before awarding XP. Physical shard actors remain capped even when the logical ledger is larger.
 
-Regular enemies have a 1.25% equipment chance, elites 45%, reliquaries 18%, and the final boss guarantees one item. Regular heart/magnet chances are 0.4%/0.12%, multiplied by ten for elites. Normal generated equipment rarity is 55% Common / 35% Magic / 9% Rare / 0.9% Unique / 0.1% Legendary. Disclosed rewards may raise the rarity floor. These are implementation defaults, not finished balance.
+Random equipment rates are 15% of their former values: ordinary enemies 0.1875%, other elites 6.75%, reliquaries 2.7%, and random trial gear 4.5%. Ordinary/elite rates also compensate for the corresponding difficulty spawn multiplier. The four designated champions retain scroll-only rewards. The final boss and disclosed costly exploration rewards retain their guaranteed gear. Heart chance is 0.02% for ordinary enemies and three times that for elites, also adjusted for spawn cadence; restoration amount is unchanged. Magnet chance and rarity weights are unchanged. Normal generated equipment rarity remains 55% Common / 35% Magic / 9% Rare / 0.9% Unique / 0.1% Legendary before existing difficulty bonuses and minimum-rarity rewards.
+
+One **Ambrosial Spring** starts at a separate reachable exploration destination. Its yellow-outlined edge marker leads to a choice of **+1 Life regeneration per second** or **+20 Maximum Life**, lasting only for that run. Neither heals immediately. One claim survives streaming and world rebasing; the next descent resets it. See [objective rules](Docs/ScarcityObjective.md).
+
+**Level-ups never heal**, including bonus levels and exhausted upgrade pools. Maximum Life increases leave current Life unchanged. Non-heart recovery is fractional, small and bounded by shared or source-specific cooldowns. Decimal Life, combat feedback and healing-by-source reports retain fractional amounts. See [healing values](Docs/ScarcityHealing.md).
+
+The named catalog now includes **26 items**, adding two Unique and two Legendary items themed for each hero. The sixteen additions have original 32-pixel icons and conditional effects without healing or free powers. Their exact effects and stable IDs are listed in [new named equipment](Docs/ScarcityItems.md).
 
 ## Presentation, saves and development
 
@@ -112,7 +200,7 @@ Cinzel supplies display headings and navigation; Crimson Text SemiBold supplies 
 
 Divine effects use school-specific casts, hits, movement, healing, summons and acquisition feedback, with separate Pan visuals including Spirit Wings. Cosmetic renderers reuse bounded pools, cull distant effects and preserve gameplay damage and timers. Effects freeze with choices/pause and clear on run reset. [Docs/VFXAudit.md](Docs/VFXAudit.md) retains the earlier spell-mapping audit.
 
-Original synthesized sounds distinguish weapons, blink, hexes, hits, deaths, loot, healing, magnets, forging and menus. Every XP arrival adds a separate note to one procedural mixer without a cooldown or event-count cap. Controlled pitches and smooth limiting restrain bursts; quiet sources shut down after their tails finish.
+Original synthesized sounds distinguish weapons, blink, hexes, hits, deaths, loot, healing, magnets, forging and menus. XP notes and pickup chimes retain their original tones, pitch sequences and lengths. Each pickup starts its own sound immediately, without a custom concurrency limit, cooldown or waiting queue. Other sound effects also discard unavailable requests instead of lining up for later playback. Muting clears active pickup sounds, and interrupted sounds never restart.
 
 The game uses a **version 9 profile in `ProjectRogue_Profile_02`**. Supported v5–v8 profiles receive a byte-exact backup before conversion. Historical talent allocations are cleared once, their recorded prices are refunded exactly, and characters start the new permanent XP system at level one. Inventory, equipment, forge state, blessing capacity, difficulty purchases and reward receipts are retained. Earlier `ProjectRogue_Profile_01` files remain untouched. Invalid or unsupported data blocks overwriting. Save failures are visible; talent purchases and resets roll back failed writes. Automated sessions use transient profiles or isolated test slots.
 

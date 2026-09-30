@@ -51,7 +51,7 @@ void ARogueHUD::BrowseEquipmentCharacter(int32 Direction)
 
 void ARogueHUD::SelectInventoryItem(const FGuid& ItemId)
 {
-    URogueProgression* View=EquipmentView(); SelectedItemId=ItemId;
+    URogueProgression* View=IsSalvageOpen()?Profile():EquipmentView(); SelectedItemId=ItemId;
     SelectedItem=View?View->FindItemIndex(ItemId):INDEX_NONE; ConfirmSalvage=INDEX_NONE;
     if(View&&SelectedItem!=INDEX_NONE)
     {
@@ -71,7 +71,7 @@ int32 ARogueHUD::GearReplacementSlot(const FRogueItem& Item) const
         for(int32 S=6;S<8;++S) if(!GearView->GetEquippedItemAtSlot(S)) return S;
         return RingReplacementSlot;
     }
-    return static_cast<int32>(Item.Slot);
+    return Item.Slot==ERogueSlot::Head?8:static_cast<int32>(Item.Slot);
 }
 
 const FRogueGearRegion* ARogueHUD::GearRegionAt(FVector2D Position) const
@@ -87,7 +87,7 @@ void ARogueHUD::CancelGearDrag()
 void ARogueHUD::EquipInspectedItem(const FGuid& ItemId,int32 Slot)
 {
     URogueProgression* View=EquipmentView(); URogueProgression* Account=Profile();
-    if(!View||!Account||bGearReadOnly) return;
+    if(!View||!Account||bGearReadOnly||IsSalvageOpen()) return;
     const int32 Index=View->FindItemIndex(ItemId); if(!View->Inventory.IsValidIndex(Index)) return;
     if(Slot==INDEX_NONE)
     {
@@ -102,7 +102,7 @@ void ARogueHUD::EquipInspectedItem(const FGuid& ItemId,int32 Slot)
 
 bool ARogueHUD::PlaceOnAnvil(const FGuid& ItemId)
 {
-    URogueProgression* View=EquipmentView(); if(!View||bGearReadOnly) return false;
+    URogueProgression* View=EquipmentView(); if(!View||bGearReadOnly||IsSalvageOpen()) return false;
     const int32 Index=View->FindItemIndex(ItemId); if(!View->Inventory.IsValidIndex(Index)) return false;
     const FRogueItem& Item=View->Inventory[Index];
     if(View->HasPendingReroll()) GearStatus=TEXT("Resolve the waiting forge offer first.");
@@ -119,11 +119,11 @@ bool ARogueHUD::PlaceOnAnvil(const FGuid& ItemId)
 void ARogueHUD::CompleteGearDrop(FVector2D Position)
 {
     const FGuid Id=GearDragItem; const int32 SourceSlot=GearDragSlot;
-    const bool bValid=bGearDragging&&GearDragCharacter==InspectedCharacterId&&IsGearOpen()&&!bGearReadOnly;
+    const bool bValid=bGearDragging&&GearDragCharacter==InspectedCharacterId&&IsGearOpen()&&!bGearReadOnly&&!IsSalvageOpen();
     CancelGearDrag(); if(!bValid) return;
     if(bGearForge&&RogueGearLayout::Contains(RogueGearLayout::Anvil(),Position)) { PlaceOnAnvil(Id); return; }
     if(!bGearForge)
-        for(int32 S=0;S<8;++S) if(RogueGearLayout::Contains(RogueGearLayout::Slot(S),Position)) { EquipInspectedItem(Id,S); return; }
+        for(int32 S=0;S<URogueProgression::GetEquipmentSlotCount();++S) if(RogueGearLayout::Contains(RogueGearLayout::Slot(S),Position)) { EquipInspectedItem(Id,S); return; }
     if(SourceSlot!=INDEX_NONE&&RogueGearLayout::Contains(RogueGearLayout::Collection(),Position))
     {
         URogueProgression* View=EquipmentView();
@@ -140,8 +140,9 @@ void ARogueHUD::HandleGearClick(const FString& Id)
     if(Id==TEXT("GearTooltip")) return;
     URogueProgression* View=EquipmentView(); URogueProgression* Account=Profile(); if(!View||!Account) return;
     bGearReadOnly=Mode()&&Mode()->bRunOverviewOpen; bGearForge=!bGearReadOnly&&PreparationTab==5;
-    if(Id==TEXT("GearPrevHero")) { BrowseEquipmentCharacter(-1); return; }
-    if(Id==TEXT("GearNextHero")) { BrowseEquipmentCharacter(1); return; }
+    if(!bGearReadOnly&&HandleSalvageClick(Id)) return;
+    if(Id==TEXT("GearPrevHero")) { if(!bGearForge) BrowseEquipmentCharacter(-1); return; }
+    if(Id==TEXT("GearNextHero")) { if(!bGearForge) BrowseEquipmentCharacter(1); return; }
     const FRogueGearRegion* Region=GearRegions.FindByPredicate([&](const FRogueGearRegion& R){return R.HitId.ToString()==Id;});
     if(Region)
     {
@@ -149,20 +150,22 @@ void ARogueHUD::HandleGearClick(const FString& Id)
         if(Selected.Slot>=6) RingReplacementSlot=Selected.Slot;
         if(Selected.ItemId.IsValid())
         {
+            if(IsSalvageOpen()&&bSalvageHammer) { HammerSalvageItem(Selected.ItemId); return; }
             SelectInventoryItem(Selected.ItemId);
-            if(!bGearReadOnly)
+            if(!bGearReadOnly&&!IsSalvageOpen())
             { GearDragItem=Selected.ItemId; GearDragCharacter=InspectedCharacterId; GearDragSlot=Selected.Slot; GearDragStart=Pointer; bGearDragPending=true; }
         }
         return;
     }
-    if(Id==TEXT("FilterItems")) { InventoryFilter=(InventoryFilter+1)%8; ItemPage=0; }
+    if(Id==TEXT("FilterItems")) { InventoryFilter=(InventoryFilter+1)%9; ItemPage=0; }
     else if(Id==TEXT("RarityItems")) { InventoryRarity=(InventoryRarity+1)%6; ItemPage=0; }
     else if(Id==TEXT("SortItems")) { InventorySort=(InventorySort+1)%5; ItemPage=0; }
     else if(Id==TEXT("FavoritesOnly")) { bFavoritesOnly=!bFavoritesOnly; ItemPage=0; }
     else if(Id==TEXT("PrevItems")) ItemPage=FMath::Max(0,ItemPage-1);
     else if(Id==TEXT("NextItems")) ++ItemPage;
     else if(bGearReadOnly) return;
-    else if(Id==TEXT("GoForge")) { if(PlaceOnAnvil(SelectedItemId)) SetPreparationTab(5); }
+    else if(IsSalvageOpen()) return;
+    else if(Id==TEXT("GoForge")) { if(PlaceOnAnvil(SelectedItemId)) { SetPreparationTab(5); SetForgeTab(0); } }
     else if(Id==TEXT("RemoveAnvil")&&!View->HasPendingReroll()) { AnvilItemId.Invalidate(); CraftAffix=INDEX_NONE; }
     else if(Id.StartsWith(TEXT("Affix"))) { CraftAffix=FCString::Atoi(*Id.Mid(5)); CraftPoolPage=0; }
     else if(Id==TEXT("ForgePool")) bCraftPoolOpen=!bCraftPoolOpen;
@@ -179,19 +182,6 @@ void ARogueHUD::HandleGearClick(const FString& Id)
         if(Account->ResolveCharacterReroll(InspectedCharacterId,Pending.TransactionId,Id==TEXT("AcceptNewRoll")))
         { AnvilItemId=Pending.ItemId; RefreshEquipmentView(true); FRogueAudio::Play(this,TEXT("Menu")); }
     }
-    else if(Id==TEXT("Salvage"))
-    {
-        const int32 Index=View->FindItemIndex(SelectedItemId);
-        if(View->CanSalvageItem(Index))
-        {
-            if(ConfirmSalvage==Index)
-            {
-                if(Account->SalvageCharacterItem(InspectedCharacterId,SelectedItemId))
-                { if(AnvilItemId==SelectedItemId) AnvilItemId.Invalidate(); SelectedItemId.Invalidate(); RefreshEquipmentView(); }
-            }
-            else ConfirmSalvage=Index;
-        }
-    }
     InvalidateInventoryView(); TooltipScroll=0;
 }
 
@@ -200,8 +190,20 @@ bool ARogueHUD::HandleGearInput(float DeltaTime)
     if(IsKeywordInputBlocked()){CancelGearDrag();return true;}
     GearStatusTime=FMath::Max(0.f,GearStatusTime-DeltaTime);
     APlayerController* PC=GetOwningPlayerController();
-    if(!IsGearOpen()||!PC) { CancelGearDrag(); GearRegions.Reset(); TooltipItemId.Invalidate(); GearView=nullptr; return false; }
+    if(!IsGearOpen()||!PC) { ResetSalvageMode(); CancelGearDrag(); GearRegions.Reset(); TooltipItemId.Invalidate(); GearView=nullptr; return false; }
     bGearReadOnly=Mode()->bRunOverviewOpen; bGearForge=!bGearReadOnly&&PreparationTab==5;
+    if(!IsSalvageOpen()) ResetSalvageMode();
+    if(bSalvageClickDrain&&!PC->IsInputKeyDown(EKeys::LeftMouseButton)) bSalvageClickDrain=false;
+    if(ConfirmSalvageItemId.IsValid())
+    {
+        CancelGearDrag();
+        if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::RightMouseButton)||PC->WasInputKeyJustPressed(EKeys::Tab))
+        { ConfirmSalvageItemId.Invalidate(); bSalvageClickDrain=true; }
+        return true;
+    }
+    if(bSalvageHammer&&(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::RightMouseButton)))
+    { ResetSalvageMode(); CancelGearDrag(); return true; }
+    if(IsSalvageOpen()&&PC->WasInputKeyJustPressed(EKeys::Tab)) ResetSalvageMode();
     float MX,MY;
     if(!PC->GetMousePosition(MX,MY)) { CancelGearDrag(); return false; }
     Pointer=(FVector2D(MX,MY)-UIOrigin)/UIScale;
@@ -213,7 +215,7 @@ bool ARogueHUD::HandleGearInput(float DeltaTime)
     const bool bOverTooltip=RogueGearLayout::Contains(GearTooltipBounds,Pointer);
     const FRogueGearRegion* Region=bOverTooltip?nullptr:GearRegionAt(Pointer);
     const FGuid HoverId=Region?Region->ItemId:FGuid();
-    if(!bGearReadOnly&&!bGearDragging&&HoverId.IsValid())
+    if(!bGearReadOnly&&!IsSalvageOpen()&&!bGearDragging&&HoverId.IsValid())
     {
         URogueProgression* View=EquipmentView(); const int32 Index=View?View->FindItemIndex(HoverId):INDEX_NONE;
         if(View&&View->Inventory.IsValidIndex(Index))

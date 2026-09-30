@@ -1,25 +1,26 @@
 #include "RogueShrineCatalog.h"
 #include "RogueArena.h"
+#include "RogueHealingBalance.h"
 
 const TArray<FRogueShrineGiftDefinition>& RogueShrines::Catalog()
 {
     using G=ERogueShrineGift;
     static const TArray<FRogueShrineGiftDefinition> Gifts={
         {G::AresFavor,TEXT("AresFavor"),TEXT("Ares' Favor"),TEXT("Deal 20% more basic attack damage and damage with powers."),60,0,1},
-        {G::DemeterMercy,TEXT("DemeterMercy"),TEXT("Demeter's Mercy"),TEXT("Restore 18% of maximum health now. Cannot exceed full health."),0,0,2},
+        {G::DemeterMercy,TEXT("DemeterMercy"),TEXT("Demeter's Mercy"),FString::Printf(TEXT("Restore +%.0f Life now. Cannot exceed Maximum Life."),RogueHealingBalance::ShrineLife),0,0,2},
         {G::HermesPassage,TEXT("HermesPassage"),TEXT("Hermes' Passage"),TEXT("Gain 10% movement speed and 50% pickup reach."),75,0,7},
         {G::PanGiantstep,TEXT("PanGiantstep"),TEXT("Pan's Giantstep"),TEXT("Gain +40% attack and spell radius and +15% basic attack range. Move 6% slower."),60,0,8},
         {G::ArtemisFarsight,TEXT("ArtemisFarsight"),TEXT("Artemis' Farsight"),TEXT("Basic attack range +30%. Melee attacks reach farther too."),60,0,5},
         {G::HephaestusTempo,TEXT("HephaestusTempo"),TEXT("Hephaestus' Tempo"),TEXT("Basic attacks repeat 20% faster. Basic attacks and damaging powers deal 8% less damage."),50,0,1},
         {G::AthenaAegis,TEXT("AthenaAegis"),TEXT("Athena's Aegis"),TEXT("Take 18% less incoming damage."),60,0,4},
-        {G::HermesSecondBreath,TEXT("HermesSecondBreath"),TEXT("Hermes' Second Breath"),TEXT("Dodge charges recharge 20% sooner. Does not refill charges immediately."),60,0,7},
+        {G::HermesSecondBreath,TEXT("HermesSecondBreath"),TEXT("Hermes' Second Breath"),TEXT("Dodge recharge bonus +20% for 60s. Cannot reduce recharge below 3.5s or refill your charge immediately."),60,0,7},
         {G::StyxIronResolve,TEXT("StyxIronResolve"),TEXT("Iron Resolve"),TEXT("Take 30% less incoming damage, but move 12% slower."),45,0,4},
-        {G::HadesLegion,TEXT("HadesLegion"),TEXT("Hades' Legion"),TEXT("Summons deal 25% more damage. Gain 2 army capacity, within the shared limit."),75,0,6},
+        {G::HadesLegion,TEXT("HadesLegion"),TEXT("Hades' Legion"),TEXT("Summons deal 25% more damage. Maintain 2 Bound Shades while this blessing lasts."),75,0,6},
         {G::PanWildChorus,TEXT("PanWildChorus"),TEXT("Pan's Wild Chorus"),TEXT("Summons attack 25% faster and last 25% longer."),60,0,8},
         {G::PersephoneShelter,TEXT("PersephoneShelter"),TEXT("Persephone's Shelter"),TEXT("Summons gain 40% health and duration. You take 8% more damage."),75,0,6},
         {G::ApolloHarmony,TEXT("ApolloHarmony"),TEXT("Apollo's Harmony"),TEXT("Gain +20% area. Summons deal 12% more damage."),60,0,8},
         {G::MnemosyneMemory,TEXT("MnemosyneMemory"),TEXT("Mnemosyne's Memory"),TEXT("Collected experience grants 30% more XP. Applies only while this blessing lasts."),75,0,7},
-        {G::CharonTithe,TEXT("CharonTithe"),TEXT("Charon's Tithe"),TEXT("Grants +22 obol coins on the ground."),0,.12f,6},
+        {G::CharonTithe,TEXT("CharonTithe"),TEXT("Charon's Tithe"),TEXT("Grants +22 obol coins on the ground."),0,RogueHealingBalance::WorldSacrificeLife,6},
         {G::PoseidonGathering,TEXT("PoseidonGathering"),TEXT("Poseidon's Gathering"),TEXT("All uncollected XP and obol coins fly to you. Future drops are unaffected."),0,0,3}
     };
     return Gifts;

@@ -1,12 +1,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+struct FRogueAudioPolicy;
 
 struct FRogueXPDiagnostics
 {
     uint64 RequestedEvents = 0;
     uint64 EmittedEvents = 0;
     uint64 CompletedEvents = 0;
+    uint64 DiscardedEvents = 0;
     int32 ActiveNotes = 0;
     int32 QueuedBytes = 0;
     bool bVoicePlaying = false;
@@ -20,7 +22,7 @@ struct FRogueAudioDiagnostics
     float CombatGain=1.f;
 };
 
-/** Sampled authored feedback with a bounded effects mix and a lossless XP mixer. */
+/** Immediate sampled effects and independent original XP notes; no replay queue. */
 class PROJECTROGUE_API FRogueAudio
 {
 public:
@@ -40,4 +42,6 @@ public:
     static FRogueAudioDiagnostics GetDiagnostics(const UObject* WorldContext);
     static TArray<FName> GetSupportedCues();
     static TArray<FSoftObjectPath> GetSamplePaths(FName Cue);
+    /** Authored admission policy before optional imported sample duration. */
+    static bool GetCuePolicy(FName Cue,FRogueAudioPolicy& Out);
 };

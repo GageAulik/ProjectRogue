@@ -13,6 +13,7 @@
 #include "RogueLightingSubsystem.h"
 #include "RogueWorldProjection.h"
 #include "RogueWaterTerrain.h"
+#include "RogueDunesWorld.h"
 #include "Components/SceneComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
@@ -62,9 +63,10 @@ URogueGroundComponent::URogueGroundComponent()
 void URogueGroundComponent::OnRegister()
 {
     Super::OnRegister();
+    const bool Dunes=Surface==TEXT("Desert");
     const bool Overlay=bTextured&&Surface!=TEXT("Water")&&GetRelativeLocation().Z>=-2.6f;
     UMaterialInterface* Parent = LoadObject<UMaterialInterface>(nullptr, bTextured ?
-        (Surface==TEXT("Water")?TEXT("/Game/Art/Environment/M_StyxWater.M_StyxWater"):
+        (Dunes?TEXT("/Game/Art/AshenDunes/M_DesertGround.M_DesertGround"):Surface==TEXT("Water")?TEXT("/Game/Art/Environment/M_StyxWater.M_StyxWater"):
         Overlay?TEXT("/Game/Art/Environment/M_EnvironmentOverlay.M_EnvironmentOverlay"):
         TEXT("/Game/Art/Environment/M_EnvironmentGround.M_EnvironmentGround")) : TEXT("/Game/Art/M_RogueFlat.M_RogueFlat"));
     if (Parent)
@@ -72,7 +74,14 @@ void URogueGroundComponent::OnRegister()
         UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(Parent, this);
         Material->SetVectorParameterValue(TEXT("Tint"), GroundTint);
         Material->SetScalarParameterValue(TEXT("Tiling"), Tiling);
-        if(bTextured)
+        if(Dunes)
+        {
+            // Desert sand and riverbed are translucent. Keep both beneath
+            // actors and foot shadows, including actors with negative depth keys.
+            SetTranslucentSortPriority(Overlay?-80:-100);
+            Material->SetScalarParameterValue(TEXT("EdgeFeather"),Overlay?.12f:0.f);
+        }
+        if(bTextured&&!Dunes)
         {
             const FString Name=Surface==TEXT("Water")?TEXT("Riverbed"):Surface.ToString();
             const FString Path=FString::Printf(TEXT("/Game/Art/Environment/T_%s.T_%s"),*Name,*Name);
@@ -82,6 +91,15 @@ void URogueGroundComponent::OnRegister()
         }
         SetMaterial(0, Material);
     }
+}
+
+void ARogueArena::SetExpeditionMap(FName MapId)
+{
+    if(ExpeditionMapId==MapId)return;
+    ExpeditionMapId=MapId;
+    BrokenDunesColumns.Reset();
+    // SetSanctuary(false) must rebuild when switching an already active expedition.
+    if(!bSanctuary)ClearGeometry();
 }
 
 ARogueArena::ARogueArena()
@@ -162,6 +180,7 @@ void ARogueArena::SetSanctuary(bool bEnabled)
     if (bSanctuary == bEnabled && SameSeed && (bEnabled ? Pieces.Num() > 0 : Chunks.Num() > 0)) { return; }
     ClearGeometry();
     bSanctuary = bEnabled;
+    BrokenDunesColumns.Reset();
     if(!bEnabled&&Mode)DecorationSeed=Mode->RunSeed;
     LogicalOrigin = FIntPoint::ZeroValue;
     RebaseCount = 0;
@@ -436,6 +455,7 @@ FIntPoint ARogueArena::GetLogicalChunk(const FVector& Position) const
 
 void ARogueArena::BuildChunk(FIntPoint Coordinate)
 {
+    if(IsAshenDunesMap()){BuildDunesChunk(Coordinate);return;}
     if(Chunks.Contains(Coordinate))return;
     FChunk& Chunk=Chunks.Add(Coordinate);BuildingChunk=&Chunk;
     const FVector Center(double(Coordinate.X-LogicalOrigin.X)*ChunkSize,double(Coordinate.Y-LogicalOrigin.Y)*ChunkSize,0);
@@ -701,7 +721,7 @@ bool ARogueArena::IsWaterPathClear(const FVector& From,const FVector& To,float R
     UWorld* World=WorldContext?WorldContext->GetWorld():nullptr;
     const auto* Entry=World?RogueTerrain::Arenas.Find(World):nullptr;
     const auto* Arena=Entry?Entry->Get():nullptr;
-    if(!IsValid(Arena)||Arena->bSanctuary)return true;
+    if(!IsValid(Arena)||Arena->bSanctuary||Arena->IsAshenDunesMap())return true;
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
     return RogueWaterTerrain::IsSegmentClear(From+Origin,To+Origin,Radius,Arena->DecorationSeed);
 }
@@ -711,7 +731,7 @@ FVector ARogueArena::FindGroundSteeringTarget(const FVector& From,const FVector&
     UWorld* World=WorldContext?WorldContext->GetWorld():nullptr;
     const auto* Entry=World?RogueTerrain::Arenas.Find(World):nullptr;
     const auto* Arena=Entry?Entry->Get():nullptr;
-    if(!IsValid(Arena)||Arena->bSanctuary)return Goal;
+    if(!IsValid(Arena)||Arena->bSanctuary||Arena->IsAshenDunesMap())return Goal;
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
     return RogueWaterTerrain::SteeringTarget(From+Origin,Goal+Origin,Radius,Arena->DecorationSeed)-Origin;
 }
@@ -738,7 +758,7 @@ bool ARogueArena::IsPositionClear(const FVector& Position,float Radius,const UOb
         return FMath::Abs(Position.X)<=Limit&&FMath::Abs(Position.Y)<=Limit&&Clear(Arena->SanctuaryBlockers);
     }
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
-    if(!bFlying&&!bIgnoreWater&&RogueWaterTerrain::IsBlocked(Position+Origin,Radius,Arena->DecorationSeed))return false;
+    if(!Arena->IsAshenDunesMap()&&!bFlying&&!bIgnoreWater&&RogueWaterTerrain::IsBlocked(Position+Origin,Radius,Arena->DecorationSeed))return false;
     const FIntPoint Key=Arena->GetLogicalChunk(Position);
     for(int32 Y=-1;Y<=1;++Y)for(int32 X=-1;X<=1;++X)
         if(const FChunk* Chunk=Arena->Chunks.Find(Key+FIntPoint(X,Y)))if(!Clear(Chunk->Blockers))return false;
@@ -776,7 +796,7 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
     for (int32 Index = 0; Index < Steps; ++Index)
     {
         const FVector Before=Out;
-        Out=bFlying?Out+Step:RogueWaterTerrain::ResolveSegment(Out+Origin,Out+Step+Origin,Radius,Arena->DecorationSeed)-Origin;
+        Out=(bFlying||Arena->IsAshenDunesMap())?Out+Step:RogueWaterTerrain::ResolveSegment(Out+Origin,Out+Step+Origin,Radius,Arena->DecorationSeed)-Origin;
         const FIntPoint Key = Arena->GetLogicalChunk(Out);
         for (int32 Y = -1; Y <= 1; ++Y)
         {
@@ -797,7 +817,7 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
                 }
             }
         }
-        if(!bFlying)Out=RogueWaterTerrain::ResolveSegment(Before+Origin,Out+Origin,Radius,Arena->DecorationSeed)-Origin;
+        if(!bFlying&&!Arena->IsAshenDunesMap())Out=RogueWaterTerrain::ResolveSegment(Before+Origin,Out+Origin,Radius,Arena->DecorationSeed)-Origin;
     }
     return Out;
 }

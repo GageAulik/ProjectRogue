@@ -134,34 +134,43 @@ void URogueAudioValidationSubsystem::Tick(float DeltaTime)
     if(Stage==2)
     {
         if(Now-StageAt<2.3)return;
+        Game->Phase=ERoguePhase::Playing;
         FRogueAudio::Shutdown(this);FRogueAudio::Preload(this);
         for(FName Cue:{FName(TEXT("Sword")),FName(TEXT("Spear")),FName(TEXT("Bow")),FName(TEXT("Staff")),FName(TEXT("SwordImpact")),FName(TEXT("SpearImpact"))})FRogueAudio::Play(this,Cue);
+        for(FName Cue:{FName(TEXT("Menu")),FName(TEXT("Embark")),FName(TEXT("Blink")),FName(TEXT("Forge"))})FRogueAudio::Play(this,Cue);
         for(FName Cue:{FName(TEXT("Loot")),FName(TEXT("Health")),FName(TEXT("Magnet")),FName(TEXT("LevelUp"))})FRogueAudio::Play(this,Cue);
-        const auto Full=FRogueAudio::GetDiagnostics(this);Check(Full.ActiveEffectVoices==10,TEXT("Six combat voices plus four pickups fill the real ten-voice budget"));
+        const auto Full=FRogueAudio::GetDiagnostics(this);Check(Full.ActiveEffectVoices==10,TEXT("Six combat plus four UI voices fill their budget; pickups use independent immediate voices"));
         FRogueAudio::Play(this,TEXT("WardenSealWarn"));const auto Warn=FRogueAudio::GetDiagnostics(this);
         Check(Warn.SampledEvents==Full.SampledEvents+1&&Warn.ActiveWarnings==1&&Warn.PreemptedVoices==1,TEXT("A real Warden warning preempts combat immediately at saturation"));
         Check(Warn.CombatGain<=.281f,TEXT("Warning immediately ducks competing combat to twenty-eight percent"));
         for(int32 I=0;I<5;++I)for(FName Cue:{FName(TEXT("Loot")),FName(TEXT("Health")),FName(TEXT("Magnet")),FName(TEXT("LevelUp"))})FRogueAudio::Play(this,Cue);
         for(int32 I=0;I<500;++I)FRogueAudio::Play(this,TEXT("XP"));
         const auto Queued=FRogueAudio::GetDiagnostics(this);StressStarts=Queued.StartedEvents;StressFallbacks=Queued.FallbackEvents;
-        Check(Queued.PendingProtectedEvents==20,TEXT("Twenty additional pickup cues remain queued during saturation"));
+        Check(Queued.PendingProtectedEvents==0&&Queued.StartedEvents==Warn.StartedEvents+20,
+            TEXT("All twenty pickup sounds start immediately outside the occupied combat/UI budget"));
+        const auto ImmediateXP=FRogueAudio::GetXPDiagnostics(this);
+        Check(ImmediateXP.RequestedEvents==500&&ImmediateXP.EmittedEvents==500&&ImmediateXP.QueuedBytes==0,
+            TEXT("Every XP note starts directly at collection time without a shared transport or admission queue"));
         CollectGarbage(RF_NoFlags);
         int32 Owners=0,ValidSamples=0,LiveVoices=0;
         for(TObjectIterator<URogueAudioState> It;It;++It)if(It->GetOuter()==GetWorld()->GetGameInstance())
         {++Owners;for(const auto& S:It->Samples)if(IsValid(S.Get()))++ValidSamples;for(const auto& V:It->Voices)if(IsValid(V.Get()))++LiveVoices;}
         Check(Owners==1&&ValidSamples==28&&LiveVoices==10,TEXT("Per-instance owner retains all sample and voice references through garbage collection"));
-        Game->Announcement=TEXT("Audio audit: warning priority and queued pickups");Shot(TEXT("02-WarningPriority.png"));Stage=3;StageAt=Now;return;
+        Game->Announcement=TEXT("Audio audit: warning priority and immediate pickups");Shot(TEXT("02-WarningPriority.png"));Stage=3;StageAt=Now;return;
     }
     if(Stage==3)
     {
         if(Now-StageAt<7)return;const auto D=FRogueAudio::GetDiagnostics(this);const auto XP=FRogueAudio::GetXPDiagnostics(this);
-        Check(D.PendingProtectedEvents==0&&D.FallbackEvents==StressFallbacks+20&&D.StartedEvents==StressStarts+20,TEXT("Every queued pickup starts exactly once using its existing synthesized cue"));
+        Check(D.PendingProtectedEvents==0&&D.FallbackEvents==StressFallbacks&&D.StartedEvents==StressStarts,
+            TEXT("No SFX starts after the collection burst has ended"));
         Check(D.ActiveWarnings==0&&D.CombatGain>.99f,TEXT("Combat volume recovers after the warning tail"));
         Check(D.EffectVoiceHighWater==10&&D.ActiveEffectVoices==0,TEXT("All effect voices finish without exceeding the global budget"));
-        Check(XP.RequestedEvents==500&&XP.EmittedEvents==500&&XP.CompletedEvents==500&&XP.ActiveNotes==0,TEXT("Dedicated XP mixer emits and completes all five hundred simultaneous notes"));
-        Check(XP.QueuedBytes==0&&!XP.bVoicePlaying,TEXT("XP PCM queue and device voice become quiet after their tails"));
+        Check(XP.RequestedEvents==500&&XP.EmittedEvents==500&&XP.CompletedEvents+XP.DiscardedEvents==500&&XP.ActiveNotes==0,
+            TEXT("All immediately started XP notes finish or are discarded by the device without replay"));
+        Check(XP.QueuedBytes==0&&!XP.bVoicePlaying,TEXT("Independent XP voices become quiet after their original note tails"));
         for(int32 I=0;I<20;++I)FRogueAudio::Play(this,TEXT("Health"));FRogueAudio::Play(this,TEXT("XP"));
-        Check(FRogueAudio::GetDiagnostics(this).PendingProtectedEvents>0,TEXT("Shutdown probe contains genuinely pending pickup events"));
+        Check(FRogueAudio::GetDiagnostics(this).PendingProtectedEvents==0&&FRogueAudio::GetXPDiagnostics(this).ActiveNotes>0,
+            TEXT("Shutdown probe contains a live immediate XP note without any pending SFX"));
         for(TObjectIterator<URogueAudioState> It;It;++It)if(It->GetOuter()==GetWorld()->GetGameInstance())
         {
             RetiredAudioObjects.Add(It.operator->());

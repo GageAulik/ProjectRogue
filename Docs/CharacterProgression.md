@@ -2,9 +2,11 @@
 
 Each character begins at permanent level 1 with 1 talent point and reaches a maximum of level 50 with 50 total earned points. Save schema 9 stores cumulative `CharacterExperience` in that character's profile. Levels and available points are derived; resetting talents never changes either XP or earned points.
 
-The current tuning baseline requires `100 + 25 × (current level − 1)` XP for the next permanent level. Cumulative thresholds are 0 at level 1, 100 at level 2, 1,800 at level 10, 9,300 at level 25 and 34,300 at level 50. The authoritative tuning formula is `URogueProgression::GetExperienceForCharacterLevel`; it is separate from run-level thresholds.
+The 0.20.3 curve requires `round(200 × 1.067^(current level − 1))` XP for the next permanent level. Each next-level cost grows by approximately 6.7%. Cumulative thresholds are 0 at level 1, 200 at level 2, 2,366 at level 10, 11,172 at level 25 and 68,633 at level 50. Reaching the cap from level 1 takes almost exactly twice the previous 34,300 XP at the same earning rate; individual level intervals are not uniformly doubled. Actual play time depends on completed runs and performance. The authoritative formula is `URogueProgression::GetExperienceForCharacterLevel`; it is separate from run-level thresholds.
 
-At the end of a run, the character who began that run earns one permanent XP for each kill, one for each completed ten seconds of active survival, 100 for each successfully completed trial, and 250 for a victory. Defeat and voluntary retreat retain participation, kill and completed-trial XP. Pausing, choosing powers and the final collection window do not inflate active survival time. Starting and immediately leaving a run grants no XP. Existing pickup XP, pickup multipliers and divine-choice levels are unchanged and do not multiply permanent XP. Only completed trials count; started or abandoned trials do not.
+At the end of a run, the character who began that run earns one permanent XP for each kill, one for each completed ten seconds of active survival, 100 for each successfully completed trial, and 250 for a victory. Defeat and voluntary retreat retain participation, kill and completed-trial XP. Pausing, choosing powers and the final collection window do not inflate active survival time. Starting and immediately leaving a run grants no XP. Pickup XP, pickup multipliers and divine-choice levels do not multiply permanent XP. Only completed trials count; started or abandoned trials do not.
+
+Ordinary XP earned within a run is reduced by 25% in 0.20.3. `AddExperience` applies `0.75 × raw XP × hero XP multiplier × (1 + completed quests × 0.0025)` once and carries fractional XP between awards. Thus four ordinary one-point pickups yield three XP with no bonuses. Run-level thresholds are unchanged: first 6 XP, then 10, 12, 14 and so on. A Fruit Tree still grants exactly one level directly. Run XP, direct level grants and permanent character participation rewards remain separate.
 
 `AwardRun` applies permanent XP, obols, equipment and the account's unique run receipt together. It credits the original character even if another character is currently selected. The same receipt can never grant rewards twice. A failed disk write retains one in-memory reward and receipt for a persistence retry; an unrecognized or corrupt saved profile remains protected from writes. Progress after a process crash before the end-of-run transaction is not checkpointed.
 
@@ -13,6 +15,15 @@ Each character has one unified talent tree with a distinct fixed layout. Each ra
 A full talent reset costs 10 obols per allocated rank and affects only the inspected character. The account wallet pays this fee; all of that character's spent points become available again. Empty, unaffordable or unsavable resets make no change. Paid resets never refund obols.
 
 ## Save migration
+
+Ashen Dunes adds an account-wide expedition unlock after one recorded Shores
+victory. Valid existing quest victory counters qualify without changing their
+progress or rewards. Additive `CompletedExpeditions` receipts persist with the
+quest state under schema 13; this does not run another XP conversion or reset
+levels, equipment or talents. Chapter II keeps `AshenDunes` as its stable map
+identity. See [The Ashen Dunes](AshenDunes.md).
+
+Schema 13 converts v9–v12 character XP from the historical linear curve to the new thresholds, preserving every character's existing level, earned/spent talent points and proportional progress toward the next level (rounded down by less than one new XP). Level-50 characters remain capped. Original bytes are backed up before the migrated profile is committed. Invalid historical XP is rejected; repeated loading cannot convert it again. Gear, wallets, character identities and all reward receipts remain unchanged. This curve migration is distinct from the older talent-layout and inventory migrations below.
 
 Supported v5–v8 profiles receive an exact, one-time refund of all recorded talent `PaidCost` values across all characters. Legacy allocations clear and permanent XP starts at zero because earlier saves contain no historical character XP. Stable legacy IDs and the historical graph remain frozen in `RogueLegacyTalents.h` to validate old receipts independently of the consolidated live catalog. Historical 30-node and two-keystone restrictions occur only in that legacy validator.
 

@@ -5,11 +5,13 @@
 #include "RogueEnemy.h"
 #include "RogueProjectile.h"
 #include "RogueSpriteComponent.h"
+#include "RogueArtSpriteComponent.h"
 #include "RogueArena.h"
 #include "RogueVFX.h"
 #include "RogueAudio.h"
 #include "RogueRunReport.h"
 #include "RogueSummonDirector.h"
+#include "RogueDivinity.h"
 #include "RogueSummonNavigation.h"
 #include "Components/SceneComponent.h"
 
@@ -21,15 +23,19 @@ ARogueSummon::ARogueSummon()
     Sprite->SetupAttachment(RootComponent);
     BondMark=CreateDefaultSubobject<URogueSpriteComponent>(TEXT("PackwardenMark"));
     BondMark->SetupAttachment(RootComponent);BondMark->SetVisibility(false);
+    AscensionSprite=CreateDefaultSubobject<URogueArtSpriteComponent>(TEXT("AscensionSprite"));
+    AscensionSprite->SetupAttachment(RootComponent);AscensionSprite->SetVisibility(false);
     SetCanBeDamaged(false);
 }
 
 void ARogueSummon::Activate(const FRogueSummonRequest& Request, ARogueGameMode* InMode, int32 FormationIndex)
 {
     Mode = InMode; BaseSpec = Request; Spec = EffectiveRequest(Request); SlotIndex = FormationIndex;
+    ClearAscension();
     Health = MaxHealth = FMath::Max(1.f, Spec.MaxHealth);
     Remaining = FMath::Max(.5f, Spec.Duration);
     AttackRemaining = .25f + (SlotIndex % 5) * .08f; WindupRemaining = 0.f;
+    EvolutionAttackCount=0;EvolutionEchoRemaining=EvolutionEchoDamage=0.f;EvolutionEchoTarget.Reset();
     bActive = true; bDying = false; bPackLeader=bPackwardenBound=bVisualLeader=false; Target.Reset();
     BondMark->SetVisibility(false);
     Route.Reset();UnreachableTarget.Reset();TargetRemaining=RouteRemaining=StuckRemaining=RegroupRemaining=RejectRemaining=0.f;RegroupCount=0;
@@ -55,8 +61,7 @@ void ARogueSummon::SetPackLeader(bool bLeader)
 void ARogueSummon::RefreshWolfPresentation()
 {
     if(Spec.Kind!=ERogueSummonKind::AlphaWolf||!bActive)return;
-    const bool Bonded=Mode&&Mode->Hero&&Mode->Hero->Stats.WolfLimitOverride==2&&
-        Mode->Hero->Stats.WolfDamageMultiplier>1.f&&Mode->Hero->Stats.WolfHealthMultiplier>1.f;
+    const bool Bonded=Spec.SourceId==TEXT("PackwardensBond");
     if(Bonded==bPackwardenBound&&bVisualLeader==bPackLeader)return;
     const bool Announce=Bonded&&bPackLeader&&(!bPackwardenBound||!bVisualLeader);
     bPackwardenBound=Bonded;bVisualLeader=bPackLeader;
@@ -81,12 +86,12 @@ FRogueSummonRequest ARogueSummon::EffectiveRequest(const FRogueSummonRequest& Re
     if (Mode && Mode->Hero)
     {
         const FRogueStats& Stats = Mode->Hero->Stats;
-        Result.Damage *= FMath::Max(.1f, Stats.SummonDamageMultiplier);
-        Result.MaxHealth *= FMath::Max(.1f, Stats.SummonHealthMultiplier);
-        Result.Duration *= FMath::Max(.1f, Stats.SummonDurationMultiplier);
-        Result.AttackInterval /= FMath::Max(.1f, Stats.SummonAttackSpeedMultiplier);
-        if(Request.Kind==ERogueSummonKind::AlphaWolf)
-        {Result.Damage*=FMath::Max(.1f,Stats.WolfDamageMultiplier);Result.MaxHealth*=FMath::Max(.1f,Stats.WolfHealthMultiplier);}
+        Result.Damage *= FMath::Max(.001f, Stats.SummonDamageMultiplier);
+        Result.MaxHealth *= FMath::Max(.001f, Stats.SummonHealthMultiplier);
+        Result.Duration *= FMath::Max(.001f, Stats.SummonDurationMultiplier);
+        Result.AttackInterval /= FMath::Max(.001f, Stats.SummonAttackSpeedMultiplier);
+        if(Request.Kind==ERogueSummonKind::AlphaWolf&&Request.SourceId==TEXT("PackwardensBond"))
+        {Result.Damage*=FMath::Max(.001f,Stats.WolfDamageMultiplier);Result.MaxHealth*=FMath::Max(.001f,Stats.WolfHealthMultiplier);}
     }
     return Result;
 }
@@ -97,23 +102,27 @@ void ARogueSummon::RefreshStats(const FRogueSummonRequest& Request)
     const FRogueSummonRequest Next = EffectiveRequest(Request);
     Health = FMath::Max(0.f, Health / FMath::Max(1.f,MaxHealth) * Next.MaxHealth);
     MaxHealth = FMath::Max(1.f, Next.MaxHealth);
-    Remaining *= Next.Duration / FMath::Max(.1f, Spec.Duration);
-    AttackRemaining *= Next.AttackInterval / FMath::Max(.1f, Spec.AttackInterval);
+    Remaining *= Next.Duration / FMath::Max(.001f, Spec.Duration);
+    AttackRemaining *= Next.AttackInterval / FMath::Max(.001f, Spec.AttackInterval);
     Spec = Next; BaseSpec = Request;
     RefreshWolfPresentation();
 }
 
 void ARogueSummon::Deactivate()
 {
+    ClearAscension();
     bActive = bDying = bPackLeader = bPackwardenBound = bVisualLeader = false; Target.Reset(); Route.Reset(); WindupRemaining = 0.f;
     BondMark->SetVisibility(false);
+    EvolutionEchoRemaining=0.f;EvolutionEchoTarget.Reset();
     SetActorHiddenInGame(true); SetActorTickEnabled(false); Sprite->SetComponentTickEnabled(false);
 }
 
 void ARogueSummon::BeginDeath()
 {
     if (!bActive) return;
+    ClearAscension();Sprite->SetVisibility(true);
     bActive = false; bDying = true; Target.Reset(); WindupRemaining = 0.f;
+    EvolutionEchoRemaining=0.f;EvolutionEchoTarget.Reset();
     BondMark->SetVisibility(false);
     Sprite->PlayAnimation(ERogueAnimationState::Death, true);
     DeathRemaining = Sprite->GetAnimationDuration(ERogueAnimationState::Death) + .15f;
@@ -123,10 +132,55 @@ void ARogueSummon::BeginDeath()
 void ARogueSummon::ReceiveDamage(float Damage)
 {
     if (!bActive || !Mode || Mode->Phase != ERoguePhase::Playing || Damage <= 0.f) return;
+    if(Mode->Hero&&HasEvolution(TEXT("ShieldWall"))&&FVector::DistSquared2D(GetActorLocation(),Mode->Hero->GetActorLocation())<=FMath::Square(240.f))Damage*=.65f;
+    if(Health<MaxHealth*.5f&&HasEvolution(TEXT("LastStand")))Damage*=.7f;
     const float Before=Health;
     Health = FMath::Max(0.f, Health - Damage);
     URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Before-Health);
     if (Health <= 0.f) BeginDeath(); else if(WindupRemaining<=0.f) Sprite->PlayAnimation(ERogueAnimationState::Hit, false);
+}
+
+bool ARogueSummon::HasEvolution(const TCHAR* Key) const
+{
+    return Mode&&Mode->Divinity&&Mode->Divinity->HasEvolution(Spec.SourceId,Key);
+}
+
+void ARogueSummon::TickEvolutionEcho(float DeltaSeconds)
+{
+    if(EvolutionEchoRemaining<=0.f)return;
+    EvolutionEchoRemaining-=DeltaSeconds;if(EvolutionEchoRemaining>0.f)return;
+    ARogueEnemy* Enemy=EvolutionEchoTarget.Get();EvolutionEchoTarget.Reset();
+    const float Damage=EvolutionEchoDamage;EvolutionEchoDamage=0.f;
+    if(Spec.Kind==ERogueSummonKind::SkeletonArcher)
+    {
+        if(!IsValid(Enemy)||Enemy->bDead||FVector::DistSquared2D(EvolutionEchoOrigin,Enemy->GetActorLocation())>FMath::Square(Spec.AttackRange+Enemy->CollisionRadius+80.f)||
+            !RogueSummonNavigation::ClearSegment(EvolutionEchoOrigin,Enemy->GetActorLocation(),3.f,this,false))return;
+        if(auto* Shot=ARogueProjectile::SpawnBounded(GetWorld(),EvolutionEchoOrigin))
+        {
+            Shot->InitializeWeapon((Enemy->GetActorLocation()-EvolutionEchoOrigin).GetSafeNormal2D(),Damage,0,ERogueWeapon::Bow,1.f,Spec.AttackRange+80.f,0.f,false,Spec.bMagical);
+            FRogueProjectileOptions Options;Options.bPrimary=false;Options.bAllowProcs=false;Options.bSummon=true;Options.bIsEcho=true;Options.bSecondaryWeaponHit=true;Shot->ConfigureOptions(Options);
+            Shot->SetDamageSource(URogueRunReport::SummonSource(Spec.SourceId));
+            Shot->SetDamageType(Spec.bOverrideDamageType?Spec.DamageType:(Spec.bMagical?ERogueDamageType::Magic:ERogueDamageType::Physical));
+            Shot->SetSpellVisual(TEXT("OssuaryArchers"),false);
+        }
+    }
+    else
+    {
+        // Repeat the captured attack shape once. Every target in the shape may
+        // be hit, but the Echo packet itself carries no status, bleed or proc.
+        const auto Candidates=Mode->Enemies;TSet<TWeakObjectPtr<ARogueEnemy>> HitTargets;
+        for(ARogueEnemy* Other:Candidates)
+        {
+            if(!IsValid(Other)||Other->bDead||HitTargets.Contains(Other)||
+                !ARogueEnemy::PointInCone(EvolutionEchoOrigin,EvolutionEchoAim,Other->GetActorLocation(),Spec.AttackRange+Other->CollisionRadius+25.f,Spec.Kind==ERogueSummonKind::GraveCaptain?65.f:45.f))continue;
+            if(Spec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,EvolutionEchoOrigin,Other->GetActorLocation(),3.f))continue;
+            HitTargets.Add(Other);auto Hit=RogueDamage::LegacyHit(Damage,!Spec.bMagical,URogueRunReport::SummonSource(Spec.SourceId),true);
+            Hit.Delivery|=ERogueDamageDelivery::Melee;if(Spec.Kind==ERogueSummonKind::GraveCaptain)Hit.Delivery|=ERogueDamageDelivery::Area;
+            Hit.bAllowStatus=false;Hit.bAllowEquipmentProcs=false;Hit.bIsEcho=true;
+            if(Spec.bOverrideDamageType)Hit.Type=Spec.DamageType;
+            Other->TakeTypedHitFrom(EvolutionEchoOrigin,Hit);
+        }
+    }
 }
 
 void ARogueSummon::Heal(float Amount)
@@ -160,6 +214,10 @@ ARogueEnemy* ARogueSummon::AcquireTarget() const
 void ARogueSummon::ApplyWorldOffset(const FVector& Offset,bool bWorldShift)
 {
     Super::ApplyWorldOffset(Offset,bWorldShift);RouteGoal+=Offset;for(FVector& P:Route) P+=Offset;
+    if(bWorldShift&&EvolutionEchoRemaining>0.f)EvolutionEchoOrigin+=Offset;
+    AscensionOrigin+=Offset;AscensionDestination+=Offset;AscensionPrevious+=Offset;
+    for(FVector& P:AscensionTargets)P+=Offset;
+    for(auto& Echo:AscensionEchoes)Echo.Origin+=Offset;
 }
 
 bool ARogueSummon::TryRegroup(const FVector& Home)
@@ -195,6 +253,7 @@ void ARogueSummon::ReleaseAttack()
 {
     ARogueEnemy* Enemy = Target.Get();
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
+    if(ReleaseAscensionAttack())return;
     if (Spec.Kind == ERogueSummonKind::SkeletonArcher)
     {
         if(!IsValid(Enemy)||Enemy->bDead) return;
@@ -202,18 +261,42 @@ void ARogueSummon::ReleaseAttack()
         if(Delta.SizeSquared2D()>FMath::Square(Spec.AttackRange+Enemy->CollisionRadius+40.f)||!RogueSummonNavigation::ClearSegment(GetActorLocation(),Enemy->GetActorLocation(),3.f,this,false)) return;
         if (ARogueProjectile* Shot = ARogueProjectile::SpawnBounded(GetWorld(),GetActorLocation()))
         {
-            Shot->InitializeWeapon(Delta.GetSafeNormal2D(),Spec.Damage,0,ERogueWeapon::Bow,1.f,Spec.AttackRange+80.f,0.f,false,Spec.bMagical);
-            FRogueProjectileOptions Options; Options.bPrimary=false; Options.bAllowProcs=false; Options.bSummon=true;
+            ++EvolutionAttackCount;
+            const bool bEvolutionEcho=EvolutionAttackCount%3==0&&HasEvolution(TEXT("Crossfire"));
+            const bool bGlobalEcho=Mode->Hero&&Mode->Hero->Stats.bSummonAttackEcho;
+            const bool bAttackEcho=Mode->Hero&&(bEvolutionEcho||bGlobalEcho);
+            Shot->InitializeWeapon(Delta.GetSafeNormal2D(),Spec.Damage,0,ERogueWeapon::Bow,1.f,Spec.AttackRange+80.f,HasEvolution(TEXT("BarbedArrow"))?Spec.Damage*.25f:0.f,false,Spec.bMagical);
+            FRogueProjectileOptions Options; Options.bPrimary=false; Options.bAllowProcs=false; Options.bSummon=true;Options.bEchoWillFollow=bAttackEcho;
             Shot->ConfigureOptions(Options);
             Shot->SetDamageSource(URogueRunReport::SummonSource(Spec.SourceId));
+            Shot->SetDamageType(Spec.bOverrideDamageType?Spec.DamageType:(Spec.bMagical?ERogueDamageType::Magic:ERogueDamageType::Physical));
+            Shot->SetStatusPayload(Spec.StatusPayload);
             Shot->SetSpellVisual(TEXT("OssuaryArchers"),false);
             Shot->Sprite->SetTint(FLinearColor(.75f,1.f,.78f));
+            if(bAttackEcho)
+            {
+                EvolutionEchoTarget=Enemy;EvolutionEchoOrigin=GetActorLocation();EvolutionEchoAim=Delta.GetSafeNormal2D();
+                EvolutionEchoRemaining=.2f;EvolutionEchoDamage=Spec.Damage*Mode->Hero->Stats.GetEchoDamageMultiplier();
+            }
         }
     }
     else
     {
         const FVector Aim=AttackAim.IsNearlyZero()?FVector::ForwardVector:AttackAim;
         const auto Candidates=Mode->Enemies;
+        ++EvolutionAttackCount;const bool Third=EvolutionAttackCount%3==0;
+        const bool bEvolutionEcho=Third&&(HasEvolution(TEXT("HauntingEcho"))||HasEvolution(TEXT("HarvestEcho")));
+        const bool bGlobalEcho=Mode->Hero&&Mode->Hero->Stats.bSummonAttackEcho;
+        const bool bAttackEcho=Mode->Hero&&(bEvolutionEcho||bGlobalEcho);
+        float AttackDamage=Spec.Damage;
+        if(Third&&HasEvolution(TEXT("CommandingBlow")))AttackDamage*=2.f;
+        if(Health<MaxHealth*.5f&&HasEvolution(TEXT("LastStand")))AttackDamage*=1.6f;
+        if(Mode->Hero&&HasEvolution(TEXT("ShieldWall"))&&FVector::DistSquared2D(GetActorLocation(),Mode->Hero->GetActorLocation())<=FMath::Square(240.f))AttackDamage*=1.15f;
+        if(HasEvolution(TEXT("PackTactics"))&&Mode->Summons)
+            for(ARogueSummon* Other:Mode->Summons->GetPool())
+                if(IsValid(Other)&&Other!=this&&Other->IsActive()&&Other->GetKind()==ERogueSummonKind::AlphaWolf&&FVector::DistSquared2D(GetActorLocation(),Other->GetActorLocation())<=FMath::Square(150.f))
+                {AttackDamage*=1.20f;break;}
+        TSet<TWeakObjectPtr<ARogueEnemy>> HitTargets;ARogueEnemy* FirstHit=nullptr;FVector FirstHitPosition=FVector::ZeroVector;
         bool bWolfConnected=false;
         // The original weak target may disappear during windup. Melee still
         // releases its committed cone; contact feedback comes from an actual hit.
@@ -223,12 +306,55 @@ void ARogueSummon::ReleaseAttack()
             if(Mode->Phase!=ERoguePhase::Playing) break;
             if(!IsValid(Other)||Other->bDead||!ARogueEnemy::PointInCone(GetActorLocation(),Aim,Other->GetActorLocation(),Spec.AttackRange+Other->CollisionRadius+25.f,Spec.Kind==ERogueSummonKind::GraveCaptain?65.f:45.f)) continue;
             if(Spec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,GetActorLocation(),Other->GetActorLocation(),3.f)) continue;
-            if(Spec.Kind==ERogueSummonKind::Ghost) {Other->ApplyHex(3.f,.1f);ARogueVFXSystem::Impact(this,ERogueVFXSchool::Hades,Other->GetActorLocation(),52.f);}
+            if(HitTargets.Contains(Other))continue;HitTargets.Add(Other);if(!FirstHit){FirstHit=Other;FirstHitPosition=Other->GetActorLocation();}
+            if(Spec.Kind==ERogueSummonKind::Ghost)
+            {
+                Other->ApplyHex(3.f,0.f);
+                if(Mode->Divinity)Mode->Divinity->MarkEvolutionTarget(TEXT("Summon"),Other,3.f,HasEvolution(TEXT("Haunting"))?.20f:.1f);
+                ARogueVFXSystem::Impact(this,ERogueVFXSchool::Hades,Other->GetActorLocation(),52.f);
+            }
             const float BeforeHealth=Other->Health;
             const FVector HitPosition=Other->GetActorLocation();
-            Other->TakeHitFrom(GetActorLocation(),Spec.Damage,!Spec.bMagical,0.f,true,URogueRunReport::SummonSource(Spec.SourceId));
+            FRogueDamageHit Hit=RogueDamage::LegacyHit(AttackDamage,!Spec.bMagical,URogueRunReport::SummonSource(Spec.SourceId),true);
+            Hit.Delivery|=ERogueDamageDelivery::Melee;
+            Hit.bEchoWillFollow=bAttackEcho;
+            if(Spec.Kind==ERogueSummonKind::GraveCaptain)Hit.Delivery|=ERogueDamageDelivery::Area;
+            if(Spec.bOverrideDamageType)Hit.Type=Spec.DamageType;
+            Hit.Status=Spec.StatusPayload;
+            if(HasEvolution(TEXT("SoulRend")))Hit.BleedDPS=AttackDamage*.2f;
+            {
+                const bool StrongSlow=HasEvolution(TEXT("CrushingBlow"))||HasEvolution(TEXT("GraveChill"));
+                if(StrongSlow||HasEvolution(TEXT("SoulChill"))||HasEvolution(TEXT("Hamstring")))
+                {
+                    Other->ApplySlow((StrongSlow?.3f:.25f)*(ARogueEnemy::IsMajorBossKind(Other->Kind)?.35f:ARogueEnemy::IsEliteKind(Other->Kind)?.6f:1.f),StrongSlow?1.5f:1.f);
+                    if(Mode->Divinity)Mode->Divinity->MarkEvolutionTarget(Hit.SourceId,Other,StrongSlow?1.5f:1.f,HasEvolution(TEXT("Hamstring"))?.1f:.2f);
+                }
+            }
+            Other->TakeTypedHitFrom(GetActorLocation(),Hit);
+            if(Spec.SourceId==TEXT("AlphaPack")&&GetAscensionBranch()==2&&Other->Health<BeforeHealth)AscensionPrey=Other;
             if(Spec.Kind==ERogueSummonKind::AlphaWolf&&IsValid(Other)&&Other->Health<BeforeHealth)
             {if(!bWolfConnected)BitePosition=HitPosition;bWolfConnected=true;}
+        }
+        if(FirstHit&&Mode->Phase==ERoguePhase::Playing)
+        {
+            if(bAttackEcho)
+            {
+                EvolutionEchoTarget=FirstHit;EvolutionEchoOrigin=GetActorLocation();EvolutionEchoAim=Aim;
+                EvolutionEchoRemaining=.2f;EvolutionEchoDamage=AttackDamage*Mode->Hero->Stats.GetEchoDamageMultiplier();
+            }
+            if(Third&&(HasEvolution(TEXT("Cleave"))||HasEvolution(TEXT("VeteranCleave"))))
+            {
+                const FVector CleaveOrigin=FirstHitPosition;int32 Additional=0;
+                for(ARogueEnemy* Other:Candidates)
+                {
+                    if(!IsValid(Other)||Other->bDead||HitTargets.Contains(Other)||FVector::DistSquared2D(CleaveOrigin,Other->GetActorLocation())>FMath::Square(80.f+Other->CollisionRadius)||!ARogueHero::HasClearMeleePath(this,CleaveOrigin,Other->GetActorLocation(),3.f))continue;
+                    HitTargets.Add(Other);auto Hit=RogueDamage::LegacyHit(AttackDamage*.9f,!Spec.bMagical,URogueRunReport::SummonSource(Spec.SourceId),true);
+                    Hit.Delivery|=ERogueDamageDelivery::Melee|ERogueDamageDelivery::Area;Hit.bAllowStatus=false;
+                    if(Spec.bOverrideDamageType)Hit.Type=Spec.DamageType;
+                    Other->TakeTypedHitFrom(CleaveOrigin,Hit);
+                    if(Mode->Phase!=ERoguePhase::Playing||++Additional==2)break;
+                }
+            }
         }
         if(bWolfConnected)
         {FRogueAudio::Play(this,TEXT("WolfBite"));ARogueVFXSystem::WolfBite(this,BitePosition,Aim,bPackwardenBound);}
@@ -244,7 +370,11 @@ void ARogueSummon::Tick(float DeltaSeconds)
     if (!bActive || !Mode->Hero) return;
     Remaining -= DeltaSeconds;
     if (Remaining <= 0.f) { BeginDeath(); return; }
+    TickEvolutionEcho(DeltaSeconds);
+    if(Mode->Phase!=ERoguePhase::Playing)return;
     AttackRemaining -= DeltaSeconds;
+    UpdateAscensionPresentation(DeltaSeconds);
+    if(TickAscension(DeltaSeconds))return;
     TargetRemaining-=DeltaSeconds;RouteRemaining-=DeltaSeconds;RegroupRemaining-=DeltaSeconds;RejectRemaining-=DeltaSeconds;
     if (WindupRemaining > 0.f)
     {
@@ -253,7 +383,7 @@ void ARogueSummon::Tick(float DeltaSeconds)
     }
     if(WindupRemaining<=0.f&&(!Target.IsValid()||Target->bDead||FVector::DistSquared2D(Target->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(900.f)))
         if(TargetRemaining<=0.f) {Target=AcquireTarget();TargetRemaining=.55f+(SlotIndex%4)*.06f;Route.Reset();RouteRemaining=0.f;}
-    const FVector Home = Mode->Hero->GetActorLocation() + FVector(85.f+(SlotIndex%3)*25.f,0,0).RotateAngleAxis(SlotIndex*137.5f,FVector::UpVector);
+    const FVector Home = Mode->Summons?Mode->Summons->GetFormationHome(SlotIndex):Mode->Hero->GetActorLocation();
     if (FVector::DistSquared2D(GetActorLocation(),Home)>FMath::Square(1200.f))
     {
         if(TryRegroup(Home)) return;
@@ -263,7 +393,13 @@ void ARogueSummon::Tick(float DeltaSeconds)
     {
         const float Range = FVector::Dist2D(GetActorLocation(),Target->GetActorLocation());
         Goal = Target->GetActorLocation();
-        if (Range <= Spec.AttackRange + Target->CollisionRadius &&
+        if(Spec.SourceId==TEXT("AsphodelLegion")&&GetAscensionBranch()==1)
+        {
+            const FVector Forward=(Goal-Mode->Hero->GetActorLocation()).GetSafeNormal2D();
+            const FVector Side=FVector::CrossProduct(FVector::UpVector,Forward);
+            Goal-=Forward*(Spec.AttackRange*.8f);Goal+=Side*((SlotIndex%3-1)*46.f);
+        }
+        if (Range <= AscensionRange() + Target->CollisionRadius &&
             (Spec.Kind==ERogueSummonKind::Ghost||
              (Spec.Kind==ERogueSummonKind::SkeletonArcher?
               RogueSummonNavigation::ClearSegment(GetActorLocation(),Target->GetActorLocation(),3.f,this,false):
@@ -272,7 +408,7 @@ void ARogueSummon::Tick(float DeltaSeconds)
             Goal = GetActorLocation();
             if (AttackRemaining <= 0.f && WindupRemaining <= 0.f)
             {
-                AttackRemaining = FMath::Max(.15f,Spec.AttackInterval);
+                AttackRemaining = FMath::Max(.001f,Spec.AttackInterval);
                 const float Duration = FMath::Min(.44f,AttackRemaining*.8f);
                 WindupRemaining=Sprite->GetAttackReleaseTime(Duration);
                 AttackAim=(Target->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();

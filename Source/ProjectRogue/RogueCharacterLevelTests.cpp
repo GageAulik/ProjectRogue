@@ -16,6 +16,7 @@
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCharacterLevelTest,"ProjectRogue.Progression.CharacterLevelRewards",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRankedTalentTest,"ProjectRogue.Progression.RankedTalentTransactions",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTalentLevelMigrationTest,"ProjectRogue.Progression.VersionNineTalentMigration",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCharacterExperienceMigrationTest,"ProjectRogue.Progression.VersionTwelveCharacterExperienceMigration",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRunCharacterExperienceTest,"ProjectRogue.Progression.RunCharacterExperienceOutcomes",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 
 bool FRogueCharacterLevelTest::RunTest(const FString& Parameters)
@@ -25,19 +26,32 @@ bool FRogueCharacterLevelTest::RunTest(const FString& Parameters)
     auto* GI=NewObject<UGameInstance>(); auto* P=URogueProgression::CreateTransientProfile(GI); P->SaveSlot=Slot;
     TestEqual(TEXT("New character begins at permanent level one"),P->GetCharacterLevel(),1);
     TestEqual(TEXT("Level one grants one talent point"),P->GetAvailableTalentPoints(),1);
-    TestTrue(TEXT("XP below the next threshold is retained"),P->AwardRun(FGuid::NewGuid(),0,{},99));
+    TestEqual(TEXT("First permanent level costs two hundred XP"),P->GetExperienceForCharacterLevel(2),int64(200));
+    TestEqual(TEXT("Level fifty takes roughly twice the original total XP"),P->GetExperienceForCharacterLevel(50),int64(68633));
+    int64 PreviousCost=0;
+    for(int32 Level=2;Level<=P->GetCharacterLevelLimit();++Level)
+    {
+        const int64 Threshold=P->GetExperienceForCharacterLevel(Level);
+        const int64 Cost=Threshold-P->GetExperienceForCharacterLevel(Level-1);
+        TestEqual(TEXT("Every exact threshold grants its matching level"),P->CharacterLevelFromExperience(Threshold),Level);
+        TestEqual(TEXT("One XP below a threshold stays at the earlier level"),P->CharacterLevelFromExperience(Threshold-1),Level-1);
+        if(PreviousCost>0) TestTrue(TEXT("Successive costs grow gently near 6.7 percent"),double(Cost)/PreviousCost>1.062&&double(Cost)/PreviousCost<1.072);
+        PreviousCost=Cost;
+    }
+    const int64 FirstThreshold=P->GetExperienceForCharacterLevel(2);
+    TestTrue(TEXT("XP below the next threshold is retained"),P->AwardRun(FGuid::NewGuid(),0,{},FirstThreshold-1));
     TestEqual(TEXT("Level stays one before the threshold"),P->GetCharacterLevel(),1);
     const FGuid Boundary=FGuid::NewGuid();
     TestTrue(TEXT("Crossing a threshold awards one level"),P->AwardRun(Boundary,7,{},1));
     TestEqual(TEXT("The exact threshold reaches level two"),P->GetCharacterLevel(),2);
     TestEqual(TEXT("The second point is immediately available"),P->GetAvailableTalentPoints(),2);
     TestFalse(TEXT("A repeated run receipt cannot grant XP twice"),P->AwardRun(Boundary,7,{},10000));
-    TestEqual(TEXT("Repeated receipt retains exact XP"),P->GetCharacterExperience(),int64(100));
+    TestEqual(TEXT("Repeated receipt retains exact XP"),P->GetCharacterExperience(),FirstThreshold);
     TestTrue(TEXT("Other character can be inspected independently"),P->SelectCharacter(TEXT("Hecate")));
     TestEqual(TEXT("Hecate does not inherit another character's XP"),P->GetCharacterLevel(),1);
     TestTrue(TEXT("A late reward credits the character who played"),P->AwardRun(FGuid::NewGuid(),0,{},1000,TEXT("FallenHoplite")));
     TestEqual(TEXT("Crediting another character does not change selection"),P->GetActiveCharacterId(),FName(TEXT("Hecate")));
-    TestEqual(TEXT("Other character receives the exact additional XP"),P->GetCharacterExperience(TEXT("FallenHoplite")),int64(1100));
+    TestEqual(TEXT("Other character receives the exact additional XP"),P->GetCharacterExperience(TEXT("FallenHoplite")),FirstThreshold+1000);
     TestEqual(TEXT("Current character remains at zero XP"),P->GetCharacterExperience(),int64(0));
     const FGuid CapReceipt=FGuid::NewGuid();
     TestTrue(TEXT("Large earned XP safely reaches the permanent cap"),P->AwardRun(CapReceipt,0,{},MAX_int64));
@@ -47,7 +61,7 @@ bool FRogueCharacterLevelTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("Negative XP is rejected"),P->AwardRun(FGuid::NewGuid(),0,{},-1));
     auto* Q=URogueProgression::CreateTransientProfile(GI); Q->SaveSlot=Slot;
     TestTrue(TEXT("Both characters' permanent XP reloads"),Q->LoadProfile());
-    TestEqual(TEXT("Off-character XP survives save"),Q->GetCharacterExperience(TEXT("FallenHoplite")),int64(1100));
+    TestEqual(TEXT("Off-character XP survives save"),Q->GetCharacterExperience(TEXT("FallenHoplite")),FirstThreshold+1000);
     TestFalse(TEXT("Reloaded receipt still rejects duplicate XP"),Q->AwardRun(CapReceipt,0,{},100));
     TestEqual(TEXT("Reloaded earned point budget remains fifty"),Q->GetAvailableTalentPoints(),50);
     return true;
@@ -61,11 +75,13 @@ bool FRogueRankedTalentTest::RunTest(const FString& Parameters)
     P->AwardRun(FGuid::NewGuid(),200,{},P->GetExperienceForCharacterLevel(12));
     const int32 Root=P->FindTalentIndex(TEXT("Hoplite.BronzeDiscipline"));
     if(!TestTrue(TEXT("Representative five-rank talent exists"),Root!=INDEX_NONE&&P->GetTalents()[Root].MaxRank==5)) return false;
-    const float BaseDamage=P->CalculateStats({}).Damage;
+    const auto BasicDamage=[&](){const FRogueStats Stats=P->CalculateStats({});return Stats.Damage*Stats.BasicAttackDamageMultiplier;};
+    const float BaseDamage=BasicDamage();
     TestTrue(TEXT("Rank one purchases"),P->BuyTalent(Root));
-    const float OneRankGain=P->CalculateStats({}).Damage-BaseDamage;
+    const float OneRankGain=BasicDamage()-BaseDamage;
+    TestTrue(TEXT("The first rank increases actual basic attack damage"),OneRankGain>0.f);
     for(int32 Rank=2;Rank<=5;++Rank) TestTrue(TEXT("One click purchases the next rank"),P->BuyTalent(Root));
-    TestTrue(TEXT("Five ranks apply five times the actual stat gain"),FMath::IsNearlyEqual(P->CalculateStats({}).Damage-BaseDamage,5*OneRankGain,.001f));
+    TestTrue(TEXT("Five ranks apply five times the actual stat gain"),FMath::IsNearlyEqual(BasicDamage()-BaseDamage,5*OneRankGain,.001f));
     TestTrue(TEXT("HasTalent remains true above rank one"),P->HasTalent(TEXT("Hoplite.BronzeDiscipline")));
     TestEqual(TEXT("Five ranks in one node count as five earlier-tier points"),P->GetEarlierTierSpentPoints(1),5);
     TestEqual(TEXT("Available and earned values remain independent"),P->GetAvailableTalentPoints(),7);
@@ -167,6 +183,105 @@ bool FRogueTalentLevelMigrationTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Migration refuses to lose any part of a refund"),Rejected->LoadProfile());
         TestFalse(TEXT("Failed migration cannot overwrite the old profile"),Rejected->Save());
         TestTrue(TEXT("Rejected migration remains byte exact"),UGameplayStatics::LoadDataFromSlot(BackedUp,Slot,0)&&Original==BackedUp);
+    }
+    return true;
+}
+
+bool FRogueCharacterExperienceMigrationTest::RunTest(const FString& Parameters)
+{
+    const auto OldThreshold=[](int32 Level)->int64
+    {const int64 Steps=Level-1;return 100*Steps+25*Steps*(Steps-1)/2;};
+    const FName Characters[]={TEXT("FallenHoplite"),TEXT("Hecate"),TEXT("Atalanta"),TEXT("StyxWolf")};
+    const int32 Levels[]={5,12,49,50};
+    const int64 OldXP[]={OldThreshold(5),OldThreshold(12)+187,OldThreshold(50)-1,OldThreshold(50)};
+    for(int32 Version:{9,10,11,12})
+    {
+        const FString Slot=TEXT("ProjectRogue_XPCurveMigration_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
+        const FString Backup=Slot+FString::Printf(TEXT("_v%d_backup"),Version);
+        ON_SCOPE_EXIT {UGameplayStatics::DeleteGameInSlot(Slot,0);UGameplayStatics::DeleteGameInSlot(Backup,0);};
+        auto* GI=NewObject<UGameInstance>();auto* Seed=URogueProgression::CreateTransientProfile(GI);Seed->SaveSlot=Slot;
+        for(FName Character:Characters) Seed->SelectCharacter(Character);
+        Seed->SelectCharacter(Characters[0]);
+        const FGuid Receipt=FGuid::NewGuid();
+        Seed->AwardRun(Receipt,29,{},Seed->GetExperienceForCharacterLevel(5));
+        const int32 Talent=Seed->FindTalentIndex(TEXT("Hoplite.BronzeDiscipline"));
+        for(int32 Rank=0;Rank<5;++Rank)
+            if(!TestTrue(TEXT("Fixture spends every earned talent point"),Seed->BuyTalent(Talent))) return false;
+        if(!TestTrue(TEXT("Current profile shell saves"),Seed->Save())) return false;
+        auto* Legacy=Cast<URogueSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+        if(!TestNotNull(TEXT("Migration fixture shell loads"),Legacy)) return false;
+        const auto ExpectedAccount=Legacy->Account;
+        Legacy->Version=Version;
+        TArray<int64> ExpectedXP;
+        for(int32 Index=0;Index<UE_ARRAY_COUNT(Characters);++Index)
+        {
+            auto* Character=Legacy->Characters.FindByPredicate([&](const auto& C){return C.CharacterId==Characters[Index];});
+            if(!TestNotNull(TEXT("All four saved characters exist"),Character)) return false;
+            Character->CharacterExperience=OldXP[Index];
+            const int64 NewFloor=Seed->GetExperienceForCharacterLevel(Levels[Index]);
+            int64 Progress=0;
+            if(Levels[Index]<50)
+                Progress=(OldXP[Index]-OldThreshold(Levels[Index]))*
+                    (Seed->GetExperienceForCharacterLevel(Levels[Index]+1)-NewFloor)/
+                    (OldThreshold(Levels[Index]+1)-OldThreshold(Levels[Index]));
+            ExpectedXP.Add(NewFloor+Progress);
+        }
+        if(Version<=11) for(auto& Character:Legacy->Characters) Character.Equipped.SetNum(8);
+        if(Version==9) RogueInventoryFixtures::PopulateLegacyInventories(*Legacy,ExpectedAccount.Inventory);
+        if(!TestTrue(TEXT("Historical XP fixture writes"),UGameplayStatics::SaveGameToSlot(Legacy,Slot,0))) return false;
+        TArray<uint8> Original,BackedUp;UGameplayStatics::LoadDataFromSlot(Original,Slot,0);
+        auto* Migrated=URogueProgression::CreateTransientProfile(GI);Migrated->SaveSlot=Slot;
+        if(!TestTrue(TEXT("Each supported XP schema migrates successfully"),Migrated->LoadProfile())) continue;
+        TestTrue(TEXT("Original profile backup remains byte exact"),UGameplayStatics::LoadDataFromSlot(BackedUp,Backup,0)&&BackedUp==Original);
+        auto* Current=Cast<URogueSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+        if(!TestNotNull(TEXT("Migrated native profile is readable"),Current)) return false;
+        TestEqual(TEXT("Migration writes the current schema"),Current->Version,URogueSaveGame::CurrentVersion);
+        TestEqual(TEXT("Selected character is preserved"),Current->ActiveCharacterId,Legacy->ActiveCharacterId);
+        auto ExpectedAccountComparison=ExpectedAccount,ActualAccountComparison=Current->Account;
+        if(Version==9)
+        {
+            // Consolidating per-character inventories can change collection order.
+            const auto BySavedId=[](const FRogueItem& A,const FRogueItem& B)
+            {return A.Id.ToString(EGuidFormats::Digits)<B.Id.ToString(EGuidFormats::Digits);};
+            ExpectedAccountComparison.Inventory.Sort(BySavedId);
+            ActualAccountComparison.Inventory.Sort(BySavedId);
+        }
+        FString ExpectedText,ActualText;
+        FRogueAccountSaveData::StaticStruct()->ExportText(ExpectedText,&ExpectedAccountComparison,nullptr,nullptr,PPF_None,nullptr);
+        FRogueAccountSaveData::StaticStruct()->ExportText(ActualText,&ActualAccountComparison,nullptr,nullptr,PPF_None,nullptr);
+        TestEqual(TEXT("Currency, equipment and run receipts remain exact"),ActualText,ExpectedText);
+        for(int32 Index=0;Index<UE_ARRAY_COUNT(Characters);++Index)
+        {
+            TestEqual(TEXT("Migration preserves every permanent level"),Migrated->GetCharacterLevel(Characters[Index]),Levels[Index]);
+            TestEqual(TEXT("Migration preserves fractional progress to the nearest lower XP"),Migrated->GetCharacterExperience(Characters[Index]),ExpectedXP[Index]);
+            const auto* Before=Legacy->Characters.FindByPredicate([&](const auto& C){return C.CharacterId==Characters[Index];});
+            const auto* After=Current->Characters.FindByPredicate([&](const auto& C){return C.CharacterId==Characters[Index];});
+            if(!TestNotNull(TEXT("Migrated character keeps its saved identity"),After)) continue;
+            auto Expected=*Before;Expected.CharacterExperience=ExpectedXP[Index];Expected.Inventory.Reset();Expected.Equipped.SetNum(9);
+            ExpectedText.Reset();ActualText.Reset();
+            FRogueCharacterSaveData::StaticStruct()->ExportText(ExpectedText,&Expected,nullptr,nullptr,PPF_None,nullptr);
+            FRogueCharacterSaveData::StaticStruct()->ExportText(ActualText,After,nullptr,nullptr,PPF_None,nullptr);
+            TestEqual(TEXT("Only XP and earlier schema changes affect each character"),ActualText,ExpectedText);
+        }
+        TestEqual(TEXT("A fully spent talent allocation survives the new curve"),Migrated->GetTalentRank(TEXT("Hoplite.BronzeDiscipline")),5);
+        TestEqual(TEXT("Migration cannot grant extra available talent points"),Migrated->GetAvailableTalentPoints(),0);
+        auto* Reload=URogueProgression::CreateTransientProfile(GI);Reload->SaveSlot=Slot;
+        if(!TestTrue(TEXT("Migrated profile reloads without another conversion"),Reload->LoadProfile())) return false;
+        for(int32 Index=0;Index<UE_ARRAY_COUNT(Characters);++Index)
+            TestEqual(TEXT("Current schema never rescales XP twice"),Reload->GetCharacterExperience(Characters[Index]),ExpectedXP[Index]);
+        TestFalse(TEXT("Old run receipt cannot award XP again"),Reload->AwardRun(Receipt,29,{},999));
+        TestTrue(TEXT("Reload leaves the historical backup unchanged"),UGameplayStatics::LoadDataFromSlot(BackedUp,Backup,0)&&BackedUp==Original);
+        for(int64 InvalidXP:{int64(-1),OldThreshold(50)+1,int64(MAX_int64)})
+        {
+            Legacy->Characters[0].CharacterExperience=InvalidXP;
+            if(!TestTrue(TEXT("Invalid historical XP fixture writes"),UGameplayStatics::SaveGameToSlot(Legacy,Slot,0))) return false;
+            UGameplayStatics::LoadDataFromSlot(Original,Slot,0);
+            auto* Rejected=URogueProgression::CreateTransientProfile(GI);Rejected->SaveSlot=Slot;
+            AddExpectedError(TEXT("ProjectRogue profile could not be read or has an unsupported version"),EAutomationExpectedErrorFlags::Contains,1);
+            TestFalse(TEXT("Invalid old XP is rejected before conversion"),Rejected->LoadProfile());
+            TestFalse(TEXT("Rejected old XP cannot be overwritten"),Rejected->Save());
+            TestTrue(TEXT("Rejected source bytes remain intact"),UGameplayStatics::LoadDataFromSlot(BackedUp,Slot,0)&&BackedUp==Original);
+        }
     }
     return true;
 }

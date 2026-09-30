@@ -1,10 +1,12 @@
 #include "RogueCharacterDefinition.h"
 #include "RogueProgression.h"
+#include "RogueWeaponBalance.h"
 
 URogueCharacterDefinition::URogueCharacterDefinition()
 {
     DisplayName = FText::FromString(TEXT("Fallen Hoplite"));
     Description = FText::FromString(TEXT("A bronze-clad warrior seeking a path out of the Underworld."));
+    BaseStats.BasicAttackDamageMultiplier = .56f;
     const auto Add = [this](FName Base, const TCHAR* Name, bool bEquip)
     {
         FRogueStartingEquipment Entry;
@@ -21,7 +23,7 @@ bool URogueCharacterDefinition::IsDefinitionValid() const
         !FMath::IsFinite(VisualWidth) || !FMath::IsFinite(VisualHeight) || VisualWidth < 16 || VisualHeight < 16 ||
         VisualWidth > 300 || VisualHeight > 300 || StartingEquipment.IsEmpty()) { return false; }
     const float Values[] = { BaseStats.MaxHealth, BaseStats.MaxStamina, BaseStats.MoveSpeed, BaseStats.Damage,
-        BaseStats.AttackInterval, BaseStats.CritChance, BaseStats.CritMultiplier, BaseStats.AreaMultiplier,
+        BaseStats.BasicAttackDamageMultiplier, BaseStats.AttackInterval, BaseStats.CritChance, BaseStats.CritMultiplier, BaseStats.AreaMultiplier,
         BaseStats.CooldownMultiplier, BaseStats.ExecuteDamageMultiplier, BaseStats.KillHeal, BaseStats.DodgeHeal,
         BaseStats.DodgeCostMultiplier, BaseStats.ExperienceMultiplier, BaseStats.PickupRadiusMultiplier,
         BaseStats.HealthPickupMultiplier, BaseStats.MagnetDropMultiplier, BaseStats.ChainRange,
@@ -29,13 +31,14 @@ bool URogueCharacterDefinition::IsDefinitionValid() const
         BaseStats.SummonDurationMultiplier, BaseStats.SummonHealthMultiplier, BaseStats.PrimaryAttackRangeMultiplier };
     for (float Value : Values) { if (!FMath::IsFinite(Value) || Value < 0.f) { return false; } }
     if (BaseStats.MaxHealth < 25 || BaseStats.MaxStamina < 35 || BaseStats.MoveSpeed < 50 || BaseStats.Damage <= 0 ||
-        BaseStats.AttackInterval < .12f || BaseStats.CritChance > .75f || BaseStats.CritMultiplier < 1 ||
+        BaseStats.BasicAttackDamageMultiplier <= 0 ||
+        BaseStats.AttackInterval < RogueWeaponBalance::TechnicalIntervalSafeguard || BaseStats.CritChance > .75f || BaseStats.CritMultiplier < 1 ||
         BaseStats.ProjectileCount < 1 || BaseStats.ProjectileCount > 8 || BaseStats.Pierce < 0 || BaseStats.Pierce > 6 ||
         BaseStats.AreaMultiplier <= 0 || BaseStats.CooldownMultiplier <= 0 || BaseStats.DodgeCostMultiplier <= 0 ||
         BaseStats.ExperienceMultiplier <= 0 || BaseStats.PickupRadiusMultiplier <= 0 || BaseStats.HealthPickupMultiplier <= 0 ||
         BaseStats.MagnetDropMultiplier <= 0 || BaseStats.ChainCount < 0 || BaseStats.ChainCount > 8 ||
         BaseStats.ChainRange < 50 || BaseStats.ChainRange > 900 || BaseStats.ChainDamageRetention > 1 ||
-        BaseStats.SummonCapacityBonus < 0 || BaseStats.SummonCapacityBonus > 8 ||
+        BaseStats.SummonCapacityBonus < 0 ||
         BaseStats.SummonDamageMultiplier <= 0 || BaseStats.SummonAttackSpeedMultiplier <= 0 ||
         BaseStats.SummonDurationMultiplier <= 0 || BaseStats.SummonHealthMultiplier <= 0 ||
         BaseStats.PrimaryAttackRangeMultiplier < .25f || BaseStats.PrimaryAttackRangeMultiplier > 5.f ||

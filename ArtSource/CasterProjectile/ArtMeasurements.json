@@ -1,0 +1,100 @@
+{
+  "source": "ArtSource\\CasterProjectile\\EmberBolt.png",
+  "source_sha256": "6ae27cb2e6cd9019c84655c9782d8f94fb60b0f6dd7c763ebb4f3b90d6e7789c",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "effective_grid": [
+    32,
+    16
+  ],
+  "world_size": [
+    74.66666666666667,
+    37.333333333333336
+  ],
+  "core_diameter": 32,
+  "source_modified": false,
+  "frames": [
+    {
+      "frame": 0,
+      "crop": [
+        400,
+        129,
+        848,
+        353
+      ],
+      "core_anchor_source": [
+        749,
+        241
+      ],
+      "alpha_bounds_in_crop": [
+        14,
+        13,
+        438,
+        201
+      ],
+      "sampled_opaque_pixels": 192
+    },
+    {
+      "frame": 1,
+      "crop": [
+        400,
+        418,
+        848,
+        642
+      ],
+      "core_anchor_source": [
+        749,
+        530
+      ],
+      "alpha_bounds_in_crop": [
+        13,
+        11,
+        439,
+        201
+      ],
+      "sampled_opaque_pixels": 217
+    },
+    {
+      "frame": 2,
+      "crop": [
+        400,
+        700,
+        848,
+        924
+      ],
+      "core_anchor_source": [
+        749,
+        812
+      ],
+      "alpha_bounds_in_crop": [
+        6,
+        10,
+        439,
+        202
+      ],
+      "sampled_opaque_pixels": 228
+    },
+    {
+      "frame": 3,
+      "crop": [
+        400,
+        969,
+        848,
+        1193
+      ],
+      "core_anchor_source": [
+        749,
+        1081
+      ],
+      "alpha_bounds_in_crop": [
+        55,
+        15,
+        440,
+        203
+      ],
+      "sampled_opaque_pixels": 192
+    }
+  ]
+}

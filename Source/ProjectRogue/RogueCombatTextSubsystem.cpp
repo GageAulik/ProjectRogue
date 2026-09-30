@@ -1,5 +1,8 @@
 #include "RogueCombatTextSubsystem.h"
+#include "RogueNumberFormatting.h"
 #include "RogueGameMode.h"
+#include "RogueEnemy.h"
+#include "RogueHero.h"
 #include "RogueSettings.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
@@ -49,11 +52,11 @@ bool URogueCombatTextSubsystem::DoesSupportWorldType(EWorldType::Type Type) cons
 TStatId URogueCombatTextSubsystem::GetStatId() const
 {RETURN_QUICK_DECLARE_CYCLE_STAT(URogueCombatTextSubsystem,STATGROUP_Tickables);}
 
-void URogueCombatTextSubsystem::AddDamage(const UObject* Context,FVector Location,float Amount,bool bCritical,bool bShield)
+void URogueCombatTextSubsystem::AddDamage(const UObject* Context,FVector Location,float Amount,bool bCritical,bool bShield,bool bPeriodic)
 {
     UWorld* World=GEngine?GEngine->GetWorldFromContextObject(Context,EGetWorldErrorMode::ReturnNull):nullptr;
     if(auto* Text=World?World->GetSubsystem<URogueCombatTextSubsystem>():nullptr)
-        Text->Add(Location,Amount,bCritical?ERogueCombatTextKind::CriticalDamage:ERogueCombatTextKind::NormalDamage,bShield,Context);
+        Text->Add(Location,Amount,bCritical?ERogueCombatTextKind::CriticalDamage:ERogueCombatTextKind::NormalDamage,bShield,Context,bPeriodic);
 }
 void URogueCombatTextSubsystem::AddHealing(const UObject* Context,FVector Location,float Amount)
 {
@@ -71,9 +74,10 @@ bool URogueCombatTextSubsystem::IsVisible(ERogueCombatTextKind Kind,const URogue
         default:return Settings->bShowDamageNumbers;
     }
 }
-FString URogueCombatTextSubsystem::FormatAmount(float Amount)
+FString URogueCombatTextSubsystem::FormatAmount(float Amount,ERogueCombatTextKind Kind)
 {
     if(!FMath::IsFinite(Amount)||Amount<=0.f)return FString();
+    if(Kind!=ERogueCombatTextKind::Healing)return RogueNumberFormatting::Whole(Amount);
     // Keep even very small positive amounts numeric; exact deltas stay in Amount.
     if(Amount<.01f)return TEXT("0.01");
     FString Text=Amount<1.f?FString::Printf(TEXT("%.2f"),Amount):
@@ -85,18 +89,20 @@ FString URogueCombatTextSubsystem::FormatAmount(float Amount)
     }
     return Text;
 }
-void URogueCombatTextSubsystem::Add(FVector Location,float Amount,ERogueCombatTextKind Kind,bool bShield,const UObject* Source)
+void URogueCombatTextSubsystem::Add(FVector Location,float Amount,ERogueCombatTextKind Kind,bool bShield,const UObject* Source,bool bPeriodic)
 {
     // Shield absorption has its own world presentation and never creates a
     // combat-number event. Damage resolution still occurs before this call.
     if(bShield)return;
     if(!FMath::IsFinite(Amount)||Amount<=0.f||Location.ContainsNaN()||!IsVisible(Kind,RogueCombatText::Preferences(GetWorld())))return;
-    // Tiny per-frame health-damage ticks from one recipient share a short
-    // label. The exact deltas add up; critical hits and healing remain distinct.
-    if(Source&&Kind==ERogueCombatTextKind::NormalDamage&&Amount<1.f)
-        for(auto& Event:Events)if(Event.Source.Get()==Source&&Event.Kind==Kind&&Event.bSmallTick&&Event.Age<.12f)
+    // Presentation only: status/bleed damage has already resolved and been
+    // attributed. One recipient shares a fixed .35s window; incoming ticks
+    // never restart its lifetime. Large direct hits, crits and healing stay distinct.
+    const bool bAggregate=Kind==ERogueCombatTextKind::NormalDamage&&(bPeriodic||Amount<SmallHitThreshold);
+    if(Source&&bAggregate)
+        for(auto& Event:Events)if(Event.Source.Get()==Source&&Event.Kind==Kind&&Event.bSmallTick&&Event.Age<AggregationWindow)
         {
-            Event.Amount+=Amount;Event.DisplayText=FormatAmount(Event.Amount);return;
+            Event.Amount+=Amount;Event.DisplayText=FormatAmount(Event.Amount,Kind);return;
         }
     // Prefer fresh feedback without allowing a mob hit to allocate unbounded UI.
     if(Events.Num()>=MaxEvents)
@@ -107,11 +113,12 @@ void URogueCombatTextSubsystem::Add(FVector Location,float Amount,ERogueCombatTe
         Events.RemoveAt(OldestNormal==INDEX_NONE?0:OldestNormal,1,EAllowShrinking::No);
     }
     FRogueCombatTextEvent Event;
+    Event.Id=++Sequence;
     Event.WorldLocation=Location;Event.Amount=Amount;Event.Kind=Kind;
-    Event.bSmallTick=Kind==ERogueCombatTextKind::NormalDamage&&Amount<1.f;
+    Event.bSmallTick=bAggregate;
     Event.Source=Source;
     Event.Lifetime=Kind==ERogueCombatTextKind::CriticalDamage?1.2f:1.05f;
-    Event.DisplayText=FormatAmount(Amount);
+    Event.DisplayText=FormatAmount(Amount,Kind);
     // Prefer the center, then left/right columns. Measure whole labels so a
     // critical hit can skip a crowded cell instead of covering digits.
     float RiseScale=1.f;
@@ -125,7 +132,7 @@ void URogueCombatTextSubsystem::Add(FVector Location,float Amount,ERogueCombatTe
             RiseScale=ViewScale/(Pixel*.5f);
         }
     }
-    const float HalfWidth=RogueCombatText::LabelWidth(Event)*.5f;
+    const float LabelHalfWidth=RogueCombatText::LabelWidth(Event)*.5f;
     static constexpr float Columns[]={0.f,-60.f,60.f};
     for(int32 Slot=0;Slot<MaxEvents*3;++Slot)
     {
@@ -135,7 +142,7 @@ void URogueCombatTextSubsystem::Add(FVector Location,float Amount,ERogueCombatTe
         {
             if(FVector::DistSquared2D(Other.WorldLocation,Location)>=FMath::Square(90.f))continue;
             const float OtherY=Other.StackOffset.Y-42.f*(Other.Age/Other.Lifetime)*RiseScale;
-            if(FMath::Abs(Candidate.Y-OtherY)<20.f&&FMath::Abs(Candidate.X-Other.StackOffset.X)<HalfWidth+RogueCombatText::LabelWidth(Other)*.5f)
+            if(FMath::Abs(Candidate.Y-OtherY)<20.f&&FMath::Abs(Candidate.X-Other.StackOffset.X)<LabelHalfWidth+RogueCombatText::LabelWidth(Other)*.5f)
             {bOccupied=true;break;}
         }
         if(!bOccupied){Event.StackOffset=Candidate;break;}
@@ -158,22 +165,90 @@ void URogueCombatTextSubsystem::Tick(float DeltaTime)
     if(Game&&(Game->Phase==ERoguePhase::Preparation||Game->Phase==ERoguePhase::Victory||Game->Phase==ERoguePhase::Defeat)){Clear();return;}
     Advance(DeltaTime,!bAuditHold&&Game&&Game->Phase==ERoguePhase::Playing&&!Game->bRunOverviewOpen,RogueCombatText::Preferences(World));
 }
+TArray<int32> URogueCombatTextSubsystem::SelectDrawCandidates(const TArray<FDrawCandidate>& Candidates,bool bCrowded,float RetentionDistance) const
+{
+    TArray<int32> Order;Order.Reserve(Candidates.Num());
+    for(int32 I=0;I<Candidates.Num();++I)Order.Add(I);
+    if(bCrowded)
+    {
+        const auto Priority=[](ERogueCombatTextKind Kind){return Kind==ERogueCombatTextKind::Healing?0:Kind==ERogueCombatTextKind::CriticalDamage?1:2;};
+        Order.Sort([&](int32 A,int32 B)
+        {
+            const auto& First=Events[Candidates[A].EventIndex];const auto& Second=Events[Candidates[B].EventIndex];
+            const int32 AP=Priority(First.Kind),BP=Priority(Second.Kind);
+            if(AP!=BP)return AP<BP;
+            // Keep an already displayed event unless another is materially
+            // closer. Stable IDs survive removals, batching and world rebases.
+            const float AD=FMath::Max(0.f,Candidates[A].Distance-(LastDrawIds.Contains(First.Id)?RetentionDistance:0.f));
+            const float BD=FMath::Max(0.f,Candidates[B].Distance-(LastDrawIds.Contains(Second.Id)?RetentionDistance:0.f));
+            return AD==BD?First.Id<Second.Id:AD<BD;
+        });
+    }
+    TArray<int32> Selected;Selected.Reserve(bCrowded?CrowdedTotalLabels:Candidates.Num());int32 Normal=0;
+    for(int32 Index:Order)
+    {
+        const auto& Event=Events[Candidates[Index].EventIndex];
+        if(bCrowded&&Event.Kind==ERogueCombatTextKind::NormalDamage&&Normal>=CrowdedNormalLabels)continue;
+        Selected.Add(Index);Normal+=Event.Kind==ERogueCombatTextKind::NormalDamage?1:0;
+        if(bCrowded&&Selected.Num()>=CrowdedTotalLabels)break;
+    }
+    LastDrawIds.Reset();for(int32 Index:Selected)LastDrawIds.Add(Events[Candidates[Index].EventIndex].Id);
+    if(bCrowded)Selected.Sort([&](int32 A,int32 B)
+    {
+        const auto& First=Events[Candidates[A].EventIndex];const auto& Second=Events[Candidates[B].EventIndex];
+        return First.Kind==Second.Kind?First.Id<Second.Id:int32(First.Kind)<int32(Second.Kind);
+    }); // Selected critical/healing glyphs draw over ordinary feedback.
+    return Selected;
+}
 void URogueCombatTextSubsystem::Draw(UCanvas* Canvas,APlayerController* Player) const
 {
+    LastDrawStats={};
     if(!Canvas||!Player||Canvas->SizeX<=0||Canvas->SizeY<=0)return;
     const double AuditStarted=bAuditHold?FPlatformTime::Seconds():0;
     const auto* Settings=RogueCombatText::Preferences(GetWorld());
     const float ViewScale=FMath::Min(Canvas->SizeX/1600.f,Canvas->SizeY/900.f);
     const int32 Pixel=FMath::Clamp(FMath::RoundToInt(2.f*ViewScale),1,4);
-    static constexpr uint8 Heart[7]={0,54,127,127,62,28,8};
-    static constexpr uint8 Burst[7]={8,42,28,127,28,42,8};
-    for(const auto& Event:Events)
+    const auto* Game=GetWorld()?GetWorld()->GetAuthGameMode<ARogueGameMode>():nullptr;
+    FVector2D Focus(Canvas->SizeX*.5f,Canvas->SizeY*.5f);
+    FVector2D HeroScreen;if(Game&&Game->Hero&&Player->ProjectWorldLocationToScreen(Game->Hero->GetActorLocation(),HeroScreen,true))Focus=HeroScreen;
+    if(Game)
     {
-        if(!IsVisible(Event.Kind,Settings))continue;
+        TSet<const ARogueEnemy*> Seen;
+        for(const ARogueEnemy* Enemy:Game->Enemies)
+        {
+            if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed()||Enemy->Health<=0.f||Seen.Contains(Enemy))continue;
+            Seen.Add(Enemy);FVector2D Screen;
+            if(Player->ProjectWorldLocationToScreen(Enemy->GetActorLocation()+FVector(0,0,40),Screen,true)&&
+                Screen.X>=0&&Screen.X<=Canvas->SizeX&&Screen.Y>=0&&Screen.Y<=Canvas->SizeY)++LastDrawStats.VisibleEnemies;
+        }
+    }
+    // A packed group of large enemies can obscure the view well below 100.
+    // Separate enter/exit thresholds prevent labels popping at a single cutoff.
+    bCrowdedView=LastDrawStats.VisibleEnemies>(bCrowdedView?CrowdedExitThreshold:CrowdedEnemyThreshold);
+    LastDrawStats.bCrowded=bCrowdedView;
+    TArray<FDrawCandidate> Candidates;Candidates.Reserve(Events.Num());
+    for(int32 I=0;I<Events.Num();++I)
+    {
+        const auto& Event=Events[I];if(!IsVisible(Event.Kind,Settings))continue;
         FVector2D Screen;
         if(!Player->ProjectWorldLocationToScreen(Event.WorldLocation+FVector(0,0,48),Screen,true))continue;
+        const float Distance=FVector2D::Distance(Screen,Focus);
         const float T=FMath::Clamp(Event.Age/Event.Lifetime,0.f,1.f);
         Screen+=Event.StackOffset*(Pixel*.5f)-FVector2D(0,(10.f+42.f*T)*ViewScale);
+        const float Width=(RogueCombatText::LabelWidth(Event)-4.f)*Pixel*.5f;
+        const int32 X=FMath::RoundToInt(Screen.X-Width*.5f),Y=FMath::RoundToInt(Screen.Y);
+        if(X+Width<0||X>Canvas->SizeX||Y+8*Pixel<0||Y>Canvas->SizeY)continue;
+        Candidates.Add({I,Screen,Distance});
+    }
+    LastDrawStats.OnScreenEvents=Candidates.Num();
+    const auto Selected=SelectDrawCandidates(Candidates,LastDrawStats.bCrowded,96.f*ViewScale);
+    static constexpr uint8 Heart[7]={0,54,127,127,62,28,8};
+    static constexpr uint8 Burst[7]={8,42,28,127,28,42,8};
+    for(int32 CandidateIndex:Selected)
+    {
+        const auto& Candidate=Candidates[CandidateIndex];const auto& Event=Events[Candidate.EventIndex];
+        const FVector2D Screen=Candidate.Screen;
+        const float T=FMath::Clamp(Event.Age/Event.Lifetime,0.f,1.f);
         const float Alpha=1.f-FMath::Clamp((T-.62f)/.38f,0.f,1.f);
         FLinearColor Color=Event.Kind==ERogueCombatTextKind::Healing?FLinearColor(.25f,1.f,.34f,Alpha):
             Event.Kind==ERogueCombatTextKind::CriticalDamage?FLinearColor(1.f,.045f,.03f,Alpha):FLinearColor(.97f,.98f,.94f,Alpha);
@@ -184,6 +259,10 @@ void URogueCombatTextSubsystem::Draw(UCanvas* Canvas,APlayerController* Player) 
         for(TCHAR C:Event.DisplayText){RogueCombatText::AppendGlyph(Cells,C,Cursor);Cursor+=C=='.'?4:6;}
         const int32 X=FMath::RoundToInt(Screen.X-Cursor*Pixel*.5f),Y=FMath::RoundToInt(Screen.Y);
         if(X+Cursor*Pixel<0||X>Canvas->SizeX||Y+8*Pixel<0||Y>Canvas->SizeY)continue;
+        ++LastDrawStats.DrawnLabels;
+        if(Event.Kind==ERogueCombatTextKind::NormalDamage)++LastDrawStats.NormalLabels;
+        else if(Event.Kind==ERogueCombatTextKind::CriticalDamage)++LastDrawStats.CriticalLabels;
+        else ++LastDrawStats.HealingLabels;
         const FLinearColor Stroke(.012f,.018f,.022f,Alpha);
         // Draw the silhouette first, so neighboring strokes cannot cover glyphs.
         for(const auto& Cell:Cells)

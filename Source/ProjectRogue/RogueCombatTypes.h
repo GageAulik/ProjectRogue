@@ -1,13 +1,29 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RogueDamage.h"
 #include "RogueCombatTypes.generated.h"
+
+class ARogueEnemy;
+/** Shared by all members of one weapon volley, including delayed melee echoes. */
+struct FRogueWeaponVolleyBudget
+{
+    int32 VolleyNumber = 0;
+    uint32 NamedItemTriggeredMask = 0;
+    int32 RemainingChains = 0;
+    TSet<TWeakObjectPtr<ARogueEnemy>> ProcTargets;
+};
 
 /** One finite projectile lineage. Split children cannot recursively split or proc. */
 USTRUCT(BlueprintType)
 struct PROJECTROGUE_API FRogueProjectileOptions
 {
     GENERATED_BODY()
+    TSharedPtr<FRogueWeaponVolleyBudget> WeaponVolley;
+    bool bSecondaryWeaponHit = false;
+    bool bIsEcho = false;
+    bool bEchoWillFollow = false;
+    bool bAllowPowerEcho = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 ChainCount = 0;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float ChainRange = 360.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float ChainRetention = .75f;
@@ -21,6 +37,9 @@ struct PROJECTROGUE_API FRogueProjectileOptions
     UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPrimary = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bAllowProcs = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSummon = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bOverrideDamageType = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) ERogueDamageType DamageType = ERogueDamageType::Physical;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FRogueStatusPayload StatusPayload;
 };
 
 UENUM(BlueprintType)
@@ -39,6 +58,9 @@ struct PROJECTROGUE_API FRogueSummonRequest
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MoveSpeed = 390.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float AttackRange = 85.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bMagical = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bOverrideDamageType = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) ERogueDamageType DamageType = ERogueDamageType::Physical;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FRogueStatusPayload StatusPayload;
 };
 
 USTRUCT(BlueprintType)

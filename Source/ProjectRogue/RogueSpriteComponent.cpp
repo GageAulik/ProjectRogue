@@ -317,6 +317,8 @@ void URogueSpriteComponent::UpdateGroundSorting()
 void URogueSpriteComponent::ApplyVisual()
 {
     UMaterialInterface* Parent = LoadObject<UMaterialInterface>(nullptr,
+        RogueScarcityItems::ArtIndex(SpriteName)!=INDEX_NONE?
+        TEXT("/Game/Art/Scarcity/M_ItemPixel32.M_ItemPixel32"):
         TEXT("/Game/Art/Animations/M_RogueAnimated.M_RogueAnimated"));
     if (!Parent) return;
     if (!SpriteMaterial || SpriteMaterial->Parent != Parent)

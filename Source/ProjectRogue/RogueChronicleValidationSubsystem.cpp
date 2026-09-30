@@ -247,7 +247,7 @@ void URogueChronicleValidationSubsystem::PrepareSummary(ARogueGameMode* G,int32 
         for(int32 Attempt=0;Attempt<5000;++Attempt)
         {
             FRogueItem Item=Profile->GenerateItem(Random,35,ERogueRarity::Rare);
-            if(int32(Item.Slot)!=(Slot==7?6:Slot)) continue;
+            if(Item.Slot!=URogueProgression::EquipmentSlotCategory(Slot)) continue;
             Profile->Inventory.Add(Item);Check(Profile->EquipItem(Profile->Inventory.Num()-1,Slot),TEXT("Summary fixture equips slot ")+FString::FromInt(Slot));break;
         }
     }
@@ -266,8 +266,8 @@ void URogueChronicleValidationSubsystem::PrepareSummary(ARogueGameMode* G,int32 
         for(int32 Rank=0;Rank<Powers[Index].MaxRank;++Rank)
         {
             if(!G->Divinity->IsEligible(Index)) break;
-            G->Phase=ERoguePhase::ChoosingBoon;G->BoonChoices={Index};G->BoonChoiceRarities={ERogueRarity::Legendary};
-            const bool Acquired=G->Divinity->AcquireChoice(0);G->Phase=ERoguePhase::Playing;if(!Acquired) break;
+            const bool Acquired=RogueValidation::GrantDiagnosticPowerRank(G,Powers[Index].Id,ERogueRarity::Legendary);
+            if(!Acquired) break;
         }
     }
     G->Hero->RefreshStats();G->RunTime=CharacterIndex==2?488.f:942.f;
@@ -371,8 +371,8 @@ void URogueChronicleValidationSubsystem::Tick(float Dt)
             }
             Check(Found,TEXT("Clear control-test lane found: ")+CharacterId.ToString());
             G->Hero->SetActorLocation(Start);G->Hero->SetMoveInput(FVector2D(1,0));
-            const float Speed=G->Hero->GetCombatStats().MoveSpeed;G->Hero->Tick(1.f/60.f);
-            Check(FMath::Abs(FVector::Dist2D(Start,G->Hero->GetActorLocation())-Speed/60.f)<.6f,TEXT("Unmodified class walking speed reaches actual movement: ")+CharacterId.ToString());
+            const float Speed=G->Hero->GetEffectiveMoveSpeed();G->Hero->Tick(1.f/60.f);
+            Check(FMath::Abs(FVector::Dist2D(Start,G->Hero->GetActorLocation())-Speed/60.f)<.6f,TEXT("Effective class walking speed reaches actual movement: ")+CharacterId.ToString());
             const float Before=G->Hero->Stamina;const FVector DodgeStart=G->Hero->GetActorLocation();
             G->Hero->TryDodge();const float Paid=Before-G->Hero->Stamina;G->Hero->TryDodge();
             Check(G->Hero->IsDodging()&&Paid>0.f&&FMath::IsNearlyEqual(Before-G->Hero->Stamina,Paid),TEXT("Dodge responds once and cannot double-spend stamina: ")+CharacterId.ToString());
@@ -473,9 +473,7 @@ void URogueChronicleValidationSubsystem::Tick(float Dt)
         StartFixture(G,TEXT("Hecate"));
         for(FName Id:{FName(TEXT("AsphodelLegion")),FName(TEXT("ShadesOfStyx"))})
         {
-            const int32 Index=URogueDivinity::FindPower(Id);G->Phase=ERoguePhase::ChoosingBoon;
-            G->BoonChoices={Index};G->BoonChoiceRarities={ERogueRarity::Common};
-            Check(G->Divinity->AcquireChoice(0),TEXT("Army fixture acquires eligible foundation through its real API: ")+Id.ToString());G->Phase=ERoguePhase::Playing;
+            Check(RogueValidation::GrantDiagnosticPowerRank(G,Id),TEXT("Army fixture acquires eligible foundation through its real API: ")+Id.ToString());
         }
         G->Hero->RefreshStats();G->Divinity->Tick(.1f);G->Summons->TickComponent(.1f,LEVELTICK_All,nullptr);
         for(ARogueSummon* Ally:G->Summons->GetPool()) if(IsValid(Ally)) Ally->SetActorTickEnabled(false);
@@ -491,7 +489,7 @@ void URogueChronicleValidationSubsystem::Tick(float Dt)
                 for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It) if(!It->IsActorBeingDestroyed()) {It->SetActorTickEnabled(false);It->Tick(.05f);}
             }
             const auto Army=G->Summons->GetSnapshot();
-            Check(Army.ActiveCount>0&&Army.Warriors>0&&Army.Ghosts>0&&Army.ActiveCount<=Army.Capacity,TEXT("Real mixed Hades formations coexist within shared capacity"));
+            Check(Army.ActiveCount>0&&Army.Warriors>0&&Army.Ghosts>0&&Army.Capacity==Army.ActiveCount&&Army.PoolCount>=Army.ActiveCount,TEXT("Real mixed Hades formations coexist without a shared population cap"));
             Check(RogueChronicleAudit::DamageFor(G->RunReport,TEXT("Summon.AsphodelLegion"))>0.0||RogueChronicleAudit::DamageFor(G->RunReport,TEXT("Summon.ShadesOfStyx"))>0.0,
                 TEXT("Actual ally AI attacks reach summon damage attribution"));
             G->AnnouncementRemaining=0.f;bActionReady=true;Settle();break;

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
 #include "RogueTypes.h"
+#include "RogueDamage.h"
 #include "RogueRunReport.generated.h"
 
 class ARogueGameMode;
@@ -16,6 +17,8 @@ struct PROJECTROGUE_API FRogueDamageEntry
     ERogueDamageCategory Category = ERogueDamageCategory::Effect;
     double Damage = 0.0;
     int32 Hits = 0;
+    TMap<ERogueDamageType,double> DamageByType;
+    TMap<ERogueDamageDelivery,double> DamageByDelivery;
 };
 
 struct PROJECTROGUE_API FRogueIncomingHit
@@ -25,6 +28,14 @@ struct PROJECTROGUE_API FRogueIncomingHit
     float Damage = 0.f;
     float Time = 0.f;
     bool bFatal = false;
+};
+
+struct PROJECTROGUE_API FRogueHealingEntry
+{
+    FName SourceId;
+    FString Name;
+    double Life = 0.0;
+    int32 Applications = 0;
 };
 
 struct PROJECTROGUE_API FRogueRunGearEntry
@@ -67,6 +78,7 @@ struct PROJECTROGUE_API FRogueRunSummary
     FString Platform;
     FString CompletedUtc;
     FGuid RunId;
+    FName MapId;
     int32 Seed = 0;
     FName CharacterId;
     FString CharacterName;
@@ -80,6 +92,16 @@ struct PROJECTROGUE_API FRogueRunSummary
     int32 CharacterLevelAfter = 1;
     double TotalDamage = 0.0;
     double DamageTaken = 0.0;
+    double TotalHealing = 0.0;
+    TArray<FRogueHealingEntry> Healing;
+    int32 WardenHitsTaken = 0;
+    int32 AsterionHitsTaken = 0;
+    int32 TalosHitsTaken = 0;
+    int32 ShieldRingAttempts=0,ShieldRingsSpawned=0;
+    float ShieldRingFirstDue=-1.f,ShieldRingLastAttempt=-1.f,ShieldRingLastSpawn=-1.f;
+    FString ShieldRingLastResult;
+    FString ShieldPincerDelivery;
+    TMap<ERogueDamageType,double> DamageByType;
     FString CauseOfDeath;
     FString PrimaryAttackDescription;
     TArray<FRogueDamageEntry> Damage;
@@ -97,8 +119,10 @@ class PROJECTROGUE_API URogueRunReport : public UObject
     GENERATED_BODY()
 public:
     void BeginRun(const ARogueGameMode* Mode);
-    void RecordDamage(FName SourceId, float ActualHpLost);
+    void RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type=ERogueDamageType::Physical,
+        ERogueDamageDelivery Delivery=ERogueDamageDelivery::None);
     void RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal);
+    void RecordHealing(FName SourceId, float ActualLifeRestored);
     void FinishRun(const ARogueGameMode* Mode, bool bVictory);
     const FRogueRunSummary& GetSummary() const { return Summary; }
     bool IsFinished() const { return Summary.bComplete; }

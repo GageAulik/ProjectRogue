@@ -44,10 +44,10 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
     Label(TEXT("SHARED COLLECTION"),104,213,21,Gold,410,false,34,true);
     const auto& Visible=VisibleInventory(View);
     Label(FString::Printf(TEXT("%d items"),Visible.Num()),710,218,13,Muted,108,true,25);
-    static const TCHAR* Filters[]={TEXT("All gear"),TEXT("Weapons"),TEXT("Armor"),TEXT("Boots"),TEXT("Necklaces"),TEXT("Belts"),TEXT("Gloves"),TEXT("Rings")};
+    static const TCHAR* Filters[]={TEXT("All gear"),TEXT("Weapons"),TEXT("Armor"),TEXT("Boots"),TEXT("Necklaces"),TEXT("Belts"),TEXT("Gloves"),TEXT("Rings"),TEXT("Head")};
     static const TCHAR* Rarities[]={TEXT("All rarities"),TEXT("Common"),TEXT("Magic"),TEXT("Rare"),TEXT("Unique"),TEXT("Legendary")};
     static const TCHAR* Sorts[]={TEXT("Newest"),TEXT("Rarity"),TEXT("Slot"),TEXT("Name"),TEXT("Level")};
-    Button(TEXT("FilterItems"),Filters[FMath::Clamp(InventoryFilter,0,7)],104,253,155,31,true,InventoryFilter!=0);
+    Button(TEXT("FilterItems"),Filters[FMath::Clamp(InventoryFilter,0,8)],104,253,155,31,true,InventoryFilter!=0);
     Button(TEXT("RarityItems"),Rarities[FMath::Clamp(InventoryRarity,0,5)],267,253,159,31,true,InventoryRarity!=0);
     Button(TEXT("SortItems"),Sorts[FMath::Clamp(InventorySort,0,4)],434,253,153,31);
     Button(TEXT("FavoritesOnly"),bFavoritesOnly?TEXT("Favorites"):TEXT("All / favorites"),595,253,161,31,true,bFavoritesOnly);
@@ -60,7 +60,7 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
         ArtFrame(TEXT("Button"),24,7,P.X,P.Y,74,74,FLinearColor(.39f,.39f,.37f,1));
         const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell; if(!Visible.IsValidIndex(Position)) continue;
         const int32 Index=Visible[Position]; const FRogueItem& Item=View->Inventory[Index];
-        const bool bCompatible=View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
+        const bool bCompatible=IsSalvageOpen()?Profile()->GetSalvageItemReason(Item.Id).IsEmpty():View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
         Icon(URogueProgression::GetItemIconName(Item),P.X+6,P.Y+6,62,bCompatible?FLinearColor::White:FLinearColor(.17f,.17f,.17f,.70f));
         Border(P.X+2,P.Y+2,70,70,bCompatible?URogueProgression::RarityColor(Item.Rarity)*.68f:Muted*.22f,1.2f);
         if(bHover||SelectedItemId==Item.Id) Border(P.X-1,P.Y-1,76,76,bHover?Gold:Ivory,1.5f);
@@ -76,14 +76,23 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
     Button(TEXT("PrevItems"),TEXT("<"),108,716,44,31,ItemPage>0);
     Label(FString::Printf(TEXT("%d / %d"),ItemPage+1,Pages),220,720,13,Muted,120,true,26);
     Button(TEXT("NextItems"),TEXT(">"),286,716,44,31,ItemPage+1<Pages);
-    Label(bGearReadOnly?TEXT("Hover to inspect  /  Wheel to browse"):TEXT("Right-click equip  /  Drag to a slot\nL lock  /  F favorite"),352,711,11,Muted,406,false,42);
+    Label(IsSalvageOpen()?(bSalvageHammer?TEXT("Click to salvage  /  Esc puts hammer away\nProtected items cannot be salvaged"):TEXT("Hover to inspect  /  Wheel to browse\nBulk salvage uses every matching page")):bGearReadOnly?TEXT("Hover to inspect  /  Wheel to browse"):TEXT("Right-click equip  /  Drag to a slot\nL lock  /  F favorite"),352,711,11,Muted,406,false,48);
     SelectedItem=View->FindItemIndex(SelectedItemId);
     const FRogueItem* Selected=View->Inventory.IsValidIndex(SelectedItem)?&View->Inventory[SelectedItem]:nullptr;
-    Label(Selected?Selected->Name:TEXT("Hover an item to inspect it"),108,762,14,Selected?URogueProgression::RarityColor(Selected->Rarity):Muted,bGearReadOnly?640:276,false,36,true);
-    if(!bGearReadOnly)
+    const FRogueGearRegion* Hover=IsSalvageOpen()?GearRegionAt(Pointer):nullptr;
+    const int32 HoverIndex=Hover?View->FindItemIndex(Hover->ItemId):INDEX_NONE;
+    const FRogueItem* Summary=View->Inventory.IsValidIndex(HoverIndex)?&View->Inventory[HoverIndex]:Selected;
+    FString SummaryText=Summary?Summary->Name:TEXT("Hover an item to inspect it");
+    if(IsSalvageOpen()&&Summary)
+    {
+        const FString Reason=Profile()->GetSalvageItemReason(Summary->Id);
+        SummaryText+=Reason.IsEmpty()?FString::Printf(TEXT("  /  +%d obols"),Profile()->GetSalvageValue(Profile()->FindItemIndex(Summary->Id))):TEXT("  /  ")+Reason;
+    }
+    Label(SummaryText,108,762,IsSalvageOpen()?12:14,Summary?URogueProgression::RarityColor(Summary->Rarity):Muted,bGearReadOnly||IsSalvageOpen()?640:276,false,36,!IsSalvageOpen());
+    if(!bGearReadOnly&&!IsSalvageOpen())
     {
         Button(TEXT("GoForge"),TEXT("TO FORGE"),400,762,126,33,Selected&&!Selected->bLocked&&!Selected->Affixes.IsEmpty()&&!View->HasPendingReroll());
-        Button(TEXT("Salvage"),FString::Printf(TEXT("%s  +%d"),ConfirmSalvage==SelectedItem&&Selected?TEXT("CONFIRM"):TEXT("SALVAGE"),View->GetSalvageValue(SelectedItem)),544,762,212,33,Selected&&View->CanSalvageItem(SelectedItem));
+        Button(TEXT("Salvage"),TEXT("OPEN SALVAGE"),544,762,212,33);
     }
 }
 
@@ -103,7 +112,7 @@ void ARogueHUD::DrawGearCharacterHeader(URogueProgression* View,float X,float W,
     {
         CharacterPortrait(InspectedCharacterId,C-52,231,104,90);
         Label(Character?Character->DisplayName.ToString():TEXT("The exile"),C,324,24,Ivory,W-58,true,40,true);
-        Label(Profile()->GetActiveCharacterId()==InspectedCharacterId?TEXT("PLAYING AS THIS HERO"):TEXT("BROWSING THIS HERO'S LOADOUT"),C,363,10,Muted,W-40,true,20);
+        Label(Profile()->GetActiveCharacterId()==InspectedCharacterId?TEXT("PLAYING AS THIS HERO"):TEXT("BROWSING THIS HERO'S LOADOUT"),C,353,10,Muted,W-40,true,27);
     }
 }
 
@@ -113,12 +122,13 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
     ArtFrame(TEXT("StonePanel"),96,13,986,192,382,623);
     DrawGearCharacterHeader(View,986,382,false);
     EquipmentSymbol(1,1025,412,302,302,FLinearColor(.45f,.43f,.38f,.65f));
-    for(int32 S=0;S<8;++S)
+    for(int32 S=0;S<URogueProgression::GetEquipmentSlotCount();++S)
     {
         const FBox2D B=RogueGearLayout::Slot(S); const FVector2D P=B.Min;
         const FRogueItem* Item=View->GetEquippedItemAtSlot(S); const bool bHover=RogueGearLayout::Contains(B,Pointer);
         Rect(P.X,P.Y,72,72,FLinearColor(.006f,.01f,.012f,.94f)); ArtFrame(TEXT("Button"),24,8,P.X,P.Y,72,72);
         if(Item) Icon(URogueProgression::GetItemIconName(*Item),P.X+4,P.Y+4,64);
+        else if(S==8) Icon(TEXT("CorinthianHelm"),P.X+10,P.Y+10,52,FLinearColor(.35f,.35f,.35f,.65f));
         else EquipmentSymbol(S>=6?8:S+2,P.X+10,P.Y+10,52,52,FLinearColor(.45f,.45f,.42f,.8f));
         FLinearColor Frame=Item?URogueProgression::RarityColor(Item->Rarity):Gold*.55f;
         if(bGearDragging)
@@ -133,7 +143,7 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
         const FName Hit(*FString::Printf(TEXT("GearSlot%d"),S));
         GearRegions.Add({B,Item?Item->Id:FGuid(),S,Hit}); AddHitBox(UIOrigin+P*UIScale,FVector2D(72,72)*UIScale,Hit,true);
     }
-    Label(TEXT("Select a ring slot to choose its replacement."),1177,787,9,Muted,325,true,18);
+    Label(TEXT("Select a ring slot to choose its replacement."),1177,787,9,Muted,325,true,24);
 }
 
 void ARogueHUD::DrawInventory(URogueProgression* Progression)
@@ -145,7 +155,7 @@ void ARogueHUD::DrawInventory(URogueProgression* Progression)
 void ARogueHUD::DrawGearOverlay()
 {
     if(!IsGearOpen()) { GearTooltipBounds=FBox2D(ForceInit); return; }
-    URogueProgression* View=EquipmentView(); if(!View) return;
+    URogueProgression* View=IsSalvageOpen()?Profile():EquipmentView(); if(!View) return;
     if(bKeywordInspect&&!bKeywordAwaitingSource)
     {
         if(FrozenKeywordGearRegion.ItemId.IsValid())DrawGearTooltip(View,FrozenKeywordGearRegion);
@@ -153,6 +163,8 @@ void ARogueHUD::DrawGearOverlay()
     }
     if(GearStatusTime>0)
     { Rect(330,820,780,31,FLinearColor(0,0,0,.92f)); Label(GearStatus,720,824,13,RogueEquipmentUI::Gold,744,true,25); }
+    if(IsSalvageOpen()&&(bSalvageHammer||ConfirmSalvageItemId.IsValid()))
+    { GearTooltipBounds=FBox2D(ForceInit); TooltipItemId.Invalidate(); return; }
     if(bGearDragging)
     {
         GearTooltipBounds=FBox2D(ForceInit); const int32 I=View->FindItemIndex(GearDragItem);

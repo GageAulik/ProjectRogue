@@ -13,7 +13,7 @@ class PROJECTROGUE_API URogueSaveGame : public USaveGame
     GENERATED_BODY()
 
 public:
-    static constexpr int32 CurrentVersion = 11;
+    static constexpr int32 CurrentVersion = 13;
 
     // Keep this default stable: Unreal omits properties equal to the class default.
     // Save() assigns CurrentVersion explicitly; v5 profiles expand their four equipment slots safely.

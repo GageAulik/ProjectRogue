@@ -169,11 +169,14 @@ bool FRogueObolMagnetVictoryTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Collected batches leave no stranded logical currency"),F.Mode->Obols->GetOutstandingAmount(),int64(0));
     // Fresh run: a boss killed at long range must leave its 14+50 currency award
     // visible and collectible before the safe victory window can finish.
-    F.Mode->EndRun(false);F.Mode->ReturnToPreparation();F.Mode->StartRun();F.Mode->MaximumEnemies=0;
+    F.Mode->EndRun(false);F.Mode->ReturnToPreparation();F.Mode->StartRun();F.Mode->MaximumEnemies=1;
     F.Hero->SetActorLocation(FVector::ZeroVector);
     F.Mode->SpawnObols(FVector(12000,0,0),9);
     const FVector BossPosition(16000,0,0);auto* Boss=F.Mode->SpawnEnemy(5,&BossPosition);
     if(!TestNotNull(TEXT("Final boss fixture"),Boss))return false;
+    // Collection begins after a legitimate final phase, not by bypassing a
+    // fresh Warden's mandatory phase patterns or the global enemy cap.
+    Boss->WardenPhase=3;Boss->bWardenPhasePatternComplete=true;
     Boss->DefeatByOdynLightning();
     TestTrue(TEXT("Boss death opens physical collection with all seventy-three obols pending"),F.Mode->bVictoryPending&&F.Mode->RunObols==0&&F.Mode->Obols->GetOutstandingAmount()==73);
     F.Mode->Tick(4.f);

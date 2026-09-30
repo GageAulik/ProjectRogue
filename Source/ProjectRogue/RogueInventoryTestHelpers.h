@@ -10,7 +10,7 @@ namespace RogueInventoryFixtures
 // equipped owner; spare gear belongs to the fixture's active character.
 inline void PopulateLegacyInventories(URogueSaveGame& Save,const TArray<FRogueItem>& Shared)
 {
-    for(auto& Character:Save.Characters) Character.Inventory.Reset();
+    for(auto& Character:Save.Characters) { Character.Inventory.Reset(); if(Save.Version>=6&&Save.Version<=9)Character.Equipped.SetNum(8); }
     for(const auto& Item:Shared)
     {
         auto* Owner=Save.Characters.FindByPredicate([&](const auto& C)

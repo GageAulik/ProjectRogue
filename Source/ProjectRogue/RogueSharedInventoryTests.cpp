@@ -100,6 +100,8 @@ bool FRogueSharedInventoryMigrationTest::RunTest(const FString& Parameters)
     P->BeginReroll(P->FindItemIndex(Ring.Id),0);P->StoreActiveCharacter();
     auto* Legacy=NewObject<URogueSaveGame>();Legacy->Version=9;Legacy->ActiveCharacterId=P->GetActiveCharacterId();
     Legacy->Characters=P->CharacterProfiles;Legacy->Account.Obols=P->Obols;Legacy->Account.RewardedRuns=P->RewardedRuns.Array();
+    for(auto& Character:Legacy->Characters)
+        if(Character.CharacterId==TEXT("Hecate")) Character.CharacterExperience=2475; // Original level-12 threshold.
     RogueInventoryFixtures::PopulateLegacyInventories(*Legacy,P->Inventory);
     TestTrue(TEXT("Write genuine v9 per-character inventory fixture"),UGameplayStatics::SaveGameToSlot(Legacy,Slot,0));
     TArray<uint8> Original,BackedUp;UGameplayStatics::LoadDataFromSlot(Original,Slot,0);
@@ -117,10 +119,11 @@ bool FRogueSharedInventoryMigrationTest::RunTest(const FString& Parameters)
     {
         const auto* Actual=Q->CharacterProfiles.FindByPredicate([&](const auto& C){return C.CharacterId==Old.CharacterId;});
         if(!TestNotNull(TEXT("All character loadouts survive"),Actual))return false;
-        auto Expected=Old;Expected.Inventory.Reset();FString A,B;
+        auto Expected=Old;Expected.Inventory.Reset();Expected.Equipped.SetNum(9);FString A,B;
+        if(Expected.CharacterId==TEXT("Hecate")) Expected.CharacterExperience=P->GetExperienceForCharacterLevel(12);
         FRogueCharacterSaveData::StaticStruct()->ExportText(A,&Expected,nullptr,nullptr,PPF_None,nullptr);
         FRogueCharacterSaveData::StaticStruct()->ExportText(B,Actual,nullptr,nullptr,PPF_None,nullptr);
-        TestEqual(TEXT("XP, talents, equipped IDs, blessings and paid choices remain exact"),B,A);
+        TestEqual(TEXT("Level progress, talents, equipped IDs, blessings and paid choices survive migration"),B,A);
     }
     TestTrue(TEXT("Migrated shared bow is already visible to Atalanta"),Q->CreateCharacterView(TEXT("Atalanta"))->FindItemIndex(Bow.Id)!=INDEX_NONE);
     const auto Offer=Q->GetPendingReroll();

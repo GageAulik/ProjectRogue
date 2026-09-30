@@ -3,6 +3,7 @@
 #include "RogueExpedition.h"
 #include "RogueHero.h"
 #include "RogueProjectile.h"
+#include "RogueDunesBolt.h"
 #include "RogueWarningSigil.h"
 #include "RogueAudio.h"
 #include "RogueVFX.h"
@@ -29,6 +30,7 @@ int32 ARogueGameMode::InvokeOdynLightning()
     // actors are hostile-only; decorative and allied VFX are deliberately retained.
     for (TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It) It->Destroy();
     for (TActorIterator<ARogueProjectile> It(GetWorld());It;++It) if (It->IsHostileProjectile()) It->Destroy();
+    for (TActorIterator<ARogueDunesBolt> It(GetWorld());It;++It) It->Destroy();
     for (const auto& Target:Targets) if (Target.IsValid() && !Target->bDead) Target->DefeatByOdynLightning();
     int32 Defeated=0;
     for (const auto& Target:Targets) if (!Target.IsValid() || Target->bDead) ++Defeated;

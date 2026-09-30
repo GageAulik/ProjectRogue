@@ -1,4 +1,8 @@
 #include "RogueProgression.h"
+#include "RogueNumberFormatting.h"
+#include "RogueScarcityItems.h"
+#include "RogueWeaponBalance.h"
+#include "RogueMovementBalance.h"
 #include "RogueItemArt.h"
 #include "RogueDivinity.h"
 
@@ -20,8 +24,8 @@
 namespace RogueProgression
 {
     constexpr int32 SlotCount = URogueProgression::GetEquipmentSlotCount();
-    constexpr int32 CategoryCount = 7;
-    constexpr int32 AffixCount = static_cast<int32>(ERogueAffix::PrimaryAttackRange)+1;
+    constexpr int32 CategoryCount = 8;
+    constexpr int32 AffixCount = static_cast<int32>(ERogueAffix::EarthDamage)+1;
     constexpr int32 MaximumItemLevel = 20;
     constexpr int32 MaximumObols = 1000000000;
 
@@ -106,7 +110,11 @@ namespace RogueProgression
             { TEXT("LaurelLoop"), TEXT("Laurel Loop"), ERogueSlot::Ring, ERogueWeapon::Spear, 0, ERogueAffix::Cooldown, 2, .1f, ERogueAffix::MaxHealth, 8 },
             { TEXT("SpiritSeal"), TEXT("Spirit Seal"), ERogueSlot::Ring, ERogueWeapon::Spear, 0, ERogueAffix::SummonHealth, 8, .5f, ERogueAffix::SummonDamage, 4 },
             { TEXT("ExilesSword"), TEXT("Exile's Sword"), ERogueSlot::Weapon, ERogueWeapon::Sword, 1.1f, ERogueAffix::Strength, 4, 0, ERogueAffix::CritChance, 0 },
-            { TEXT("RiversteelSword"), TEXT("Riversteel Sword"), ERogueSlot::Weapon, ERogueWeapon::Sword, .8f, ERogueAffix::AttackSpeed, 8, 0, ERogueAffix::Strength, 0 }
+            { TEXT("RiversteelSword"), TEXT("Riversteel Sword"), ERogueSlot::Weapon, ERogueWeapon::Sword, .8f, ERogueAffix::AttackSpeed, 8, 0, ERogueAffix::Strength, 0 },
+            { TEXT("CorinthianHelm"), TEXT("Corinthian Helm"), ERogueSlot::Head, ERogueWeapon::Spear, 0, ERogueAffix::MaxHealth, 8, 1, ERogueAffix::PhysicalDamage, 4 },
+            { TEXT("OracleHood"), TEXT("Oracle's Hood"), ERogueSlot::Head, ERogueWeapon::Spear, 0, ERogueAffix::MagicDamage, 4, .3f, ERogueAffix::Cooldown, 2 },
+            { TEXT("LaurelCirclet"), TEXT("Laurel Circlet"), ERogueSlot::Head, ERogueWeapon::Spear, 0, ERogueAffix::IceDamage, 4, .3f, ERogueAffix::Stamina, 8 },
+            { TEXT("WolfguardHelm"), TEXT("Wolfguard Helm"), ERogueSlot::Head, ERogueWeapon::Spear, 0, ERogueAffix::EarthDamage, 4, .3f, ERogueAffix::MaxHealth, 8 }
         };
         return Bases;
     }
@@ -118,6 +126,8 @@ namespace RogueProgression
 
     bool IsCompatible(ERogueSlot Slot, ERogueAffix Type)
     {
+        if(Type>=ERogueAffix::PhysicalDamage&&Type<=ERogueAffix::EarthDamage)
+            return Slot==ERogueSlot::Weapon||Slot==ERogueSlot::Head||Slot==ERogueSlot::Amulet||Slot==ERogueSlot::Ring;
         if(Type==ERogueAffix::PrimaryAttackRange) return Slot==ERogueSlot::Weapon || Slot==ERogueSlot::Amulet || Slot==ERogueSlot::Ring || Slot==ERogueSlot::Gloves;
         const bool bChain = Type == ERogueAffix::ChainCount || Type == ERogueAffix::ChainRange || Type == ERogueAffix::ChainDamageRetention;
         const bool bSummon = Type >= ERogueAffix::SummonDamage && Type <= ERogueAffix::SummonHealth;
@@ -130,6 +140,8 @@ namespace RogueProgression
             return Type == ERogueAffix::Strength || Type == ERogueAffix::AttackSpeed ||
                 Type == ERogueAffix::CritChance || Type == ERogueAffix::CritDamage ||
                 Type == ERogueAffix::ExtraProjectiles || Type == ERogueAffix::Pierce || Type == ERogueAffix::Area;
+        case ERogueSlot::Head:
+            return Type==ERogueAffix::MaxHealth||Type==ERogueAffix::Stamina||Type==ERogueAffix::Cooldown||Type==ERogueAffix::CritChance||Type==ERogueAffix::SummonHealth;
         case ERogueSlot::Armor:
             return Type == ERogueAffix::Strength || Type == ERogueAffix::Stamina || Type == ERogueAffix::MaxHealth;
         case ERogueSlot::Boots:
@@ -152,6 +164,7 @@ namespace RogueProgression
 
     FIntPoint RollRange(ERogueAffix Type, int32 Level)
     {
+        if(Type>=ERogueAffix::PhysicalDamage&&Type<=ERogueAffix::EarthDamage) return FIntPoint(4,8+Level/2);
         switch (Type)
         {
         case ERogueAffix::Strength: return FIntPoint(2 + Level, 5 + 2 * Level);
@@ -409,6 +422,34 @@ namespace RogueProgression
         return true;
     }
 
+    int64 VersionTwelveCharacterExperienceForLevel(int32 Level)
+    {
+        const int64 Steps=Level-1;
+        return 100*Steps+25*Steps*(Steps-1)/2;
+    }
+
+    bool MigrateCharacterExperience(URogueSaveGame& Data)
+    {
+        // v9-v12 stored XP on the original curve. Keep levels, talent points and
+        // proportional progress; reject invalid old totals before rescaling them.
+        const int32 Limit=URogueProgression::GetCharacterLevelLimit();
+        const int64 OldCap=VersionTwelveCharacterExperienceForLevel(Limit);
+        for(auto& Character:Data.Characters)
+        {
+            const int64 OldXP=Character.CharacterExperience;
+            if(OldXP<0||OldXP>OldCap) return false;
+            int32 Level=1;
+            while(Level<Limit&&OldXP>=VersionTwelveCharacterExperienceForLevel(Level+1)) ++Level;
+            const int64 NewFloor=URogueProgression::GetExperienceForCharacterLevel(Level);
+            if(Level==Limit) { Character.CharacterExperience=NewFloor; continue; }
+            const int64 OldFloor=VersionTwelveCharacterExperienceForLevel(Level);
+            const int64 OldWidth=VersionTwelveCharacterExperienceForLevel(Level+1)-OldFloor;
+            const int64 NewWidth=URogueProgression::GetExperienceForCharacterLevel(Level+1)-NewFloor;
+            Character.CharacterExperience=NewFloor+(OldXP-OldFloor)*NewWidth/OldWidth;
+        }
+        return true;
+    }
+
     bool IsValidCharacterProfile(const FRogueCharacterSaveData& Data,const TArray<FRogueItem>* SharedInventory=nullptr)
     {
         const auto& Inventory=SharedInventory?*SharedInventory:Data.Inventory;
@@ -525,40 +566,40 @@ namespace RogueProgression
     {
         const FRogueAffixRoll Effective = URogueProgression::ResolveAffixForWeapon({Type, Value}, ViewedWeapon);
         Type = Effective.Type; Value = Effective.Value;
-        const FString Amount = FMath::IsNearlyEqual(Value, FMath::RoundToFloat(Value), .001f) ?
-            FString::Printf(TEXT("%.0f"), Value) : FString::Printf(TEXT("%.1f"), Value);
-        const FString SignedAmount = Value >= 0.f ? TEXT("+") + Amount : Amount;
-        const FString RecoveryAmount = Value > 0.f ? TEXT("-") + Amount :
-            Value < 0.f ? TEXT("+") + Amount.Mid(1) : TEXT("0");
+        const bool bPercentage=Type!=ERogueAffix::Stamina&&Type!=ERogueAffix::MaxHealth&&Type!=ERogueAffix::Pierce&&
+            Type!=ERogueAffix::ChainCount&&Type!=ERogueAffix::SummonCapacity;
+        const FString Amount = bPercentage?RogueNumberFormatting::Whole(Value):
+            FMath::IsNearlyEqual(Value,FMath::RoundToFloat(Value),.001f)?FString::Printf(TEXT("%.0f"),Value):FString::Printf(TEXT("%.1f"),Value);
+        const FString SignedAmount = bPercentage?RogueNumberFormatting::SignedWhole(Value):Value>=0.f?TEXT("+")+Amount:Amount;
+        const FString RecoveryAmount = RogueNumberFormatting::SignedWhole(-Value);
         const bool bSingular = FMath::IsNearlyEqual(FMath::Abs(Value), 1.f, .001f);
         const TCHAR* Plural = bSingular ? TEXT("") : TEXT("s");
-        if (ViewedWeapon == ERogueWeapon::Spear || ViewedWeapon == ERogueWeapon::Sword)
+        if(Type>=ERogueAffix::PhysicalDamage&&Type<=ERogueAffix::EarthDamage)
+            return FString::Printf(TEXT("%s %s%%"),*URogueProgression::AffixName(Type,ViewedWeapon),*SignedAmount);
+        if (Type == ERogueAffix::ExtraProjectiles)
         {
-            switch (Type)
-            {
-            case ERogueAffix::ExtraProjectiles: return FString::Printf(TEXT("%s basic attack%s per cycle"), *SignedAmount, Plural);
-            default: break;
-            }
+            const float EchoPoints = Value * 5.f;
+            const FString EchoAmount = RogueNumberFormatting::SignedWhole(EchoPoints);
+            return FString::Printf(TEXT("Basic attacks and Powers Echo once. Echo damage %s percentage points"), *EchoAmount);
         }
         switch (Type)
         {
         case ERogueAffix::Strength: return FString::Printf(TEXT("Basic attack damage %s%%"), *SignedAmount);
         case ERogueAffix::Stamina: return FString::Printf(TEXT("%s Stamina (%s dodge recharge)"), *SignedAmount, Value < 0.f ? TEXT("slower") : TEXT("faster"));
         case ERogueAffix::MaxHealth: return FString::Printf(TEXT("%s maximum health"), *SignedAmount);
-        case ERogueAffix::AttackSpeed: return FString::Printf(TEXT("Attack speed %s%%"), *SignedAmount);
+        case ERogueAffix::AttackSpeed: return FString::Printf(TEXT("Attack speed bonus %s%% (diminishing returns above +20%%; no gameplay maximum)"), *SignedAmount);
         case ERogueAffix::MoveSpeed: return FString::Printf(TEXT("Movement speed %s%%"), *SignedAmount);
         case ERogueAffix::CritChance: return FString::Printf(TEXT("Critical hit chance %s%%"), *SignedAmount);
         case ERogueAffix::CritDamage: return FString::Printf(TEXT("Critical hit damage %s%%"), *SignedAmount);
-        case ERogueAffix::ExtraProjectiles: return FString::Printf(TEXT("%s basic attack projectile%s"), *SignedAmount, Plural);
         case ERogueAffix::Pierce: return FString::Printf(TEXT("%s %s pierced per projectile"), *SignedAmount, bSingular ? TEXT("enemy") : TEXT("enemies"));
         case ERogueAffix::Area: return FString::Printf(TEXT("Attack and spell radius %s%%"), *SignedAmount);
         case ERogueAffix::Cooldown: return FString::Printf(TEXT("Power cooldown and dodge recharge %s%%"), *RecoveryAmount);
         case ERogueAffix::ChainCount: return FString::Printf(TEXT("%s chain jump%s per projectile"), *SignedAmount, Plural);
         case ERogueAffix::ChainRange: return FString::Printf(TEXT("Chain jump distance %s%%"), *SignedAmount);
-        case ERogueAffix::ChainDamageRetention: return FString::Printf(TEXT("Damage kept per chain %s%%"), *SignedAmount);
+        case ERogueAffix::ChainDamageRetention: return FString::Printf(TEXT("Damage kept per chain %s%% (75%% maximum)"), *SignedAmount);
         case ERogueAffix::SummonDamage: return FString::Printf(TEXT("Summon damage %s%%"), *SignedAmount);
         case ERogueAffix::SummonAttackSpeed: return FString::Printf(TEXT("Summon attack speed %s%%"), *SignedAmount);
-        case ERogueAffix::SummonCapacity: return FString::Printf(TEXT("Summon limit %s"), *SignedAmount);
+        case ERogueAffix::SummonCapacity: return FString::Printf(TEXT("Maintain %s Bound Shade%s"), *Amount, bSingular ? TEXT("") : TEXT("s"));
         case ERogueAffix::SummonDuration: return FString::Printf(TEXT("Summon lifetime %s%%"), *SignedAmount);
         case ERogueAffix::SummonHealth: return FString::Printf(TEXT("Summon health %s%%"), *SignedAmount);
         case ERogueAffix::PrimaryAttackRange: return FString::Printf(TEXT("Basic attack range %s%%"), *SignedAmount);
@@ -579,6 +620,9 @@ void URogueProgression::Initialize(FSubsystemCollectionBase& Collection)
         FParse::Param(FCommandLine::Get(), TEXT("RogueArtPreviewAudit")) ||
         FParse::Param(FCommandLine::Get(), TEXT("RogueEnvironmentAudit")) ||
         FParse::Param(FCommandLine::Get(), TEXT("RogueSanctuaryAudit")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RogueDunesVisualAudit")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RogueDunesLateAudit")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RogueShieldPincerVisualAudit")) ||
         CommandLine.Contains(TEXT("Automation"), ESearchCase::IgnoreCase) ||
         CommandLine.Contains(TEXT("RogueSmoke"), ESearchCase::IgnoreCase);
     if (!bIsTest)
@@ -593,7 +637,8 @@ void URogueProgression::ResetProfile()
     Obols = 0;
     DifficultyUpgrades.Reset();
     BlessingUpgrades.Reset();
-    QuestState=FRogueQuestSaveData();DealerStock=FRogueDealerStock();
+    QuestState=FRogueQuestSaveData();QuestState.CatalogRevision=RogueQuests::CurrentCatalogRevision;
+    RogueQuests::InitializeBoards(QuestState);DealerStock=FRogueDealerStock();
     RewardedRuns.Reset();
     CharacterProfiles.Reset();
     PreviewProfiles.Reset();
@@ -816,10 +861,13 @@ bool URogueProgression::ResolveCharacterReroll(FName Character,const FGuid& Id,b
 bool URogueProgression::LoadProfile()
 {
     if (SaveSlot.IsEmpty()) { return true; }
-    if (!UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { return true; }
+    // A fresh profile commits its chosen roots before the journal is first seen.
+    if (!UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { return Save(); }
     URogueSaveGame* Data = Cast<URogueSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0));
     const int32 OriginalVersion=Data?Data->Version:0;
-    const bool bMigration=OriginalVersion>=5 && OriginalVersion<URogueSaveGame::CurrentVersion;
+    const bool bBoardMigration=Data&&Data->Quests.BoardRevision==0;
+    const bool bMigration=OriginalVersion>=5 && OriginalVersion<=URogueSaveGame::CurrentVersion &&
+        (OriginalVersion<URogueSaveGame::CurrentVersion||bBoardMigration);
     if(OriginalVersion==5)
     {
         for(auto& Character:Data->Characters)
@@ -829,13 +877,32 @@ bool URogueProgression::LoadProfile()
             Character.Equipped.SetNum(RogueProgression::SlotCount);
         }
     }
+    if(Data&&OriginalVersion>=6&&OriginalVersion<=11)
+    {
+        for(auto& Character:Data->Characters)
+        {
+            if(Character.Equipped.Num()!=8) { Data=nullptr; break; }
+            // Append head after Ring 2. Existing saved positions never shift.
+            Character.Equipped.SetNum(RogueProgression::SlotCount);
+        }
+    }
     if(Data&&OriginalVersion>=5&&OriginalVersion<=7&&!RogueProgression::MigrateDifficultyPurchases(Data->Account)) Data=nullptr;
     if(Data&&OriginalVersion>=5&&OriginalVersion<=8)
     {
         if(!RogueProgression::MigrateLegacyTalents(*Data)) Data=nullptr;
     }
+    // Shared-inventory migration validates talent budgets on the current curve.
+    if(Data&&OriginalVersion>=9&&OriginalVersion<=12)
+    {
+        if(!RogueProgression::MigrateCharacterExperience(*Data)) Data=nullptr;
+        else Data->Version=URogueSaveGame::CurrentVersion;
+    }
     if(Data&&OriginalVersion>=5&&OriginalVersion<=9&&!RogueProgression::MigrateSharedInventory(*Data)) Data=nullptr;
-    if(Data&&OriginalVersion==10)Data->Version=URogueSaveGame::CurrentVersion;
+    if(Data&&OriginalVersion>=5&&OriginalVersion<=URogueSaveGame::CurrentVersion)
+    {
+        if(!RogueQuests::MigrateState(Data->Quests)) Data=nullptr;
+        else Data->Version=URogueSaveGame::CurrentVersion;
+    }
     if (!Data || !RogueProgression::IsValidProfile(*Data))
     {
         bSaveBlocked = true;
@@ -847,6 +914,7 @@ bool URogueProgression::LoadProfile()
     {
         TArray<uint8> Original,Existing,Verify;
         FString BackupSlot=SaveSlot+FString::Printf(TEXT("_v%d_backup"),OriginalVersion);
+        if(OriginalVersion==URogueSaveGame::CurrentVersion&&bBoardMigration)BackupSlot+=TEXT("_quest_boards_v0");
         bool bBackedUp=UGameplayStatics::LoadDataFromSlot(Original,SaveSlot,0),bNeedsBackupWrite=true;
         if(bBackedUp&&UGameplayStatics::DoesSaveGameExist(BackupSlot,0))
         {
@@ -907,7 +975,7 @@ bool URogueProgression::CanManageLoadout() const
 
 ERogueSlot URogueProgression::EquipmentSlotCategory(int32 Slot)
 {
-    return Slot == 7 ? ERogueSlot::Ring : static_cast<ERogueSlot>(Slot);
+    return Slot==8?ERogueSlot::Head:Slot==7?ERogueSlot::Ring:static_cast<ERogueSlot>(Slot);
 }
 
 FString URogueProgression::EquipmentSlotName(int32 Slot)
@@ -923,6 +991,7 @@ int32 URogueProgression::ResolveEquipSlot(int32 InventoryIndex,int32 PreferredSl
     const FRogueItem& Item = Inventory[InventoryIndex];
     if(PreferredSlot!=INDEX_NONE)
         return PreferredSlot>=0&&PreferredSlot<RogueProgression::SlotCount&&EquipmentSlotCategory(PreferredSlot)==Item.Slot?PreferredSlot:INDEX_NONE;
+    if(Item.Slot==ERogueSlot::Head) return 8;
     if(Item.Slot!=ERogueSlot::Ring) return RogueProgression::IsValidSlot(Item.Slot)?static_cast<int32>(Item.Slot):INDEX_NONE;
     const int32 Worn=Equipped.Find(Item.Id);
     if(Worn!=INDEX_NONE) return Worn;
@@ -989,9 +1058,15 @@ TArray<int32> URogueProgression::GetActiveTalentIndices() const
 
 int64 URogueProgression::GetExperienceForCharacterLevel(int32 Level)
 {
-    // Level 1 starts at zero XP. The next level costs 100 + 25 * (current level - 1).
-    const int64 Steps=FMath::Clamp(Level,1,GetCharacterLevelLimit())-1;
-    return 100*Steps+25*Steps*(Steps-1)/2;
+    // Level 1 starts at zero XP. Each next-level cost grows gently by 6.7%.
+    static const TArray<int64> Thresholds=[]()
+    {
+        TArray<int64> Result; Result.SetNumZeroed(GetCharacterLevelLimit());
+        for(int32 CurrentLevel=1;CurrentLevel<GetCharacterLevelLimit();++CurrentLevel)
+            Result[CurrentLevel]=Result[CurrentLevel-1]+FMath::RoundToInt64(200.0*FMath::Pow(1.067,CurrentLevel-1));
+        return Result;
+    }();
+    return Thresholds[FMath::Clamp(Level,1,GetCharacterLevelLimit())-1];
 }
 
 int32 URogueProgression::CharacterLevelFromExperience(int64 Experience)
@@ -1165,20 +1240,111 @@ int32 URogueProgression::GetSalvageValue(int32 InventoryIndex) const
 
 bool URogueProgression::CanSalvageItem(int32 InventoryIndex) const
 {
-    const int32 Value = GetSalvageValue(InventoryIndex);
-    return !bSaveBlocked && CanManageLoadout() && Value > 0 && int64(Obols) + Value <= RogueProgression::MaximumObols;
+    return Inventory.IsValidIndex(InventoryIndex)&&GetSalvageItemReason(Inventory[InventoryIndex].Id).IsEmpty();
 }
 
 bool URogueProgression::SalvageItem(int32 InventoryIndex)
 {
-    if (!CanSalvageItem(InventoryIndex)) { return false; }
-    const int32 Value = GetSalvageValue(InventoryIndex);
-    const FRogueItem Previous = Inventory[InventoryIndex];
-    Inventory.RemoveAt(InventoryIndex);
-    Obols += Value;
-    if (Save()) { return true; }
-    Inventory.Insert(Previous, InventoryIndex); Obols -= Value; StoreActiveCharacter();
-    return false;
+    // Legacy transaction API retains its confirmation contract; the new hammer
+    // explicitly uses SalvageItemById and supplies the high-rarity confirmation.
+    return Inventory.IsValidIndex(InventoryIndex)&&SalvageItemById(Inventory[InventoryIndex].Id,true);
+}
+
+FString URogueProgression::GetSalvageItemReason(const FGuid& ItemId) const
+{
+    if(bSaveBlocked)return TEXT("Your profile is protected because it could not be loaded safely.");
+    if(!CanManageLoadout())return TEXT("Salvage is available only in the sanctuary.");
+    const int32 Index=FindItemIndex(ItemId);
+    if(!ItemId.IsValid()||!Inventory.IsValidIndex(Index)||!RogueProgression::IsValidItem(Inventory[Index]))return TEXT("This item is unavailable.");
+    // Never resolve an ambiguous GUID to whichever duplicate happens to come first.
+    for(int32 Other=0;Other<Inventory.Num();++Other)if(Other!=Index&&Inventory[Other].Id==ItemId)return TEXT("This item is unavailable.");
+    const FRogueItem& Item=Inventory[Index];
+    if(IsItemEquippedByAnyCharacter(Index))return TEXT("Unequip this item from every character before salvaging.");
+    if(Item.bLocked)return TEXT("Unlock this item before salvaging.");
+    if(Item.bFavorite)return TEXT("Remove this item's favorite mark before salvaging.");
+    if((HasPendingReroll()&&PendingReroll.ItemId==ItemId)||CharacterProfiles.ContainsByPredicate([&](const FRogueCharacterSaveData& Character)
+        {return Character.CharacterId!=ActiveCharacterId&&Character.PendingReroll.TransactionId.IsValid()&&Character.PendingReroll.ItemId==ItemId;}))
+        return TEXT("Resolve this item's reforge result before salvaging.");
+    const int32 Value=GetSalvageValue(Index);
+    if(Value<=0)return TEXT("This item is unavailable.");
+    if(Obols<0||int64(Obols)+Value>RogueProgression::MaximumObols)return TEXT("Not enough room for the full obol reward.");
+    return FString();
+}
+
+bool URogueProgression::SalvageItemById(const FGuid& ItemId,bool bConfirmHighRarity,FString* OutReason)
+{
+    const FString Reason=GetSalvageItemReason(ItemId);
+    if(!Reason.IsEmpty()){if(OutReason)*OutReason=Reason;return false;}
+    const int32 Index=FindItemIndex(ItemId);
+    if(Inventory[Index].Rarity>=ERogueRarity::Unique&&!bConfirmHighRarity)
+    {if(OutReason)*OutReason=TEXT("Confirm this individual Unique or Legendary item before salvaging.");return false;}
+    return CommitSalvageItems({ItemId},GetSalvageValue(Index),OutReason);
+}
+
+FRogueSalvageQuote URogueProgression::GetSalvageQuote(const FRogueSalvageFilter& Filter,ERogueSalvageBatch Batch) const
+{
+    FRogueSalvageQuote Quote;Quote.Filter=Filter;Quote.Batch=Batch;
+    if(Filter.SlotFilter<-1||Filter.SlotFilter>=RogueProgression::CategoryCount||Filter.RarityFilter<-1||
+        Filter.RarityFilter>int32(ERogueRarity::Legendary)||int32(Batch)>int32(ERogueSalvageBatch::All))
+    {Quote.Reason=TEXT("This salvage filter is unavailable.");return Quote;}
+    // The complete filtered collection is considered. Pagination and ordering
+    // never change which GUIDs belong to the batch, and higher rarities cannot
+    // enter even an All batch or a forged high-rarity filter.
+    TMap<FGuid,int32> IdentityCounts;
+    for(const FRogueItem& Item:Inventory)++IdentityCounts.FindOrAdd(Item.Id);
+    for(int32 Index=0;Index<Inventory.Num();++Index)
+    {
+        const FRogueItem& Item=Inventory[Index];
+        if(IdentityCounts.FindRef(Item.Id)!=1)continue;
+        if(Item.Rarity>ERogueRarity::Rare||(Batch!=ERogueSalvageBatch::All&&int32(Item.Rarity)!=int32(Batch))||
+            (Filter.SlotFilter>=0&&int32(Item.Slot)!=Filter.SlotFilter)||
+            (Filter.RarityFilter>=0&&int32(Item.Rarity)!=Filter.RarityFilter)||(Filter.bFavoritesOnly&&!Item.bFavorite))continue;
+        const int32 Value=GetSalvageValue(Index);
+        if(Value<=0)continue;
+        Quote.ItemIds.Add(Item.Id);Quote.Obols+=Value;
+    }
+    if(bSaveBlocked)Quote.Reason=TEXT("Your profile is protected because it could not be loaded safely.");
+    else if(!CanManageLoadout())Quote.Reason=TEXT("Salvage is available only in the sanctuary.");
+    else if(Quote.ItemIds.IsEmpty())Quote.Reason=TEXT("No eligible items match these filters.");
+    else if(Obols<0||int64(Obols)+Quote.Obols>RogueProgression::MaximumObols)Quote.Reason=TEXT("Not enough room for the full obol reward.");
+    return Quote;
+}
+
+bool URogueProgression::SalvageQuotedItems(const FRogueSalvageQuote& Quote,FString* OutReason)
+{
+    const FRogueSalvageQuote Current=GetSalvageQuote(Quote.Filter,Quote.Batch);
+    if(!Current.CanSalvage()){if(OutReason)*OutReason=Current.Reason;return false;}
+    const TSet<FGuid> Ids(Quote.ItemIds);
+    bool bMatches=Quote.CanSalvage()&&Quote.Obols==Current.Obols&&Ids.Num()==Quote.ItemIds.Num()&&Ids.Num()==Current.ItemIds.Num();
+    for(const FGuid& Id:Current.ItemIds)bMatches&=Ids.Contains(Id);
+    if(!bMatches){if(OutReason)*OutReason=TEXT("The collection changed. Review the salvage selection again.");return false;}
+    return CommitSalvageItems(Quote.ItemIds,Quote.Obols,OutReason);
+}
+
+bool URogueProgression::CommitSalvageItems(const TArray<FGuid>& ItemIds,int64 ExpectedObols,FString* OutReason)
+{
+    const auto Reject=[&](const FString& Reason){if(OutReason)*OutReason=Reason;return false;};
+    if(ItemIds.IsEmpty()||ExpectedObols<=0)return Reject(TEXT("No eligible items are selected."));
+    TSet<FGuid> Ids;int64 Total=0;
+    for(const FGuid& Id:ItemIds)
+    {
+        if(Ids.Contains(Id))return Reject(TEXT("This salvage selection is unavailable."));
+        const FString Reason=GetSalvageItemReason(Id);if(!Reason.IsEmpty())return Reject(Reason);
+        Ids.Add(Id);Total+=GetSalvageValue(FindItemIndex(Id));
+    }
+    if(Total!=ExpectedObols)return Reject(TEXT("The salvage reward changed. Review the selection again."));
+    if(int64(Obols)+Total>RogueProgression::MaximumObols)return Reject(TEXT("Not enough room for the full obol reward."));
+    const auto PreviousInventory=Inventory;
+    const auto PreviousProfiles=CharacterProfiles;
+    const int32 PreviousObols=Obols;
+    Inventory.RemoveAll([&](const FRogueItem& Item){return Ids.Contains(Item.Id);});
+    Obols=static_cast<int32>(int64(Obols)+Total);
+    if(Save()){if(OutReason)OutReason->Reset();return true;}
+    // Save may have refreshed the active character record. Restore the entire
+    // in-memory transaction as well as item order and currency after failure.
+    Inventory=PreviousInventory;CharacterProfiles=PreviousProfiles;Obols=PreviousObols;
+    LastSaveSucceeded=false;
+    return Reject(TEXT("Salvage could not be saved. Your items and obols are unchanged."));
 }
 
 int32 URogueProgression::FindItemIndex(const FGuid& ItemId) const
@@ -1357,7 +1523,7 @@ bool URogueProgression::AwardRun(const FGuid& RunId,int32 Currency,const TArray<
 
 const FRogueItem* URogueProgression::GetEquippedItem(ERogueSlot Slot) const
 {
-    return RogueProgression::IsValidSlot(Slot)?GetEquippedItemAtSlot(static_cast<int32>(Slot)):nullptr;
+    return RogueProgression::IsValidSlot(Slot)?GetEquippedItemAtSlot(Slot==ERogueSlot::Head?8:static_cast<int32>(Slot)):nullptr;
 }
 
 const FRogueItem* URogueProgression::GetEquippedItemAtSlot(int32 Index) const
@@ -1386,12 +1552,19 @@ FRogueStats URogueProgression::CalculateStatsForLoadout(const TArray<int32>& Boo
     const FRogueItem* Weapon = OverrideItem && OverrideItem->Slot == ERogueSlot::Weapon ? OverrideItem : GetEquippedItem(ERogueSlot::Weapon);
     const ERogueWeapon WeaponType = Weapon ? Weapon->WeaponType : GetCharacterDefinition()->PrimaryWeapon;
     float Bonuses[RogueProgression::AffixCount] = {};
+    float MovementDrawbacks = 0.f;
+    float AttackSpeedDrawbacks = 0.f;
     const auto Add = [&](ERogueAffix Type, float Value)
     {
         const FRogueAffixRoll Effective = ResolveAffixForWeapon({Type, Value}, WeaponType);
         Type = Effective.Type; Value = Effective.Value;
         const int32 Index = static_cast<int32>(Type);
-        if (Index >= 0 && Index < RogueProgression::AffixCount && FMath::IsFinite(Value)) { Bonuses[Index] += Value; }
+        if (Index >= 0 && Index < RogueProgression::AffixCount && FMath::IsFinite(Value))
+        {
+            Bonuses[Index] += Value;
+            if (Type == ERogueAffix::MoveSpeed && Value < 0.f) MovementDrawbacks += Value;
+            if (Type == ERogueAffix::AttackSpeed && Value < 0.f) AttackSpeedDrawbacks += Value;
+        }
     };
     TSet<FGuid> Counted;
     TSet<FName> EquippedEffects;
@@ -1449,11 +1622,28 @@ FRogueStats URogueProgression::CalculateStatsForLoadout(const TArray<int32>& Boo
         case ERogueTalentEffect::ExecuteDamage: Stats.ExecuteDamageMultiplier += Value; break;
         case ERogueTalentEffect::KillHeal: Stats.KillHeal += Value; break;
         case ERogueTalentEffect::DodgeHeal: Stats.DodgeHeal += Value; break;
-        case ERogueTalentEffect::DodgeCost: Stats.DodgeCostMultiplier *= Value; break;
+        case ERogueTalentEffect::DodgeCost: Stats.DodgeCostMultiplier -= 1.f - Value; break;
         case ERogueTalentEffect::Experience: Stats.ExperienceMultiplier += Value; break;
         case ERogueTalentEffect::PickupRadius: Stats.PickupRadiusMultiplier += Value; break;
         case ERogueTalentEffect::HealthPickup: Stats.HealthPickupMultiplier += Value; break;
         case ERogueTalentEffect::MagnetDrop: Stats.MagnetDropMultiplier += Value; break;
+        case ERogueTalentEffect::WeaponBleed: Stats.WeaponBleedFraction += Value; break;
+        case ERogueTalentEffect::WeaponVsBleeding: Stats.WeaponVsBleedingBonus += Value; break;
+        case ERogueTalentEffect::WeaponVsControlled: Stats.WeaponVsControlledBonus += Value; break;
+        case ERogueTalentEffect::DodgeAttackDamage: Stats.DodgeAttackDamageBonus += Value; break;
+        case ERogueTalentEffect::FinisherDamage: Stats.FinisherDamageBonus += Value; break;
+        case ERogueTalentEffect::IndependentPowerDamage: Stats.IndependentPowerDamageBonus += Value; break;
+        case ERogueTalentEffect::MeleeEcho:
+            Stats.bBasicAttackEcho = true;
+            Stats.EchoDamageBonus += Value / 100.f;
+            break;
+        case ERogueTalentEffect::PowerEcho:
+            Stats.bPowerEcho = true;
+            Stats.EchoDamageBonus += Value / 100.f;
+            break;
+        case ERogueTalentEffect::WeaponSlow: Stats.WeaponSlowFraction += Value; break;
+        case ERogueTalentEffect::SummonEcho: Stats.bSummonAttackEcho = true; break;
+        case ERogueTalentEffect::EchoDamage: Stats.EchoDamageBonus += Value / 100.f; break;
         case ERogueTalentEffect::RuntimeKeystone: break; // Conditional effects use HasTalent at their gameplay trigger.
         }
     };
@@ -1474,34 +1664,48 @@ FRogueStats URogueProgression::CalculateStatsForLoadout(const TArray<int32>& Boo
     }
     // Run powers are applied once by the live power component, never by permanent progression.
     const auto Bonus = [&](ERogueAffix Type) { return Bonuses[static_cast<int32>(Type)]; };
+    Stats.DamageTypeBonuses.Physical=Bonus(ERogueAffix::PhysicalDamage)/100.f;
+    Stats.DamageTypeBonuses.Magic=Bonus(ERogueAffix::MagicDamage)/100.f;
+    Stats.DamageTypeBonuses.Fire=Bonus(ERogueAffix::FireDamage)/100.f;
+    Stats.DamageTypeBonuses.Lightning=Bonus(ERogueAffix::LightningDamage)/100.f;
+    Stats.DamageTypeBonuses.Ice=Bonus(ERogueAffix::IceDamage)/100.f;
+    Stats.DamageTypeBonuses.Earth=Bonus(ERogueAffix::EarthDamage)/100.f;
     Stats.MaxHealth = FMath::Clamp(Stats.MaxHealth + Bonus(ERogueAffix::MaxHealth), 25.f, 5000.f);
     Stats.MaxStamina = FMath::Clamp(Stats.MaxStamina + Bonus(ERogueAffix::Stamina), 35.f, 500.f);
-    Stats.Damage *= 1.f + FMath::Clamp(Bonus(ERogueAffix::Strength), -75.f, 900.f) / 100.f;
-    Stats.MoveSpeed *= 1.f + FMath::Clamp(Bonus(ERogueAffix::MoveSpeed), -35.f, 60.f) / 100.f;
-    Stats.AttackInterval = FMath::Max(.12f, Stats.AttackInterval / (1.f + FMath::Max(-60.f, Bonus(ERogueAffix::AttackSpeed)) / 100.f));
+    Stats.BasicAttackDamageMultiplier *= 1.f + FMath::Clamp(Bonus(ERogueAffix::Strength), -75.f, 900.f) / 100.f;
+    RogueMovementBalance::AddSustained(Stats, (Bonus(ERogueAffix::MoveSpeed) - MovementDrawbacks) / 100.f);
+    RogueMovementBalance::AddSustained(Stats, MovementDrawbacks / 100.f);
+    Stats.AttackInterval = FMath::Max(RogueWeaponBalance::TechnicalIntervalSafeguard, Stats.AttackInterval / (1.f + RogueWeaponBalance::PermanentAttackSpeed(Bonus(ERogueAffix::AttackSpeed) - AttackSpeedDrawbacks, AttackSpeedDrawbacks) / 100.f));
     Stats.CritChance = FMath::Clamp(Stats.CritChance + Bonus(ERogueAffix::CritChance) / 100.f, 0.f, .75f);
     Stats.CritMultiplier = FMath::Min(4.f, Stats.CritMultiplier + Bonus(ERogueAffix::CritDamage) / 100.f);
-    Stats.ProjectileCount = FMath::Clamp(Stats.ProjectileCount + FMath::RoundToInt(Bonus(ERogueAffix::ExtraProjectiles)), 1, 8);
+    // Keep the serialized ExtraProjectiles identity, but reinterpret every
+    // positive point as one enabling source plus five additive Echo points.
+    // Several sources may improve the same Echo; none can create a second one.
+    const float ExtraAttackRolls=FMath::Max(0.f,Bonus(ERogueAffix::ExtraProjectiles));
+    if(ExtraAttackRolls>0.f)
+    {Stats.bBasicAttackEcho=true;Stats.bPowerEcho=true;Stats.EchoDamageBonus+=.05f*ExtraAttackRolls;}
+    Stats.MeleeEchoCount=Stats.bBasicAttackEcho?1:0;
+    Stats.ProjectileCount=1;
     Stats.Pierce = FMath::Clamp(Stats.Pierce + FMath::RoundToInt(Bonus(ERogueAffix::Pierce)), 0, 6);
     Stats.AreaMultiplier = FMath::Clamp(Stats.AreaMultiplier * (1.f + Bonus(ERogueAffix::Area) / 100.f), .35f, 3.f);
     Stats.PrimaryAttackRangeMultiplier = FMath::Clamp(Stats.PrimaryAttackRangeMultiplier + Bonus(ERogueAffix::PrimaryAttackRange) / 100.f, .25f, 5.f);
     Stats.CooldownMultiplier = FMath::Clamp(Stats.CooldownMultiplier * (1.f - Bonus(ERogueAffix::Cooldown) / 100.f), .35f, 1.f);
     Stats.ExecuteDamageMultiplier = FMath::Clamp(Stats.ExecuteDamageMultiplier, 1.f, 3.f);
-    Stats.KillHeal = FMath::Clamp(Stats.KillHeal, 0.f, 12.f);
-    Stats.DodgeHeal = FMath::Clamp(Stats.DodgeHeal, 0.f, 25.f);
-    Stats.DodgeCostMultiplier = FMath::Clamp(Stats.DodgeCostMultiplier, .35f, 2.f);
+    Stats.KillHeal = FMath::Clamp(Stats.KillHeal, 0.f, .5f);
+    Stats.DodgeHeal = FMath::Clamp(Stats.DodgeHeal, 0.f, .5f);
+    Stats.DodgeCostMultiplier = FMath::Clamp(Stats.DodgeCostMultiplier, -1.f, 2.f);
     Stats.ExperienceMultiplier = FMath::Clamp(Stats.ExperienceMultiplier, .5f, 3.f);
     Stats.PickupRadiusMultiplier = FMath::Clamp(Stats.PickupRadiusMultiplier, .5f, 3.f);
     Stats.HealthPickupMultiplier = FMath::Clamp(Stats.HealthPickupMultiplier, .25f, 3.f);
     Stats.MagnetDropMultiplier = FMath::Clamp(Stats.MagnetDropMultiplier, .25f, 3.f);
     Stats.ChainCount = FMath::Clamp(Stats.ChainCount + FMath::RoundToInt(Bonus(ERogueAffix::ChainCount)), 0, 8);
     Stats.ChainRange = FMath::Clamp(Stats.ChainRange * (1.f + Bonus(ERogueAffix::ChainRange) / 100.f), 50.f, 900.f);
-    Stats.ChainDamageRetention = FMath::Clamp(Stats.ChainDamageRetention + Bonus(ERogueAffix::ChainDamageRetention) / 100.f, .1f, 1.f);
-    Stats.SummonDamageMultiplier = FMath::Clamp(Stats.SummonDamageMultiplier * (1.f + Bonus(ERogueAffix::SummonDamage) / 100.f), .25f, 5.f);
-    Stats.SummonAttackSpeedMultiplier = FMath::Clamp(Stats.SummonAttackSpeedMultiplier * (1.f + Bonus(ERogueAffix::SummonAttackSpeed) / 100.f), .25f, 3.f);
-    Stats.SummonCapacityBonus = FMath::Clamp(Stats.SummonCapacityBonus + FMath::RoundToInt(Bonus(ERogueAffix::SummonCapacity)), 0, 8);
-    Stats.SummonDurationMultiplier = FMath::Clamp(Stats.SummonDurationMultiplier * (1.f + Bonus(ERogueAffix::SummonDuration) / 100.f), .25f, 4.f);
-    Stats.SummonHealthMultiplier = FMath::Clamp(Stats.SummonHealthMultiplier * (1.f + Bonus(ERogueAffix::SummonHealth) / 100.f), .25f, 5.f);
+    Stats.ChainDamageRetention = FMath::Clamp(Stats.ChainDamageRetention + Bonus(ERogueAffix::ChainDamageRetention) / 100.f, .1f, .75f);
+    Stats.SummonDamageMultiplier = FMath::Max(.05f, Stats.SummonDamageMultiplier * (1.f + Bonus(ERogueAffix::SummonDamage) / 100.f));
+    Stats.SummonAttackSpeedMultiplier = FMath::Max(.05f, Stats.SummonAttackSpeedMultiplier * (1.f + Bonus(ERogueAffix::SummonAttackSpeed) / 100.f));
+    Stats.SummonCapacityBonus = FMath::Max(0, Stats.SummonCapacityBonus + FMath::RoundToInt(Bonus(ERogueAffix::SummonCapacity)));
+    Stats.SummonDurationMultiplier = FMath::Max(.05f, Stats.SummonDurationMultiplier * (1.f + Bonus(ERogueAffix::SummonDuration) / 100.f));
+    Stats.SummonHealthMultiplier = FMath::Max(.05f, Stats.SummonHealthMultiplier * (1.f + Bonus(ERogueAffix::SummonHealth) / 100.f));
     if (WeaponType == ERogueWeapon::Sword && EquippedEffects.Contains(TEXT("Earthsplitter")))
     {
         Stats.BasicAttackDamageMultiplier *= 1.6f;
@@ -1581,7 +1785,9 @@ const TArray<FRogueNamedWeaponDefinition>& URogueProgression::GetNamedEquipment(
         Add(TEXT("Earthsplitter"), TEXT("Earthsplitter"), TEXT("RiversteelSword"), ERogueRarity::Unique, TEXT("Earthsplitter"),
             TEXT("Basic attacks deal 60% more damage and reach 60% farther. Sword sweeps 20 degrees wider. Attack cycles take 40% longer."));
         Add(TEXT("PackwardensBond"), TEXT("Packwarden's Bond"), TEXT("GorgonCharm"), ERogueRarity::Unique, TEXT("PackwardensBond"),
-            TEXT("Wolf limit: 2. Wolves deal 100% more damage and have 150% more health. Requires a wolf summon power; other summons are unaffected."));
+            TEXT("Maintain 2 bonded Alpha wolves from the start of each run. Those wolves deal 100% more damage and have 150% more health. Other wolves and summons are unaffected."));
+        for(const auto& Item:RogueScarcityItems::Catalog())
+            Add(*Item.Id.ToString(),Item.Name,*Item.BaseId.ToString(),Item.Rarity,*Item.Id.ToString(),Item.Description);
         return Result;
     }();
     return Definitions;
@@ -1641,7 +1847,7 @@ FString URogueProgression::DescribeItem(const FRogueItem& Item, ERogueWeapon Vie
     if (const RogueProgression::FItemBase* Definition = RogueProgression::FindBase(Item.BaseId))
     {
         TArray<FString> Properties;
-        if (Definition->DamagePerLevel > 0.f) { Properties.Add(FString::Printf(TEXT("+%s base damage"), *FString::SanitizeFloat(Definition->DamagePerLevel * Item.ItemLevel))); }
+        if (Definition->DamagePerLevel > 0.f) { Properties.Add(FString::Printf(TEXT("+%s base damage"), *RogueNumberFormatting::Whole(Definition->DamagePerLevel * Item.ItemLevel))); }
         const float Primary = Definition->Flat + Definition->PerLevel * Item.ItemLevel;
         if (Primary > 0.f) { Properties.Add(RogueProgression::AffixDescription(Definition->Stat, Primary, ViewedWeapon)); }
         if (Definition->SecondaryFlat > 0.f) { Properties.Add(RogueProgression::AffixDescription(Definition->SecondaryStat, Definition->SecondaryFlat, ViewedWeapon)); }
@@ -1669,19 +1875,13 @@ FString URogueProgression::DescribeItem(const FRogueItem& Item, ERogueWeapon Vie
 FString URogueProgression::AffixName(ERogueAffix Type, ERogueWeapon ViewedWeapon)
 {
     Type = ResolveAffixForWeapon({Type, 1.f}, ViewedWeapon).Type;
-    if (ViewedWeapon == ERogueWeapon::Spear || ViewedWeapon == ERogueWeapon::Sword)
-    {
-        switch (Type)
-        {
-        case ERogueAffix::ExtraProjectiles: return TEXT("Extra basic attacks");
-        default: break;
-        }
-    }
+    if (Type == ERogueAffix::ExtraProjectiles) { return TEXT("Echo"); }
     static const TCHAR* Names[] = { TEXT("Basic attack damage"), TEXT("Stamina"), TEXT("Maximum health"), TEXT("Attack speed"),
         TEXT("Movement speed"), TEXT("Critical hit chance"), TEXT("Critical hit damage"), TEXT("Extra projectiles"),
         TEXT("Enemies pierced"), TEXT("Attack and spell radius"), TEXT("Power cooldown and dodge recharge"), TEXT("Chain jumps"), TEXT("Chain jump distance"),
-        TEXT("Damage kept per chain"), TEXT("Summon damage"), TEXT("Summon attack speed"), TEXT("Summon limit"),
-        TEXT("Summon lifetime"), TEXT("Summon health"), TEXT("Basic attack range") };
+        TEXT("Damage kept per chain"), TEXT("Summon damage"), TEXT("Summon attack speed"), TEXT("Passive Bound Shades"),
+        TEXT("Summon lifetime"), TEXT("Summon health"), TEXT("Basic attack range"),
+        TEXT("Physical damage"),TEXT("Magic damage"),TEXT("Fire damage"),TEXT("Lightning damage"),TEXT("Ice damage"),TEXT("Earth damage") };
     return static_cast<uint8>(Type) < UE_ARRAY_COUNT(Names) ? Names[static_cast<uint8>(Type)] : TEXT("Unknown modifier");
 }
 
@@ -1747,6 +1947,7 @@ FString URogueProgression::SlotName(ERogueSlot Slot)
     case ERogueSlot::Belt: return TEXT("Belt");
     case ERogueSlot::Gloves: return TEXT("Gloves");
     case ERogueSlot::Ring: return TEXT("Ring");
+    case ERogueSlot::Head: return TEXT("Head");
     }
     return TEXT("Unknown");
 }

@@ -4,6 +4,7 @@
 #include "RogueEnemy.h"
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
+#include "RogueValidationHelpers.h"
 #include "RogueSummonDirector.h"
 #include "RogueSummon.h"
 #include "RogueRunReport.h"
@@ -143,9 +144,7 @@ bool URogueUnboundValidationSubsystem::Grant(ARogueGameMode* Game,FName Power)
     const int32 Index=URogueDivinity::FindPower(Power);
     if(Index==INDEX_NONE||!Game->Divinity->IsEligible(Index))return false;
     const int32 Before=Game->BoonRank(Index);
-    Game->Phase=ERoguePhase::ChoosingBoon;Game->BoonChoices={Index};Game->BoonChoiceRarities={ERogueRarity::Common};
-    Game->ChooseBoon(0);
-    return Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Index)==Before+1;
+    return RogueValidation::GrantDiagnosticPowerRank(Game,Power)&&Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Index)==Before+1;
 }
 void URogueUnboundValidationSubsystem::AdvanceEffects(float Dt)
 {
@@ -170,17 +169,19 @@ void URogueUnboundValidationSubsystem::CheckArmies(ARogueGameMode* Game,bool bNe
 {
     const FRogueSummonSnapshot Snapshot=Game->Summons->GetSnapshot();
     const FString Context=bNecklace?TEXT("Packwarden's Bond"):TEXT("Ordinary mixed army");
-    Check(Snapshot.Wolves==(bNecklace?2:4)&&Snapshot.AlphaLeaders==1,Context+TEXT(": actual wolf bodies and leader match the limit"));
-    Check(Snapshot.Warriors==2&&Snapshot.ActiveCount<=Snapshot.Capacity,Context+TEXT(": Hades formation keeps its own bodies and shared capacity"));
-    if(bNecklace)Check(Game->Summons->GetWolfLimit()==2&&Game->Hero->Stats.WolfDamageMultiplier==2.f&&Game->Hero->Stats.WolfHealthMultiplier==2.5f,
-        Context+TEXT(": effective wolf limit is two with double damage and 2.5-times health"));
-    int32 Wolves=0;TSet<FName> BondMarks;
+    const int32 ExpectedWolves=bNecklace?6:4;
+    Check(Snapshot.Wolves==ExpectedWolves&&Snapshot.AlphaLeaders==1,Context+TEXT(": maintained and bonded wolves coexist with one visible leader"));
+    Check(Snapshot.Warriors==2&&Snapshot.Capacity==Snapshot.ActiveCount&&Snapshot.PoolCount>=Snapshot.ActiveCount,Context+TEXT(": Hades formation keeps its own bodies without a shared population cap"));
+    if(bNecklace)Check(Game->Summons->GetWolfLimit()>Snapshot.Wolves&&Game->Hero->Stats.WolfDamageMultiplier==2.f&&Game->Hero->Stats.WolfHealthMultiplier==2.5f,
+        Context+TEXT(": bonded pair is maintained without becoming a wolf cap, with double damage and 2.5-times health"));
+    int32 Wolves=0,BondedWolves=0,OrdinaryWolves=0;TSet<FName> BondMarks;
     for(const ARogueSummon* Ally:Game->Summons->GetPool()) if(IsValid(Ally)&&Ally->IsActive())
     {
         const FRogueSummonRequest& Base=Ally->GetBaseRequest();const FRogueStats& Stats=Game->Hero->Stats;
         const bool Wolf=Ally->GetKind()==ERogueSummonKind::AlphaWolf;
-        const float Damage=Base.Damage*Stats.SummonDamageMultiplier*(Wolf?Stats.WolfDamageMultiplier:1.f);
-        const float Health=Base.MaxHealth*Stats.SummonHealthMultiplier*(Wolf?Stats.WolfHealthMultiplier:1.f);
+        const bool Bonded=Wolf&&Ally->GetSourceId()==TEXT("PackwardensBond");
+        const float Damage=Base.Damage*Stats.SummonDamageMultiplier*(Bonded?Stats.WolfDamageMultiplier:1.f);
+        const float Health=Base.MaxHealth*Stats.SummonHealthMultiplier*(Bonded?Stats.WolfHealthMultiplier:1.f);
         Check(FMath::IsNearlyEqual(Ally->GetAttackDamage(),Damage,.01f)&&FMath::IsNearlyEqual(Ally->MaxHealth,Health,.01f),
             FString::Printf(TEXT("%s: ally %s has the actual type-specific damage and health"),*Context,*Ally->GetName()));
         Check(FMath::IsNearlyEqual(Ally->GetFullDuration(),Base.Duration*Stats.SummonDurationMultiplier,.01f),Context+TEXT(": item does not secretly change summon lifetime"));
@@ -188,17 +189,18 @@ void URogueUnboundValidationSubsystem::CheckArmies(ARogueGameMode* Game,bool bNe
         if(Wolf)
         {
             ++Wolves;
-            Check(Ally->IsPackwardenBound()==bNecklace&&Ally->BondMark&&Ally->BondMark->IsVisible()==bNecklace,
+            Bonded?++BondedWolves:++OrdinaryWolves;
+            Check(Ally->IsPackwardenBound()==Bonded&&Ally->BondMark&&Ally->BondMark->IsVisible()==Bonded,
                 Context+TEXT(": original wolf animation has the correct item-specific mark state"));
-            if(bNecklace)
+            if(Bonded)
             {
                 BondMarks.Add(Ally->BondMark->SpriteName);
                 Check(FMath::IsNearlyEqual(Ally->Sprite->GetSpriteHeight(),Ally->IsPackLeader()?134.f:120.f,.01f),Context+TEXT(": the leader and companion have distinct readable silhouettes"));
             }
         }
     }
-    Check(Wolves==(bNecklace?2:4),Context+TEXT(": telemetry agrees with actual active wolf actors"));
-    if(bNecklace)Check(BondMarks.Num()==2,Context+TEXT(": two distinct ground symbols identify the bonded pair"));
+    Check(Wolves==ExpectedWolves,Context+TEXT(": telemetry agrees with actual active wolf actors"));
+    if(bNecklace)Check(BondedWolves==2&&OrdinaryWolves==4&&BondMarks.Num()==2,Context+TEXT(": two marked bonded wolves coexist with the four-wolf Alpha Pack"));
 }
 void URogueUnboundValidationSubsystem::Finish()
 {
@@ -241,6 +243,7 @@ void URogueUnboundValidationSubsystem::Tick(float Dt)
         Check(!Game->Progression->IsPersistentProfile(),TEXT("Unattended bootstrap already isolates the ordinary profile"));Advance();return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("RogueMinibossAudit"))){TickMiniboss(Dt);return;}
+    if(FParse::Param(FCommandLine::Get(),TEXT("RogueFissureAudit"))){TickFissure(Dt);return;}
     if(Stage>11)
     {
         if(Game->Phase==ERoguePhase::Playing)Game->EndRun(false);

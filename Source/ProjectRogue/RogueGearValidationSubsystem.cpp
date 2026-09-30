@@ -35,7 +35,7 @@ namespace RogueGearAudit
 {
     const FName Characters[]={TEXT("FallenHoplite"),TEXT("Hecate"),TEXT("Atalanta")};
     const FName Loadout[]={TEXT("AshSpear"),TEXT("BronzeCuirass"),TEXT("BronzeGreaves"),TEXT("GorgonCharm"),
-        TEXT("BronzeWarBelt"),TEXT("BronzeGauntlets"),TEXT("SignetOfValor"),TEXT("MoonstoneRing")};
+        TEXT("BronzeWarBelt"),TEXT("BronzeGauntlets"),TEXT("SignetOfValor"),TEXT("MoonstoneRing"),TEXT("CorinthianHelm")};
     FString Json(FString Value)
     {
         Value.ReplaceInline(TEXT("\\"),TEXT("\\\\"));Value.ReplaceInline(TEXT("\""),TEXT("\\\""));
@@ -333,7 +333,7 @@ void URogueGearValidationSubsystem::Tick(float Dt)
         Check(H->HasAllUIArt()&&H->HasImportedFonts()&&FMath::IsNearlyEqual(H->ReadingScale,InterfaceScale),TEXT("Actual rendered gear UI loads imported art/fonts at requested scale"));
         bool Mapped=true;for(const auto& I:Profile->Inventory) {FVector2D UV,Span;Mapped&=RogueItemArt::GetUV(URogueProgression::GetItemIconName(I),UV,Span)&&UV.X>=0&&UV.Y>=0&&UV.X+Span.X<=1.001f&&UV.Y+Span.Y<=1.001f;}
         Check(Mapped,TEXT("All seeded ordinary and named item illustrations have bounded imported UVs"));
-        Check(H->GearRegions.FilterByPredicate([](const FRogueGearRegion& R){return R.Slot>=0;}).Num()==8,TEXT("Eight equipment slots have actual pointer regions"));
+        Check(H->GearRegions.FilterByPredicate([](const FRogueGearRegion& R){return R.Slot>=0;}).Num()==URogueProgression::GetEquipmentSlotCount(),TEXT("All nine equipment slots, including Head, have actual pointer regions"));
         if(!Shot(TEXT("01-EquipmentCollection.png"))) break;SlotCursor=0;Advance();break;
     }
     case 3:
@@ -342,10 +342,10 @@ void URogueGearValidationSubsystem::Tick(float Dt)
         const bool Dragged=Drag(H,Id,INDEX_NONE,RogueGearLayout::Slot(SlotCursor).GetCenter());
         Check(Id.IsValid()&&Dragged&&Profile->Equipped.IsValidIndex(SlotCursor)&&Profile->Equipped[SlotCursor]==Id,
             TEXT("Drop equips the requested slot: ")+URogueProgression::EquipmentSlotName(SlotCursor));
-        ++SlotCursor;PreparedFrame=GFrameCounter;StageTime=Elapsed;bStageInputReady=false;if(SlotCursor==8) Advance();break;
+        ++SlotCursor;PreparedFrame=GFrameCounter;StageTime=Elapsed;bStageInputReady=false;if(SlotCursor==UE_ARRAY_COUNT(RogueGearAudit::Loadout)) Advance();break;
     }
     case 4:
-        PointAt(H,FVector2D(800,80));if(!Shot(TEXT("02-EightSlotsEquipped.png"))) break;
+        PointAt(H,FVector2D(800,80));if(!Shot(TEXT("02-NineSlotsEquipped.png"))) break;
         BeforeState=Fingerprint();FocusItem=Item(H,TEXT("HuntersBelt"));Drag(H,FocusItem,INDEX_NONE,RogueGearLayout::Slot(2).GetCenter());
         Check(Fingerprint()==BeforeState,TEXT("Wrong-category drop leaves every inventory and slot unchanged"));Advance();break;
     case 5:
@@ -398,9 +398,12 @@ void URogueGearValidationSubsystem::Tick(float Dt)
         {auto* V=H->EquipmentView();const int32 I=V->FindItemIndex(FocusItem);
         Check(V->Inventory.IsValidIndex(I)&&V->Inventory[I].bLocked&&!V->CanSalvageItem(I),TEXT("L locks the hovered item and blocks salvage"));}
         ClickItem(H,FocusItem);H->CancelGearDrag();BeforeState=Fingerprint();H->HandleGearClick(TEXT("Salvage"));
-        Check(Fingerprint()==BeforeState,TEXT("A forced salvage request cannot destroy a locked item"));
-        HoverItem(H,FocusItem);Advance();break;
+        H->HandleSalvageClick(TEXT("SalvageHammer"));H->HammerSalvageItem(FocusItem);
+        Check(H->IsSalvageOpen()&&Fingerprint()==BeforeState,TEXT("The salvage shortcut opens its tab and a hammer request cannot destroy a locked item"));
+        G->OpenSanctuaryMenu(1);TooltipPass=0;Advance();break;
     case 11:
+        if(TooltipPass==0)
+        {HoverItem(H,FocusItem);TooltipPass=1;PreparedFrame=GFrameCounter;StageTime=Elapsed;break;}
         CheckTooltip(H,TEXT("locked item"));if(!Shot(TEXT("04-LockedTooltip.png"))) break;
         Press(H,EKeys::L);Press(H,EKeys::F);Advance();break;
     case 12:
@@ -416,15 +419,19 @@ void URogueGearValidationSubsystem::Tick(float Dt)
         {
             HoverItem(H,FocusItem);Press(H,EKeys::F);ClickItem(H,FocusItem);H->CancelGearDrag();
             BeforeObols=Profile->Obols;BeforeCount=H->EquipmentView()->Inventory.Num();ExpectedCost=H->EquipmentView()->GetSalvageValue(H->EquipmentView()->FindItemIndex(FocusItem));
-            // Removing Favorite enables a formerly disabled control only on
-            // the next DrawHUD. Click the newly rendered hitbox, not old UI.
+            // Let the refreshed collection render after removing Favorite.
             SalvageStep=1;PreparedFrame=GFrameCounter;StageTime=Elapsed;bStageInputReady=false;break;
         }
         Click(H,TEXT("Salvage"));
-        Check(Profile->Obols==BeforeObols&&H->EquipmentView()->Inventory.Num()==BeforeCount,TEXT("First salvage click previews removal without changing currency or inventory"));Advance();break;
+        Check(H->IsSalvageOpen()&&!H->bSalvageHammer&&Profile->Obols==BeforeObols&&Profile->Inventory.Num()==BeforeCount,TEXT("Opening Salvage changes no inventory or currency and leaves the hammer inactive"));Advance();break;
     case 15:
-        if(!Shot(TEXT("06-SalvagePreview.png"))) break;Click(H,TEXT("Salvage"));
-        Check(Profile->FindItemIndex(FocusItem)==INDEX_NONE&&Profile->Inventory.Num()==BeforeCount-1&&Profile->Obols==BeforeObols+ExpectedCost,TEXT("Second salvage click removes exactly one item and grants the shown value"));
+        if(!Shot(TEXT("06-SalvagePreview.png"))) break;
+        Click(H,TEXT("SalvageHammer"));
+        {const FRogueGearRegion* Region=H->GearRegions.FindByPredicate([&](const FRogueGearRegion& R){return R.ItemId==FocusItem&&R.Slot==INDEX_NONE;});
+        Check(Region!=nullptr,TEXT("Salvage collection renders the ordinary hammer target"));
+        if(Region) {const FName HitId=Region->HitId;Click(H,HitId);}}
+        Check(Profile->FindItemIndex(FocusItem)==INDEX_NONE&&Profile->Inventory.Num()==BeforeCount-1&&Profile->Obols==BeforeObols+ExpectedCost&&H->bSalvageHammer&&!H->ConfirmSalvageItemId.IsValid(),TEXT("One ordinary hammer click removes exactly one item, grants the shown value and retains the hammer without confirmation"));
+        G->OpenSanctuaryMenu(1);
         Click(H,TEXT("SortItems"));Advance();break;
     case 16:
         {auto* V=H->EquipmentView();auto Expected=V->GetInventoryView(ERogueInventorySort::Rarity);
@@ -481,14 +488,18 @@ void URogueGearValidationSubsystem::Tick(float Dt)
         BeforeState=Fingerprint();H->HandleGearClick(TEXT("BeginReroll"));
         Check(Fingerprint()==BeforeState,TEXT("Repeated payment request while an offer waits neither rerolls nor charges again"));Advance();break;
     case 28:
-        if(!Shot(TEXT("13-ForgePaidChoice.png"))) break;Click(H,TEXT("GearNextHero"));Advance();break;
+        if(!Shot(TEXT("13-ForgePaidChoice.png"))) break;
+        Check(!H->GetHitBoxWithName(TEXT("GearNextHero"))&&!H->GetHitBoxWithName(TEXT("GearPrevHero")),TEXT("Forge has Reforge and Salvage modes without character selector controls"));
+        G->OpenSanctuaryMenu(1);Advance();break;
     case 29:
+        if(H->InspectedCharacterId==TEXT("Hecate"))
+        {Click(H,TEXT("GearNextHero"));PreparedFrame=GFrameCounter;StageTime=Elapsed;bStageInputReady=false;break;}
         Check(H->InspectedCharacterId==TEXT("Atalanta")&&!H->EquipmentView()->HasPendingReroll()&&Profile->HasAnyPendingReroll(),
             TEXT("Browsing another loadout preserves the originating character's pending forge offer"));
         BeforeState=Fingerprint();G->StartRun();Check(Fingerprint()==BeforeState&&G->Phase==ERoguePhase::Preparation,TEXT("Unresolved forge offer blocks beginning a run without losing the offer"));
-        Click(H,TEXT("GearPrevHero"));Advance();break;
+        Click(H,TEXT("ResumeForge"));Advance();break;
     case 30:
-        Check(H->EquipmentView()->HasPendingReroll()&&H->EquipmentView()->GetPendingReroll().TransactionId==Transaction,TEXT("Returning to the forged character restores the exact paid choice"));
+        Check(H->PreparationTab==5&&H->ForgeTab==0&&H->InspectedCharacterId==TEXT("Hecate")&&H->EquipmentView()->HasPendingReroll()&&H->EquipmentView()->GetPendingReroll().TransactionId==Transaction,TEXT("Resume Forge returns to Reforge and restores the inactive character's exact paid choice"));
         Click(H,TEXT("AcceptNewRoll"));Advance();break;
     case 31:
         {auto* V=H->EquipmentView();const int32 I=V->FindItemIndex(FocusItem);

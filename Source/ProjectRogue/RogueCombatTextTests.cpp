@@ -52,8 +52,10 @@ bool FRogueCombatTextBufferTest::RunTest(const FString& Parameters)
     Text->Add(Position,.2f,ERogueCombatTextKind::NormalDamage,false,Recipient);
     TestEqual(TEXT("Normal tiny health ticks still batch after hidden shield damage"),Text->GetEvents().Num(),1);
     TestTrue(TEXT("Hidden shield ticks cannot merge into health damage"),FMath::IsNearlyEqual(Text->GetEvents()[0].Amount,.3f));
-    TestEqual(TEXT("A small positive hit stays numeric and never formats as zero"),URogueCombatTextSubsystem::FormatAmount(.001f),FString(TEXT("0.01")));
-    TestEqual(TEXT("Small healing keeps a readable fractional value"),URogueCombatTextSubsystem::FormatAmount(.25f),FString(TEXT("0.25")));
+    TestEqual(TEXT("Damage below half rounds to zero without changing its actual delta"),URogueCombatTextSubsystem::FormatAmount(.49f),FString(TEXT("0")));
+    TestEqual(TEXT("Damage at half rounds to the nearest whole number"),URogueCombatTextSubsystem::FormatAmount(.5f),FString(TEXT("1")));
+    TestEqual(TEXT("Critical damage follows the same whole-number convention"),URogueCombatTextSubsystem::FormatAmount(2.5f,ERogueCombatTextKind::CriticalDamage),FString(TEXT("3")));
+    TestEqual(TEXT("Small healing keeps a readable fractional value"),URogueCombatTextSubsystem::FormatAmount(.25f,ERogueCombatTextKind::Healing),FString(TEXT("0.25")));
     Text->Clear();
     for(int32 I=0;I<8;++I)Text->Add(Position,123.f,I==7?ERogueCombatTextKind::CriticalDamage:ERogueCombatTextKind::NormalDamage,false);
     bool bSeparated=true;
@@ -146,6 +148,103 @@ bool FRogueCombatTextHealingTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Paused healing cannot mutate health or emit events"),Text->GetEvents().Num(),2);
     TestEqual(TEXT("Hero health stays fixed while paused"),Hero->Health,90.f);
     TestEqual(TEXT("Ally health stays fixed while paused"),Ally->Health,90.f);
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCombatTextAggregationTest,"ProjectRogue.CombatText.PerRecipientPeriodicWindow",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueCombatTextAggregationTest::RunTest(const FString& Parameters)
+{
+    auto* World=NewObject<UWorld>();auto* Text=NewObject<URogueCombatTextSubsystem>(World);
+    auto* Recipient=NewObject<UTexture2D>();auto* Other=NewObject<UTexture2D>();
+    const FVector Position(100,200,0);
+    // A large bleed tick still aggregates; batching is based on delivery, not
+    // on weak damage. Only the displayed value waits, never the actual HP loss.
+    double Submitted=0.;
+    for(int32 I=0;I<20;++I)
+    {
+        Text->Add(Position,12.5f,ERogueCombatTextKind::NormalDamage,false,Recipient,true);
+        Submitted+=12.5;
+        Text->Advance(.01f,true,nullptr);
+    }
+    TestEqual(TEXT("Twenty large periodic ticks produce one recipient label"),Text->GetEvents().Num(),1);
+    TestEqual(TEXT("Aggregation preserves every actual health delta"),double(Text->GetEvents()[0].Amount),Submitted);
+    // Twenty float additions may differ from literal .2 by a few ULPs.
+    TestTrue(TEXT("New ticks do not restart the display window"),FMath::IsNearlyEqual(Text->GetEvents()[0].Age,.2f,1.e-6f));
+    const float AgeBeforePause=Text->GetEvents()[0].Age;
+    Text->Advance(10.f,false,nullptr);
+    TestEqual(TEXT("Pause preserves the aggregation window exactly"),Text->GetEvents()[0].Age,AgeBeforePause);
+    Text->Add(Position,8.f,ERogueCombatTextKind::NormalDamage,true,Recipient,true);
+    TestEqual(TEXT("Shield absorption cannot leak into the pending amount"),double(Text->GetEvents()[0].Amount),Submitted);
+    Text->Add(Position,12.5f,ERogueCombatTextKind::NormalDamage,false,Other,true);
+    Text->Add(Position,30.f,ERogueCombatTextKind::CriticalDamage,false,Recipient);
+    Text->Add(Position,2.f,ERogueCombatTextKind::Healing,false,Recipient);
+    Text->Add(Position,30.f,ERogueCombatTextKind::NormalDamage,false,Recipient);
+    TestEqual(TEXT("Other recipients, crits, healing and large direct hits remain distinct"),Text->GetEvents().Num(),5);
+    Text->Advance(.16f,true,nullptr);
+    Text->Add(Position,12.5f,ERogueCombatTextKind::NormalDamage,false,Recipient,true);
+    Text->Add(Position,4.f,ERogueCombatTextKind::NormalDamage,false,Recipient);
+    TestEqual(TEXT("The next fixed window creates one new label"),Text->GetEvents().Num(),6);
+    TestEqual(TEXT("Small repeated direct hits join that recipient's periodic window"),Text->GetEvents().Last().Amount,16.5f);
+    const FVector Offset(-1000,20,0);Text->ApplyWorldOffset(Offset);
+    TestTrue(TEXT("Aggregated feedback follows world rebases"),Text->GetEvents().Last().WorldLocation.Equals(Position+Offset));
+    Text->Advance(2.f,true,nullptr);
+    TestTrue(TEXT("All aggregated labels expire normally"),Text->GetEvents().IsEmpty());
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCombatTextDensityTest,"ProjectRogue.CombatText.DenseViewSelectionPriorityStabilityAndExactEvents",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueCombatTextDensityTest::RunTest(const FString& Parameters)
+{
+    auto* World=NewObject<UWorld>();auto* Text=NewObject<URogueCombatTextSubsystem>(World);
+    TArray<URogueCombatTextSubsystem::FDrawCandidate> Candidates;
+    auto BuildCandidates=[&]()
+    {
+        Candidates.Reset();for(int32 I=0;I<Text->Events.Num();++I)Candidates.Add({I,FVector2D(100+I,200),200.f+2.f*I});
+    };
+    for(int32 I=0;I<96;++I)Text->Add(FVector(I*100,0,0),12.5f,ERogueCombatTextKind::NormalDamage,false);
+    BuildCandidates();const auto Sparse=Text->SelectDrawCandidates(Candidates,false,96.f);
+    TestEqual(TEXT("Sparse scenes retain every on-screen event in original draw order"),Sparse.Num(),96);
+    for(int32 I=0;I<Sparse.Num();++I)TestEqual(TEXT("Sparse presentation remains ordered as before"),Sparse[I],I);
+    Text->LastDrawIds.Reset();const auto Dense=Text->SelectDrawCandidates(Candidates,true,96.f);
+    TestEqual(TEXT("Dense views draw at most thirty-two ordinary damage labels"),Dense.Num(),32);
+    for(int32 I:Dense)TestTrue(TEXT("Initial dense selection favors nearby on-screen recipients"),Candidates[I].EventIndex<32);
+    for(int32 I=0;I<32;++I)Candidates[I].Distance+=20.f;
+    const auto Stable=Text->SelectDrawCandidates(Candidates,true,96.f);
+    TestTrue(TEXT("Small camera movement cannot churn the selected labels at the cutoff"),Dense==Stable);
+    Candidates[95].Distance=1.f;
+    const auto Near=Text->SelectDrawCandidates(Candidates,true,96.f);
+    TestTrue(TEXT("A materially closer new hit can replace a more distant retained label"),Near.Contains(95)&&Near.Num()==32);
+    Text->ApplyWorldOffset(FVector(5000,-7000,0));
+    TestTrue(TEXT("Rebased projection retains selected event identities"),Near==Text->SelectDrawCandidates(Candidates,true,96.f));
+    TestEqual(TEXT("Dense selection never discards stored damage events"),Text->Events.Num(),96);
+    for(const auto& E:Text->Events)
+    {
+        TestEqual(TEXT("Selection does not modify attributed health deltas"),E.Amount,12.5f);
+        TestEqual(TEXT("Selection does not advance aggregation or lifetime"),E.Age,0.f);
+    }
+    // Candidates are built after viewport culling. Even a remembered event must
+    // not consume the draw budget once it has left the viewport.
+    Candidates.RemoveAll([](const auto& C){return C.EventIndex==95;});
+    const auto Culled=Text->SelectDrawCandidates(Candidates,true,96.f);bool ContainsOffscreen=false;
+    for(int32 I:Culled)ContainsOffscreen|=Candidates[I].EventIndex==95;
+    TestFalse(TEXT("An off-screen retained event cannot occupy a display slot"),ContainsOffscreen);
+
+    Text->Clear();
+    for(int32 I=0;I<80;++I)Text->Add(FVector(I*100,0,0),12.f,ERogueCombatTextKind::NormalDamage,false);
+    for(int32 I=0;I<8;++I)Text->Add(FVector(I*100,100,0),30.f,ERogueCombatTextKind::CriticalDamage,false);
+    for(int32 I=0;I<8;++I)Text->Add(FVector(I*100,200,0),3.f,ERogueCombatTextKind::Healing,false);
+    BuildCandidates();const auto Mixed=Text->SelectDrawCandidates(Candidates,true,96.f);int32 Counts[3]={0,0,0};
+    for(int32 I:Mixed)++Counts[int32(Text->Events[Candidates[I].EventIndex].Kind)];
+    TestEqual(TEXT("Critical and healing priority fit under forty-eight total labels"),Mixed.Num(),48);
+    TestEqual(TEXT("Mixed dense view keeps thirty-two nearest normal labels"),Counts[0],32);
+    TestEqual(TEXT("Distant critical feedback is protected before ordinary labels"),Counts[1],8);
+    TestEqual(TEXT("Actual healing feedback is protected before ordinary labels"),Counts[2],8);
+    TestTrue(TEXT("Healing glyphs draw after normal feedback to preserve foreground priority"),Text->Events[Candidates[Mixed.Last()].EventIndex].Kind==ERogueCombatTextKind::Healing);
+    Text->Clear();
+    for(int32 I=0;I<96;++I)Text->Add(FVector(I*100,0,0),25.f,I<80?ERogueCombatTextKind::CriticalDamage:ERogueCombatTextKind::Healing,false);
+    BuildCandidates();const auto PriorityOnly=Text->SelectDrawCandidates(Candidates,true,96.f);int32 Heals=0;
+    for(int32 I:PriorityOnly)Heals+=Text->Events[Candidates[I].EventIndex].Kind==ERogueCombatTextKind::Healing?1:0;
+    TestEqual(TEXT("A critical-heavy screen still has a bounded total draw count"),PriorityOnly.Num(),48);
+    TestEqual(TEXT("Healing remains protected when critical events fill the buffer"),Heals,16);
+    Text->Clear();TestTrue(TEXT("Run reset clears retained selection and audit counts"),Text->LastDrawIds.IsEmpty()&&Text->GetLastDrawStats().DrawnLabels==0);
     return true;
 }
 #endif

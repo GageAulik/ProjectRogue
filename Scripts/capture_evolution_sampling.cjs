@@ -1,0 +1,3 @@
+const {chromium}=require('C:/Users/Gage/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--allow-file-access-from-files']});
+try{const page=await browser.newPage({viewport:{width:850,height:1800}});await page.goto('file:///B:/Rogue/ProjectRogue/ArtSource/Evolutions/SamplingPreview.html');await page.waitForFunction(()=>window.previewReady===true);await page.screenshot({path:'B:/Rogue/ProjectRogue/ArtSource/Evolutions/SamplingReview.png',fullPage:true});console.log('Captured all 72 material-sampled poses.');}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

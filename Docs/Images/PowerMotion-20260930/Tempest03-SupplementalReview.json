@@ -1,0 +1,89 @@
+{
+  "review": "Accepted for preview encoding after specific visual and timing review; original automated failure retained",
+  "raw_report": "Tempest03-Report.json",
+  "raw_report_sha256": "B948EF35941503ADFB0277956FB5D0AC8F0F6F7F82B31620019D45C9E10CCFA3",
+  "raw_passed": 52,
+  "raw_failures": 1,
+  "accepted_check": "FAIL Actual gameplay art is present in captured frames: OlympianTempest-Dense",
+  "cause": "Strike calls PlayPower with OlympianTempest. Its Bolt branch emits Zeus sprites through generic Emit, which leaves FEffect.VisualId as NAME_None. MatchingVisual filters by the power identity, so rendered[] is empty despite the visible lances and nonzero global sprite counts.",
+  "source_locations": [
+    "Source/ProjectRogue/RogueDivinity.cpp:265",
+    "Source/ProjectRogue/RogueDivinity.cpp:369",
+    "Source/ProjectRogue/RogueVFX.cpp:230",
+    "Source/ProjectRogue/RogueVFX.cpp:535",
+    "Source/ProjectRogue/RoguePowerMotionAudit.cpp:58"
+  ],
+  "visual_review": "Unretouched frames 0002, 0007 and 0014 show tall blue lances at successive targets; root reviewer independently confirmed frame 0007. This is manual visual acceptance, not a passing automated identity check.",
+  "inspected_frames": [
+    "OlympianTempest-Dense-0002.png",
+    "OlympianTempest-Dense-0007.png",
+    "OlympianTempest-Dense-0014.png"
+  ],
+  "expected_delay_seconds": 0.08,
+  "expected_stride_seconds": 0.12,
+  "simulation_hz": 60,
+  "capture_fps": 15,
+  "first_damage_seconds": 0.0833,
+  "sample_timing_note": "Samples locate eight separate damage increases within the 15 fps observation intervals. First impact is measured at 60 Hz; these samples agree with the authored 0.08 + index * 0.12 second delivery delays.",
+  "damage_events": [
+    {
+      "frame": 2,
+      "sample_seconds": 0.1333,
+      "damage_delta": 316.6641,
+      "cumulative_damage": 316.6641,
+      "remaining_casts": 7
+    },
+    {
+      "frame": 3,
+      "sample_seconds": 0.2,
+      "damage_delta": 316.664,
+      "cumulative_damage": 633.3281,
+      "remaining_casts": 6
+    },
+    {
+      "frame": 5,
+      "sample_seconds": 0.3333,
+      "damage_delta": 316.6641,
+      "cumulative_damage": 949.9922,
+      "remaining_casts": 5
+    },
+    {
+      "frame": 7,
+      "sample_seconds": 0.4667,
+      "damage_delta": 316.664,
+      "cumulative_damage": 1266.6562,
+      "remaining_casts": 4
+    },
+    {
+      "frame": 9,
+      "sample_seconds": 0.6,
+      "damage_delta": 316.6641,
+      "cumulative_damage": 1583.3203,
+      "remaining_casts": 3
+    },
+    {
+      "frame": 11,
+      "sample_seconds": 0.7333,
+      "damage_delta": 316.6641,
+      "cumulative_damage": 1899.9844,
+      "remaining_casts": 2
+    },
+    {
+      "frame": 12,
+      "sample_seconds": 0.8,
+      "damage_delta": 316.664,
+      "cumulative_damage": 2216.6484,
+      "remaining_casts": 1
+    },
+    {
+      "frame": 14,
+      "sample_seconds": 0.9333,
+      "damage_delta": 316.6641,
+      "cumulative_damage": 2533.3125,
+      "remaining_casts": 0
+    }
+  ],
+  "normal_camera_width": 1500.0,
+  "unretouched_frames": 52,
+  "encoding": "One-off libx264 CRF18 yuv420p faststart at 15fps; standard encoder refusal remains unchanged. This acceptance applies only to the exact single failure above."
+}

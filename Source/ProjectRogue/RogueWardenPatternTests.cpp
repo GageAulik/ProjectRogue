@@ -56,6 +56,30 @@ bool FRogueWardenPatternsTest::RunTest(const FString& Parameters)
     const FVector Trapped=FindPassagePoint(FVector::ZeroVector,FVector(400,0,0),320.f,[](const FVector&,const FVector&){return false;});
     TestTrue(TEXT("A fully blocked lateral route retains a safe hold position"),Trapped.Equals(FVector(400,0,0)));
 
+    // Ordinary walk speed, not raw character stats or dodge speed, sets the
+    // reachable corridor budget. The authored warning retains reaction time.
+    for(float RawSpeed:{420.f,420.f,460.f,440.f})for(float Distance:{200.f,400.f,600.f})
+    {
+        const float EffectiveSpeed=RawSpeed*ARogueHero::MovementPacingMultiplier;
+        const FVector Player(Distance,0,0);
+        const FVector Safe=FindPassagePoint(FVector::ZeroVector,Player,EffectiveSpeed*.85f,
+            [](const FVector&,const FVector&){return true;});
+        TestTrue(TEXT("Every fresh character reaches a promised passage within its reduced walking budget"),FVector::Dist2D(Player,Safe)<=EffectiveSpeed*.85f+.01f);
+        for(int32 Attack:{Tithe,Spiral})for(int32 Phase=1;Phase<=3;++Phase)
+        {
+            TestTrue(TEXT("Walking to the passage leaves at least .4 seconds of first-warning reaction time"),WarningDuration(Attack,Phase,0)-FVector::Dist2D(Player,Safe)/EffectiveSpeed>=.4f-.001f);
+            for(int32 Volley=0;Volley<VolleyCount(Attack,Phase);++Volley)
+                for(FVector Direction:BuildVolley(Attack,Phase,Volley,Aim,Safe.GetSafeNormal2D(),3).Directions)
+                {
+                    float Fraction=0.f;
+                    TestFalse(TEXT("Difficulty multishot cannot fill the reachable low-speed passage"),ARogueProjectile::SegmentHitsCircle(Direction*80.f,Direction*1800.f,Safe,40.f,Fraction));
+                }
+        }
+        TestTrue(TEXT("Reduced walking can leave a seal before its warning expires without spending dodge"),EffectiveSpeed*WarningDuration(Seals,1,0)>165.f+24.f);
+        // Maximum lateral distance from the center of the captured 34-degree cone.
+        TestTrue(TEXT("Reduced walking can leave the wake even at its longest hazardous radius"),EffectiveSpeed*WarningDuration(Wake,2,0)>(620.f+24.f)*FMath::Sin(FMath::DegreesToRadians(34.f))+24.f);
+    }
+
     if(!GEngine)return false;
     const auto Init=UWorld::InitializationValues().AllowAudioPlayback(false).RequiresHitProxies(false)
         .CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false).SetTransactional(false);
@@ -106,8 +130,12 @@ bool FRogueWardenPatternsTest::RunTest(const FString& Parameters)
     const FVector Shift(32768,-16384,0);const FVector GapBefore=Boss->WardenPassagePoint;
     Boss->ApplyWorldOffset(Shift,true);Hero->ApplyWorldOffset(Shift,true);
     TestTrue(TEXT("World rebasing moves the captured escape point with the warning origin"),Boss->WardenPassagePoint.Equals(GapBefore+Shift));
+    const auto ReleasedBeforeCancel=Boss->WardenProjectiles;
     Boss->CancelSpecialAttack();
-    TestTrue(TEXT("Cancellation removes future pulses and every owned live projectile"),Boss->WardenVolleyDirections.IsEmpty()&&Boss->AttackWarnings.IsEmpty()&&Boss->WardenProjectiles.IsEmpty()&&Boss->TelegraphRemaining==0.f);
+    TestTrue(TEXT("Cancellation removes future pulses and releases projectile tracking"),Boss->WardenVolleyDirections.IsEmpty()&&Boss->AttackWarnings.IsEmpty()&&Boss->WardenProjectiles.IsEmpty()&&Boss->TelegraphRemaining==0.f);
+    int32 SurvivingReleasedShots=0;
+    for(const auto& Ref:ReleasedBeforeCancel)if(Ref.IsValid()&&!Ref->IsActorBeingDestroyed())++SurvivingReleasedShots;
+    TestTrue(TEXT("Cancelling a Warden pattern preserves already-fired bolts"),SurvivingReleasedShots>0);
 
     Boss->SetActorLocation(FVector::ZeroVector);Hero->SetActorLocation(FVector(200,0,0));
     TestTrue(TEXT("Aimed fixture has a real unobstructed walking escape"),RogueSummonNavigation::ClearSegment(Hero->GetActorLocation(),FVector(200,180,0),24.f,Hero));
@@ -121,13 +149,25 @@ bool FRogueWardenPatternsTest::RunTest(const FString& Parameters)
     for(int32 Step=0;Step<100;++Step)for(const auto& Weak:Boss->WardenProjectiles)
         if(auto* P=Cast<ARogueProjectile>(Weak.Get()))if(!P->IsActorBeingDestroyed())P->Tick(.025f);
     TestEqual(TEXT("A normal-speed lateral escape avoids the actual aimed projectile fan"),Hero->Health,EscapedHealth);
-    Boss->Health=Boss->MaxHealth*.3f;Boss->Tick(.01f);
-    TestTrue(TEXT("Phase transition cancels the pending burst and clears its live projectile field"),Boss->TelegraphRemaining==0.f&&Boss->WardenProjectiles.IsEmpty()&&Boss->WardenRecoveryRemaining>0.f);
+    Boss->Health=Boss->MaxHealth*.3f;
+    // Finish the first full pattern before a health transition may interrupt it.
+    for(int32 Attempt=0;Attempt<16&&!Boss->HasCompletedWardenPhasePattern();++Attempt)
+    {if(Boss->bWardenNextVolleyPending)Boss->Tick(.01f);Boss->Tick(Boss->TelegraphRemaining+.01f);}
+    if(!TestTrue(TEXT("A bounded number of releases finishes the committed burst"),Boss->HasCompletedWardenPhasePattern()))return false;
+    const auto ReleasedBeforePhaseChange=Boss->WardenProjectiles;
+    Boss->Tick(.01f);
+    TestTrue(TEXT("Phase transition follows a complete pattern and clears future releases"),Boss->GetWardenPhase()==2&&Boss->TelegraphRemaining==0.f&&Boss->WardenProjectiles.IsEmpty()&&Boss->WardenRecoveryRemaining>0.f);
+    SurvivingReleasedShots=0;
+    for(const auto& Ref:ReleasedBeforePhaseChange)if(Ref.IsValid()&&!Ref->IsActorBeingDestroyed())++SurvivingReleasedShots;
+    TestTrue(TEXT("A phase transition preserves the previous pattern's released bolts"),SurvivingReleasedShots>0);
+    Boss->WardenPhase=3;Boss->bWardenPhasePatternComplete=false;
     Boss->WardenRecoveryRemaining=0.f;Boss->BeginWardenWarning(Spiral,Hero->GetActorLocation());
     Boss->Tick(Boss->TelegraphRemaining+.01f);
     TestTrue(TEXT("Final phase live boss emits an overlapping ring and fan"),Boss->WardenProjectiles.Num()>12);
+    const auto ReleasedBeforeVictory=Boss->WardenProjectiles;
     Boss->Die();
-    TestTrue(TEXT("Boss death cannot leave delayed volleys or damaging owned bullets behind"),Boss->TelegraphRemaining==0.f&&Boss->WardenProjectiles.IsEmpty()&&Boss->AttackWarnings.IsEmpty());
+    TestTrue(TEXT("Final-boss victory cancels delayed volleys and tracking"),Mode->bVictoryPending&&Boss->TelegraphRemaining==0.f&&Boss->WardenProjectiles.IsEmpty()&&Boss->AttackWarnings.IsEmpty());
+    for(const auto& Ref:ReleasedBeforeVictory)TestTrue(TEXT("Actual victory explicitly removes released hostile bolts"),!Ref.IsValid()||Ref->IsActorBeingDestroyed());
     auto* Ordinary=World->SpawnActor<ARogueEnemy>();Ordinary->Initialize(7,1.f);
     Ordinary->BeginWardenWarning(Spiral,FVector::ForwardVector);
     TestTrue(TEXT("Ordinary enemies cannot start a Warden bullet-hell pattern"),Ordinary->TelegraphRemaining==0.f&&Ordinary->WardenVolleyDirections.IsEmpty());

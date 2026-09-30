@@ -246,8 +246,7 @@ void URogueChronicleValidationSubsystem::TickPursuit(float Dt,ARogueGameMode* G,
             {
                 for(FName Id:{FName(TEXT("AsphodelLegion")),FName(TEXT("ShadesOfStyx"))})
                 {
-                    G->Phase=ERoguePhase::ChoosingBoon;G->BoonChoices={URogueDivinity::FindPower(Id)};G->BoonChoiceRarities={ERogueRarity::Common};
-                    Check(G->Divinity->AcquireChoice(0),TEXT("Hecate gallery acquires actual formation: ")+Id.ToString());G->Phase=ERoguePhase::Playing;
+                    Check(RogueValidation::GrantDiagnosticPowerRank(G,Id),TEXT("Hecate gallery acquires actual formation: ")+Id.ToString());
                 }
                 Hero->RefreshStats();G->Divinity->Tick(.1f);G->Summons->TickComponent(.1f,LEVELTICK_All,nullptr);
             }
@@ -268,8 +267,8 @@ void URogueChronicleValidationSubsystem::TickPursuit(float Dt,ARogueGameMode* G,
             Check(RoguePursuitAudit::DamageFor(G->RunReport,Source)>0,TEXT("Actual class primary reaches damage attribution: ")+Source.ToString());
             if(Character==0)
             {
-                Check(Hero->GetReleasedMeleeStrikeCount()>=3&&PrimarySpearShots==0&&Hero->GetPendingMeleeFollowups()==0,
-                    TEXT("Hoplite releases independently timed melee strikes without projectiles or buffered bursts"));
+                Check(Hero->GetReleasedMeleeStrikeCount()>=2&&PrimarySpearShots>0&&Hero->GetPendingMeleeFollowups()==0,
+                    TEXT("Hoplite releases independently timed thrusts with every third attack a real spear projectile and no buffered bursts"));
                 const float ExpectedInterval=Hero->Stats.AttackInterval/3.f;
                 Check(FMath::IsNearlyEqual(Hero->GetCombatStats().AttackInterval,ExpectedInterval,.0001f),
                     TEXT("Three melee attacks divide the ordinary spear interval by three"));
@@ -307,7 +306,7 @@ void URogueChronicleValidationSubsystem::TickPursuit(float Dt,ARogueGameMode* G,
             if(Character==1)
             {
                 const auto Army=G->Summons->GetSnapshot();
-                Check(Army.Warriors>0&&Army.Ghosts>0&&Army.ActiveCount<=Army.Capacity,TEXT("Hecate maintains both real Hades armies within capacity"));
+                Check(Army.Warriors>0&&Army.Ghosts>0&&Army.Capacity==Army.ActiveCount&&Army.PoolCount>=Army.ActiveCount,TEXT("Hecate maintains both real Hades armies without a shared population cap"));
                 Check(RoguePursuitAudit::DamageFor(G->RunReport,TEXT("Summon.AsphodelLegion"))+
                     RoguePursuitAudit::DamageFor(G->RunReport,TEXT("Summon.ShadesOfStyx"))>0,TEXT("Real army attacks reach their own damage sources"));
             }

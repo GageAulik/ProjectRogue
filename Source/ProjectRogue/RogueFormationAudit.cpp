@@ -152,8 +152,8 @@ void URogueFormationAudit::Tick(float DeltaTime)
     {
         if(!bPrepared)
         {
-            bPrepared=true;ClearScene(G);const int32 Expected=RogueEnemyFormations::RingMemberCount(1500.f);
-            Check(G->SpawnEncounterFormation(ERogueEncounterFormation::ShieldRing)>=FMath::CeilToInt(Expected*.85f),TEXT("Production spawner places at least 85 percent of a dense ring on level terrain"));CaptureWave(G);
+            bPrepared=true;ClearScene(G);const int32 Expected=RogueEnemyFormations::RingMemberCount(1500.f,30.f,RogueEnemyFormations::ViewAspect(this));
+            Check(G->SpawnEncounterFormation(ERogueEncounterFormation::ShieldRing)==Expected,TEXT("Production spawner places the complete sealed ring on level terrain"));CaptureWave(G);
             if(Wave.IsEmpty()){Finish();return;}InitialRadius=Wave[0]->GetFormationSnapshot().Radius;
             bool Anchored=true;for(const auto& Weak:Wave)if(auto* E=Weak.Get())Anchored&=E->GetFormationSnapshot().Anchor.Equals(Center)&&!E->CanRelocateForPursuit();
             Check(Anchored,TEXT("Ring slots initialize one shared center and resist pursuit recycling"));

@@ -10,7 +10,7 @@ public class ProjectRogue : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "UMG", "RHI", "RenderCore", "ApplicationCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "UMG", "RHI", "RenderCore", "ApplicationCore", "Json" });
 
 		// Keep the redistribution notices alongside the shipped executable.
 		foreach (string Notice in new[] { "Cinzel-OFL.txt", "CrimsonText-OFL.txt" })

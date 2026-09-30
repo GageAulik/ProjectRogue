@@ -2,15 +2,38 @@
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
 #include "RogueAnimationProfile.h"
+#include "RogueScarcityItemArt.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "MaterialShaderPrecompileMode.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 void ARogueHUD::LoadUIArt()
 {
     if(bTriedUIArt) return;
     bTriedUIArt=true;
+    PixelIconMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Mastery/M_UIIconPixel32.M_UIIconPixel32"));
+    // IsComplete only observes readiness. Submit the current quality/feature
+    // level's missing shaders once, without waiting in the drawing path.
+    if(PixelIconMaterial)PixelIconMaterial->CacheShaders(EMaterialShaderPrecompileMode::Background);
+    ScrollOutlineMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/PowerScroll/M_ScrollMarkerOutline.M_ScrollMarkerOutline"));
+    if(ScrollOutlineMaterial)ScrollOutlineMaterial->CacheShaders(EMaterialShaderPrecompileMode::Background);
+    SpringIconMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Scarcity/M_UISpringPixel64.M_UISpringPixel64"));
+    if(SpringIconMaterial)SpringIconMaterial->CacheShaders(EMaterialShaderPrecompileMode::Background);
+    SpringMarkerOutlineMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Scarcity/M_SpringMarkerOutline.M_SpringMarkerOutline"));
+    if(SpringMarkerOutlineMaterial)SpringMarkerOutlineMaterial->CacheShaders(EMaterialShaderPrecompileMode::Background);
+    if(auto* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/Host/T_HelmIcons.T_HelmIcons")))UIArt.Add(TEXT("HelmIcons"),Texture);
+    if(auto* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/Scarcity/T_EquipmentIcons.T_EquipmentIcons")))UIArt.Add(TEXT("ScarcityIcons"),Texture);
+    for(FName Name:{FName(TEXT("MasteryIcons")),FName(TEXT("QuestBoardBackground"))})
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Art/Mastery/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
+        if(auto* Texture=LoadObject<UTexture2D>(nullptr,*Path))UIArt.Add(Name,Texture);
+    }
     for(FName Name:{FName(TEXT("MenuAtlas")),FName(TEXT("WorldAtlas"))})
     {
         const FString Path=FString::Printf(TEXT("/Game/Art/Crossroads/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
@@ -158,28 +181,111 @@ void ARogueHUD::Ornament(int32 Index,float X,float Y,float W,float H,FLinearColo
     ArtRegion(TEXT("Ornaments"),CellOrigin+LocalMin*.25f,LocalSize*.25f,X+(W-DrawW)*.5f,Y+(H-DrawH)*.5f,DrawW,DrawH,Tint);
 }
 
+bool ARogueHUD::SampledMasteryIcon(int32 Cell,float X,float Y,float Size,FLinearColor Tint,bool bDiamond,bool bMuted)
+{
+    if(Cell<0||Cell>=32||Size<=0)return false;
+    const bool bScarcity=Cell>=16;
+    const uint32 CellBit=bScarcity?0u:1u<<Cell;
+    auto RecordPath=[&](bool bSampled,const TCHAR* Reason)
+    {
+        if(bScarcity)
+        {
+            const uint32 Bit=1u<<(Cell-16);
+            if(bSampled){SampledScarcityIconCells|=Bit;FallbackScarcityIconCells&=~Bit;}
+            else {FallbackScarcityIconCells|=Bit;SampledScarcityIconCells&=~Bit;}
+            return;
+        }
+        const bool bChanged=((bSampled?SampledIconCells:FallbackIconCells)&CellBit)==0;
+        if(bSampled){SampledIconCells|=CellBit;FallbackIconCells&=~CellBit;}
+        else {FallbackIconCells|=CellBit;SampledIconCells&=~CellBit;}
+        if(bChanged&&FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueHostVisualAudit")))
+            UE_LOG(LogTemp,Display,TEXT("Host icon cell %d: %s (%s)"),Cell,bSampled?TEXT("32px sampled"):TEXT("texture fallback"),Reason);
+    };
+    if(!PixelIconMaterial){RecordPath(false,TEXT("missing material"));return false;}
+    UTexture2D* Atlas=UIArt.FindRef(bScarcity?TEXT("ScarcityIcons"):Cell>=12?TEXT("HelmIcons"):TEXT("MasteryIcons"));
+    // Editor imports finish textures/shaders asynchronously. Do not cache a
+    // tile against their temporary resources or report a successful blank
+    // draw; the caller's original texture path is safe until they are ready.
+    if(!Atlas||!Atlas->GetResource()){RecordPath(false,TEXT("atlas resource pending"));return false;}
+    if(!PixelIconMaterial->IsComplete()||PixelIconMaterial->IsCompiling()){RecordPath(false,TEXT("shader pending"));return false;}
+#if WITH_EDITOR
+    if(Atlas->IsCompiling()){RecordPath(false,TEXT("atlas compiling"));return false;}
+#endif
+    // Immutable instances avoid changing the UV/tint of an earlier queued tile.
+    const FString Key=FString::Printf(TEXT("%d/%d/%d/%s"),Cell,bDiamond?1:0,bMuted?1:0,*Tint.ToString());
+    UMaterialInstanceDynamic* Instance=PixelIconInstances.FindRef(Key);
+    if(!Instance)
+    {
+        Instance=UMaterialInstanceDynamic::Create(PixelIconMaterial,this);
+        Instance->SetTextureParameterValue(TEXT("AtlasTexture"),Atlas);
+        Instance->SetScalarParameterValue(TEXT("CellU"),(Cell%4)*.25f);
+        Instance->SetScalarParameterValue(TEXT("CellV"),(Cell/4)*.25f);
+        if(bScarcity)
+        {
+            FVector2D Origin,Span;
+            if(!RogueScarcityItemArt::GetUV(Cell-16,Origin,Span))return false;
+            Instance->SetScalarParameterValue(TEXT("CellU"),Origin.X);
+            Instance->SetScalarParameterValue(TEXT("CellV"),Origin.Y);
+            Instance->SetScalarParameterValue(TEXT("CellSpan"),Span.X);
+            Instance->SetScalarParameterValue(TEXT("SquareFit"),RogueScarcityItemArt::SquareFit);
+            Instance->SetScalarParameterValue(TEXT("AlphaThreshold"),.08f);
+        }
+        else if(Cell>=12)
+        {
+            // Dedicated padded helms share the coarse 32px sampler used by powers.
+            Instance->SetScalarParameterValue(TEXT("CellU"),((Cell-12)%2)*.5f);
+            Instance->SetScalarParameterValue(TEXT("CellV"),((Cell-12)/2)*.5f);
+            Instance->SetScalarParameterValue(TEXT("CellSpan"),.5f);
+            Instance->SetScalarParameterValue(TEXT("SquareFit"),.82f);
+        }
+        Instance->SetScalarParameterValue(TEXT("Diamond"),bDiamond?1.f:0.f);
+        Instance->SetScalarParameterValue(TEXT("Grayscale"),bMuted?1.f:0.f);
+        Instance->SetVectorParameterValue(TEXT("Tint"),Tint);
+        PixelIconInstances.Add(Key,Instance);
+    }
+    DrawMaterial(Instance,UIOrigin.X+X*UIScale,UIOrigin.Y+Y*UIScale,Size*UIScale,Size*UIScale,0,0,1,1);
+    RecordPath(true,TEXT("atlas and shaders ready"));
+    return true;
+}
+
 void ARogueHUD::PowerIcon(int32 Index,float X,float Y,float Size,FLinearColor Tint)
 {
+    if(Index>=90&&Index<=101)
+    {
+        const int32 Cell=Index-90;
+        if(!SampledMasteryIcon(Cell,X,Y,Size,Tint))
+        {
+            if(const auto* Texture=UIArt.FindRef(TEXT("MasteryIcons")).Get())
+            {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("MasteryIcons"),FVector2D(Cell%4,Cell/4)*.25f+Inset,FVector2D(.25f,.25f)-Inset*2,X,Y,Size,Size,Tint);}
+        }
+        return;
+    }
     if(Index==60) Index=88; // Ninth school emblem; old school/art IDs remain stable.
     if(Index>=80&&Index<96)
     {
         const int32 Cell=Index-80;
-        ArtRegion(TEXT("PanIcons"),FVector2D(Cell%4,Cell/4)*.25f,FVector2D(.25f,.25f),X,Y,Size,Size,Tint);
+        if(const auto* Texture=UIArt.FindRef(TEXT("PanIcons")).Get())
+        {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("PanIcons"),FVector2D(Cell%4,Cell/4)*.25f+Inset,FVector2D(.25f,.25f)-Inset*2,X,Y,Size,Size,Tint);}
         return;
     }
     if(Index<0||Index>=64) return;
-    ArtRegion(TEXT("PowerIcons"),FVector2D((Index%8)*.125f,(Index/8)*.125f),FVector2D(.125f,.125f),X,Y,Size,Size,Tint);
+    if(const auto* Texture=UIArt.FindRef(TEXT("PowerIcons")).Get())
+    {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("PowerIcons"),FVector2D((Index%8)*.125f,(Index/8)*.125f)+Inset,FVector2D(.125f,.125f)-Inset*2,X,Y,Size,Size,Tint);}
 }
 
 void ARogueHUD::DiamondPowerIcon(int32 Index,float X,float Y,float Size,FLinearColor Tint)
 {
+    const bool bMastery=Index>=90&&Index<=101;
+    if(bMastery&&SampledMasteryIcon(Index-90,X,Y,Size,Tint,true))return;
     if(Index==60) Index=88;
-    const bool bPan=Index>=80&&Index<96;
-    UTexture2D* Texture=UIArt.FindRef(bPan?TEXT("PanIcons"):TEXT("PowerIcons"));
-    if(Index<0||(!bPan&&Index>=64)||!Texture||!Texture->GetResource()||!Canvas||Size<=0) return;
-    const int32 Local=bPan?Index-80:Index,Columns=bPan?4:8;
+    const bool bPan=!bMastery&&Index>=80&&Index<96;
+    UTexture2D* Texture=UIArt.FindRef(bMastery?TEXT("MasteryIcons"):bPan?TEXT("PanIcons"):TEXT("PowerIcons"));
+    if(Index<0||(!bMastery&&!bPan&&Index>=64)||!Texture||!Texture->GetResource()||!Canvas||Size<=0) return;
+    const int32 Local=bMastery?Index-90:bPan?Index-80:Index,Columns=(bPan||bMastery)?4:8;
     const float CellSize=1.f/Columns;
-    const FVector2D Cell((Local%Columns)*CellSize,(Local/Columns)*CellSize);
+    const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());
+    const FVector2D Cell=FVector2D((Local%Columns)*CellSize,(Local/Columns)*CellSize)+Inset;
+    const FVector2D Span=FVector2D(CellSize,CellSize)-Inset*2;
     // Clip the original square illustration to the inside of its diamond frame.
     // Geometry and UVs match, so the subject keeps its proportions.
     const FVector2D Corners[]={FVector2D(.5,0),FVector2D(1,.5),FVector2D(.5,1),FVector2D(0,.5)};
@@ -190,9 +296,9 @@ void ARogueHUD::DiamondPowerIcon(int32 Index,float X,float Y,float Size,FLinearC
         Tri.V0_Pos=UIOrigin+(FVector2D(X,Y)+FVector2D(.5,.5)*Size)*UIScale;
         Tri.V1_Pos=UIOrigin+(FVector2D(X,Y)+Corners[I]*Size)*UIScale;
         Tri.V2_Pos=UIOrigin+(FVector2D(X,Y)+Corners[(I+1)%4]*Size)*UIScale;
-        Tri.V0_UV=Cell+FVector2D(.5,.5)*CellSize;
-        Tri.V1_UV=Cell+Corners[I]*CellSize;
-        Tri.V2_UV=Cell+Corners[(I+1)%4]*CellSize;
+        Tri.V0_UV=Cell+FVector2D(.5,.5)*Span;
+        Tri.V1_UV=Cell+Corners[I]*Span;
+        Tri.V2_UV=Cell+Corners[(I+1)%4]*Span;
         Tri.V0_Color=Tri.V1_Color=Tri.V2_Color=Tint;
         Triangles.Add(Tri);
     }

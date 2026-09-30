@@ -196,27 +196,27 @@ bool FRogueDurabilityTest::RunTest(const FString& Parameters)
     F.Mode->RunTime=F.Mode->RunDuration;
     ARogueEnemy* Late=F.Mode->SpawnEnemy(10,&Position);
     const float TimeScale=1.f+F.Mode->RunTime/650.f;
-    TestTrue(TEXT("Late elite durability uses the fixed run-stage increment"),Late&&FMath::IsNearlyEqual(Late->MaxHealth,720.f*TimeScale*2.4f,.1f));
+    TestTrue(TEXT("Late elite durability uses the fixed run-stage increment"),Late&&FMath::IsNearlyEqual(Late->MaxHealth,720.f*TimeScale*2.55f,.1f));
     ARogueEnemy* Boss=F.Mode->SpawnEnemy(5,&Position);
-    TestTrue(TEXT("Final Warden health exceeds twice the previous baseline"),Boss&&Boss->MaxHealth>2800.f*TimeScale*2.f);
+    TestTrue(TEXT("Final Warden health halves the old sponge while preserving stage and elapsed-time multipliers"),Boss&&FMath::IsNearlyEqual(Boss->MaxHealth,27000.f*TimeScale*3.f,.1f));
     const float FixedHealth=Boss->MaxHealth;
     F.Hero->Stats.Damage=100000.f;
     ARogueEnemy* SameBoss=F.Mode->SpawnEnemy(5,&Position);
     TestEqual(TEXT("A player's damage output cannot change boss health"),SameBoss->MaxHealth,FixedHealth);
     const float Stages[]={0.f,.5f,1.f};
-    const float RegularMultipliers[]={1.45f,1.625f,1.8f};
+    const float RegularMultipliers[]={1.45f,1.675f,1.9f};
     for(int32 I=0;I<UE_ARRAY_COUNT(Stages);++I)
     {
         TestTrue(TEXT("Regular durability follows the early, middle and final fixed curve"),
             FMath::IsNearlyEqual(RogueEncounterDirector::DurabilityForStage(0,Stages[I]),RegularMultipliers[I],.00001f));
         F.Mode->RunTime=F.Mode->RunDuration*Stages[I];
         ARogueEnemy* Regular=F.Mode->SpawnEnemy(0,&Position);
-        const float ExpectedHealth=30.f*(1.f+F.Mode->RunTime/650.f)*(1.45f+.35f*Stages[I]);
+        const float ExpectedHealth=30.f*(1.f+F.Mode->RunTime/650.f)*(1.45f+.45f*Stages[I]);
         TestTrue(TEXT("Spawned shades combine their thirty-health base with elapsed-time and regular-stage scaling"),
             Regular&&FMath::IsNearlyEqual(Regular->MaxHealth,ExpectedHealth,.001f));
     }
-    TestTrue(TEXT("Both early and late elite multipliers have bounded fixed endpoints"),
-        FMath::IsNearlyEqual(RogueEncounterDirector::DurabilityForStage(4,-100.f),1.7f)&&FMath::IsNearlyEqual(RogueEncounterDirector::DurabilityForStage(11,100.f),2.4f));
+    TestEqual(TEXT("Elite durability clamps below the start of the run"),RogueEncounterDirector::DurabilityForStage(4,-100.f),1.7f,.00001f);
+    TestEqual(TEXT("Elite durability clamps after the end of the run"),RogueEncounterDirector::DurabilityForStage(11,100.f),2.55f,.00001f);
     return true;
 }
 
@@ -231,6 +231,8 @@ bool FRogueVictoryCollectionTest::RunTest(const FString& Parameters)
     if (!Boss || !Hostile || !F.Mode->Expedition) return false;
     F.Mode->Boss=Boss;
     const float EndTime=F.Mode->RunTime;
+    // Reward lifecycle fixture starts after all required boss patterns.
+    Boss->WardenPhase=3;Boss->bWardenPhasePatternComplete=true;
     Boss->TakeHit(1000000.f,false);
     TestTrue(TEXT("Boss death opens a safe collection window before the results screen"),
         F.Mode->bVictoryPending&&F.Mode->Phase==ERoguePhase::Playing);
@@ -285,6 +287,7 @@ bool FRogueVictoryCollectionTest::RunTest(const FString& Parameters)
     F.Mode->StartRun();
     ARogueEnemy* AbandonedBoss=F.Mode->SpawnEnemy(5,&BossPosition);
     if (!AbandonedBoss) return false;
+    AbandonedBoss->WardenPhase=3;AbandonedBoss->bWardenPhasePatternComplete=true;
     AbandonedBoss->TakeHit(1000000.f,false);
     F.Mode->EndRun(false); F.Mode->Tick(10.f);
     TestTrue(TEXT("Abandoning a pending collection cannot later switch defeat into victory"),

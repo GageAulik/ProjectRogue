@@ -80,7 +80,7 @@ bool FRogueOdynLightningTest::RunTest(const FString& Parameters)
         Enemy->Health=Enemy->MaxHealth*.61f;
         Enemy->TelegraphRemaining=1.f;
         RemainingHP+=Enemy->Health; Targets.Add(Enemy);
-        if (Kind==5) F.Mode->Boss=Enemy;
+        if (Kind==5) {F.Mode->Boss=Enemy;Enemy->WardenPhase=3;Enemy->bWardenPhasePatternComplete=true;}
     }
     // An existing hostile outside the normal targeting registry must still die.
     F.Mode->Enemies.Remove(Targets[0]);
@@ -133,6 +133,8 @@ bool FRogueOdynLightningTest::RunTest(const FString& Parameters)
     F.Mode->LootChance=F.Mode->EliteLootChance=0.f;
     for (FName Id:{FName(TEXT("Rend")),FName(TEXT("BloodNova")),FName(TEXT("WrathOfAres"))})
     {
+        F.Mode->Divinity->GenerateChoices(URogueDivinity::GetCategory(Id)==ERoguePowerCategory::Power?
+            ERogueChoiceSource::PowerScroll:ERogueChoiceSource::LevelUp);
         F.Mode->Phase=ERoguePhase::ChoosingBoon;
         F.Mode->BoonChoices={URogueDivinity::FindPower(Id)};
         F.Mode->BoonChoiceRarities={ERogueRarity::Legendary};
@@ -147,6 +149,7 @@ bool FRogueOdynLightningTest::RunTest(const FString& Parameters)
     const FVector ReentrantBossPosition=Guardians[0]->GetActorLocation()+FVector(30,0,0);
     ARogueEnemy* ReentrantBoss=F.Mode->SpawnEnemy(5,&ReentrantBossPosition);
     if (!ReentrantBoss) return false;
+    ReentrantBoss->WardenPhase=3;ReentrantBoss->bWardenPhasePatternComplete=true;
     ReentrantBoss->Health=1.f; F.Mode->Boss=ReentrantBoss;
     Guardians[0]->TakeHit(1.f,false,1.f,false,TEXT("Weapon.Spear"));
     TestEqual(TEXT("Simultaneous guardian/boss defeat counts every original hostile"),F.Mode->InvokeOdynLightning(),4);

@@ -1,4 +1,5 @@
 #include "RogueGameMode.h"
+#include "RogueMaps.h"
 #include "RogueQuestTracker.h"
 #include "RogueRotation.h"
 #include "RogueArtPreviewSubsystem.h"
@@ -7,25 +8,30 @@
 #include "RogueHero.h"
 #include "RogueEnemy.h"
 #include "RogueProjectile.h"
+#include "RogueDunesBolt.h"
 #include "RoguePickup.h"
 #include "RogueProgression.h"
 #include "RogueArena.h"
 #include "RogueAudio.h"
 #include "RogueExpedition.h"
 #include "RogueObolLedger.h"
+#include "RoguePowerScrolls.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueDivinity.h"
 #include "RogueSummonDirector.h"
 #include "RogueSummon.h"
 #include "RogueEncounterDirector.h"
+#include "RogueShieldPincerSchedule.h"
 #include "RogueRunReport.h"
 #include "RogueExperience.h"
+#include "RogueLootScarcity.h"
 #include "RogueWarningSigil.h"
 #include "RogueHUD.h"
 #include "RoguePlayerController.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
+#include "Misc/App.h"
 #include "Misc/Parse.h"
 #include "Camera/CameraComponent.h"
 
@@ -68,7 +74,7 @@ ARogueGameMode::ARogueGameMode()
     AddEnemySpec(TEXT("Spirit"), 38.f, 115.f, 8.f, 28.f, 84.f);
     AddEnemySpec(TEXT("Beast"), 58.f, 145.f, 16.f, 28.f, 108.f);
     AddEnemySpec(TEXT("Elite"), 480.f, 175.f, 20.f, 42.f, 130.f);
-    AddEnemySpec(TEXT("Boss"), 6500.f, 105.f, 26.f, 65.f, 200.f);
+    AddEnemySpec(TEXT("Boss"), 27000.f, 105.f, 26.f, 65.f, 200.f);
     AddEnemySpec(TEXT("Harpy"),42.f,165.f,11.f,24.f,84.f);
     AddEnemySpec(TEXT("Archer"),48.f,110.f,11.f,26.f,86.f);
     AddEnemySpec(TEXT("Gorgon"),105.f,100.f,15.f,32.f,100.f,.1f);
@@ -77,8 +83,38 @@ ARogueGameMode::ARogueGameMode()
     AddEnemySpec(TEXT("Oracle"),570.f,105.f,18.f,36.f,128.f);
     AddEnemySpec(TEXT("Minotaur"),2600.f,120.f,28.f,58.f,195.f,.08f); // Asterion; stable kind12.
     AddEnemySpec(TEXT("ShieldSkeletonBody"),55.f,82.f,13.f,30.f,88.f);
-    EnemyArchetypes.Last().BaseShield=110.f;EnemyArchetypes.Last().AnimationProfileId=TEXT("ShieldSkeleton");
+    EnemyArchetypes.Last().BaseShield=165.f;EnemyArchetypes.Last().AnimationProfileId=TEXT("ShieldSkeleton");
     AddEnemySpec(TEXT("WhirlBat"),24.f,280.f,7.f,18.f,72.f);
+    AddEnemySpec(TEXT("DuneHoplite"),65.f,110.f,13.f,28.f,94.f,.18f); // 15..24: append-only desert roster.
+    AddEnemySpec(TEXT("SandScorpion"),58.f,150.f,14.f,27.f,100.f);
+    AddEnemySpec(TEXT("EmberLamia"),65.f,108.f,12.f,28.f,108.f);
+    AddEnemySpec(TEXT("BronzeSentinel"),90.f,88.f,17.f,33.f,112.f,.20f);
+    AddEnemySpec(TEXT("SandboundShade"),30.f,153.f,9.f,24.f,86.f);
+    AddEnemySpec(TEXT("SpearCommander"),650.f,140.f,21.f,40.f,145.f,.12f);
+    AddEnemySpec(TEXT("ScorpionKing"),3400.f,115.f,27.f,60.f,215.f,.08f);
+    AddEnemySpec(TEXT("OracleLamia"),780.f,108.f,20.f,38.f,156.f);
+    AddEnemySpec(TEXT("BronzeGuardian"),1050.f,100.f,26.f,48.f,174.f,.16f);
+    AddEnemySpec(TEXT("Talos"),33000.f,94.f,28.f,72.f,260.f,.08f);
+    // Modest elemental affinities reward varied builds without granting immunities.
+    EnemyArchetypes[0].TypeResistances.Magic=.10f;
+    EnemyArchetypes[1].TypeResistances.Earth=-.15f;
+    EnemyArchetypes[2].TypeResistances.Lightning=.15f;
+    EnemyArchetypes[2].TypeResistances.Fire=-.15f;
+    EnemyArchetypes[3].TypeResistances.Ice=-.10f;
+    EnemyArchetypes[8].TypeResistances.Earth=.15f;
+    EnemyArchetypes[10].TypeResistances.Fire=-.10f;
+}
+
+bool ARogueGameMode::IsExpeditionUnlocked(FName MapId) const
+{
+    return Progression&&Progression->IsExpeditionUnlocked(MapId);
+}
+
+bool ARogueGameMode::SelectExpedition(FName MapId)
+{
+    if(!bInSanctuary||Phase!=ERoguePhase::Preparation||!IsExpeditionUnlocked(MapId))return false;
+    SelectedMapId=MapId;
+    return true;
 }
 
 void ARogueGameMode::BeginPlay()
@@ -96,6 +132,8 @@ void ARogueGameMode::BeginPlay()
     Expedition->Initialize(this);
     Obols=NewObject<URogueObolLedger>(this);
     Obols->Initialize(this);
+    PowerScrolls=NewObject<URoguePowerScrolls>(this);
+    PowerScrolls->Initialize(this);
     Divinity = NewObject<URogueDivinity>(this);
     Divinity->Initialize(this);
     if (Hero) { Hero->ResetForRun(); Hero->SetActorLocation(FVector(0,230,0)); }
@@ -117,12 +155,14 @@ void ARogueGameMode::Tick(float DeltaSeconds)
         RunTime+=FMath::Max(0.f,DeltaSeconds);
         if(Divinity)Divinity->Tick(DeltaSeconds);
         ARogueVFXSystem::SetPanPersistent(this,TEXT("PanBirdSwarm"),2,Hero->GetActorLocation(),FVector2D(1),false);
-        Enemies.RemoveAll([](const TObjectPtr<ARogueEnemy>& Enemy){return !IsValid(Enemy)||Enemy->bDead;});
+        if(Enemies.RemoveAll([](const TObjectPtr<ARogueEnemy>& Enemy){return !IsValid(Enemy)||Enemy->bDead;}))InvalidateEnemySeparation();
         return;
     }
     OdynLightningFlashRemaining=FMath::Max(0.f,OdynLightningFlashRemaining-DeltaSeconds);
     if (Expedition) Expedition->Tick(DeltaSeconds);
     if (Obols) Obols->Tick(DeltaSeconds);
+    if (PowerScrolls&&!bVictoryPending) PowerScrolls->Tick(DeltaSeconds);
+    if (Phase != ERoguePhase::Playing) return;
     if (Divinity && !bVictoryPending) Divinity->Tick(DeltaSeconds);
     if (Phase != ERoguePhase::Playing) return;
     if (bVictoryPending)
@@ -141,42 +181,71 @@ void ARogueGameMode::Tick(float DeltaSeconds)
         TimeObolsDropped=EarnedTimeObols;
     }
     AnnouncementRemaining = FMath::Max(0.f, AnnouncementRemaining - DeltaSeconds);
-    Enemies.RemoveAll([](const TObjectPtr<ARogueEnemy>& Enemy) { return !IsValid(Enemy) || Enemy->bDead; });
+    if(Enemies.RemoveAll([](const TObjectPtr<ARogueEnemy>& Enemy) { return !IsValid(Enemy) || Enemy->bDead; }))InvalidateEnemySeparation();
     Pursuit.Tick(this,DeltaSeconds);
     CleanupCountdown-=DeltaSeconds;
-    if(CleanupCountdown<=0) { CullDistantActors(); CleanupCountdown=1.f; }
+    if(CleanupCountdown<=0)
+    {
+        CullDistantActors();CleanupCountdown=1.f;
+        for(auto It=DunesLateRewardFactors.CreateIterator();It;++It)
+            if(!It.Key().IsValid()||It.Key()->bDead||It.Key()->IsActorBeingDestroyed())It.RemoveCurrent();
+    }
 
     TickEncounterDirector(DeltaSeconds);
 }
 
 FString ARogueGameMode::GetEncounterChapterName() const
 {
-    return bBossSpawned ? TEXT("The Stygian Warden") : RogueEncounterDirector::ChapterName(
-        RogueEncounterDirector::Evaluate(RunTime, RunDuration, RunSeed).Chapter);
+    if(bBossSpawned)return IsAshenDunes()?TEXT("Talos, the Last Sentinel"):TEXT("The Stygian Warden");
+    return RogueEncounterDirector::ChapterName(RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed).Chapter,IsAshenDunes());
 }
 
 FString ARogueGameMode::GetEncounterBeatText() const
 {
-    if (bVictoryPending) return TEXT("The Warden falls / Gather its final offering");
-    if (IsValid(Boss) && !Boss->bDead) return Boss->GetWardenAttackName();
-    if (HasActiveMiniboss()) return Miniboss->GetMinibossAttackName();
+    if (bVictoryPending) return IsAshenDunes()?TEXT("Talos falls / Gather its final offering"):TEXT("The Warden falls / Gather its final offering");
+    if (IsValid(Boss) && !Boss->bDead) return IsAshenDunes()?Boss->GetDunesAttackName():Boss->GetWardenAttackName();
+    if (HasActiveMiniboss()) return IsAshenDunes()?Miniboss->GetDunesAttackName():Miniboss->GetMinibossAttackName();
     if (Expedition && Expedition->HasActiveEncounter()) return TEXT("The trial holds the shore's attention");
-    if (RunTime >= RunDuration) return TEXT("The Warden approaches / Find open ground");
-    if (RunTime < EncounterGraceUntil || RogueEncounterDirector::Evaluate(RunTime, RunDuration, RunSeed).bRecovery)
+    if (RunTime >= RunDuration) return IsAshenDunes()?TEXT("Talos approaches / Find open ground"):TEXT("The Warden approaches / Find open ground");
+    const auto Beat=RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed,1.f,IsAshenDunes(),bDunesLatePressureEnabled);
+    if (Beat.bFinalSurge) return TEXT("FINAL SURGE / Hold against the gathering host");
+    if ((!Beat.bDunesLatePressure&&RunTime < EncounterGraceUntil) || Beat.bRecovery)
         return TEXT("The tide recedes • Gather what remains");
     return FString();
 }
 
 bool ARogueGameMode::TryBeginEnemyAttack(ARogueEnemy* Requester, float WarningDuration, bool bMajor)
 {
-    if (!Requester || Phase != ERoguePhase::Playing || bVictoryPending) return false;
-    if (bBossSpawned && Requester != Boss) return false;
-    if (HasActiveMiniboss() && Requester!=Miniboss) return false;
-    if (!bMinibossEncounterStarted && bMinibossWaveReserved && RunTime>=RunDuration/3.f && RunTime<RunDuration &&
-        !ARogueEnemy::IsEliteKind(Requester->Kind) && !(Expedition&&Expedition->HasActiveEncounter())) return false;
+    if (!IsValid(Requester)||Requester->bDead||Requester->IsActorBeingDestroyed()||Phase!=ERoguePhase::Playing||bVictoryPending)return false;
+    // A dense crowd ticks before later-spawned champions. Remember waiting
+    // major threats so another earlier archer cannot take every open slot.
+    // Only active requests reserve a turn; dead, departed or no-longer-ready
+    // actors cannot leave the shared warning channel blocked behind them.
+    PendingMajorAttacks.RemoveAll([this](const FPendingMajorAttack& Pending)
+    {
+        const auto* Enemy=Pending.Requester.Get();
+        return !IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed()||
+            RunTime-Pending.LastRequested>.25f||RunTime<Pending.LastRequested||
+            !Hero||!Hero->IsPointInCombatView(Enemy->GetActorLocation(),25.f);
+    });
+    if(bMajor&&Hero&&Hero->IsPointInCombatView(Requester->GetActorLocation(),25.f))
+    {
+        if(auto* Pending=PendingMajorAttacks.FindByPredicate([Requester](const FPendingMajorAttack& Entry){return Entry.Requester.Get()==Requester;}))
+            Pending->LastRequested=RunTime;
+        else {FPendingMajorAttack NewRequest;NewRequest.Requester=Requester;NewRequest.LastRequested=RunTime;PendingMajorAttacks.Add(NewRequest);}
+    }
     if (RunTime < NextMajorAttackTime || RunTime < NextMinorAttackTime) return false;
+    if(!PendingMajorAttacks.IsEmpty())
+    {
+        if(bMajor&&PendingMajorAttacks[0].Requester.Get()!=Requester)return false;
+        // Permit one ordinary warning after a major warning, then protect the
+        // next queued major. Existing duration and simultaneous-start limits
+        // still apply; queued majors retain FIFO order across those minor slots.
+        if(!bMajor&&!bPreviousSharedAttackWasMajor)return false;
+    }
     if (bMajor)
     {
+        PendingMajorAttacks.RemoveAll([Requester](const FPendingMajorAttack& Pending){return Pending.Requester.Get()==Requester;});
         NextMajorAttackTime = RunTime + FMath::Max(.1f, WarningDuration) + .85f;
         NextMinorAttackTime = NextMajorAttackTime;
     }
@@ -186,62 +255,87 @@ bool ARogueGameMode::TryBeginEnemyAttack(ARogueEnemy* Requester, float WarningDu
         NextMinorAttackTime = RunTime + .38f;
         NextMajorAttackTime = RunTime + FMath::Max(.1f, WarningDuration) + .3f;
     }
+    bPreviousSharedAttackWasMajor=bMajor;
     return true;
 }
 
 void ARogueGameMode::TickEncounterDirector(float DeltaSeconds)
 {
-    if (bVictoryPending) return;
+    if (bVictoryPending || Phase!=ERoguePhase::Playing) return;
     const bool bTrialActive = Expedition && Expedition->HasActiveEncounter();
     if (bTrialWasActive && !bTrialActive) EncounterGraceUntil = RunTime + 8.f;
     bTrialWasActive = bTrialActive;
-    const FRogueEncounterBeat Beat = RogueEncounterDirector::Evaluate(RunTime, RunDuration, RunSeed);
+    const FRogueEncounterBeat Beat = RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed,RunDifficulty.OrdinarySpawnRateMultiplier,IsAshenDunes(),bDunesLatePressureEnabled);
+    const int32 PopulationLimit=GetEnemyPopulationLimit();
     if (LastEncounterChapter != Beat.Chapter)
     {
         LastEncounterChapter = Beat.Chapter;
         if (!bTrialActive && RunTime > 1.f && RunTime < RunDuration)
-            Announce(RogueEncounterDirector::ChapterName(Beat.Chapter).ToUpper(), 4.f);
+            Announce(RogueEncounterDirector::ChapterName(Beat.Chapter,IsAshenDunes()).ToUpper(),4.f);
     }
-    const bool bGrace = RunTime < EncounterGraceUntil;
-    // Reserve the third elite wave for the named encounter, then allow a short
-    // collection beat before its proportional five-minute arrival.
-    if(!bMinibossWaveReserved && RunTime>=RunDuration*.3f)
-    {bMinibossWaveReserved=true;NextEliteTime=FMath::Max(NextEliteTime,RunDuration*.4f);}
-    if(!bMinibossEncounterStarted && RunTime>=RunDuration/3.f && RunTime<RunDuration &&
-        RunTime>=NextMinibossArrivalAttempt && !bTrialActive && !bGrace && !bBossSpawned)
+    if(bPowerEncounterScheduleActive)TickPowerEncounterSchedule();
+    else if(!bMinibossEncounterStarted&&RunTime>=RunDuration/3.f&&RunTime>=NextMinibossArrivalAttempt)
         BeginMinibossEncounter();
-    if (RunTime >= RunDuration && RunTime >= NextWardenArrivalAttempt && !bBossSpawned && !HasActiveMiniboss() && !bTrialActive && !bGrace) BeginWardenEncounter();
+    if(RunTime>=RunDuration&&RunTime>=NextWardenArrivalAttempt&&!bBossSpawned)BeginWardenEncounter();
 
-    const bool bMinibossPending=!bMinibossEncounterStarted && bMinibossWaveReserved && RunTime<RunDuration;
-    if (!bBossSpawned && !HasActiveMiniboss() && !bMinibossPending && RunTime < RunDuration && RunTime >= NextEliteTime && !bTrialActive && !bGrace && !Beat.bRecovery)
+    // Both enclosures retain their own identities, even when their clocks are
+    // crossed during another fight or while a previous enclosure is intact.
+    for(int32 Index=0;Index<2;++Index)
     {
-        const bool bExistingElite = Enemies.ContainsByPredicate([](const TObjectPtr<ARogueEnemy>& Enemy)
-            { return IsValid(Enemy) && !Enemy->bDead && ARogueEnemy::IsEliteKind(Enemy->Kind); });
-        const int32 RequiredSlots=RogueEncounterDirector::FormationKinds(Beat.Formation,Beat.Chapter,
-            RogueEnemyFormations::RingMemberCount(Hero&&Hero->Camera?Hero->Camera->OrthoWidth:1500.f,
-                EnemyArchetypes.IsValidIndex(ARogueEnemy::ShieldSkeletonKind)?EnemyArchetypes[ARogueEnemy::ShieldSkeletonKind].Radius:30.f),RunTime).Num();
-        if (!bExistingElite && Enemies.Num() <= MaximumEnemies - RequiredSlots)
-        {
-            SpawnEncounterFormation();
-            // Skip missed beats after long trials; never catch up several major waves at once.
-            const float Cadence = FMath::Max(5.f, RunDuration * .1f / RunDifficulty.EliteFrequencyMultiplier);
-            NextEliteTime = (FMath::FloorToFloat(RunTime / Cadence) + 1.f) * Cadence;
-        }
+        const float Due=RunDuration*(Index==0?.2f:.6f);
+        if(ShieldRingDelivered[Index]||RunTime<Due||RunTime<NextShieldRingAttempt[Index])continue;
+        if(RingFirstDueTime<0.f)RingFirstDueTime=Due;
+        if(SpawnEncounterFormation(ERogueEncounterFormation::ShieldRing,INDEX_NONE,Index)>0)ShieldRingDelivered[Index]=true;
+        NextShieldRingAttempt[Index]=RogueEnemyFormations::IsTerrainRingPlanPending(this,Index)?RunTime:RunTime+.05f;
     }
-    SpawnCountdown -= DeltaSeconds;
-    if (SpawnCountdown > 0.f) return;
-    const bool bQuiet = bTrialActive || bGrace || RunTime >= RunDuration || HasActiveMiniboss() || bMinibossPending;
-    SpawnCountdown = bBossSpawned ? 2.8f : bQuiet ? 2.f : Beat.SpawnInterval;
-    const int32 Count = bQuiet || bBossSpawned ? 1 : Beat.GroupSize;
-    const int32 FormationReserve=!bQuiet&&!bBossSpawned&&RunTime+4.f>=NextEliteTime?
-        RogueEncounterDirector::FormationKinds(Beat.Formation,Beat.Chapter,
-            RogueEnemyFormations::RingMemberCount(Hero&&Hero->Camera?Hero->Camera->OrthoWidth:1500.f,
-                EnemyArchetypes.IsValidIndex(ARogueEnemy::ShieldSkeletonKind)?EnemyArchetypes[ARogueEnemy::ShieldSkeletonKind].Radius:30.f),RunTime).Num():0;
-    const int32 CrowdLimit = bBossSpawned ? FMath::Min(MaximumEnemies,24) :
-        HasActiveMiniboss()?FMath::Min(MaximumEnemies,32):
-        bTrialActive ? FMath::Min(MaximumEnemies - 8,55) : FMath::Max(0,MaximumEnemies-FormationReserve);
-    for (int32 Index = 0; Index < Count && Enemies.Num() < CrowdLimit; ++Index)
-        SpawnEnemy(bQuiet || bBossSpawned ? 0 : RogueEncounterDirector::ChooseAmbientKind(Beat,EncounterRandom));
+
+    // Ordinary formations likewise keep their original due-time identity. A
+    // terrain retry cannot shift later formations or change their formation type.
+    TickShieldPincerSchedule();
+    const float Cadence=FMath::Max(5.f,RunDuration*.1f/FMath::Clamp(RunDifficulty.EliteFrequencyMultiplier,1.f,2.f));
+    while(NextEliteTime<RunDuration&&RunTime>=NextEliteTime)
+    {
+        const auto Scheduled=RogueEncounterDirector::Evaluate(NextEliteTime,RunDuration,RunSeed);
+        if(Scheduled.Formation!=ERogueEncounterFormation::ShieldRing&&
+            !(IsAshenDunes()&&RogueShieldPincerSchedule::ReplacesOrdinaryFormation(NextEliteTime,RunDuration)))
+            PendingTimedFormations.Add({Scheduled.Formation,NextEliteTime,0.f});
+        NextEliteTime+=Cadence;
+    }
+    for(int32 Index=0;Index<PendingTimedFormations.Num();)
+    {
+        auto& Request=PendingTimedFormations[Index];
+        if(RunTime<Request.NextAttempt){++Index;continue;}
+        Request.NextAttempt=RunTime+1.f;
+        TGuardValue<int32> Budget(ScheduledSpawnAllocation,2);
+        if(SpawnEncounterFormation(Request.Formation)>0)PendingTimedFormations.RemoveAt(Index);
+        else ++Index;
+    }
+
+    // The final clock ends the reinforcement siege immediately, even if safe
+    // boss placement needs a retry. There is no ambient missed-wave queue.
+    if(IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime>=RunDuration&&!bBossSpawned)
+    {SpawnCountdown=2.8f;return;}
+    // Quiet ambient pacing does not alter any scheduled event's due time.
+    const bool bGrace=RunTime<EncounterGraceUntil&&!Beat.bFinalSurge;
+    const bool bQuiet=bTrialActive||bGrace||RunTime>=RunDuration||HasActiveMiniboss();
+    // Late Dunes keep their host present during trials and unfinished champions.
+    // Modest rate moderation preserves their readable special-attack windows;
+    // the old 32/55-actor caps no longer drain the battlefield for minutes.
+    const float LateModeration=bTrialActive||HasActiveMiniboss()?1.25f:bGrace?1.4f:1.f;
+    const float NextSpawnInterval=bBossSpawned?2.8f:Beat.bDunesLatePressure?Beat.SpawnInterval*LateModeration:
+        Beat.bFinalSurge?Beat.SpawnInterval:bQuiet?2.f:Beat.SpawnInterval;
+    if(Beat.bFinalSurge||Beat.bDunesLatePressure)SpawnCountdown=FMath::Min(SpawnCountdown,NextSpawnInterval);
+    SpawnCountdown-=DeltaSeconds;
+    if(SpawnCountdown>0.f)return;
+    const float Overshoot=DeltaSeconds<=NextSpawnInterval&&SpawnCountdown>-NextSpawnInterval?SpawnCountdown:0.f;
+    SpawnCountdown=NextSpawnInterval+Overshoot;
+    const int32 Count=Beat.bDunesLatePressure&&!bBossSpawned?Beat.GroupSize:Beat.bFinalSurge?Beat.GroupSize:bQuiet||bBossSpawned?1:Beat.GroupSize;
+    const int32 CrowdLimit=bBossSpawned?FMath::Min(PopulationLimit,24):Beat.bDunesLatePressure?PopulationLimit:
+        HasActiveMiniboss()?FMath::Min(PopulationLimit,32):
+        bTrialActive?FMath::Min(FMath::Max(0,PopulationLimit-8),55):PopulationLimit;
+    for(int32 Index=0;Index<Count&&GetOrdinaryEnemyPopulationCount()<CrowdLimit&&Enemies.Num()<GetTotalEnemyPopulationLimit();++Index)
+        if(ARogueEnemy* Spawned=SpawnEnemy(!Beat.bFinalSurge&&!Beat.bDunesLatePressure&&(bQuiet||bBossSpawned)?0:RogueEncounterDirector::ChooseAmbientKind(Beat,EncounterRandom)))
+            Spawned->bFinalSurgeSpawn=Beat.bFinalSurge;
 }
 
 void ARogueGameMode::SpawnEncounterFormation()
@@ -271,27 +365,103 @@ FVector ARogueGameMode::AdvanceFormationCenter(int32 GroupId,FVector SpawnAnchor
     return State->Center;
 }
 
-int32 ARogueGameMode::SpawnEncounterFormation(ERogueEncounterFormation Pattern)
+int32 ARogueGameMode::SpawnEncounterFormation(ERogueEncounterFormation Pattern,int32 PowerEncounterIndex,int32 ShieldRingOpportunityId)
 {
     if(!Hero||bVictoryPending||Phase!=ERoguePhase::Playing)return 0;
+    const bool bDesignated=PowerEncounterIndex!=INDEX_NONE;
+    if(bDesignated)
+    {
+        if(PowerEncounterIndex<0||PowerEncounterIndex>=RogueEncounterDirector::PowerEncounterCount||PowerEncounterIndex==1||
+            !PowerEncounterEnemies.IsValidIndex(PowerEncounterIndex)||!PowerScrolls||PowerScrolls->IsEncounterDefeated(PowerEncounterIndex))return 0;
+        if(auto* Existing=GetPowerEncounterEnemy(PowerEncounterIndex);IsValid(Existing)&&!Existing->bDead&&!Existing->IsActorBeingDestroyed())return 0;
+        Pattern=RogueEncounterDirector::PowerEncounterFormation(PowerEncounterIndex);
+    }
+    TGuardValue<int32> EncounterBudget(ScheduledSpawnAllocation,bDesignated?1:ScheduledSpawnAllocation);
     const auto Beat=RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed);
     const float ViewWidth=Hero->Camera?Hero->Camera->OrthoWidth:1500.f;
     const float RingBodyRadius=EnemyArchetypes.IsValidIndex(ARogueEnemy::ShieldSkeletonKind)?EnemyArchetypes[ARogueEnemy::ShieldSkeletonKind].Radius:30.f;
-    const auto Kinds=RogueEncounterDirector::FormationKinds(Pattern,Beat.Chapter,RogueEnemyFormations::RingMemberCount(ViewWidth,RingBodyRadius),RunTime);
-    if(Kinds.Num()>MaximumEnemies-Enemies.Num())return 0; // Reserve the whole wave; never evict living actors.
-    const FVector Anchor=Hero->GetActorLocation();
     const float Aspect=RogueEnemyFormations::ViewAspect(this);
+    if(Pattern==ERogueEncounterFormation::ShieldRing)
+    {
+        {
+            // Two circular bands share one terrain-safe plan and one spawn
+            // transaction on every map, including worlds without an arena.
+            if(!RogueEnemyFormations::IsTerrainRingPlanPending(this,ShieldRingOpportunityId))++RingAttempts;
+            RingLastAttemptTime=RunTime;
+            if(Enemies.Num()>=GetShieldRingPopulationLimit()){RingLastReason=TEXT("Capacity");return 0;}
+            const auto Path=RogueEnemyFormations::PlanTerrainRing(this,Hero->GetActorLocation(),ViewWidth,RingBodyRadius,Aspect,ShieldRingOpportunityId);
+            if(!Path.IsValid()||Path->Frames.IsEmpty())
+            {RingLastReason=RogueEnemyFormations::IsTerrainRingPlanPending(this,ShieldRingOpportunityId)?TEXT("Planning"):TEXT("Placement");return 0;}
+            const FVector Anchor=Hero->GetActorLocation()+Path->AnchorOffset;
+            const int32 Count=Path->Frames[0].Num();
+            const int32 PopulationCeiling=GetShieldRingPopulationLimit();
+            if(Count>PopulationCeiling-Enemies.Num()||Count>FMath::Clamp(RogueEnemyFormations::RingReservationCount(ViewWidth,RingBodyRadius,Aspect),0,360))
+            {RingLastReason=TEXT("Capacity");return 0;}
+            TGuardValue<int32> RingBudget(ShieldRingSpawnPopulationLimit,PopulationCeiling);
+            const int32 GroupId=++NextFormationId;TArray<ARogueEnemy*> Members;Members.Reserve(Count);
+            for(int32 Slot=0;Slot<Count;++Slot)
+            {
+                const FVector Position=Anchor+Path->Frames[0][Slot];auto* Enemy=SpawnEnemy(ARogueEnemy::ShieldSkeletonKind,&Position);
+                if(!Enemy||!Enemy->GetActorLocation().Equals(Position,.1f))
+                {
+                    if(Enemy){Enemies.Remove(Enemy);Enemy->Destroy();}
+                    for(ARogueEnemy* Member:Members){Enemies.Remove(Member);Member->Destroy();}
+                    RingLastReason=TEXT("SpawnFailed");
+                    return 0;
+                }
+                Members.Add(Enemy);
+                Enemy->ConfigureFormation(ERogueEnemyFormationRole::ShieldRing,Anchor,FVector::ForwardVector,Slot,Count,
+                    Path->Frames[0][Slot].Size2D(),RogueRotation::CounterClockwiseSign,0.f,GroupId);
+            }
+            // Commit one shared approach only after both complete offscreen
+            // ranks exist. The advancing skeletons provide their own warning.
+            for(ARogueEnemy* Member:Members)Member->SetTerrainRingPath(Path);
+            ++RingsSpawned;RingLastSpawnTime=RunTime;RingLastReason=TEXT("Delivered");
+            Announce(RogueEncounterDirector::FormationName(Pattern,IsAshenDunes()),5.f);return Count;
+        }
+    }
+    auto Kinds=RogueEncounterDirector::FormationKinds(Pattern,Beat.Chapter,RogueEnemyFormations::RingMemberCount(ViewWidth,RingBodyRadius,Aspect),RunTime);
+    if(IsAshenDunes())
+    {
+        for(int32& Kind:Kinds)
+            Kind=ARogueEnemy::IsEliteKind(Kind)?(bDesignated?RogueMaps::ChampionKind(PowerEncounterIndex):Kind==11?22:Kind==10?23:20):
+                Kind==ARogueEnemy::ShieldSkeletonKind?Kind:RogueMaps::OrdinaryKind(Kind);
+    }
+    // Once this event arrived, its surviving escorts retain their allocation.
+    // Recovering a missing champion must not duplicate the escort group or
+    // consume capacity reserved for another champion or the Warden.
+    if(bDesignated&&PowerEncounterCommitted[PowerEncounterIndex])
+        Kinds.RemoveAll([](int32 Kind){return !ARogueEnemy::IsEliteKind(Kind);});
+    const int32 Available=ScheduledSpawnAllocation==1?32-GetScheduledEncounterPopulationCount(true):
+        ScheduledSpawnAllocation==2?GetTimedFormationPopulationLimit()-GetScheduledEncounterPopulationCount(false):
+        GetEnemyPopulationLimit()-GetOrdinaryEnemyPopulationCount();
+    if(Kinds.IsEmpty()||Kinds.Num()>Available||Kinds.Num()>GetTotalEnemyPopulationLimit()-Enemies.Num())return 0;
+    const FVector Anchor=Hero->GetActorLocation();
     const float BaseDistance=Pattern==ERogueEncounterFormation::ShieldRing?RogueEnemyFormations::RingInitialRadius(ViewWidth,Aspect):FMath::Max(800.f,ViewWidth*.78f);
     const float BaseAngle=EncounterRandom.FRandRange(-PI,PI),Rotation=RogueRotation::CounterClockwiseSign;
     const float PhaseOffset=EncounterRandom.FRandRange(0.f,2.f*PI);
     const int32 GroupId=++NextFormationId;
+    // The preferred arrival radii can both cross an intact two-rank enclosure.
+    // Keep those preferences, then search beyond nearby ranks without removing
+    // them or allowing an old, distant formation to push this event out of reach.
+    float LargestBody=1.f;
+    for(int32 Kind:Kinds)LargestBody=FMath::Max(LargestBody,EnemyArchetypes.IsValidIndex(Kind)?EnemyArchetypes[Kind].Radius:30.f);
+    float FallbackDistance=BaseDistance+200.f;
+    for(const ARogueEnemy* Other:Enemies)
+        if(IsValid(Other)&&!Other->bDead&&!Other->IsActorBeingDestroyed()&&Other->Kind==ARogueEnemy::ShieldSkeletonKind&&Other->GetFormationSnapshot().TerrainPath.IsValid())
+        {
+            const float RingDistance=FVector::Dist2D(Anchor,Other->GetActorLocation());
+            if(RingDistance<=BaseDistance+600.f)FallbackDistance=FMath::Max(FallbackDistance,RingDistance+LargestBody+Other->CollisionRadius+24.f);
+        }
+    FallbackDistance=FMath::Min(FallbackDistance,BaseDistance+600.f);
     struct FMember {int32 Kind=0;FVector Position=FVector::ZeroVector;FRogueEnemyFormationSnapshot Formation;};
     TArray<FMember> Best;
-    for(int32 Attempt=0;Attempt<8;++Attempt)
+    for(int32 Attempt=0;Attempt<40;++Attempt)
     {
-        const float Angle=BaseAngle+Attempt*.11f;
+        const float Angle=BaseAngle+(Attempt<8?Attempt*.11f:((Attempt-8)%16)*(2.f*PI/16.f));
         const FVector Forward(FMath::Cos(Angle),FMath::Sin(Angle),0),Side(-Forward.Y,Forward.X,0);
-        const float Distance=BaseDistance+(Attempt>=4?(Pattern==ERogueEncounterFormation::ShieldRing?12.f:100.f):0.f);
+        const float Distance=Attempt<8?BaseDistance+(Attempt>=4&&Pattern!=ERogueEncounterFormation::ShieldRing?100.f:0.f):
+            FallbackDistance+((Attempt-8)/16)*100.f;
         TArray<FMember> Plan;
         int32 ShieldSlot=0,ArcherSlot=0,HoundSlot=0;
         const int32 Shields=Kinds.FilterByPredicate([](int32 K){return K==ARogueEnemy::ShieldSkeletonKind;}).Num();
@@ -323,7 +493,7 @@ int32 ARogueGameMode::SpawnEncounterFormation(ERogueEncounterFormation Pattern)
             const FVector Resolved=ARogueEnemy::IsFlyingKind(M.Kind)?ARogueArena::ResolveFlyingMovement(M.Position,M.Position,Radius+6.f,this):
                 ARogueArena::ResolveMovement(M.Position,M.Position,Radius+6.f,this);
             if(Pattern==ERogueEncounterFormation::ShieldRing&&!RogueEnemyFormations::RingFootprintOutsideView(M.Position-Anchor,ViewWidth,Aspect))continue;
-            if(!Resolved.Equals(M.Position,1.f)||!ARogueArena::IsPositionClear(M.Position,Radius+6.f,this,ARogueEnemy::IsFlyingKind(M.Kind)))continue; // Keep the authored angle; a blocked slot remains an opening.
+            if(!Resolved.Equals(M.Position,1.f)||!ARogueArena::IsPositionClear(M.Position,Radius+6.f,this,ARogueEnemy::IsFlyingKind(M.Kind)))continue;
             bool Occupied=false;
             for(const auto& Other:Plan)
             {
@@ -335,20 +505,46 @@ int32 ARogueGameMode::SpawnEncounterFormation(ERogueEncounterFormation Pattern)
                 {Occupied=true;break;}
             if(!Occupied)Plan.Add(M);
         }
+        // A designated formation may omit blocked escorts, but never its elite.
+        if(bDesignated&&!Plan.ContainsByPredicate([](const FMember& M){return ARogueEnemy::IsEliteKind(M.Kind);}))continue;
+        // Shield rings are complete enclosures. A terrain-blocked or occupied
+        // slot defers the entire ring rather than leaving an unearned exit.
+        if(Pattern==ERogueEncounterFormation::ShieldRing&&Plan.Num()!=Kinds.Num())continue;
         if(Plan.Num()>Best.Num())Best=MoveTemp(Plan);
         if(Best.Num()==Kinds.Num())break;
     }
-    int32 Spawned=0;
+    TArray<ARogueEnemy*> Members;
+    ARogueEnemy* Champion=nullptr;
     for(const auto& M:Best)
-        if(auto* Enemy=SpawnEnemy(M.Kind,&M.Position))
+    {
+        auto* Enemy=SpawnEnemy(M.Kind,&M.Position);
+        if(!Enemy&&ScheduledSpawnAllocation!=0)
         {
-            const auto& F=M.Formation;
-            if(F.Role!=ERogueEnemyFormationRole::None)
-                Enemy->ConfigureFormation(F.Role,F.Anchor,F.Forward,F.Slot,F.MemberCount,F.InitialRadius,F.Rotation,F.PhaseOffset,F.GroupId);
-            ++Spawned;
+            // A failed actor creation cannot spend a timed event or leave a
+            // partial allocation behind. Ground-blocked escorts were resolved
+            // in the complete plan before entering this transaction.
+            for(ARogueEnemy* Member:Members)
+            {
+                MajorEncounterActors.Remove(Member);TimedFormationActors.Remove(Member);
+                Enemies.Remove(Member);Member->Destroy();
+            }
+            InvalidateEnemySeparation();
+            return 0;
         }
-    if(Spawned)Announce(RogueEncounterDirector::FormationName(Pattern),5.f);
-    return Spawned;
+        if(!Enemy)continue;
+        Members.Add(Enemy);
+        if(bDesignated&&ARogueEnemy::IsEliteKind(M.Kind))Champion=Enemy;
+        const auto& F=M.Formation;
+        if(F.Role!=ERogueEnemyFormationRole::None)
+            Enemy->ConfigureFormation(F.Role,F.Anchor,F.Forward,F.Slot,F.MemberCount,F.InitialRadius,F.Rotation,F.PhaseOffset,F.GroupId);
+    }
+    if(Champion)
+    {
+        PowerEncounterEnemies[PowerEncounterIndex]=Champion;
+        PowerEncounterCommitted[PowerEncounterIndex]=true;
+    }
+    if(!Members.IsEmpty())Announce(RogueEncounterDirector::FormationName(Pattern,IsAshenDunes()),5.f);
+    return Members.Num();
 }
 
 float ARogueGameMode::GetWardenArrivalMinimumDistance() const
@@ -359,7 +555,7 @@ float ARogueGameMode::GetWardenArrivalMinimumDistance() const
 
 bool ARogueGameMode::FindWardenArrivalLocation(FVector& OutLocation) const
 {
-    return FindMajorArrivalLocation(5,OutLocation);
+    return FindMajorArrivalLocation(IsAshenDunes()?24:5,OutLocation);
 }
 
 bool ARogueGameMode::FindMajorArrivalLocation(int32 Kind,FVector& OutLocation) const
@@ -369,30 +565,55 @@ bool ARogueGameMode::FindMajorArrivalLocation(int32 Kind,FVector& OutLocation) c
     const float MinimumDistance=GetWardenArrivalMinimumDistance();
     const float DesiredDistance=FMath::Max(MinimumDistance,FMath::Min(600.f,Hero->Camera->OrthoWidth*.45f));
     const float Radius=EnemyArchetypes.IsValidIndex(Kind) ? FMath::Max(1.f,EnemyArchetypes[Kind].Radius) : 65.f;
-    // Favor the visible edge, trying smaller rings before giving up. The actual
-    // camera projection handles aspect, angle and current zoom; world distance alone cannot.
+    const auto TryArrival=[&](const FVector& Candidate)
+    {
+        const FVector Resolved=ARogueArena::ResolveMovement(Candidate,Candidate,Radius+6.f,this);
+        const FVector Verified=ARogueArena::ResolveMovement(Resolved,Resolved,Radius+6.f,this);
+        if(!Verified.Equals(Resolved,.5f)||!ARogueArena::IsPositionClear(Resolved,Radius+6.f,this)||
+            !ARogueArena::IsWaterPathClear(Resolved,Resolved,Radius+6.f,this))return false;
+        if (FVector::DistSquared2D(Resolved,Origin)<FMath::Square(MinimumDistance)) return false;
+        if (!Hero->IsPointInCombatView(Resolved,FMath::Max(65.f,Radius))) return false;
+        {
+            for(const ARogueEnemy* Other:Enemies)if(IsValid(Other)&&!Other->bDead&&FVector::DistSquared2D(Resolved,Other->GetActorLocation())<FMath::Square(Radius+Other->CollisionRadius+24.f))return false;
+            if(Summons)for(const ARogueSummon* Ally:Summons->GetPool())if(IsValid(Ally)&&Ally->IsActive()&&FVector::DistSquared2D(Resolved,Ally->GetActorLocation())<FMath::Square(Radius+42.f))return false;
+        }
+        OutLocation=Resolved;
+        return true;
+    };
+    // Keep the established near-edge arrival preference before searching farther.
     FRandomStream ArrivalRandom(RunSeed^0x731B2A5);
     const float StartAngle=ArrivalRandom.FRandRange(0.f,360.f);
     for (int32 Ring=0;Ring<4;++Ring)
     {
         const float Distance=FMath::Lerp(DesiredDistance,MinimumDistance,float(Ring)/3.f);
         for (int32 Index=0;Index<32;++Index)
+            if(TryArrival(Origin+FVector::ForwardVector.RotateAngleAxis(StartAngle+Index*11.25f,FVector::UpVector)*Distance))return true;
+    }
+    // Living scheduled ranks can fill all four preferred radii without filling
+    // the combat view. Search its remaining visible ground instead of waiting
+    // for a different encounter to die. Bound every ray by the same projection
+    // and safe margins used by IsPointInCombatView, including viewport aspect.
+    int32 ViewWidth=0,ViewHeight=0;
+    if(const APlayerController* Controller=Cast<APlayerController>(Hero->GetController()))Controller->GetViewportSize(ViewWidth,ViewHeight);
+    const float Aspect=ViewWidth>0&&ViewHeight>0?float(ViewWidth)/ViewHeight:16.f/9.f;
+    const float Margin=FMath::Max(65.f,Radius);
+    const float HalfWidth=Hero->Camera->OrthoWidth*.5f;
+    const float HorizontalLimit=FMath::Max(30.f,HalfWidth-Margin);
+    const float UpperLimit=FMath::Max(30.f,HalfWidth/Aspect-Margin-35.f);
+    const float LowerLimit=FMath::Max(30.f,HalfWidth/Aspect-Margin-15.f);
+    for(int32 Ring=1;Ring<=12;++Ring)
+    {
+        for(int32 Index=0;Index<64;++Index)
         {
-            const FVector Candidate=Origin+FVector::ForwardVector.RotateAngleAxis(StartAngle+Index*11.25f,FVector::UpVector)*Distance;
-            const FVector Resolved=ARogueArena::ResolveMovement(Candidate,Candidate,Radius+6.f,this);
-            const FVector Verified=ARogueArena::ResolveMovement(Resolved,Resolved,Radius+6.f,this);
-            if (!Verified.Equals(Resolved,.5f)) continue;
-            if (FVector::DistSquared2D(Resolved,Origin)<FMath::Square(MinimumDistance)) continue;
-            if (!Hero->IsPointInCombatView(Resolved,FMath::Max(65.f,Radius))) continue;
-            if(Kind==ARogueEnemy::MinibossKind)
-            {
-                bool Clear=true;
-                for(const ARogueEnemy* Other:Enemies)if(IsValid(Other)&&!Other->bDead&&FVector::DistSquared2D(Resolved,Other->GetActorLocation())<FMath::Square(Radius+Other->CollisionRadius+24.f)){Clear=false;break;}
-                if(Clear&&Summons)for(const ARogueSummon* Ally:Summons->GetPool())if(IsValid(Ally)&&Ally->IsActive()&&FVector::DistSquared2D(Resolved,Ally->GetActorLocation())<FMath::Square(Radius+42.f)){Clear=false;break;}
-                if(!Clear)continue;
-            }
-            OutLocation=Resolved;
-            return true;
+            const FVector Direction=FVector::ForwardVector.RotateAngleAxis(StartAngle+Index*5.625f,FVector::UpVector);
+            const float Horizontal=FVector::DotProduct(Direction,Hero->Camera->GetRightVector());
+            const float Vertical=FVector::DotProduct(Direction,Hero->Camera->GetUpVector());
+            float Limit=TNumericLimits<float>::Max();
+            if(FMath::Abs(Horizontal)>KINDA_SMALL_NUMBER)Limit=HorizontalLimit/FMath::Abs(Horizontal);
+            if(FMath::Abs(Vertical)>KINDA_SMALL_NUMBER)Limit=FMath::Min(Limit,(Vertical>0.f?UpperLimit:LowerLimit)/FMath::Abs(Vertical));
+            if(!FMath::IsFinite(Limit)||Limit<=DesiredDistance||Limit==TNumericLimits<float>::Max())continue;
+            const float Distance=FMath::Lerp(DesiredDistance,Limit,float(Ring)/12.f);
+            if(TryArrival(Origin+Direction*Distance))return true;
         }
     }
     // A narrow or blocked view is not permission to materialize on the hero or
@@ -402,43 +623,45 @@ bool ARogueGameMode::FindMajorArrivalLocation(int32 Kind,FVector& OutLocation) c
 
 void ARogueGameMode::BeginWardenEncounter()
 {
+    if(!Hero||Phase!=ERoguePhase::Playing||bVictoryPending||bBossSpawned)return;
     NextWardenArrivalAttempt=RunTime+1.f;
     FVector Arrival;
-    if (!FindWardenArrivalLocation(Arrival))
+    if(!FindWardenArrivalLocation(Arrival))
     {
-        if (AnnouncementRemaining<=0.f) Announce(TEXT("THE WARDEN APPROACHES / Find open ground for its arrival"),3.f);
+        if(AnnouncementRemaining<=0.f)Announce(IsAshenDunes()?TEXT("TALOS APPROACHES / Find open ground for its arrival"):TEXT("THE WARDEN APPROACHES / Find open ground for its arrival"),3.f);
         return;
     }
-    // No trial is active here. Retiring the ordinary crowd pays no kill, XP, obols or item rewards.
-    for (ARogueEnemy* Enemy : Enemies) if (IsValid(Enemy)) { Enemy->CancelSpecialAttack(); Enemy->Destroy(); }
-    Enemies.Reset();
-    for (TActorIterator<ARogueProjectile> It(GetWorld());It;++It)
-        if (It->IsHostileProjectile()) It->Destroy();
-    Boss = SpawnEnemy(5,&Arrival);
-    bBossSpawned = IsValid(Boss);
-    SpawnCountdown = 5.f;
-    NextMajorAttackTime = NextMinorAttackTime = RunTime + 2.f;
-    if (Boss) Announce(TEXT("THE STYGIAN WARDEN • The host retreats before its master"),6.f);
-    if (Boss) FRogueAudio::Play(this,TEXT("WardenArrival"));
+    // This allocation belongs to the Warden alone. Other scheduled enemies,
+    // projectiles, pending events and earned rewards survive its arrival.
+    TGuardValue<int32> Budget(ScheduledSpawnAllocation,1);
+    Boss=SpawnEnemy(IsAshenDunes()?24:5,&Arrival);
+    bBossSpawned=IsValid(Boss);
+    if(!bBossSpawned)return;
+    if(Expedition){Expedition->ActivateMagnet();Expedition->CollectEarnedEquipment();}
+    else if(Obols)Obols->AttractAll();
+    SpawnCountdown=5.f;
+    NextMajorAttackTime=NextMinorAttackTime=RunTime+2.f;
+    Announce(IsAshenDunes()?TEXT("TALOS, THE LAST SENTINEL / The final battle begins"):TEXT("THE STYGIAN WARDEN / The final battle begins"),6.f);
+    FRogueAudio::Play(this,TEXT("WardenArrival"));
 }
 
-bool ARogueGameMode::BeginMinibossEncounter()
+bool ARogueGameMode::BeginMinibossEncounter(int32 PowerEncounterIndex)
 {
     NextMinibossArrivalAttempt=RunTime+1.f;
-    if(!Hero || Phase!=ERoguePhase::Playing || bVictoryPending || bMinibossEncounterStarted || bBossSpawned || RunTime>=RunDuration || (Expedition&&Expedition->HasActiveEncounter()) ||
-        RunTime<NextMajorAttackTime || RunTime<NextMinorAttackTime) return false;
-    for(const ARogueEnemy* Enemy:Enemies)
-        if(IsValid(Enemy)&&!Enemy->bDead&&(ARogueEnemy::IsEliteKind(Enemy->Kind)||Enemy->Kind==5||Enemy->HasCommittedAttack()))return false;
-    for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)
-        if(It->IsHostileProjectile()&&!It->IsActorBeingDestroyed()&&Hero->IsPointInCombatView(It->GetActorLocation(),50.f))return false;
+    if(!Hero||Phase!=ERoguePhase::Playing||bVictoryPending||bMinibossEncounterStarted)return false;
+    if(PowerEncounterIndex!=INDEX_NONE&&(PowerEncounterIndex!=1||!PowerScrolls||PowerScrolls->IsEncounterDefeated(1)))return false;
     FVector Arrival;
-    if(!FindMajorArrivalLocation(ARogueEnemy::MinibossKind,Arrival))return false;
-    Miniboss=SpawnEnemy(ARogueEnemy::MinibossKind,&Arrival);
+    const int32 MinibossKind=IsAshenDunes()?21:ARogueEnemy::MinibossKind;
+    if(!FindMajorArrivalLocation(MinibossKind,Arrival))return false;
+    TGuardValue<int32> Budget(ScheduledSpawnAllocation,1);
+    Miniboss=SpawnEnemy(MinibossKind,&Arrival);
     if(!IsValid(Miniboss))return false;
+    if(PowerEncounterIndex==1&&PowerEncounterEnemies.IsValidIndex(1))
+    {PowerEncounterEnemies[1]=Miniboss;PowerEncounterCommitted[1]=true;}
     bMinibossEncounterStarted=true;
     SpawnCountdown=4.f;
     NextMajorAttackTime=NextMinorAttackTime=RunTime+2.4f;
-    Announce(TEXT("ASTERION, THE EXILED BULL / The old oath demands an answer"),5.f);
+    Announce(IsAshenDunes()?TEXT("THE SCORPION KING / The buried court awakens"):TEXT("ASTERION, THE EXILED BULL / The old oath demands an answer"),5.f);
     FRogueAudio::Play(this,TEXT("AsterionArrival"));
     return true;
 }
@@ -455,17 +678,35 @@ void ARogueGameMode::ClearRunActors()
     if (Divinity) Divinity->Reset();
     if (Expedition) Expedition->Reset();
     if (Obols) Obols->Reset();
+    if (PowerScrolls) PowerScrolls->Reset();
+    ActivePowerScrollId=0;bPowerEncounterScheduleActive=false;PowerEncounterEnemies.Reset();
+    for(bool& Committed:PowerEncounterCommitted)Committed=false;
+    for(float& Attempt:NextPowerEncounterAttempt)Attempt=0.f;
+    RogueEnemyFormations::CancelTerrainRingPlans(this);
+    RogueEnemyFormations::CancelShieldPincerPlans(this);
+    for(int32 Index=0;Index<2;++Index){ShieldRingDelivered[Index]=false;NextShieldRingAttempt[Index]=0.f;}
+    ShieldRingSpawnPopulationLimit=0;ScheduledSpawnAllocation=0;
+    ShieldPincerSpawnPopulationLimit=0;PincerActors.Reset();
+    for(int32 I=0;I<2;++I)
+    {ShieldPincerDelivered[I]=ShieldPincerExpired[I]=false;NextShieldPincerAttempt[I]=0.f;PincerSpawnTime[I]=-1.f;PincerAttempts[I]=0;PincerLastReason[I]=NAME_None;}
+    MajorEncounterActors.Reset();TimedFormationActors.Reset();PendingTimedFormations.Reset();
+    DunesLateRewardFactors.Reset();
+    CachedTimedFormationBudget=FTimedFormationBudget();
+    RingAttempts=RingsSpawned=0;RingFirstDueTime=RingLastAttemptTime=RingLastSpawnTime=-1.f;RingLastReason=NAME_None;
     // Take a snapshot before destroying actors so iteration never depends on a mutating registry.
     TArray<AActor*> OldActors;
     for (TActorIterator<ARogueEnemy> It(GetWorld()); It; ++It) OldActors.Add(*It);
     for (TActorIterator<ARogueProjectile> It(GetWorld()); It; ++It) OldActors.Add(*It);
+    for (TActorIterator<ARogueDunesBolt> It(GetWorld()); It; ++It) OldActors.Add(*It);
     for (TActorIterator<ARoguePickup> It(GetWorld()); It; ++It) OldActors.Add(*It);
     for (TActorIterator<ARogueCombatEffect> It(GetWorld()); It; ++It) OldActors.Add(*It);
     for (TActorIterator<ARogueWarningSigil> It(GetWorld()); It; ++It) OldActors.Add(*It);
     for (AActor* Actor : OldActors) Actor->Destroy();
-    Enemies.Reset();
+    Enemies.Reset();EnemySeparation.Reset();
+    IntactFormationBlockers.Reset();FormationBlockersRegistry=nullptr;FormationBlockersRegistryCount=0;
+    FormationBlockersFrame=MAX_uint64;FormationBlockersBuilds=0;InvalidateFormationBlockers();
     Boss = nullptr;
-    Miniboss=nullptr;bMinibossEncounterStarted=bMinibossWaveReserved=false;NextMinibossArrivalAttempt=0.f;
+    Miniboss=nullptr;bMinibossEncounterStarted=false;NextMinibossArrivalAttempt=0.f;
 }
 
 void ARogueGameMode::StartRun()
@@ -473,7 +714,10 @@ void ARogueGameMode::StartRun()
     if (Phase == ERoguePhase::Playing || Phase == ERoguePhase::ChoosingBoon || Phase == ERoguePhase::Paused || Phase == ERoguePhase::Interacting) return;
     if (ARogueHero* ControlledHero = Cast<ARogueHero>(UGameplayStatics::GetPlayerPawn(this, 0))) Hero = ControlledHero;
     if (!Hero || !Progression) return;
+    if(!IsExpeditionUnlocked(SelectedMapId))
+    {Announce(TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."),4.f);return;}
     if (!Divinity) { Divinity=NewObject<URogueDivinity>(this); Divinity->Initialize(this); }
+    if (!PowerScrolls) { PowerScrolls=NewObject<URoguePowerScrolls>(this); PowerScrolls->Initialize(this); }
     if (Progression->HasAnyPendingReroll())
     {
         OpenSanctuaryMenu(5);
@@ -481,15 +725,22 @@ void ARogueGameMode::StartRun()
         return;
     }
     ClearRunActors();
+    if(ActiveMapId!=SelectedMapId)RunDuration=RogueMaps::Duration(SelectedMapId);
+    ActiveMapId=SelectedMapId;
+    FParse::Value(FCommandLine::Get(),TEXT("RogueRunDuration="),RunDuration);
+    RunDuration=FMath::Max(5.f,RunDuration);
     RunTime = 0.f;
     RunCharacterId=Progression->GetActiveCharacterId();
     RunCharacterExperienceEarned=0;
     RunCharacterLevelBefore=RunCharacterLevelAfter=Progression->GetCharacterLevel(RunCharacterId);
     RunDifficulty = Progression->GetDifficultyEffects();
+    RunDifficultyRanks=0;
+    for(const auto& Definition:RogueSanctuaryUpgrades::DifficultyCatalog()) RunDifficultyRanks+=Progression->GetDifficultySelectedRank(Definition.Id);
     Divinity->StartRunChoices();
     Level = 1;
     Experience = 0; PendingGrantedLevels=0;
     ExperienceFraction = 0.0;
+    FinalSurgeExperienceFraction = 0.0;
     ExperienceForNext = 6;
     Kills = 0;
     RunObols = 0;
@@ -504,24 +755,31 @@ void ARogueGameMode::StartRun()
     FParse::Value(FCommandLine::Get(), TEXT("RogueRunSeed="), RunSeed);
     RunRandom.Initialize(RunSeed);
     EncounterRandom.Initialize(RunSeed ^ 0x51A7D39);
+    DunesLateRandom.Initialize(RunSeed ^ 0x291F64D);
     ExperienceRandom.Initialize(RunSeed ^ 0x58C71A9);
     RarePickupRandom.Initialize(RunSeed ^ 0x617BC25);
     SpawnCountdown = 0.5f;
-    NextEliteTime = RunDuration * .1f / RunDifficulty.EliteFrequencyMultiplier;
+    NextEliteTime=FMath::Max(5.f,RunDuration*.1f/FMath::Clamp(RunDifficulty.EliteFrequencyMultiplier,1.f,2.f));
     LastEncounterChapter = INDEX_NONE;
     EncounterGraceUntil = NextMajorAttackTime = NextMinorAttackTime = NextWardenArrivalAttempt = 0.f;
+    PendingMajorAttacks.Reset();bPreviousSharedAttackWasMajor=false;
     bTrialWasActive = false;
     bBossSpawned = false;
     bInSanctuary=false; bSanctuaryMenuOpen=false; SanctuaryFocus=-1;
-    if(!bArtPreview)for(TActorIterator<ARogueArena> It(GetWorld());It;++It) It->SetSanctuary(false);
+    if(!bArtPreview)for(TActorIterator<ARogueArena> It(GetWorld());It;++It) {It->SetExpeditionMap(ActiveMapId);It->SetSanctuary(false);}
     Hero->SetActorLocation(FVector::ZeroVector);
     Hero->ResetForRun();
     Phase = ERoguePhase::Playing;
+    bPowerEncounterScheduleActive=!bArtPreview;
+    PowerEncounterEnemies.SetNum(RogueEncounterDirector::PowerEncounterCount);
+    if(bPowerEncounterScheduleActive)PowerScrolls->StartRun();
+    if(Expedition&&!bArtPreview)Expedition->StartScarcityObjective();
+    if(Divinity&&!bArtPreview)Divinity->StartDivineSpark();
     if (!RunReport) RunReport = NewObject<URogueRunReport>(this);
     RunReport->BeginRun(this);
     if (Expedition&&!bArtPreview) Expedition->RefreshPresentation();
-    Announce(TEXT("SHORES OF STYX  •  Survive until the Warden appears"), 5.f);
-    UE_LOG(LogTemp, Display, TEXT("ROGUE RUN START id=%s seed=%d duration=%.1f"), *RunId.ToString(), RunSeed, RunDuration);
+    Announce(IsAshenDunes()?TEXT("THE ASHEN DUNES  /  Survive until Talos awakens"):TEXT("SHORES OF STYX  •  Survive until the Warden appears"), 5.f);
+    UE_LOG(LogTemp, Display, TEXT("ROGUE RUN START id=%s seed=%d duration=%.1f map=%s"), *RunId.ToString(), RunSeed, RunDuration,*ActiveMapId.ToString());
 }
 
 void ARogueGameMode::ReturnToPreparation()
@@ -554,12 +812,16 @@ void ARogueGameMode::ToggleRunOverview()
 {
     if (bRunOverviewOpen)
     {
+        if(auto* PC=UGameplayStatics::GetPlayerController(this,0))
+            if(auto* HUD=Cast<ARogueHUD>(PC->GetHUD())) HUD->ClearRunOverviewFocus();
         bRunOverviewOpen=false;
         Phase=OverviewReturnPhase;
         return;
     }
     if (bInSanctuary || (Phase!=ERoguePhase::Playing && Phase!=ERoguePhase::Paused && Phase!=ERoguePhase::ChoosingBoon && Phase!=ERoguePhase::Interacting)) return;
     OverviewReturnPhase=Phase;
+    if(auto* PC=UGameplayStatics::GetPlayerController(this,0))
+        if(auto* HUD=Cast<ARogueHUD>(PC->GetHUD())) HUD->ResetRunOverview();
     bRunOverviewOpen=true;
     Phase=ERoguePhase::Paused;
     if(Hero) Hero->SetMoveInput(FVector2D::ZeroVector);
@@ -642,7 +904,7 @@ void ARogueGameMode::CullDistantActors()
     // stragglers without replacing actors or resetting their combat state.
     for(TActorIterator<ARoguePickup> It(GetWorld());It;++It)
     {
-        if (It->Kind == ERoguePickupKind::Experience || It->Kind == ERoguePickupKind::Obol) continue; // Run ledgers preserve distant awards.
+        if (It->Kind == ERoguePickupKind::Experience || It->Kind == ERoguePickupKind::Obol || It->Kind==ERoguePickupKind::PowerScroll || It->Kind==ERoguePickupKind::DivineSpark) continue; // Run ledgers preserve distant awards.
         if(FVector::DistSquared2D(Position,It->GetActorLocation())<FMath::Square(Limit)) continue;
         // Unclaimed drops belong to the battlefield. Collected items already live in RunLoot.
         It->Destroy();
@@ -658,15 +920,21 @@ void ARogueGameMode::Announce(const FString& Message, float Duration)
 void ARogueGameMode::ApplyWorldOffset(const FVector& InOffset,bool bWorldShift)
 {
     Super::ApplyWorldOffset(InOffset,bWorldShift);
+    InvalidateEnemySeparation();
     for(auto& Pair:RingCenters)Pair.Value.Center+=InOffset;
     Pursuit.ApplyWorldOffset(InOffset);
     if(Divinity) Divinity->ApplyWorldOffset(InOffset);
+    if(Divinity) Divinity->ApplyDivineSparkWorldOffset(InOffset,bWorldShift);
     if(Obols) Obols->ApplyWorldOffset(InOffset,bWorldShift);
+    if(PowerScrolls) PowerScrolls->ApplyWorldOffset(InOffset,bWorldShift);
+    if(Expedition)Expedition->ApplyScarcityWorldOffset(InOffset,bWorldShift);
     if(GetWorld())if(auto* Text=GetWorld()->GetSubsystem<URogueCombatTextSubsystem>())Text->ApplyWorldOffset(InOffset);
 }
 
 void ARogueGameMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    EnemySeparation.Reset();
+    IntactFormationBlockers.Reset();InvalidateFormationBlockers();
     FRogueAudio::Shutdown(this);
     Super::EndPlay(Reason);
 }
@@ -675,7 +943,7 @@ FString ARogueGameMode::GetRunInteractionPrompt() const { return Expedition ? Ex
 FString ARogueGameMode::GetRunInteractionTitle() const { return Expedition ? Expedition->GetInteractionTitle() : FString(); }
 TArray<FRogueWorldChoice> ARogueGameMode::GetRunInteractionChoices() const { return Expedition ? Expedition->GetChoices() : TArray<FRogueWorldChoice>(); }
 bool ARogueGameMode::HasRunInteractionChoice() const { return Expedition && Expedition->HasChoice(); }
-void ARogueGameMode::InteractWorld() { if(HasActiveMiniboss()){Announce(TEXT("Defeat Asterion before invoking another seal."),2.f);return;} if (bVictoryPending || (IsValid(Boss) && !Boss->bDead)) { Announce(TEXT("The Warden's passage holds the seals."),2.f); return; } if (Expedition) Expedition->Interact(); }
+void ARogueGameMode::InteractWorld() { if(HasActiveMiniboss()){Announce(IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;} if (bVictoryPending || (IsValid(Boss) && !Boss->bDead)) { Announce(IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("The Warden's passage holds the seals."),2.f); return; } if (Expedition) Expedition->Interact(); }
 void ARogueGameMode::ChooseWorldInteraction(int32 ChoiceId) { if (Expedition) Expedition->Choose(ChoiceId); }
 void ARogueGameMode::CancelWorldInteraction() { if (Expedition) Expedition->Cancel(); }
 void ARogueGameMode::ApplyWorldBonuses(FRogueStats& Stats) const { if (Expedition) Expedition->ApplyBonuses(Stats); if (Divinity) Divinity->ApplyStats(Stats); }
@@ -683,16 +951,178 @@ FString ARogueGameMode::GetWorldBlessingText() const { return Expedition ? Exped
 FString ARogueGameMode::GetWorldObjectiveText() const { return Expedition ? Expedition->GetObjectiveText() : FString(); }
 float ARogueGameMode::GetWorldObjectiveProgress() const { return Expedition ? Expedition->GetObjectiveProgress() : 0.f; }
 
+int32 ARogueGameMode::GetEnemyPopulationLimit() const
+{
+    const float LatePressure=IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime<RunDuration?
+        RogueMaps::DunesLateDensityMultiplier(RunTime):1.f;
+    const int32 MapLimit=IsAshenDunes()?FMath::RoundToInt(MaximumEnemies*RogueMaps::Density(RunTime)*LatePressure):MaximumEnemies;
+    return RogueEncounterDirector::PopulationLimit(MapLimit,RunDifficulty.OrdinarySpawnRateMultiplier);
+}
+
+int32 ARogueGameMode::GetOrdinaryEnemyPopulationCount() const
+{
+    int32 Count=0;
+    for(ARogueEnemy* Enemy:Enemies)
+    {
+        if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed())continue;
+        if(MajorEncounterActors.Contains(Enemy)||TimedFormationActors.Contains(Enemy)||PincerActors.Contains(Enemy))continue;
+        const auto Formation=Enemy->GetFormationSnapshot();
+        if(Formation.Role!=ERogueEnemyFormationRole::ShieldRing||!Formation.TerrainPath.IsValid())++Count;
+    }
+    return Count;
+}
+
+int32 ARogueGameMode::GetAllocatedRingPopulationCount() const
+{
+    int32 Count=0;
+    for(const ARogueEnemy* Enemy:Enemies)
+    {
+        if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed())continue;
+        const auto Formation=Enemy->GetFormationSnapshot();
+        if(Formation.Role==ERogueEnemyFormationRole::ShieldRing&&Formation.TerrainPath.IsValid())++Count;
+    }
+    return Count;
+}
+
+int32 ARogueGameMode::GetScheduledEncounterPopulationCount(bool bMajor) const
+{
+    int32 Count=0;
+    const auto& Actors=bMajor?MajorEncounterActors:TimedFormationActors;
+    for(const auto& Weak:Actors)
+        if(const auto* Enemy=Weak.Get();IsValid(Enemy)&&!Enemy->bDead&&!Enemy->IsActorBeingDestroyed())++Count;
+    return Count;
+}
+
+int32 ARogueGameMode::GetTimedFormationPopulationLimit() const
+{
+    // The complete finite timetable is reserved, so earlier surviving waves
+    // cannot consume a later event's allocation. Difficulty has at most 2x cadence.
+    const float Frequency=FMath::Clamp(RunDifficulty.EliteFrequencyMultiplier,1.f,2.f);
+    if(CachedTimedFormationBudget.Duration==RunDuration&&CachedTimedFormationBudget.Frequency==Frequency&&CachedTimedFormationBudget.Seed==RunSeed)
+        return CachedTimedFormationBudget.Count;
+    const float Cadence=FMath::Max(5.f,RunDuration*.1f/Frequency);
+    int32 Count=0;
+    for(float Due=Cadence;Due<RunDuration;Due+=Cadence)
+    {
+        const auto Beat=RogueEncounterDirector::Evaluate(Due,RunDuration,RunSeed);
+        if(Beat.Formation!=ERogueEncounterFormation::ShieldRing&&
+            !(IsAshenDunes()&&RogueShieldPincerSchedule::ReplacesOrdinaryFormation(Due,RunDuration)))
+            Count+=RogueEncounterDirector::FormationKinds(Beat.Formation,5,0,RunTime).Num();
+    }
+    CachedTimedFormationBudget={RunSeed,Count,RunDuration,Frequency};
+    return Count;
+}
+
+int32 ARogueGameMode::GetTotalEnemyPopulationLimit() const
+{
+    int32 Ordinary=GetEnemyPopulationLimit();
+    // Restoring the boss support limit cannot revoke reservations while late
+    // survivors are still alive. They remain in place; no forced cleanup reward.
+    if(Ordinary>0&&IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime>=RunDuration)
+        Ordinary=FMath::Max(Ordinary,GetOrdinaryEnemyPopulationCount());
+    return Ordinary>0?Ordinary+720+32+GetTimedFormationPopulationLimit()+
+        (IsAshenDunes()?RogueShieldPincerSchedule::ReservedPopulation:0):0;
+}
+
+int32 ARogueGameMode::GetShieldRingPopulationLimit() const
+{
+    if(GetEnemyPopulationLimit()<=0)return 0;
+    const float Width=Hero&&Hero->Camera?Hero->Camera->OrthoWidth:1500.f;
+    const float Radius=EnemyArchetypes.IsValidIndex(ARogueEnemy::ShieldSkeletonKind)?EnemyArchetypes[ARogueEnemy::ShieldSkeletonKind].Radius:30.f;
+    const int32 Allocated=GetAllocatedRingPopulationCount();
+    const int32 Requested=RogueEnemyFormations::RingReservationCount(Width,Radius,RogueEnemyFormations::ViewAspect(this));
+    // Both authored groups have room together; changing zoom cannot revoke
+    // already assigned slots, including broken-shield and released survivors.
+    const int32 Allowance=FMath::Clamp(FMath::Max(2*Requested,Allocated),0,720);
+    return FMath::Min(GetTotalEnemyPopulationLimit(),Enemies.Num()+FMath::Max(0,Allowance-Allocated));
+}
+
+FVector ARogueGameMode::GetEnemySeparation(const ARogueEnemy* Enemy,FVector Position)
+{
+    return EnemySeparation.Calculate(Enemies,Enemy,Position,GFrameCounter,GetWorld()&&GetWorld()->bInTick);
+}
+
+const TArray<TWeakObjectPtr<ARogueEnemy>>& ARogueGameMode::GetIntactFormationBlockers()
+{
+    // Cache membership, never transforms or collision state. Manual callers can
+    // edit the public registry between calls, so only real world ticks reuse it.
+    const bool bWorldTick=GetWorld()&&GetWorld()->bInTick;
+    if(!bWorldTick||bFormationBlockersDirty||FormationBlockersFrame!=GFrameCounter||
+        FormationBlockersRegistry!=Enemies.GetData()||FormationBlockersRegistryCount!=Enemies.Num())
+    {
+        IntactFormationBlockers.Reset();
+        for(ARogueEnemy* Enemy:Enemies)
+            if(IsValid(Enemy)&&(Enemy->IsIntactShieldRingMember()||Enemy->IsIntactShieldPincerMember()))
+                IntactFormationBlockers.Add(Enemy);
+        FormationBlockersRegistry=Enemies.GetData();FormationBlockersRegistryCount=Enemies.Num();
+        FormationBlockersFrame=GFrameCounter;bFormationBlockersDirty=false;++FormationBlockersBuilds;
+    }
+    return IntactFormationBlockers;
+}
+
+void ARogueGameMode::BeginEnemySeparationProfile(bool bFullScan)
+{
+    // Measurement and the exact old-loop comparison are opt-in audit tools only.
+    if(FApp::IsUnattended()&&(FParse::Param(FCommandLine::Get(),TEXT("RogueSiegeAudit"))||
+        FParse::Param(FCommandLine::Get(),TEXT("RogueDunesLateAudit"))))EnemySeparation.ConfigureProfiling(bFullScan);
+}
+
 ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
 {
     if (bVictoryPending) return nullptr;
+    // Preserve the tested shield-ring actor role; all other ordinary Shores
+    // requests become desert roles before placement and archetype lookup.
+    if(IsAshenDunes()&&Kind<15&&Kind!=13&&Kind!=5&&Kind!=12)Kind=RogueMaps::OrdinaryKind(Kind);
     if (!RogueEncounterDirector::CanSpawnKind(Kind,RunTime)) return nullptr;
-    if (!Hero || (Enemies.Num() >= MaximumEnemies && Kind != 5)) return nullptr;
+    if(!Hero)return nullptr;
+    const bool bRingAllocation=Kind==ARogueEnemy::ShieldSkeletonKind&&Location&&ShieldRingSpawnPopulationLimit>0;
+    const bool bPincerAllocation=Kind==ARogueEnemy::ShieldSkeletonKind&&Location&&ShieldPincerSpawnPopulationLimit>0;
+    if(Enemies.Num()>=(bPincerAllocation?ShieldPincerSpawnPopulationLimit:bRingAllocation?ShieldRingSpawnPopulationLimit:GetTotalEnemyPopulationLimit()))return nullptr;
+    if(!bRingAllocation&&!bPincerAllocation)
+    {
+        if(ScheduledSpawnAllocation==1){if(GetScheduledEncounterPopulationCount(true)>=32)return nullptr;}
+        else if(ScheduledSpawnAllocation==2){if(GetScheduledEncounterPopulationCount(false)>=GetTimedFormationPopulationLimit())return nullptr;}
+        else if(GetOrdinaryEnemyPopulationCount()>=GetEnemyPopulationLimit())return nullptr;
+    }
     const float Width=Hero->Camera?Hero->Camera->OrthoWidth:1030.f;
     const float SpawnDistance=FMath::Max(650.f,Width*.74f);
     const float SpawnRadius=EnemyArchetypes.IsValidIndex(Kind)?EnemyArchetypes[Kind].Radius:30.f;
+    const bool bLateAmbient=IsAshenDunes()&&bDunesLatePressureEnabled&&!Location&&ScheduledSpawnAllocation==0&&
+        RunTime>=900.f&&RunTime<RunDuration&&!ARogueEnemy::IsEliteKind(Kind)&&!ARogueEnemy::IsMajorBossKind(Kind);
     FVector SpawnLocation = Hero->GetActorLocation() + FVector(SpawnDistance, 0.f, 0.f);
     if (Location) SpawnLocation = *Location;
+    else if(bLateAmbient&&Hero->Camera)
+    {
+        // Place the complete elevated sprite beyond the current screen, using
+        // the projected rectangle rather than a circular distance that can be
+        // visible at the corners of a wide or zoomed-out camera.
+        const float SpriteWidth=EnemyArchetypes.IsValidIndex(Kind)?EnemyArchetypes[Kind].SpriteWidth:110.f;
+        const float Padding=FMath::Max(140.f,SpriteWidth*1.25f);
+        const float HalfWidth=Width*.5f,HalfHeight=HalfWidth/RogueEnemyFormations::ViewAspect(this);
+        bool bFound=false;
+        for(int32 Attempt=0;Attempt<24;++Attempt)
+        {
+            const float Angle=RunRandom.FRandRange(0.f,2.f*PI);
+            const FVector Direction(FMath::Cos(Angle),FMath::Sin(Angle),0.f);
+            const float Across=FMath::Abs(FVector::DotProduct(Direction,Hero->Camera->GetRightVector()));
+            const float Up=FMath::Abs(FVector::DotProduct(Direction,Hero->Camera->GetUpVector()));
+            const float Edge=FMath::Min(Across>.001f?(HalfWidth+Padding)/Across:BIG_NUMBER,
+                Up>.001f?(HalfHeight+Padding)/Up:BIG_NUMBER);
+            const FVector Candidate=Hero->GetActorLocation()+Direction*(Edge+RunRandom.FRandRange(50.f,150.f));
+            if(!FRoguePursuit::IsOutsideView(Hero,Candidate,Padding)||
+                !ARogueArena::IsPositionClear(Candidate,SpawnRadius,this))continue;
+            // Desert ground has no water. Sweep its real obstacle resolver to
+            // the hero before accepting a position, avoiding isolated pockets.
+            const FVector Reach=ARogueArena::ResolveMovement(Candidate,Hero->GetActorLocation(),SpawnRadius,this);
+            if(FVector::DistSquared2D(Reach,Hero->GetActorLocation())>FMath::Square(SpawnRadius+8.f))continue;
+            const bool bOccupied=Enemies.ContainsByPredicate([&](const TObjectPtr<ARogueEnemy>& Other)
+            {return IsValid(Other)&&!Other->bDead&&FVector::DistSquared2D(Candidate,Other->GetActorLocation())<
+                FMath::Square((SpawnRadius+Other->CollisionRadius)*.8f);});
+            if(bOccupied)continue;
+            SpawnLocation=Candidate;bFound=true;break;
+        }
+        if(!bFound)return nullptr; // Retry later; never substitute an on-screen spawn.
+    }
     else
     {
         float BestDistance = 0.f;
@@ -702,7 +1132,7 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
             const float Distance = RunRandom.FRandRange(SpawnDistance,SpawnDistance+220.f);
             FVector Candidate = Hero->GetActorLocation() + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.f) * Distance;
             Candidate = ARogueEnemy::IsFlyingKind(Kind)?ARogueArena::ResolveFlyingMovement(Candidate,Candidate,35.f,this):
-                ARogueArena::ResolveMovement(Candidate, Candidate, Kind == 5 ? 70.f : 35.f,this);
+                ARogueArena::ResolveMovement(Candidate, Candidate, FMath::Max(35.f,SpawnRadius),this);
             if(!ARogueArena::IsPositionClear(Candidate,SpawnRadius,this,ARogueEnemy::IsFlyingKind(Kind)))continue;
             const float CandidateDistance = FVector::DistSquared2D(Candidate, Hero->GetActorLocation());
             if (CandidateDistance > BestDistance) { BestDistance = CandidateDistance; SpawnLocation = Candidate; }
@@ -721,10 +1151,48 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
     ARogueEnemy* Enemy = GetWorld()->SpawnActor<ARogueEnemy>(SpawnLocation, FRotator::ZeroRotator);
     if (Enemy)
     {
-        Enemy->Initialize(Kind, (1.f + RunTime / 650.f) * EnemyHealthMultiplier);
+        const float StageSeconds=IsAshenDunes()?RunTime/FMath::Max(5.f,RunDuration)*900.f:RunTime;
+        Enemy->Initialize(Kind, (1.f + StageSeconds / 650.f) * EnemyHealthMultiplier);
+        if(bLateAmbient)
+        {
+            DunesLateRewardFactors.Add(Enemy,GetDunesLateSpawnRewardFactor());
+            if((Kind==ARogueEnemy::DuneHopliteKind||Kind==ARogueEnemy::EmberLamiaKind)&&
+                DunesLateRandom.FRand()<RogueMaps::DunesLateVariantChance(RunTime))
+                Enemy->ConfigureDunesLateVariant(Kind==ARogueEnemy::DuneHopliteKind?
+                    ERogueDunesLateVariant::ArmoredVanguard:ERogueDunesLateVariant::VeteranSpellcaster);
+        }
         Enemies.Add(Enemy);
+        if(bPincerAllocation)PincerActors.Add(Enemy);
+        else if(!bRingAllocation&&ScheduledSpawnAllocation==1)MajorEncounterActors.Add(Enemy);
+        else if(!bRingAllocation&&ScheduledSpawnAllocation==2)TimedFormationActors.Add(Enemy);
+        InvalidateEnemySeparation();
     }
     return Enemy;
+}
+
+float ARogueGameMode::GetDunesLateRewardFactor(const ARogueEnemy* Enemy) const
+{
+    const float* Factor=DunesLateRewardFactors.Find(TWeakObjectPtr<ARogueEnemy>(const_cast<ARogueEnemy*>(Enemy)));
+    return Factor?*Factor:1.f;
+}
+
+float ARogueGameMode::GetDunesLateSpawnRewardFactor() const
+{
+    if(!IsAshenDunes()||!bDunesLatePressureEnabled||RunTime<900.f||RunTime>=RunDuration)return 1.f;
+    const auto Before=RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed,RunDifficulty.OrdinarySpawnRateMultiplier,true,false);
+    const auto After=RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed,RunDifficulty.OrdinarySpawnRateMultiplier,true,true);
+    const bool bTrial=Expedition&&Expedition->HasActiveEncounter();
+    const bool bGrace=RunTime<EncounterGraceUntil&&!Before.bFinalSurge;
+    const bool bQuiet=bTrial||bGrace||HasActiveMiniboss();
+    const float OldInterval=bBossSpawned?2.8f:Before.bFinalSurge?Before.SpawnInterval:bQuiet?2.f:Before.SpawnInterval;
+    const int32 OldCount=Before.bFinalSurge?Before.GroupSize:bQuiet||bBossSpawned?1:Before.GroupSize;
+    const float Moderation=bTrial||HasActiveMiniboss()?1.25f:bGrace?1.4f:1.f;
+    const float NewInterval=After.SpawnInterval*Moderation;
+    // Replacing a quiet interval can increase requested throughput by more than
+    // the population target. Preserve gear/heart scarcity across those windows
+    // as well as normal waves, without changing XP, fixed rewards or elite rolls.
+    return FMath::Max(RogueMaps::DunesLateDensityMultiplier(RunTime),
+        (After.GroupSize*OldInterval)/FMath::Max(.0001f,OldCount*NewInterval));
 }
 
 ARogueEnemy* ARogueGameMode::FindNearestEnemy(const FVector& From, float Range, const TArray<ARogueEnemy*>& Excluded) const
@@ -765,29 +1233,54 @@ int64 ARogueGameMode::SpawnObols(const FVector& Location,int32 Amount)
 
 void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
 {
-    if (Phase != ERoguePhase::Playing || bVictoryPending || !Enemy) return;
+    if (Phase != ERoguePhase::Playing || bVictoryPending || !IsValid(Enemy)) return;
     if(bArtPreview){++Kills;return;}
+    const int32 PowerEncounterIndex=PowerEncounterEnemies.IndexOfByPredicate([Enemy](const TWeakObjectPtr<ARogueEnemy>& Bound){return Bound.Get()==Enemy;});
+    const bool bDesignated=PowerEncounterIndex!=INDEX_NONE&&PowerScrolls;
+    if(bDesignated)
+    {
+        // Only this champion's actual defeat earns its reward. Other scheduled
+        // events remain independent, and duplicate callbacks cannot pay again.
+        if(PowerScrolls->IsEncounterDefeated(PowerEncounterIndex))return;
+        PowerScrolls->AwardEncounterReward(PowerEncounterIndex,Enemy->GetActorLocation());
+    }
     URogueQuestTracker::RecordEnemyDefeat(this,Enemy);
     if (Expedition) Expedition->EnemyDefeated(Enemy);
     ++Kills;
-    const bool bMajor=ARogueEnemy::IsEliteKind(Enemy->Kind) || Enemy->Kind==5;
-    const bool bMiniboss=Enemy->Kind==ARogueEnemy::MinibossKind;
+    const bool bMajor=ARogueEnemy::IsEliteKind(Enemy->Kind) || ARogueEnemy::IsMajorBossKind(Enemy->Kind);
+    const float OrdinaryRewardDensity=RunDifficulty.OrdinarySpawnRateMultiplier*GetDunesLateRewardFactor(Enemy);
+    DunesLateRewardFactors.Remove(Enemy);
+    const bool bMiniboss=Enemy->Kind==ARogueEnemy::MinibossKind||Enemy->Kind==21;
     SpawnObols(Enemy->GetActorLocation(),bMiniboss?30:bMajor ? 14 : (Kills % 5 == 0 ? 1 : 0));
-    const int32 ExperienceAmount=RogueExperience::RollAmount(ExperienceRandom,Enemy->Kind);
+    int32 ExperienceAmount=RogueExperience::RollAmount(ExperienceRandom,Enemy->Kind);
+    if(Enemy->bFinalSurgeSpawn&&!bMajor)
+    {
+        const double Reduced=double(ExperienceAmount)*.25+FinalSurgeExperienceFraction;
+        ExperienceAmount=FMath::FloorToInt(Reduced);
+        FinalSurgeExperienceFraction=Reduced-ExperienceAmount;
+    }
     int64 BossExperienceId=0;
-    if (Enemy->Kind==5 && Expedition) BossExperienceId=Expedition->SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
-    else SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
+    if ((Enemy->Kind==5||Enemy->Kind==24) && Expedition) BossExperienceId=Expedition->SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
+    else if(ExperienceAmount>0) SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
     const int32 ItemLevel = FMath::Clamp(1 + FMath::FloorToInt(RunTime / 120.f), 1, 20);
-    const bool bBoss = Enemy->Kind == 5;
-    if (Progression && (bBoss || bMiniboss || RunRandom.FRand() < (bMajor ? EliteLootChance : LootChance)))
+    const bool bBoss = Enemy->Kind == 5||Enemy->Kind==24;
+    const float GearChance=RogueLootScarcity::DensityAdjusted(bMajor?EliteLootChance:LootChance,
+        bMajor?RunDifficulty.EliteFrequencyMultiplier:OrdinaryRewardDensity);
+    if (Progression && (bBoss || bMiniboss || RunRandom.FRand() < GearChance))
     {
         const FRogueItem Item = Progression->GenerateItem(RunRandom, ItemLevel,bBoss||bMiniboss?ERogueRarity::Rare:bMajor?ERogueRarity::Magic:ERogueRarity::Common,RunDifficulty.EquipmentRarityWeightBonus);
-        if (bBoss) CollectItem(Item); // Victory freezes pickups; the single boss reward is secured immediately.
-        else SpawnEquipmentPickup(Enemy->GetActorLocation() + FVector(20.f, 0.f, 0.f), Item);
+        // Preserve the original random draws, XP, coins and secondary drops.
+        // Only the four exact designated actors replace their equipment award.
+        if(!bDesignated)
+        {
+            if (bBoss) CollectItem(Item); // Victory freezes pickups; the single boss reward is secured immediately.
+            else SpawnEquipmentPickup(Enemy->GetActorLocation() + FVector(20.f, 0.f, 0.f), Item);
+        }
     }
     if (!bBoss)
     {
-        if (RunRandom.FRand() < HeartDropChance * (bMajor ? 10.f : 1.f))
+        if (RunRandom.FRand() < RogueLootScarcity::DensityAdjusted(HeartDropChance * (bMajor ? RogueLootScarcity::EliteHeartMultiplier : 1.f),
+            bMajor?RunDifficulty.EliteFrequencyMultiplier:OrdinaryRewardDensity))
             if (ARoguePickup* Drop = GetWorld()->SpawnActor<ARoguePickup>(Enemy->GetActorLocation()+FVector(-30,0,0),FRotator::ZeroRotator)) Drop->InitializeHeart(HeartHealingFraction);
         const float MagnetMultiplier = Hero ? Hero->Stats.MagnetDropMultiplier : 1.f;
         if (RunRandom.FRand() < MagnetDropChance * MagnetMultiplier * (bMajor ? 10.f : 1.f))
@@ -799,14 +1292,16 @@ void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
             if (ARoguePickup* Drop=GetWorld()->SpawnActor<ARoguePickup>(Enemy->GetActorLocation()+FVector(0,35,0),FRotator::ZeroRotator))
             { Drop->InitializeOdynLightning(); bOdynLightningDropped=true; }
     }
-    if (Enemy->Kind == 5) { SpawnObols(Enemy->GetActorLocation(),50); BeginVictoryCollection(BossExperienceId); }
-    if(bMiniboss)
+    if (bBoss) { SpawnObols(Enemy->GetActorLocation(),50); BeginVictoryCollection(BossExperienceId); }
+    if(bMiniboss||bDesignated)
     {
         EncounterGraceUntil=FMath::Max(EncounterGraceUntil,RunTime+8.f);
-        const float Cadence=FMath::Max(5.f,RunDuration*.1f/RunDifficulty.EliteFrequencyMultiplier);
-        NextEliteTime=(FMath::FloorToFloat(EncounterGraceUntil/Cadence)+1.f)*Cadence;
-        Announce(TEXT("ASTERION FALLS / Gather his offering"),4.f);
-        FRogueAudio::Play(this,TEXT("AsterionDefeated"));
+        if(bMiniboss)
+        {
+            Announce(IsAshenDunes()?TEXT("THE SCORPION KING FALLS / A Power Scroll awaits"):TEXT("ASTERION FALLS / Gather his offering"),4.f);
+            FRogueAudio::Play(this,TEXT("AsterionDefeated"));
+        }
+        else Announce(TEXT("CHAMPION FALLS / A Power Scroll awaits"),4.f);
     }
 }
 
@@ -818,10 +1313,11 @@ void ARogueGameMode::BeginVictoryCollection(int64 ExperienceId)
     for (ARogueEnemy* Enemy:Enemies)
         if (IsValid(Enemy) && !Enemy->bDead) { Enemy->CancelSpecialAttack(); Enemy->Destroy(); }
     for (TActorIterator<ARogueProjectile> It(GetWorld());It;++It) if (It->IsHostileProjectile()) It->Destroy();
+    for (TActorIterator<ARogueDunesBolt> It(GetWorld());It;++It) It->Destroy();
     for (TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It) It->Destroy();
     if (Expedition && ExperienceId) Expedition->AttractExperience(ExperienceId);
     if(Obols)Obols->AttractAll();
-    Announce(TEXT("THE WARDEN FALLS / Its final offering is yours"),4.f);
+    Announce(IsAshenDunes()?TEXT("TALOS FALLS / Its final offering is yours"):TEXT("THE WARDEN FALLS / Its final offering is yours"),4.f);
 }
 
 void ARogueGameMode::CollectItem(const FRogueItem& Item)
@@ -835,7 +1331,9 @@ void ARogueGameMode::CollectItem(const FRogueItem& Item)
 void ARogueGameMode::AddExperience(int32 Amount)
 {
     if (Phase != ERoguePhase::Playing || Amount <= 0) return;
-    const double Scaled=Amount*(Hero?Hero->Stats.ExperienceMultiplier:1.f)+ExperienceFraction;
+    const double AchievementMultiplier=1.0+(Progression?RogueQuests::GetExperienceBonus(Progression->GetQuestState()):0.0);
+    // Reduce ordinary run XP once; fixed level grants and permanent participation XP use separate paths.
+    const double Scaled=Amount*.75*(Hero?Hero->Stats.ExperienceMultiplier:1.f)*AchievementMultiplier+ExperienceFraction;
     const int32 Whole=FMath::FloorToInt(Scaled+1.e-7);
     ExperienceFraction=Scaled-Whole;
     Experience += Whole;
@@ -868,24 +1366,26 @@ void ARogueGameMode::OfferNextLevel()
             if (Hero)
             {
                 SpawnObols(Hero->GetActorLocation()+FVector(90,0,0),1);
-                const float Before=Hero->Health;
-                Hero->Health=FMath::Min(Hero->Stats.MaxHealth,Before+8.f);
-                URogueCombatTextSubsystem::AddHealing(this,Hero->GetActorLocation(),Hero->Health-Before);
             }
-            Announce(TEXT("The gods restore your vitality. An obol falls at your feet."));
+            Announce(TEXT("An obol falls at your feet."));
         }
     }
 }
 
 void ARogueGameMode::ChooseBoon(int32 ChoiceSlot)
 {
+    const bool bScroll=Divinity&&Divinity->GetChoiceSource()==ERogueChoiceSource::PowerScroll;
+    if(bScroll&&(!PowerScrolls||ActivePowerScrollId==0||!PowerScrolls->IsReserved(ActivePowerScrollId)||
+        Divinity->GetChoiceRewardId()!=FName(*FString::Printf(TEXT("PowerScroll.%lld"),ActivePowerScrollId))))return;
     if (!Divinity || !Divinity->AcquireChoice(ChoiceSlot)) return;
+    if(bScroll)
+    {
+        // Both validations and mutations run on the game thread as one transaction.
+        ensure(PowerScrolls->Commit(ActivePowerScrollId));ActivePowerScrollId=0;
+    }
     if (Hero)
     {
         Hero->RefreshStats();
-        const float Before=Hero->Health;
-        Hero->Health = FMath::Min(Hero->Stats.MaxHealth, Hero->Health + Hero->Stats.MaxHealth * 0.06f);
-        URogueCombatTextSubsystem::AddHealing(this,Hero->GetActorLocation(),Hero->Health-Before);
     }
     Phase = ERoguePhase::Playing;
     OfferNextLevel();
@@ -916,9 +1416,10 @@ void ARogueGameMode::EndRun(bool bVictory)
     if(Progression) RunCharacterExperienceEarned=FMath::Min(RunCharacterExperienceEarned,
         URogueProgression::GetExperienceForCharacterLevel(URogueProgression::GetCharacterLevelLimit())-Progression->GetCharacterExperience(RunCharacterId));
     const bool bAwarded = Progression && Progression->AwardRun(RunId, RunObols, RunLoot,RunCharacterExperienceEarned,RunCharacterId,RunTime,Kills,bVictory);
+    if(bVictory&&Progression)Progression->RecordExpeditionVictory(ActiveMapId);
     RunCharacterLevelAfter=Progression?Progression->GetCharacterLevel(RunCharacterId):RunCharacterLevelBefore;
     if (RunReport) RunReport->FinishRun(this, bVictory);
-    Announce(bVictory ? TEXT("The Warden falls. Your passage is earned.") : TEXT("The Styx claims you. Your recovered equipment endures."), 8.f);
+    Announce(bVictory ? (IsAshenDunes()?TEXT("Talos falls. The desert road is yours."):TEXT("The Warden falls. Your passage is earned.")) : TEXT("The Styx claims you. Your recovered equipment endures."), 8.f);
     URogueQuestTracker::FinishRun(this,bVictory);
     UE_LOG(LogTemp, Display, TEXT("ROGUE RUN END victory=%d seconds=%.1f kills=%d obols=%d loot=%d awarded=%d"), bVictory, RunTime, Kills, RunObols, RunLoot.Num(), bAwarded);
 }

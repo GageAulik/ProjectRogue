@@ -1,0 +1,146 @@
+{
+  "Version": "0.22.1-volley",
+  "Capture": "B:/Rogue/ProjectRogue/Saved/Validation/PowerMotionRuns/LunarVolley01User/Saved/Validation/PowerMotion/LunarVolley01",
+  "ReviewUTC": "2026-09-30T17:46:05.7012931Z",
+  "AutomatedPassed": 120,
+  "AutomatedFailures": 0,
+  "Clips": 4,
+  "MotionFrames": 208,
+  "CardImages": 6,
+  "CaptureFPS": 15,
+  "Resolution": "1920x1080",
+  "CameraWidth": 1500,
+  "InspectedCards": [
+    "MoonScythe-01Blades-UpgradeCard.png",
+    "MoonScythe-03Blades-UpgradeCard.png",
+    "MoonScythe-06Blades-UpgradeCard.png",
+    "MoonScythe-21Blades-UpgradeCard.png",
+    "Thunderbolt-Swiftness-UpgradeCard.png",
+    "Thunderbolt-DamageRank-UpgradeCard.png"
+  ],
+  "InspectedMotionFrames": [
+    "MoonScythe-01Blades-0008.png",
+    "MoonScythe-03Blades-0008.png",
+    "MoonScythe-06Blades-0008.png",
+    "MoonScythe-21Blades-0003.png",
+    "MoonScythe-21Blades-0010.png",
+    "MoonScythe-21Blades-0018.png"
+  ],
+  "Findings": [
+    "All six card titles, rank lines and complete descriptions fit the actual card frame.",
+    "Repeatable rank20 card shows Rank20 to21 and current21/next22 crescents without a maximum-rank claim.",
+    "Swiftness card visibly shows Time between casts:3s to2.727s; parent Thunderbolt card shows317 to443 damage with3s unchanged.",
+    "Sampled1/3/6-blade frames show expanding stacks in a narrow spread. The21-blade volley is a dense overlapping crescent fan; exact count is established by captured projectile state rather than individually counting overlapping sprites.",
+    "All four clips deal actual damage to the controlled dense target pack; normal camera and existing artwork are retained.",
+    "All four MP4s decode without errors; original cards, reports and observations match source SHA256 hashes.",
+    "Root independently inspected 21-blade frames 0005 and 0010: heavy overlap reads as a dense purple band while the existing atlas advances phase in its established orientation. The agreed 16-degree fan and existing art are unchanged; individual blades are not all visually distinguishable."
+  ],
+  "Limitations": "Stationary dense targets with AI and status ticking frozen; direct collision and UI evidence, not unrestricted playtesting or a DPS balance benchmark.",
+  "Artifacts": [
+    {
+      "File": "MoonScythe-01Blades-Frames.json",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "01013ADAF10FE3045A9CF336FBCE6B0A5AA95E38DEECD71B10F68BAD6530180B"
+    },
+    {
+      "File": "MoonScythe-01Blades-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "E5F9AB6F5FCBE049DA9A19779CACDD8B4B344CC96DB359A94DFAEC20D9B26CD5"
+    },
+    {
+      "File": "MoonScythe-03Blades-Frames.json",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "84B7FB859DC942FF02C03D5FB7C59836782606FEB574A2F44F2352CFD0A36C64"
+    },
+    {
+      "File": "MoonScythe-03Blades-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "A58388D47E1D0C3F1700D7310177E4781962AB94D1D3579AAE201A338BB0DEA2"
+    },
+    {
+      "File": "MoonScythe-06Blades-Frames.json",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "B94EF57430617F8F0072D85CF7D05F4B5E3D7703CDF30CC6E7DD10838C1BE712"
+    },
+    {
+      "File": "MoonScythe-06Blades-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "7757D2B6FD3A0396C13482188BD98A071DBD87CA801D0C827C0C1694E8093DB8"
+    },
+    {
+      "File": "MoonScythe-21Blades-Frames.json",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "07A98C3AA8AB05116007722985D9B28CF26C40B0F237AC69E127BC74132BA39E"
+    },
+    {
+      "File": "MoonScythe-21Blades-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "7549E2B154589534C9DF32B3AA42ED8A0B69D4E313EB6B2120073F803EFC8A65"
+    },
+    {
+      "File": "Report.json",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "7CCB063818B30D2560F2ADE441099050347E82A7C9EB30A09B99C4C916DEC399"
+    },
+    {
+      "File": "Thunderbolt-DamageRank-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "46F09C6F1853BB932A73A38E349C97AF30BFCD0F2DD136680A606A9F08791CB5"
+    },
+    {
+      "File": "Thunderbolt-Swiftness-UpgradeCard.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "8FBA80C81085D574E2E2FE49CB3E36E9EAA1C86AE6635D29629AAB9C5E377F93"
+    },
+    {
+      "File": "MoonScythe-01Blades-0008.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "948B8CCB8E05B53233A2E019B7FBE4FE460E838FB9730816C2CE2546B45B359C"
+    },
+    {
+      "File": "MoonScythe-03Blades-0008.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "21CB83C5BF0DF3B9991BB368EC0545A29D3B7B2B8D1933E00027E07B820A520F"
+    },
+    {
+      "File": "MoonScythe-06Blades-0008.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "A619B29941D84E5654DAACB60DB241C7E1E74271E2B358BC179C79E78CCD16A5"
+    },
+    {
+      "File": "MoonScythe-21Blades-0003.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "29016C960EDB5F752796716432A16B0B58ECAA400FAD60E11201D1D3B550C5EA"
+    },
+    {
+      "File": "MoonScythe-21Blades-0010.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "A83B094A130EC2506869E273B39390FE21ABB9AAE1DE4D301E306CEC3FF16CF5"
+    },
+    {
+      "File": "MoonScythe-21Blades-0018.png",
+      "Kind": "Unchanged capture artifact",
+      "SHA256": "74E6546DBD43831FBEF23AC59F5D445D1A0816DDD0296A41217573F7FAF43AF8"
+    },
+    {
+      "File": "MoonScythe-01Blades.mp4",
+      "Kind": "Encoded unretouched 15fps frames",
+      "SHA256": "B668716960297666978D0EF85F0DCA6183B4D05E411583650CEF5BB97568FE53"
+    },
+    {
+      "File": "MoonScythe-03Blades.mp4",
+      "Kind": "Encoded unretouched 15fps frames",
+      "SHA256": "A3A1B52FE1E4FC251628CE9D4FE4B27354128A8C64BF44A20BCE06C57DBEE5D1"
+    },
+    {
+      "File": "MoonScythe-06Blades.mp4",
+      "Kind": "Encoded unretouched 15fps frames",
+      "SHA256": "85C9FAC2EEFDEC652850E47F08C3C57BA470599CE4B148E9C7FE742D590B978D"
+    },
+    {
+      "File": "MoonScythe-21Blades.mp4",
+      "Kind": "Encoded unretouched 15fps frames",
+      "SHA256": "446648079754A9FB780CC71FB12981C4660D9F26FF6A5003B257FBFC27177780"
+    }
+  ]
+}

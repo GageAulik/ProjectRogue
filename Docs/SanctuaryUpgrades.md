@@ -19,12 +19,20 @@ Each descent copies its starting difficulty, which cannot change during that run
 | Cruel Blows | Enemy damage +12% | +12% | 100, 250, 500, 900, 1400 |
 | Relentless Pursuit | Enemy movement speed +4% | +12% | 150, 350, 650, 1050, 1600 |
 | Elite Legions | Elite spawn frequency +20% | +15% | 150, 350, 650, 1050, 1600 |
+| Restless Host | Ordinary enemy spawn rate +10% | +12% | 100, 250, 500, 900, 1400 |
 | Deadly Salvos | Each enemy ranged projectile gains one additional bolt | +20% | 250, 600, 1200 |
 
 Bonuses add across ranks. The health, damage and speed factors multiply existing
 enemy and encounter scaling. Elite frequency shortens the director's normal and
 post-miniboss intervals, while existing boss/trial and recovery gates remain.
 Additional bolts form a centered fan with 6 degrees between bolts.
+
+Restless Host has five ranks and defaults to zero for existing profiles. Its
+spawn-rate bonus and larger ordinary crowd ceiling use the same captured run
+snapshot and original-price refunds as other difficulty ranks. The opening
+minute stays unchanged; the bonus ramps in from 60 to 120 seconds. It does not
+increase the number of Power Scrolls or change champion/boss schedules, trial
+limits, enemy damage, or enemy movement speed.
 
 Equipment rarity increases the relative weights of Magic, Rare, Unique and
 Legendary equipment by the combined bonus. Common's weight is unchanged. This

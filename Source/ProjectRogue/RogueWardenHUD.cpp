@@ -20,11 +20,12 @@ void ARogueHUD::DrawWardenWarnings(ARogueGameMode* Game)
             return Label(Text,720,Y,Size,Color,620,true,42,Display);
         };
         const float HeaderTop=54.f+ObjectiveHeaderOffset(Game);
-        const float TitleHeight=NameplateLabel(TEXT("ASTERION, THE EXILED BULL"),HeaderTop,17,Copper,true);
+        const bool Desert=Bull->Kind==ARogueEnemy::ScorpionMinibossKind;
+        const float TitleHeight=NameplateLabel(Desert?TEXT("THE SCORPION KING"):TEXT("ASTERION, THE EXILED BULL"),HeaderTop,17,Copper,true);
         const float RailY=HeaderTop+TitleHeight+8.f;
         ArtFrame(TEXT("Button"),24,6,488,RailY-3,464,12,FLinearColor(.91f,.76f,.58f,1));
         Rect(493,RailY,454,6,FLinearColor(.13f,.055f,.025f,1.f));
         Rect(493,RailY,454*FMath::Clamp(Bull->Health/FMath::Max(1.f,Bull->MaxHealth),0.f,1.f),6,FLinearColor(.71f,.22f,.08f,1.f));
-        NameplateLabel(Bull->GetMinibossAttackName(),RailY+17,12,FLinearColor(.97f,.92f,.81f,1.f),false);
+        NameplateLabel(Desert?Bull->GetDunesAttackName():Bull->GetMinibossAttackName(),RailY+17,12,FLinearColor(.97f,.92f,.81f,1.f),false);
     }
 }

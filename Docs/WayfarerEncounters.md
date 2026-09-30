@@ -12,7 +12,7 @@ HUD/VFX integration can read `OdynLightningFlashRemaining`, `OdynLightningActiva
 
 ## Hearts and enemy animation
 
-Heart base drop chance is 0.15%, down from 0.4%; elite multiplication remains ten. A normal heart restores 15% maximum health before the existing pickup-strength modifier, down from 25%. It retains direct healing, full-health refusal and clamping to maximum health. Recurrent combat healing uses the separate combat implementation's tuning. The previous small, identical 40-unit XP silhouette and tint-only tier distinction are unchanged.
+The Scarcity revision sets the heart base drop chance to 0.02%, with a ×3 elite multiplier. Ordinary and elite chances divide by their respective difficulty spawn multipliers so increased enemy density does not restore the previous drop volume. Heart restoration remains unchanged at 15% Maximum Life before the existing pickup-strength modifier. It retains direct healing, full-Life refusal and clamping to Maximum Life. See [Scarcity healing](ScarcityHealing.md) for current recovery values. The previous small, identical 40-unit XP silhouette and tint-only tier distinction are unchanged.
 
 Repeated hits refresh the enemy's hit flash without restarting the current reaction at its first frame. Committed attack poses keep priority. Contact attacks against an ally face that ally, rather than retaining an unrelated player-facing direction. Sprite-component locomotion/facing hysteresis is supplied by the progression implementation.
 

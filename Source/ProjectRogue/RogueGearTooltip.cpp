@@ -1,4 +1,5 @@
 #include "RogueHUD.h"
+#include "RogueNumberFormatting.h"
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueHero.h"
@@ -106,14 +107,16 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
         const FRogueMeleeProfile MeleeBefore=ARogueHero::GetMeleeProfile(Before,1.f,BeforeWeapon), MeleeAfter=ARogueHero::GetMeleeProfile(After,1.f,AfterWeapon);
         struct FStat { const TCHAR* Name; float Before; float After; bool bLower=false; bool bPercent=false; bool bSeconds=false; bool bInteger=false; };
         const FStat Stats[]={
-            {TEXT("Basic attack damage"),Before.Damage*Before.BasicAttackDamageMultiplier,After.Damage*After.BasicAttackDamageMultiplier},
+            {TEXT("Basic attack damage"),Before.Damage*Before.BasicAttackDamageMultiplier,After.Damage*After.BasicAttackDamageMultiplier,false,false,false,true},
             {TEXT("Health"),Before.MaxHealth,After.MaxHealth},
             {TEXT("Dodge recharge"),ARogueHero::CalculateDodgeRechargeDuration(Before),ARogueHero::CalculateDodgeRechargeDuration(After),true,false,true},
             {TEXT("Time between attacks"),Before.AttackInterval,After.AttackInterval,true,false,true},
             {TEXT("Movement speed"),Before.MoveSpeed*ARogueHero::MovementPacingMultiplier,After.MoveSpeed*ARogueHero::MovementPacingMultiplier},
             {TEXT("Critical hit chance"),Before.CritChance*100,After.CritChance*100,false,true},
             {TEXT("Critical hit damage"),Before.CritMultiplier*100,After.CritMultiplier*100,false,true},
-            {bMelee?TEXT("Attacks per cycle"):TEXT("Projectiles"),float(Before.ProjectileCount),float(After.ProjectileCount),false,false,false,true},
+            {TEXT("Basic attack Echo"),Before.bBasicAttackEcho?1.f:0.f,After.bBasicAttackEcho?1.f:0.f,false,false,false,true},
+            {TEXT("Power Echo"),Before.bPowerEcho?1.f:0.f,After.bPowerEcho?1.f:0.f,false,false,false,true},
+            {TEXT("Echo damage"),Before.GetEchoDamageMultiplier()*100.f,After.GetEchoDamageMultiplier()*100.f,false,true},
             {TEXT("Pierce"),float(bMelee?0:Before.Pierce),float(bMelee?0:After.Pierce),false,false,false,true},
             {TEXT("Attack / spell radius"),Before.AreaMultiplier*100,After.AreaMultiplier*100,false,true},
             {TEXT("Basic attack range"),ARogueHero::GetPrimaryRangeMultiplier(Before)*100,ARogueHero::GetPrimaryRangeMultiplier(After)*100,false,true},
@@ -123,11 +126,11 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
             {TEXT("Damage kept per chain"),bMelee?0.f:Before.ChainDamageRetention*100,bMelee?0.f:After.ChainDamageRetention*100,false,true},
             {TEXT("Summon damage"),Before.SummonDamageMultiplier*100,After.SummonDamageMultiplier*100,false,true},
             {TEXT("Summon attack speed"),Before.SummonAttackSpeedMultiplier*100,After.SummonAttackSpeedMultiplier*100,false,true},
-            {TEXT("Extra summon slots"),float(Before.SummonCapacityBonus),float(After.SummonCapacityBonus),false,false,false,true},
+            {TEXT("Passive Bound Shades"),float(Before.SummonCapacityBonus),float(After.SummonCapacityBonus),false,false,false,true},
             {TEXT("Summon lifetime"),Before.SummonDurationMultiplier*100,After.SummonDurationMultiplier*100,false,true},
             {TEXT("Summon health"),Before.SummonHealthMultiplier*100,After.SummonHealthMultiplier*100,false,true},
-            {TEXT("Wolf damage"),Before.WolfDamageMultiplier*100,After.WolfDamageMultiplier*100,false,true},
-            {TEXT("Wolf health"),Before.WolfHealthMultiplier*100,After.WolfHealthMultiplier*100,false,true}
+            {TEXT("Bonded wolf damage"),Before.WolfDamageMultiplier*100,After.WolfDamageMultiplier*100,false,true},
+            {TEXT("Bonded wolf health"),Before.WolfHealthMultiplier*100,After.WolfHealthMultiplier*100,false,true}
         };
         const auto CompactNumber=[](float Value,int32 Decimals)
         {
@@ -146,19 +149,21 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
             if(FMath::Abs(Difference)<=.0001f) continue;
             ++ChangedCount;
             const FLinearColor Color=(Stat.bLower?Difference<0:Difference>0)?Gain:Loss;
-            const int32 Decimals=Stat.bInteger?0:Stat.bSeconds || FMath::Abs(Difference)<.01f?3:2;
+            const int32 Decimals=Stat.bSeconds || FMath::Abs(Difference)<.01f?3:2;
             const TCHAR* Unit=Stat.bSeconds?TEXT("s"):Stat.bPercent?TEXT("%"):TEXT("");
             const TCHAR* DeltaUnit=Unit;
             const FString Delta=(Difference>0.f?TEXT("+"):TEXT(""))+CompactNumber(Difference,Decimals);
-            const FString Values=FString::Printf(TEXT("%s  %s%s  (%s%s → %s%s)"),Stat.Name,*Delta,DeltaUnit,*CompactNumber(Stat.Before,Decimals),Unit,*CompactNumber(Stat.After,Decimals),Unit);
+            const FString Values=Stat.bInteger||Stat.bPercent?
+                FString(Stat.Name)+TEXT("  ")+RogueNumberFormatting::WholeComparison(Stat.Before,Stat.After,Unit):
+                FString::Printf(TEXT("%s  %s%s  (%s%s → %s%s)"),Stat.Name,*Delta,DeltaUnit,*CompactNumber(Stat.Before,Decimals),Unit,*CompactNumber(Stat.After,Decimals),Unit);
             Add(Values,13.f,Color,false,3.f);
         }
         if(ChangedCount==0) Add(TEXT("No stat changes."),13.f,Muted);
         if(Before.WolfLimitOverride!=After.WolfLimitOverride)
         {
-            const FString OldLimit=Before.WolfLimitOverride<0?TEXT("power's normal limit"):FString::FromInt(Before.WolfLimitOverride);
-            const FString NewLimit=After.WolfLimitOverride<0?TEXT("power's normal limit"):FString::FromInt(After.WolfLimitOverride);
-            Add(TEXT("Wolf limit: ")+OldLimit+TEXT(" → ")+NewLimit,13.f,Gold);
+            const int32 OldBonded=Before.WolfLimitOverride==2?2:0;
+            const int32 NewBonded=After.WolfLimitOverride==2?2:0;
+            Add(FString::Printf(TEXT("Maintained bonded Alpha wolves: %d → %d"),OldBonded,NewBonded),13.f,Gold);
         }
         if(bMelee)Add(TEXT("Basic attacks hit all enemies within reach. Terrain blocks attacks."),12.f,Muted);
     }

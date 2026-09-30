@@ -19,6 +19,8 @@ void URogueSettings::Initialize(FSubsystemCollectionBase& Collection)
         && !FParse::Param(FCommandLine::Get(), TEXT("RogueArtPreviewAudit"))
         && !FParse::Param(FCommandLine::Get(), TEXT("RogueEnvironmentAudit"))
         && !FParse::Param(FCommandLine::Get(), TEXT("RogueSanctuaryAudit"))
+        && !FParse::Param(FCommandLine::Get(), TEXT("RogueDunesVisualAudit"))
+        && !FParse::Param(FCommandLine::Get(), TEXT("RogueDunesLateAudit"))
         && !CommandLine.Contains(TEXT("Automation"), ESearchCase::IgnoreCase)
         && !CommandLine.Contains(TEXT("RogueSmoke"), ESearchCase::IgnoreCase);
     PreferencesPath = GGameUserSettingsIni;

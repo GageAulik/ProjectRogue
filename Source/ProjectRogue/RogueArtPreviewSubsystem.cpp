@@ -13,6 +13,7 @@
 #include "RogueArtPreviewCharacterComponent.h"
 #include "RogueSpiritFlock.h"
 #include "RogueVFX.h"
+#include "RogueValidationHelpers.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneComponent.h"
 #include "Engine/GameInstance.h"
@@ -98,7 +99,7 @@ void URogueArtPreviewSubsystem::SetBirdRank(int32 Rank)
     const float Health=Game->Hero->Health;
     for(int32 I=0;I<BirdRank&&Index!=INDEX_NONE;++I)
     {
-        Game->Phase=ERoguePhase::ChoosingBoon;Game->BoonChoices={Index};Game->BoonChoiceRarities={ERogueRarity::Common};Game->ChooseBoon(0);
+        RogueValidation::GrantDiagnosticPowerRank(Game,TEXT("BirdSwarm"));
     }
     Game->Hero->Health=Health;Game->Phase=Paused?ERoguePhase::Paused:ERoguePhase::Playing;
     Game->AnnouncementRemaining=0;Game->BoonChoices.Reset();Game->BoonChoiceRarities.Reset();

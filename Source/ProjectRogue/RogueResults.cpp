@@ -2,6 +2,7 @@
 #include "RogueGameMode.h"
 #include "RogueRunReport.h"
 #include "RogueProgression.h"
+#include "RogueDivinity.h"
 #include "RogueAudio.h"
 #include "Engine/Canvas.h"
 #include "HAL/PlatformApplicationMisc.h"
@@ -96,15 +97,23 @@ void ARogueHUD::DrawResults(ARogueGameMode* Game)
             const FLinearColor Color=Entry.Category==ERogueDamageCategory::Summon?FLinearColor(.65f,.48f,.86f):Entry.Category==ERogueDamageCategory::Power?Teal:Gold;
             Label(Entry.Name,X,Y,16,Ivory,451,false,28);
             Label(URogueRunReport::CategoryName(Entry.Category),650,Y,13,Muted,200,false,27);
-            Label(Number(Entry.Damage)+FString::Printf(TEXT("  /  %.1f%%"),Share*100),1116,Y,15,Color,277,true,28);
+            Label(Number(Entry.Damage)+FString::Printf(TEXT("  /  %.0f%%"),Share*100),1116,Y,15,Color,277,true,28);
             Bar(X,Y+33,W,5,Share,Color);
         }
     }
     else
     {
         TArray<FRow> Rows;
+        int32 PowerCount=0,PassiveCount=0,UpgradeCount=0;
+        for(const auto& Power:Run.Powers)
+        {
+            const auto Category=URogueDivinity::GetCategory(Power.Id);
+            if(Category==ERoguePowerCategory::Power)++PowerCount;
+            else if(Category==ERoguePowerCategory::Passive)++PassiveCount;
+            else ++UpgradeCount;
+        }
         for(const auto& Gear:Run.Equipment) Rows.Add({Gear.SlotName+TEXT("  /  ")+Gear.Item.Name,Gear.Description,URogueProgression::RarityColor(Gear.Item.Rarity)});
-        for(const auto& Power:Run.Powers) Rows.Add({Power.Deity+TEXT("  /  ")+Power.Name,
+        for(const auto& Power:Run.Powers) Rows.Add({URogueDivinity::GetCategoryName(Power.Id)+TEXT("  /  ")+Power.Name,
             URogueProgression::RarityName(Power.Rarity)+FString::Printf(TEXT("  /  Rank %d of %d\n"),Power.Rank,Power.MaxRank)+Power.Description,URogueProgression::RarityColor(Power.Rarity)});
         for(const auto& Talent:Run.Talents) Rows.Add({FString(Talent.bKeystone?TEXT("KEYSTONE  /  "):TEXT("TALENT  /  "))+Talent.Name,
             FString::Printf(TEXT("Rank %d of %d\n"),Talent.Rank,Talent.MaxRank)+Talent.Description,Talent.bKeystone?Gold:Ivory});
@@ -128,7 +137,7 @@ void ARogueHUD::DrawResults(ARogueGameMode* Game)
             Pages.Last().Add(Row);Used+=H;
         }
         PageCount=Pages.Num();ResultsPage=FMath::Clamp(ResultsPage,0,PageCount-1);
-        Label(FString::Printf(TEXT("%d equipped  /  %d divine powers  /  %d talents"),Run.Equipment.Num(),Run.Powers.Num(),Run.Talents.Num()),X,311,16,Muted,W,false,33);
+        Label(FString::Printf(TEXT("%d equipped  /  %d powers  /  %d passives  /  %d upgrades  /  %d talents"),Run.Equipment.Num(),PowerCount,PassiveCount,UpgradeCount,Run.Talents.Num()),X,311,16,Muted,W,false,33);
         if(Rows.IsEmpty()) Label(TEXT("No build recorded for this descent."),X,388,20,Muted,W,false,45);
         float Y=364;
         for(const FRow& Row:Pages[ResultsPage])

@@ -80,12 +80,21 @@ namespace RogueProgressionTests
         case ERogueTalentEffect::PickupRadius: Value=S.PickupRadiusMultiplier; return true;
         case ERogueTalentEffect::HealthPickup: Value=S.HealthPickupMultiplier; return true;
         case ERogueTalentEffect::MagnetDrop: Value=S.MagnetDropMultiplier; return true;
+        case ERogueTalentEffect::WeaponBleed: Value=S.WeaponBleedFraction; return true;
+        case ERogueTalentEffect::WeaponVsBleeding: Value=S.WeaponVsBleedingBonus; return true;
+        case ERogueTalentEffect::WeaponVsControlled: Value=S.WeaponVsControlledBonus; return true;
+        case ERogueTalentEffect::DodgeAttackDamage: Value=S.DodgeAttackDamageBonus; return true;
+        case ERogueTalentEffect::FinisherDamage: Value=S.FinisherDamageBonus; return true;
+        case ERogueTalentEffect::IndependentPowerDamage: Value=S.IndependentPowerDamageBonus; return true;
+        case ERogueTalentEffect::MeleeEcho: Value=S.MeleeEchoCount; return true;
+        case ERogueTalentEffect::PowerEcho: Value=S.bPowerEcho ? 1.f : 0.f; return true;
+        case ERogueTalentEffect::WeaponSlow: Value=S.WeaponSlowFraction; return true;
         case ERogueTalentEffect::Stat: break;
         default: return false;
         }
         switch (M.Stat)
         {
-        case ERogueAffix::Strength: Value=S.Damage; return true;
+        case ERogueAffix::Strength: Value=S.Damage*S.BasicAttackDamageMultiplier; return true;
         case ERogueAffix::Stamina: Value=S.MaxStamina; return true;
         case ERogueAffix::MaxHealth: Value=S.MaxHealth; return true;
         case ERogueAffix::AttackSpeed: Value=1.f/S.AttackInterval; return true;
@@ -123,21 +132,23 @@ bool FRogueStatsTest::RunTest(const FString& Parameters)
     P->TalentRanks[P->FindTalentIndex(TEXT("Hoplite.BronzeDiscipline"))]=1;
     P->TalentRanks[P->FindTalentIndex(TEXT("Hoplite.PointFirst"))]=1;
     const FRogueStats S = P->CalculateStats({});
-    TestTrue(TEXT("Strength sums before multiplying weapon base"), FMath::IsNearlyEqual(S.Damage,38.f*1.26f,.001f));
-    TestTrue(TEXT("Attack speed divides interval once"), FMath::IsNearlyEqual(S.AttackInterval,.72f/1.25f,.00001f));
+    TestTrue(TEXT("Strength sums after the shared reduced basic-attack baseline"), FMath::IsNearlyEqual(S.Damage*S.BasicAttackDamageMultiplier,38.f*.56f*1.25f,.001f));
+    TestEqual(TEXT("Strength does not increase the base used by independent powers"),S.Damage,38.f);
+    const auto BasicDamage=[&](){const FRogueStats Stats=P->CalculateStats({});return Stats.Damage*Stats.BasicAttackDamageMultiplier;};
+    TestTrue(TEXT("Attack speed divides interval once"), FMath::IsNearlyEqual(S.AttackInterval,.72f/1.2f,.00001f));
     TestEqual(TEXT("Health includes base armor and affix"),S.MaxHealth,170.f);
     TestEqual(TEXT("Stamina includes amulet and affix"),S.MaxStamina,155.f);
-    TestTrue(TEXT("Movement includes boots and percentage affix"),FMath::IsNearlyEqual(S.MoveSpeed,420.f*1.23f,.001f));
+    TestTrue(TEXT("Movement includes boots and percentage affix"),FMath::IsNearlyEqual(S.MoveSpeed,420.f*1.215f,.001f));
     TestTrue(TEXT("Critical values use percentage points"),FMath::IsNearlyEqual(S.CritChance,.11f) && FMath::IsNearlyEqual(S.CritMultiplier,1.7f));
     TestTrue(TEXT("Recovery independent of primary interval"),FMath::IsNearlyEqual(S.CooldownMultiplier,.92f));
     TArray<int32> Powers; Powers.Init(3,P->GetBoons().Num());
     const FRogueStats WithoutDuplicatedPowers=P->CalculateStats(Powers);
-    TestEqual(TEXT("Run power ranks do not leak into permanent damage"),WithoutDuplicatedPowers.Damage,S.Damage);
+    TestEqual(TEXT("Run power ranks do not leak into permanent damage"),WithoutDuplicatedPowers.Damage*WithoutDuplicatedPowers.BasicAttackDamageMultiplier,S.Damage*S.BasicAttackDamageMultiplier);
     TestEqual(TEXT("Run power ranks do not duplicate projectiles"),WithoutDuplicatedPowers.ProjectileCount,S.ProjectileCount);
-    P->Inventory.Swap(0,3); TestEqual(TEXT("Saved equipment IDs survive inventory ordering"),P->CalculateStats({}).Damage,S.Damage);
+    P->Inventory.Swap(0,3); TestEqual(TEXT("Saved equipment IDs survive inventory ordering"),BasicDamage(),S.Damage*S.BasicAttackDamageMultiplier);
     P->TalentRanks[P->FindTalentIndex(TEXT("Hecate.FirstFlame"))]=1;
     TestFalse(TEXT("Foreign ranks cannot satisfy HasTalent"),P->HasTalent(TEXT("Hecate.FirstFlame")));
-    TestEqual(TEXT("Foreign ranks never modify stats"),P->CalculateStats({}).Damage,S.Damage);
+    TestEqual(TEXT("Foreign ranks never modify stats"),BasicDamage(),S.Damage*S.BasicAttackDamageMultiplier);
     P->ResetProfile();
     const auto ChainItem=RogueProgressionTests::Item(TEXT("HopliteSpear"),ERogueSlot::Weapon,ERogueWeapon::Spear,A::ChainCount,1,A::ChainDamageRetention,5);
     TestTrue(TEXT("Chain affixes equip"),Equip(ChainItem));
@@ -145,7 +156,7 @@ bool FRogueStatsTest::RunTest(const FString& Parameters)
     const FRogueStats C=P->CalculateStats({});
     TestEqual(TEXT("Melee chain gear does not add unused chain jumps"),C.ChainCount,0);
     TestTrue(TEXT("Melee chain count improves attack speed"),FMath::IsNearlyEqual(C.AttackInterval,.72f/1.06f,.00001f));
-    TestTrue(TEXT("Melee retention gear improves basic attack damage"),FMath::IsNearlyEqual(C.Damage,38.f*1.05f,.001f));
+    TestTrue(TEXT("Melee retention gear improves the reduced basic-attack baseline"),FMath::IsNearlyEqual(C.Damage*C.BasicAttackDamageMultiplier,38.f*.56f*1.05f,.001f));
     TestTrue(TEXT("Melee chain range becomes basic attack range"),FMath::IsNearlyEqual(C.PrimaryAttackRangeMultiplier,1.2f));
     TestTrue(TEXT("Default ranged fields are not themselves converted"),FMath::IsNearlyEqual(C.ChainRange,360.f)&&FMath::IsNearlyEqual(C.ChainDamageRetention,.75f));
     TestTrue(TEXT("Summon damage applies its own pool"),FMath::IsNearlyEqual(C.SummonDamageMultiplier,1.2f));
@@ -153,16 +164,30 @@ bool FRogueStatsTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Ranged chain weapon equips"),Equip(RogueProgressionTests::Item(TEXT("HuntingBow"),ERogueSlot::Weapon,ERogueWeapon::Bow,A::ChainCount,1,A::ChainDamageRetention,5)));
     TestTrue(TEXT("Ranged chain amulet equips"),Equip(RogueProgressionTests::Item(TEXT("LaurelAmulet"),ERogueSlot::Amulet,ERogueWeapon::Spear,A::ChainRange,20,A::SummonDamage,20)));
     const FRogueStats Ranged=P->CalculateStats({});
-    TestTrue(TEXT("Ranged chain count, range and retention retain their original mechanics"),Ranged.ChainCount==1&&FMath::IsNearlyEqual(Ranged.ChainRange,432.f,.001f)&&FMath::IsNearlyEqual(Ranged.ChainDamageRetention,.8f));
+    TestTrue(TEXT("Ranged chain count, range and retention retain their original mechanics"),Ranged.ChainCount==1&&FMath::IsNearlyEqual(Ranged.ChainRange,432.f,.001f)&&FMath::IsNearlyEqual(Ranged.ChainDamageRetention,.75f));
     P->SelectCharacter(TEXT("Hecate"));
     P->TalentRanks.Init(0,P->GetTalents().Num());
     P->TalentRanks[P->FindTalentIndex(TEXT("Hecate.ArmyCommander"))]=1;
     const FRogueStats Army=P->CalculateStats({});
-    TestEqual(TEXT("Commander gives two actual capacity"),Army.SummonCapacityBonus,2);
-    TestTrue(TEXT("Commander tradeoff applies once"),FMath::IsNearlyEqual(Army.SummonDamageMultiplier,.8f));
+    TestEqual(TEXT("Commander records two passive Bound Shades"),Army.SummonCapacityBonus,2);
+    TestTrue(TEXT("Commander tradeoff applies once"),FMath::IsNearlyEqual(Army.SummonDamageMultiplier,.9f));
     P->TalentRanks.Init(0,P->GetTalents().Num()); P->TalentRanks[P->FindTalentIndex(TEXT("Hecate.UndyingHost"))]=1;
     const FRogueStats Host=P->CalculateStats({});
     TestTrue(TEXT("Host duration, health and speed tradeoff all aggregate"),FMath::IsNearlyEqual(Host.SummonDurationMultiplier,1.75f) && FMath::IsNearlyEqual(Host.SummonHealthMultiplier,1.5f) && FMath::IsNearlyEqual(Host.SummonAttackSpeedMultiplier,.85f));
+    auto* TalentEcho=URogueProgression::CreateTransientProfile(NewObject<UGameInstance>());TalentEcho->SelectCharacter(TEXT("Hecate"));
+    TalentEcho->TalentRanks[TalentEcho->FindTalentIndex(TEXT("Hecate.SplitEmber"))]=1;
+    const FRogueStats TalentEchoStats=TalentEcho->CalculateStats({});
+    TestTrue(TEXT("Split Ember grants one Power Echo without changing the basic attack"),
+        TalentEchoStats.bPowerEcho&&!TalentEchoStats.bBasicAttackEcho&&FMath::IsNearlyEqual(TalentEchoStats.GetEchoDamageMultiplier(),.58f,.0001f));
+    auto* GearEcho=URogueProgression::CreateTransientProfile(NewObject<UGameInstance>());GearEcho->SelectCharacter(TEXT("Hecate"));
+    const int32 EchoStaffIndex=GearEcho->FindItemIndex(GearEcho->Equipped[0]);
+    if(!TestTrue(TEXT("Hecate's equipped staff is available for legacy-affix aggregation"),GearEcho->Inventory.IsValidIndex(EchoStaffIndex)))return false;
+    FRogueItem& EchoStaff=GearEcho->Inventory[EchoStaffIndex];EchoStaff.Rarity=ERogueRarity::Rare;
+    FRogueAffixRoll EchoRoll;EchoRoll.Type=A::ExtraProjectiles;EchoRoll.Value=1;EchoStaff.Affixes.Add(EchoRoll);
+    EchoRoll.Type=A::CritChance;EchoStaff.Affixes.Add(EchoRoll);
+    const FRogueStats GearEchoStats=GearEcho->CalculateStats({});
+    TestTrue(TEXT("Legacy extra-projectile gear grants one basic and one Power Echo"),
+        GearEchoStats.bBasicAttackEcho&&GearEchoStats.bPowerEcho&&FMath::IsNearlyEqual(GearEchoStats.GetEchoDamageMultiplier(),.55f,.0001f));
     TestTrue(TEXT("Standalone profile remains isolated"),P->SaveSlot.IsEmpty());
     return true;
 }
@@ -205,7 +230,7 @@ bool FRogueLootTest::RunTest(const FString& Parameters)
     using A=ERogueAffix;
     auto* P=NewObject<URogueProgression>(NewObject<UGameInstance>()); P->ResetProfile();
     FRandomStream R(7919); int32 Counts[5]={}; int32 Extra=0; TSet<FGuid> Ids; TSet<A> Seen; TSet<FName> Bases;
-    const TArray<TArray<A>> Allowed={
+    TArray<TArray<A>> Allowed={
         {A::Strength,A::AttackSpeed,A::CritChance,A::CritDamage,A::ExtraProjectiles,A::Pierce,A::Area,A::ChainCount,A::ChainRange,A::ChainDamageRetention,A::SummonDamage,A::SummonAttackSpeed,A::SummonCapacity,A::SummonDuration,A::SummonHealth,A::PrimaryAttackRange},
         {A::Strength,A::Stamina,A::MaxHealth,A::SummonHealth,A::SummonCapacity},
         {A::Stamina,A::MaxHealth,A::MoveSpeed,A::Cooldown,A::SummonDuration},
@@ -214,6 +239,9 @@ bool FRogueLootTest::RunTest(const FString& Parameters)
         {A::Strength,A::AttackSpeed,A::CritChance,A::CritDamage,A::Pierce,A::SummonDamage,A::SummonAttackSpeed,A::PrimaryAttackRange},
         {A::Strength,A::Stamina,A::MaxHealth,A::CritChance,A::CritDamage,A::Area,A::Cooldown,A::ChainCount,A::ChainRange,A::ChainDamageRetention,A::SummonDamage,A::SummonAttackSpeed,A::SummonCapacity,A::SummonDuration,A::SummonHealth,A::PrimaryAttackRange}
     };
+    Allowed.Add({A::MaxHealth,A::Stamina,A::Cooldown,A::CritChance,A::SummonHealth});
+    for(int32 Slot:{0,3,6,7})
+        for(A Type:{A::PhysicalDamage,A::MagicDamage,A::FireDamage,A::LightningDamage,A::IceDamage,A::EarthDamage})Allowed[Slot].Add(Type);
     for(int32 N=0;N<16000;++N)
     {
         const FRogueItem I=P->GenerateItem(R,1+N%20); ++Counts[int32(I.Rarity)];
@@ -236,8 +264,8 @@ bool FRogueLootTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Unique distribution near0.9%"),Counts[3]>=95&&Counts[3]<=195);
     TestTrue(TEXT("Legendary distribution near0.1%"),Counts[4]>=4&&Counts[4]<=32);
     TestTrue(TEXT("Extra projectiles occur at uncommon weight"),Extra>0&&Extra<(Counts[2]+Counts[3]+Counts[4])/25);
-    TestEqual(TEXT("Every one of20 functional affixes can roll"),Seen.Num(),20);
-    TestEqual(TEXT("All29 bases can roll"),Bases.Num(),29);
+    TestEqual(TEXT("All26 functional affixes can roll"),Seen.Num(),26);
+    TestEqual(TEXT("All33 bases can roll"),Bases.Num(),33);
     for(int32 I=0;I<64;++I) { TestTrue(TEXT("Rarity floor is bounded and guaranteed"),P->GenerateItem(R,5,ERogueRarity::Unique).Rarity>=ERogueRarity::Unique); }
     return true;
 }
@@ -479,8 +507,8 @@ bool FRogueCraftingTest::RunTest(const FString& Parameters)
 bool FRogueNamedGearTest::RunTest(const FString& Parameters)
 {
     auto* P=NewObject<URogueProgression>(NewObject<UGameInstance>()); P->ResetProfile(); FRandomStream R(8083);
-    TestEqual(TEXT("Nine named weapons are available"),P->GetNamedWeapons().Num(),9);
-    TestEqual(TEXT("Named equipment also includes the wolf necklace"),P->GetNamedEquipment().Num(),10);
+    TestEqual(TEXT("Existing nine weapons and four new signature weapons are available"),P->GetNamedWeapons().Num(),13);
+    TestEqual(TEXT("The original ten named items plus sixteen scarcity items are available"),P->GetNamedEquipment().Num(),26);
     TSet<FName> Ids,Effects; TSet<ERogueWeapon> Unique,Legendary;
     for(const auto& D:P->GetNamedWeapons())
     {
@@ -497,7 +525,7 @@ bool FRogueNamedGearTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Equipped relic cannot be salvaged"),P->CanSalvageItem(Index));
     }
     TestEqual(TEXT("Every weapon family has a Unique"),Unique.Num(),4); TestEqual(TEXT("Every weapon family has a Legendary"),Legendary.Num(),4);
-    TestEqual(TEXT("Earthsplitter adds its own weapon effect"),Effects.Num(),7);
+    TestEqual(TEXT("The seven legacy weapon effects and four new distinct effects remain available"),Effects.Num(),11);
     TestFalse(TEXT("Unknown named factory ID fails safely"),P->GenerateNamedItem(R,3,TEXT("UnknownNamedWeapon")).Id.IsValid());
     TestEqual(TEXT("Unique retains orange rarity index"),int32(ERogueRarity::Unique),3);
     TestEqual(TEXT("Legendary retains red rarity index"),int32(ERogueRarity::Legendary),4);
@@ -521,14 +549,14 @@ bool FRogueNamedGearTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Named wolf relic is a real necklace"),Bond.Id.IsValid()&&Bond.Slot==ERogueSlot::Amulet);
     const int32 BondIndex=P->Inventory.Add(Bond);
     const FRogueStats BondPreview=P->CalculateStatsWithItem(BondIndex,{});
-    TestTrue(TEXT("Accessory comparison includes wolf-specific benefit and limit"),BondPreview.WolfLimitOverride==2&&BondPreview.WolfDamageMultiplier==2.f&&BondPreview.WolfHealthMultiplier==2.5f);
+    TestTrue(TEXT("Accessory comparison includes its bonded-pair marker and wolf-specific benefits"),BondPreview.WolfLimitOverride==2&&BondPreview.WolfDamageMultiplier==2.f&&BondPreview.WolfHealthMultiplier==2.5f);
     TestTrue(TEXT("Named necklace equips in its actual slot"),P->EquipItem(BondIndex));
     TestTrue(TEXT("Effects are read from weapon and accessory slots"),P->HasEquippedEffect(TEXT("Earthsplitter"))&&P->HasEquippedEffect(TEXT("PackwardensBond")));
     TestEqual(TEXT("Accessory keeps its unique icon"),P->GetItemIconName(Bond),FName(TEXT("PackwardensBond")));
     P->Obols=10000;
     TestTrue(TEXT("Unique necklace supports normal modifier crafting"),P->BeginReroll(BondIndex,0));
     TestTrue(TEXT("Keeping necklace modifier closes actual transaction"),P->ResolveReroll(P->GetPendingReroll().TransactionId,false));
-    TestTrue(TEXT("Crafting preserves the necklace's immutable power"),P->HasEquippedEffect(TEXT("PackwardensBond"))&&P->CalculateStats({}).WolfLimitOverride==2);
+    TestTrue(TEXT("Crafting preserves the necklace's immutable bonded-pair power"),P->HasEquippedEffect(TEXT("PackwardensBond"))&&P->CalculateStats({}).WolfLimitOverride==2);
     const FString RelicSlot=TEXT("ProjectRogue_AscendantRelics_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
     ON_SCOPE_EXIT { UGameplayStatics::DeleteGameInSlot(RelicSlot,0); };
     P->SaveSlot=RelicSlot;
@@ -682,10 +710,11 @@ bool FRogueWolfFoundationTest::RunTest(const FString& Parameters)
     const FRogueStats StatsBefore=Q->CalculateStats({});
     TestTrue(TEXT("River Runner purchases normally"),Q->BuyTalent(Key));
     const FRogueStats StatsAfter=Q->CalculateStats({});
-    TestTrue(TEXT("River Runner applies recharge multiplier exactly once"),FMath::IsNearlyEqual(StatsAfter.DodgeCostMultiplier,StatsBefore.DodgeCostMultiplier*.70f,.0001f));
-    TestTrue(TEXT("River Runner pays its disclosed strength tradeoff"),StatsAfter.Damage<StatsBefore.Damage);
+    TestTrue(TEXT("River Runner adds its recharge bonus exactly once"),FMath::IsNearlyEqual(StatsAfter.DodgeCostMultiplier,StatsBefore.DodgeCostMultiplier-.30f,.0001f));
+    TestTrue(TEXT("River Runner pays its disclosed strength tradeoff"),StatsAfter.Damage*StatsAfter.BasicAttackDamageMultiplier<StatsBefore.Damage*StatsBefore.BasicAttackDamageMultiplier);
     FRogueAffixRoll Extra; Extra.Type=ERogueAffix::ExtraProjectiles; Extra.Value=1;
-    TestTrue(TEXT("Sword extra attacks describe their attack cycle"),Q->DescribeAffix(Extra,ERogueWeapon::Sword).Contains(TEXT("basic attack per cycle")));
+    const FString EchoDescription=Q->DescribeAffix(Extra,ERogueWeapon::Sword);
+    TestTrue(TEXT("Legacy extra-attack affix grants the shared Echo rule"),EchoDescription.Contains(TEXT("Basic attacks and Powers Echo once")));
     Extra.Type=ERogueAffix::Stamina;
     TestTrue(TEXT("Stamina discloses dodge recharge semantics"),Q->DescribeAffix(Extra,ERogueWeapon::Sword).Contains(TEXT("dodge recharge")));
     const int32 Sweep=Q->FindTalentIndex(TEXT("StyxWolf.LonePredator"));
@@ -727,7 +756,8 @@ bool FRogueConvertedMeleeCraftingTest::RunTest(const FString& Parameters)
     if(!TestTrue(TEXT("Legacy pierce sword still equips without rewriting its saved affix"),P->EquipItem(Index)))return false;
     P->Obols=10000000;
     int32 DamageOffers=0; bool bCheckedAcceptedDamage=false;
-    const float OriginalDamage=P->CalculateStats({}).Damage;
+    const auto BasicDamage=[&](){const FRogueStats Stats=P->CalculateStats({});return Stats.Damage*Stats.BasicAttackDamageMultiplier;};
+    const float OriginalDamage=BasicDamage();
     for(int32 Attempt=0;Attempt<384;++Attempt)
     {
         if(!TestTrue(TEXT("Normal paid forge produces a proposal"),P->BeginReroll(Index,0)))return false;
@@ -742,7 +772,7 @@ bool FRogueConvertedMeleeCraftingTest::RunTest(const FString& Parameters)
         if(!TestTrue(TEXT("The actual transaction resolves once"),P->ResolveReroll(Offer.TransactionId,Accept)))return false;
         if(Accept)
         {
-            TestFalse(TEXT("Accepting the replacement changes actual equipped attack damage"),FMath::IsNearlyEqual(P->CalculateStats({}).Damage,OriginalDamage));
+            TestFalse(TEXT("Accepting the replacement changes actual equipped attack damage"),FMath::IsNearlyEqual(BasicDamage(),OriginalDamage));
             bCheckedAcceptedDamage=true;
             // Restore this isolated fixture's old roll for the next paid offer.
             P->Inventory[Index].Affixes[0]=Offer.OldRoll;

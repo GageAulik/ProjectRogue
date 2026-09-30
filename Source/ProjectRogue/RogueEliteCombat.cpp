@@ -7,9 +7,10 @@
 #include "RogueSummonDirector.h"
 #include "RogueArena.h"
 #include "RogueVFX.h"
+#include "RogueWarningSigil.h"
 
 bool ARogueEnemy::IsShieldRaised() const
-{return Kind==4&&!bDead&&EliteRecoveryRemaining<=0.f;}
+{return !bDead&&((Kind==4&&EliteRecoveryRemaining<=0.f)||((Kind==DuneHopliteKind||Kind==SpearCommanderKind)&&DunesRecoveryRemaining<=0.f));}
 
 bool ARogueEnemy::IsRallied() const
 {return RallyRemaining>0.f&&RallySource.IsValid()&&!RallySource->bDead&&RallySource->EliteActiveRemaining>0.f;}
@@ -17,13 +18,15 @@ bool ARogueEnemy::IsRallied() const
 void ARogueEnemy::TakeHitFrom(const FVector& AttackOrigin,float Amount,bool bPhysical,float BleedDPS,bool bFromSummon,
     FName SourceId,FName SecondaryBleedSource,float SecondaryBleedDPS,bool bCritical)
 {
-    if(bPhysical&&IsShieldRaised()&&PointInCone(GetActorLocation(),EliteFacing,AttackOrigin,100000.f,EliteShieldHalfAngle))
-        Amount*=.35f;
-    TakeHit(Amount,bPhysical,BleedDPS,bFromSummon,SourceId,SecondaryBleedSource,SecondaryBleedDPS,bCritical);
+    FRogueDamageHit Hit=RogueDamage::LegacyHit(Amount,bPhysical,SourceId,bFromSummon);
+    Hit.BleedDPS=BleedDPS;Hit.SecondaryBleedSource=SecondaryBleedSource;Hit.SecondaryBleedDPS=SecondaryBleedDPS;Hit.bCritical=bCritical;
+    Hit.Delivery|=ERogueDamageDelivery::Melee;
+    TakeTypedHitFrom(AttackOrigin,Hit);
 }
 
 FString ARogueEnemy::GetEliteAttackName() const
 {
+    if(IsDunesKind(Kind))return GetDunesAttackName();
     if(Kind==4) return EliteRecoveryRemaining>0.f?TEXT("SHIELD LOWERED / Strike now"):TEXT("BRONZE BULWARK / Flank its shield");
     if(Kind==10) return TEXT("FISSURE LANES / Leave the marked paths");
     if(Kind==11) return TEXT("ORACLE'S RALLY / Defeat the commander");
@@ -66,6 +69,10 @@ void ARogueEnemy::PulseEliteEffect()
 {
     if(Kind==10)
     {
+        // Essential presentation follows the actual pulse, including its first
+        // post-release tick. This does not advance damage or depend on VFX settings.
+        for(auto& Warning:AttackWarnings)
+            if(auto* Effect=Cast<ARogueWarningSigil>(Warning.Get()))Effect->ShowActiveImpact();
         const auto InLane=[this](const FVector& P,float Radius)
         {
             for(const FVector& Center:EliteLaneCenters)

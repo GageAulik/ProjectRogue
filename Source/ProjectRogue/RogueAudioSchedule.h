@@ -10,6 +10,8 @@ struct FRogueAudioPolicy
     int32 MaxConcurrent=2;
     bool bCombat=false;
     bool bWarning=false;
+    bool bImmediate=false;
+    // Protect an already playing important cue from preemption, never queue it.
     bool bPreserveEvents=false;
 };
 
@@ -32,6 +34,8 @@ public:
     bool TakeNext(double Now,FRogueAudioAdmission& Admission);
     void PlaybackFailed(const FRogueAudioAdmission& Admission);
     void Release(int32 Slot);
+    /** Forget transient feedback on pause, mute or device interruption. */
+    void DiscardCue(FName Cue);
     void Advance(double Now);
     bool IsActive(int32 Slot) const;
     const FRogueAudioPolicy* PolicyFor(FName Cue) const;

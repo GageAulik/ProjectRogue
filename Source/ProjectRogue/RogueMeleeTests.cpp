@@ -44,8 +44,8 @@ bool FRogueMeleeGeometryTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("An ordinary spear releases one independent attack per cycle"), Base.TotalStrikes, 1);
     Stats.ProjectileCount = 4;
     const FRogueMeleeProfile Extra = ARogueHero::GetMeleeProfile(ARogueHero::ApplyWeaponProfile(Stats,ERogueWeapon::Spear));
-    TestEqual(TEXT("Three extra projectile bonuses produce a four-attack interval divisor"), Extra.TotalStrikes, 4);
-    TestTrue(TEXT("Extra melee attacks divide interval without changing single-strike power"),FMath::IsNearlyEqual(Extra.FollowupInterval,Stats.AttackInterval/4.f));
+    TestEqual(TEXT("Ranged projectile count never creates melee attacks"), Extra.TotalStrikes, 1);
+    TestTrue(TEXT("Ranged count never accelerates melee cadence"),FMath::IsNearlyEqual(Extra.FollowupInterval,Stats.AttackInterval));
     TestEqual(TEXT("Extra attacks do not silently increase cleave width"), Extra.Radius, Base.Radius);
     Stats.Pierce = 2; Stats.ChainCount = 3; Stats.ChainDamageRetention = .9f;
     const FRogueMeleeProfile Cleave = ARogueHero::GetMeleeProfile(Stats);
@@ -56,9 +56,9 @@ bool FRogueMeleeGeometryTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Area widens and lengthens the spear"),Extended.Reach > Cleave.Reach && Extended.Radius > Cleave.Radius);
     FRogueStats NoChainRange=Stats;NoChainRange.ChainRange=360.f;
     TestEqual(TEXT("Chain distance and projectile speed cannot secretly change primary melee reach"),Extended.Reach,ARogueHero::GetMeleeProfile(NoChainRange).Reach);
-    Stats.ProjectileCount=999; Stats.Pierce=999; Stats.ChainCount=999; Stats.AreaMultiplier=99; Stats.ChainRange=99999;Stats.PrimaryAttackRangeMultiplier=99;
+    Stats.ProjectileCount=999; Stats.MeleeEchoCount=999; Stats.Pierce=999; Stats.ChainCount=999; Stats.AreaMultiplier=99; Stats.ChainRange=99999;Stats.PrimaryAttackRangeMultiplier=99;
     const FRogueMeleeProfile Bounded = ARogueHero::GetMeleeProfile(Stats, 99);
-    TestTrue(TEXT("Extreme requests keep bounded geometry and attack cadence, with no target-count field"), Bounded.TotalStrikes==11 && Bounded.Reach<=ARogueHero::MaximumMeleeReach && Bounded.Reach>300 && Bounded.Radius<=180);
+    TestTrue(TEXT("Extreme requests keep bounded geometry and attack cadence, with no target-count field"), Bounded.TotalStrikes==3 && Bounded.Reach<=ARogueHero::MaximumMeleeReach && Bounded.Reach>300 && Bounded.Radius<=180);
     Stats.BonusAttackRangeMultiplier=1.6f;
     TestTrue(TEXT("Earthsplitter retains its full extra reach after ordinary range and area limits"),
         FMath::IsNearlyEqual(ARogueHero::GetMeleeProfile(Stats,1.f,ERogueWeapon::Sword).Reach,Bounded.Reach*1.6f,.001f)&&
@@ -93,6 +93,7 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
     Arena->SetSanctuary(true); // Open, bounded ground for isolated release/collision cases.
     auto Clear = [&]()
     {
+        for(TActorIterator<ARogueProjectile> It(World);It;++It)It->Destroy();
         for (ARogueEnemy* E : Mode->Enemies) if (IsValid(E)) E->Destroy();
         Mode->Enemies.Reset(); Mode->Phase=ERoguePhase::Playing;
         Mode->BoonRanks.Init(0,URogueDivinity::GetDefinitions().Num());
@@ -160,7 +161,7 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Starting the next windup cannot deal immediate damage"),Front->Health,900.f);
     Hero->Tick(Hero->AttackWindupRemaining+.001f);
     TestEqual(TEXT("A second independent release hits once"),Front->Health,800.f);
-    TestTrue(TEXT("Four attacks divide the original .72-second interval exactly"),FMath::IsNearlyEqual(Interval,.18f));
+    TestTrue(TEXT("Four ranged projectiles leave the original melee interval unchanged"),FMath::IsNearlyEqual(Interval,.72f));
 
     Clear(); Front=EnemyAt(FVector(100,0,0)); Hero->Stats.ProjectileCount=11; Hero->FireWeapon(); Hero->AttackCountdown=10;
     Hero->Tick(2.f);
@@ -248,7 +249,7 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
         const float ExpectedSpellDamage=26.f*FMath::Max(.5f,Hero->Stats.Damage/18.f);
         Mode->Divinity->Tick(.01f);
         TestTrue(TEXT("Earthsplitter basic damage does not multiply an unrelated divine spell"),
-            FMath::IsNearlyEqual(Front->Health,1000.f-ExpectedSpellDamage,.001f)&&Hero->Stats.BasicAttackDamageMultiplier==1.6f);
+            FMath::IsNearlyEqual(Front->Health,1000.f-ExpectedSpellDamage,.001f)&&FMath::IsNearlyEqual(Hero->Stats.BasicAttackDamageMultiplier,.56f*1.6f,.001f));
         Hero->SetManualAim(false,FVector::ZeroVector);
     }
     Mode->Phase=ERoguePhase::Preparation;Profile->SelectCharacter(TEXT("FallenHoplite"));

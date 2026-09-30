@@ -1,4 +1,5 @@
 #include "RoguePickup.h"
+#include "RogueLootScarcity.h"
 #include "RogueWorldProjection.h"
 #include "RogueArena.h"
 #include "RogueGameMode.h"
@@ -11,7 +12,14 @@
 #include "RogueSpriteComponent.h"
 #include "RogueArtSpriteComponent.h"
 #include "RogueExperience.h"
+#include "RoguePowerScrolls.h"
+#include "RoguePowerScrollArt.h"
+#include "RogueDivineSparkArt.h"
+#include "RogueDivinity.h"
 #include "Engine/Texture2D.h"
+#include "Engine/StaticMesh.h"
+#include "Components/StaticMeshComponent.h"
+#include "UObject/ConstructorHelpers.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/SceneComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -29,6 +37,18 @@ ARoguePickup::ARoguePickup()
     Halo->SetupAttachment(RootComponent);
     RarityBadge = CreateDefaultSubobject<URogueSpriteComponent>(TEXT("RarityBadge"));
     RarityBadge->SetupAttachment(RootComponent);
+    EquipmentBeam=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("EquipmentBeam"));
+    EquipmentBeam->SetupAttachment(RootComponent);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+    if(Plane.Succeeded())EquipmentBeam->SetStaticMesh(Plane.Object);
+    EquipmentBeam->SetMobility(EComponentMobility::Movable);
+    EquipmentBeam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    EquipmentBeam->SetGenerateOverlapEvents(false);EquipmentBeam->SetCastShadow(false);
+    EquipmentBeam->bReceivesDecals=false;
+    EquipmentBeam->SetRelativeRotation(RogueWorldProjection::BillboardRotation());
+    EquipmentBeam->SetRelativeScale3D(FVector(EquipmentBeamWidth/100.f,EquipmentBeamHeight/100.f,1.f));
+    EquipmentBeam->SetRelativeLocation(RogueWorldProjection::FootOffset(EquipmentBeamHeight));
+    EquipmentBeam->SetVisibility(false);
     RarityBadge->SetVisibility(false);
 }
 
@@ -48,6 +68,7 @@ void ARoguePickup::BeginPlay()
 
 void ARoguePickup::EndPlay(const EEndPlayReason::Type Reason)
 {
+    EquipmentBeam->SetVisibility(false);
     if (Mode && Mode->Expedition) Mode->Expedition->RemoveRarePickupMarker(this);
     Super::EndPlay(Reason);
 }
@@ -60,8 +81,31 @@ void ARoguePickup::ConfigureHalo(FLinearColor Color, float Size)
     Halo->SetTint(Color);
 }
 
+void ARoguePickup::ConfigureEquipmentBeam()
+{
+    if(!EquipmentBeamMaterial)
+    {
+        if(auto* Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Scarcity/M_EquipmentPickupBeam.M_EquipmentPickupBeam")))
+        {
+            EquipmentBeamMaterial=UMaterialInstanceDynamic::Create(Parent,this);
+            EquipmentBeam->SetMaterial(0,EquipmentBeamMaterial);
+        }
+    }
+    if(EquipmentBeamMaterial)EquipmentBeamMaterial->SetVectorParameterValue(TEXT("Tint"),URogueProgression::RarityColor(Item.Rarity));
+    // Only the small item bobs. The beam begins at the real ground point.
+    EquipmentBeam->SetRelativeLocation(RogueWorldProjection::FootOffset(EquipmentBeamHeight));
+    UpdateEquipmentBeamVisibility();
+}
+
+void ARoguePickup::UpdateEquipmentBeamVisibility()
+{
+    const bool bRunEnded=Mode&&(Mode->Phase==ERoguePhase::Victory||Mode->Phase==ERoguePhase::Defeat||Mode->Phase==ERoguePhase::Preparation);
+    EquipmentBeam->SetVisibility(Kind==ERoguePickupKind::Equipment&&!bConsumed&&!bRunEnded&&EquipmentBeamMaterial!=nullptr);
+}
+
 void ARoguePickup::InitializeExperience(int32 Amount)
 {
+    EquipmentBeam->SetVisibility(false);
     ExperienceAmount = FMath::Max(1, Amount);
     Kind = ERoguePickupKind::Experience; bEquipment = false;
     RarityBadge->SetVisibility(false);
@@ -95,6 +139,7 @@ bool ARoguePickup::IsUsingExperienceArt() const
 
 void ARoguePickup::InitializeObols(int32 Amount)
 {
+    EquipmentBeam->SetVisibility(false);
     Kind=ERoguePickupKind::Obol;bEquipment=false;ObolAmount=FMath::Max(1,Amount);
     CrystalArt->SetVisibility(false);RarityBadge->SetVisibility(false);Sprite->SetVisibility(true);
     const float Size=ObolAmount>=30?52.f:ObolAmount>=5?44.f:36.f;
@@ -110,20 +155,23 @@ void ARoguePickup::InitializeEquipment(const FRogueItem& InItem)
     Item = InItem; Kind = ERoguePickupKind::Equipment; bEquipment = true;
     CrystalArt->SetVisibility(false); Sprite->SetVisibility(true);
     const bool bNamed=Item.Rarity>=ERogueRarity::Unique;
-    Sprite->SetSprite(URogueProgression::GetItemIconName(Item), bNamed ? 126.f : 116.f, bNamed ? 126.f : 116.f);
+    const float ArtSize=RogueLootScarcity::EquipmentVisualSize(bNamed);
+    Sprite->SetSprite(URogueProgression::GetItemIconName(Item), ArtSize, ArtSize);
     Sprite->SetTint(FLinearColor::White);
-    ConfigureHalo(URogueProgression::RarityColor(Item.Rarity) * .48f, 90.f);
+    ConfigureHalo(URogueProgression::RarityColor(Item.Rarity) * .48f, 45.f);
+    ConfigureEquipmentBeam();
     RarityBadge->SetVisibility(bNamed);
     if(bNamed)
     {
-        RarityBadge->SetSprite(Item.Rarity==ERogueRarity::Legendary ? TEXT("LegendaryMark") : TEXT("UniqueMark"),24,24);
-        RarityBadge->SetRelativeLocation(FVector(45,-55,42));
+        RarityBadge->SetSprite(Item.Rarity==ERogueRarity::Legendary ? TEXT("LegendaryMark") : TEXT("UniqueMark"),12,12);
+        RarityBadge->SetRelativeLocation(FVector(22.5f,-27.5f,21.f));
         RarityBadge->SetTint(URogueProgression::RarityColor(Item.Rarity));
     }
 }
 
 void ARoguePickup::InitializeHeart(float Fraction)
 {
+    EquipmentBeam->SetVisibility(false);
     Kind = ERoguePickupKind::Heart; bEquipment = false;
     CrystalArt->SetVisibility(false); Sprite->SetVisibility(true);
     RarityBadge->SetVisibility(false);
@@ -136,6 +184,7 @@ void ARoguePickup::InitializeHeart(float Fraction)
 
 void ARoguePickup::InitializeMagnet()
 {
+    EquipmentBeam->SetVisibility(false);
     Kind = ERoguePickupKind::Magnet; bEquipment = false;
     CrystalArt->SetVisibility(false); Sprite->SetVisibility(true);
     RarityBadge->SetVisibility(false);
@@ -153,6 +202,7 @@ bool ARoguePickup::GetOdynIconUV(FVector2D& Min,FVector2D& Size)
 
 void ARoguePickup::InitializeOdynLightning()
 {
+    EquipmentBeam->SetVisibility(false);
     Kind=ERoguePickupKind::OdynLightning; bEquipment=false;
     RarityBadge->SetVisibility(false);
     Sprite->SetSprite(TEXT("LegendaryMark"),58.f,66.f); Sprite->SetTint(FLinearColor(.7f,.85f,1.f));
@@ -173,11 +223,52 @@ void ARoguePickup::AttractGlobally()
     AttractionSpeed = FMath::Max(AttractionSpeed, 280.f);
 }
 
+void ARoguePickup::InitializePowerScroll(int64 RewardId)
+{
+    EquipmentBeam->SetVisibility(false);
+    Kind=ERoguePickupKind::PowerScroll;PowerScrollRecordId=RewardId;bEquipment=false;
+    bMagnetized=false;bGlobalMagnet=false;RarityBadge->SetVisibility(false);
+    constexpr float Height=86.f;
+    Sprite->SetSprite(TEXT("LegendaryMark"),Height,Height);Sprite->SetTint(FLinearColor(1.f,.78f,.35f));
+    UTexture2D* Texture=RoguePowerScrollArt::Texture();
+    CrystalArt->SetMaterialParent(nullptr);
+    CrystalArt->SetArt(Texture,RoguePowerScrollArt::UVMin(),RoguePowerScrollArt::UVSize(),Height*RoguePowerScrollArt::Aspect(),Height);
+    CrystalArt->SetRelativeLocation(RogueWorldProjection::FootOffset(Height));
+    Sprite->SetRelativeLocation(CrystalArt->GetRelativeLocation());
+    CrystalArt->SetVisibility(Texture!=nullptr);Sprite->SetVisibility(Texture==nullptr);
+    ConfigureHalo(FLinearColor(.09f,.19f,.20f,1.f),72.f);
+}
+
+void ARoguePickup::InitializeDivineSpark(int64 RewardId)
+{
+    EquipmentBeam->SetVisibility(false);Kind=ERoguePickupKind::DivineSpark;DivineSparkRecordId=RewardId;bEquipment=false;
+    bMagnetized=bGlobalMagnet=false;RarityBadge->SetVisibility(false);
+    constexpr float Height=58.f;
+    Sprite->SetSprite(TEXT("LegendaryMark"),Height,Height);Sprite->SetTint(FLinearColor(1.f,.78f,.35f));
+    const auto Form=RogueAscensionArt::EForm::DivineSpark;
+    const FVector2D Size=RogueAscensionArt::Configure(CrystalArt,Form,Height,Height,0);
+    const bool bArtReady=!Size.IsNearlyZero();
+    CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,RogueAscensionArt::Region(Form).Anchor));
+    Sprite->SetRelativeLocation(CrystalArt->GetRelativeLocation());
+    CrystalArt->SetVisibility(bArtReady);Sprite->SetVisibility(!bArtReady);
+    ConfigureHalo(FLinearColor(.24f,.12f,.035f,1.f),62.f);
+}
+
 bool ARoguePickup::TryCollect()
 {
     if (bConsumed || !Mode || !Mode->Hero || Mode->Phase != ERoguePhase::Playing) return false;
     if (Kind==ERoguePickupKind::OdynLightning && (Mode->bVictoryPending || Mode->bInSanctuary)) return false;
     ARogueHero* Hero = Mode->Hero;
+    if(Kind==ERoguePickupKind::DivineSpark)
+    {
+        if(!Mode->Divinity||!Mode->Divinity->CollectDivineSpark(DivineSparkRecordId,this))return false;
+        bConsumed=true;Destroy();return true;
+    }
+    if(Kind==ERoguePickupKind::PowerScroll)
+    {
+        // Reserving opens the draft; only its valid selection consumes this reward.
+        return Mode->BeginPowerScrollChoice(PowerScrollRecordId);
+    }
     if(Kind==ERoguePickupKind::Obol)
     {
         if(!Mode->Obols || !Mode->Obols->Collect(ObolRecordId,this))return false;
@@ -211,11 +302,9 @@ bool ARoguePickup::TryCollect()
     case ERoguePickupKind::Heart:
     {
         const float Before = Hero->Health;
-        Hero->Health = FMath::Min(Hero->Stats.MaxHealth,
-            Before + Hero->Stats.MaxHealth * HealingFraction * Hero->Stats.HealthPickupMultiplier);
-        URogueCombatTextSubsystem::AddHealing(this,Hero->GetActorLocation(),Hero->Health-Before);
+        Hero->RestoreLife(Hero->Stats.MaxHealth * HealingFraction * Hero->Stats.HealthPickupMultiplier,TEXT("Pickup.Heart"));
         FRogueAudio::Play(Mode, TEXT("Health"));
-        Mode->Announce(FString::Printf(TEXT("HEART OF LIFE  •  +%.0f health"), Hero->Health - Before), 1.6f);
+        Mode->Announce(FString::Printf(TEXT("HEART OF LIFE  •  +%.1f Life"), Hero->Health - Before), 1.6f);
         break;
     }
     case ERoguePickupKind::Magnet:
@@ -236,6 +325,7 @@ bool ARoguePickup::TryCollect()
 void ARoguePickup::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    UpdateEquipmentBeamVisibility();
     if (!Mode || !Mode->Hero || Mode->Phase != ERoguePhase::Playing || bConsumed) return;
     Age += DeltaSeconds;
     // Animated coins own their measured pivot. A separate bob would fight each
@@ -246,7 +336,22 @@ void ARoguePickup::Tick(float DeltaSeconds)
             RogueExperience::GetTiers()[ExperienceTier].Height:Sprite->GetSpriteHeight();
         Sprite->SetRelativeLocation(RogueWorldProjection::FootOffset(Height)+FVector(0,0,FMath::Sin(Age*3.4f)*3.f));
     }
-    if (Kind == ERoguePickupKind::Experience || Kind==ERoguePickupKind::OdynLightning) CrystalArt->SetRelativeLocation(Sprite->GetRelativeLocation());
+    if (Kind == ERoguePickupKind::Experience || Kind==ERoguePickupKind::OdynLightning || Kind==ERoguePickupKind::PowerScroll) CrystalArt->SetRelativeLocation(Sprite->GetRelativeLocation());
+    if(Kind==ERoguePickupKind::DivineSpark)
+    {
+        const auto Form=RogueAscensionArt::EForm::DivineSpark;
+        const int32 Frame=FMath::FloorToInt(Age*RogueAscensionArt::FramesPerSecond(Form))%RogueAscensionArt::FrameCount(Form);
+        RogueAscensionArt::ApplyFrame(CrystalArt,Form,Frame);
+        const FVector Scale=CrystalArt->GetRelativeScale3D();
+        CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Scale.X*100.f,Scale.Y*100.f,RogueAscensionArt::Region(Form,Frame).Anchor)+FVector(0,0,FMath::Sin(Age*3.4f)*3.f));
+    }
+    if(Kind==ERoguePickupKind::PowerScroll || Kind==ERoguePickupKind::DivineSpark)
+    {
+        // Deliberate proximity collection only: pickup-radius bonuses, magnets and
+        // victory attraction never move or claim power rewards.
+        if(FVector::DistSquared2D(GetActorLocation(),Mode->Hero->GetActorLocation())<FMath::Square(URoguePowerScrolls::CollectionDistance))TryCollect();
+        return;
+    }
     if (Kind == ERoguePickupKind::Heart && Mode->Hero->Health >= Mode->Hero->Stats.MaxHealth - .01f)
     {
         bMagnetized = false; // A full-health hero leaves a heart available for later.

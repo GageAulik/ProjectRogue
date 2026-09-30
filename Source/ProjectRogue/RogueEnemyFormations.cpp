@@ -13,6 +13,7 @@
 #include "RogueSummonDirector.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "Camera/CameraComponent.h"
 
 bool RogueEnemyFormations::BlocksFlight(FName Kind)
 {
@@ -31,23 +32,73 @@ float RogueEnemyFormations::ViewAspect(const UObject* WorldContext)
 float RogueEnemyFormations::RingInitialRadius(float ViewWidth,float Aspect)
 {
     ViewWidth=FMath::Max(100.f,FMath::IsFinite(ViewWidth)?ViewWidth:1500.f);Aspect=FMath::Max(.1f,FMath::IsFinite(Aspect)?Aspect:16.f/9.f);
-    // Enclose the expanded viewport's furthest corner in ground coordinates. Margins cover
-    // the entire animated canvas, feet, shield, and overhead bar, not just the actor origin.
-    const float HalfWidth=ViewWidth*.5f+64.f;
-    const float HalfHeight=(ViewWidth*.5f/Aspect+160.f)/RogueWorldProjection::Down().Size2D();
-    return FMath::Sqrt(HalfWidth*HalfWidth+HalfHeight*HalfHeight)+24.f;
+    // Both shield layers use a 103.84-unit square animation canvas with a 60/64
+    // foot anchor. Its full projected bounds are +/-51.92 horizontally and 98.64
+    // above the actor, including the two-unit ground lift. Leave at least eight
+    // units of clear space, rather than reserving an extra enemy height above it.
+    const float HalfWidth=ViewWidth*.5f+60.f;
+    const float HalfHeight=(ViewWidth*.5f/Aspect+112.f)/RogueWorldProjection::Down().Size2D();
+    return FMath::Sqrt(HalfWidth*HalfWidth+HalfHeight*HalfHeight)+16.f;
 }
 
 bool RogueEnemyFormations::RingFootprintOutsideView(FVector RelativePosition,float ViewWidth,float Aspect)
 {
     const FVector2D Screen=RogueWorldProjection::ScreenDirection(RelativePosition);
-    return FMath::Abs(Screen.X)>ViewWidth*.5f+64.f||FMath::Abs(Screen.Y)>ViewWidth*.5f/FMath::Max(.1f,Aspect)+160.f;
+    const float HalfHeight=ViewWidth*.5f/FMath::Max(.1f,Aspect);
+    // Elevated canvases extend 98.64 units above their feet; contact shadows
+    // extend 14.19 below. Include both and eight units of clear screen space.
+    return FMath::Abs(Screen.X)>ViewWidth*.5f+60.f||Screen.Y< -HalfHeight-23.f||Screen.Y>HalfHeight+107.f;
 }
 
-int32 RogueEnemyFormations::RingMemberCount(float ViewWidth,float BodyRadius)
+float RogueEnemyFormations::RingShoulderSpacing(float BodyRadius)
 {
-    const float DenseRadius=FMath::Clamp((FMath::IsFinite(ViewWidth)?ViewWidth:1500.f)*.41f,480.f,760.f);
-    return FMath::Clamp(FMath::RoundToInt(2.f*PI*DenseRadius/(2.f*FMath::Max(1.f,BodyRadius)+20.f)),24,60);
+    // A close rank must still have room to contract without intersecting real bodies.
+    // Twenty-four units leaves half a player diameter at arrival, never a walkable seam.
+    return 2.f*FMath::Max(1.f,BodyRadius)+24.f;
+}
+
+bool RogueEnemyFormations::IsRingLinkSealed(const UObject* WorldContext,FVector A,FVector B,float BodyRadius)
+{
+    if(A.ContainsNaN()||B.ContainsNaN()||!FMath::IsFinite(BodyRadius)||BodyRadius<=0.f)return false;
+    const float Distance=FVector::Dist2D(A,B),Shoulders=RingShoulderSpacing(BodyRadius);
+    // Moving neighbors can flex slightly around scenery while the wall stays
+    // physically closed: a 40-unit body gap is eight units narrower than the
+    // player's diameter. The placement planner still starts ranks at 84 units
+    // and continually relaxes them toward that preferred shoulder spacing.
+    if(Distance<=2.f*BodyRadius+40.f)return true;
+    if(Distance>Shoulders*2.f)return false;
+
+    // Samples are no more than four units apart, so every point on the link
+    // lies within two units of one sample. Shrinking the actual 24-unit player
+    // clearance by 3.1 covers that neighborhood plus motion between the
+    // quarter-frame checks (at most six units per frame). Enlarging the
+    // test radius would instead certify thin corridors the player could use.
+    constexpr float SealedPlayerRadius=24.f-3.1f;
+    const float ShieldCoverageSquared=FMath::Square(BodyRadius+SealedPlayerRadius);
+    const float PhysicalBodyGapSquared=FMath::Square(BodyRadius+3.f);
+    const int32 Steps=FMath::Max(1,FMath::CeilToInt(Distance/4.f));
+    bool bTerrainInBodyGap=false;
+    for(int32 Step=0;Step<=Steps;++Step)
+    {
+        const FVector Point=FMath::Lerp(A,B,float(Step)/Steps);
+        const float FromA=FVector::DistSquared2D(Point,A),FromB=FVector::DistSquared2D(Point,B);
+        const bool bCoveredByShield=FromA<=ShieldCoverageSquared||FromB<=ShieldCoverageSquared;
+        const bool bBetweenBodies=FromA>PhysicalBodyGapSquared&&FromB>PhysicalBodyGapSquared;
+        const bool bCoveredByTerrain=(!bCoveredByShield||bBetweenBodies)&&
+            !ARogueArena::IsPositionClear(Point,SealedPlayerRadius,WorldContext);
+        if(!bCoveredByShield&&!bCoveredByTerrain)return false;
+        bTerrainInBodyGap|=bBetweenBodies&&bCoveredByTerrain;
+    }
+    // On clear ground keep the tight rank even while the expanded shields
+    // alone overlap. Scenery must occupy the physical gap to permit a detour.
+    return bTerrainInBodyGap;
+}
+
+int32 RogueEnemyFormations::RingMemberCount(float ViewWidth,float BodyRadius,float Aspect)
+{
+    const float Radius=RingInitialRadius(ViewWidth,Aspect);
+    const float Spacing=RingShoulderSpacing(BodyRadius);
+    return FMath::Max(3,FMath::CeilToInt(PI/FMath::Asin(FMath::Min(.99f,Spacing/(2.f*Radius)))));
 }
 
 float RogueEnemyFormations::RingMinimumRadius(int32 MemberCount,float BodyRadius)
@@ -60,14 +111,14 @@ namespace
 {
     float RingApproachSpeed(const FRogueEnemyFormationSnapshot& F,float BodyRadius)
     {return FMath::Clamp((F.InitialRadius-RogueEnemyFormations::RingMinimumRadius(F.MemberCount,BodyRadius))/52.f,12.f,36.f);}
-    float RingDepartureTime(const FRogueEnemyFormationSnapshot& F,float BodyRadius)
-    {return 2.5f+FMath::Max(0.f,F.InitialRadius-RogueEnemyFormations::RingMinimumRadius(F.MemberCount,BodyRadius))/RingApproachSpeed(F,BodyRadius)+35.f;}
 }
 
 ERogueEnemyFormationPhase RogueEnemyFormations::PhaseAt(ERogueEnemyFormationRole Role,float Age)
 {
     const bool Bat=Role==ERogueEnemyFormationRole::BatSpiral;
     const bool Ring=Role==ERogueEnemyFormationRole::ShieldRing;
+    if(Ring)return ERogueEnemyFormationPhase::Active;
+    if(Role==ERogueEnemyFormationRole::ShieldPincer)return Age<60.f?ERogueEnemyFormationPhase::Active:ERogueEnemyFormationPhase::Released;
     const float Arrival=Bat?3.f:2.5f,Departure=Bat?70.f:Ring?95.f:30.f,Released=Bat?85.f:Ring?105.f:35.f;
     if(Age<Arrival)return ERogueEnemyFormationPhase::Arrival;
     if(Age<Departure)return ERogueEnemyFormationPhase::Active;
@@ -77,10 +128,12 @@ ERogueEnemyFormationPhase RogueEnemyFormations::PhaseAt(ERogueEnemyFormationRole
 FVector RogueEnemyFormations::TargetAt(const FRogueEnemyFormationSnapshot& F,float Age,float BodyRadius)
 {
     const FVector Side(-F.Forward.Y,F.Forward.X,0);
+    if(F.Role==ERogueEnemyFormationRole::ShieldPincer&&F.PincerPath.IsValid()&&F.PincerPath->Frames.Num()>=2&&F.PincerPath->Frames[0].IsValidIndex(F.Slot))
+        return F.Anchor+FMath::Lerp(F.PincerPath->Frames[0][F.Slot],F.PincerPath->Frames[1][F.Slot],FMath::Clamp(Age/F.PincerPath->SecondsPerFrame,0.f,1.f));
     if(F.Role==ERogueEnemyFormationRole::ShieldRing)
     {
         const float MinimumRadius=RingMinimumRadius(F.MemberCount,BodyRadius);
-        const float Radius=FMath::Max(MinimumRadius,F.InitialRadius-FMath::Max(0.f,Age-2.5f)*RingApproachSpeed(F,BodyRadius))+FMath::Max(0.f,Age-RingDepartureTime(F,BodyRadius))*12.f;
+        const float Radius=FMath::Max(MinimumRadius,F.InitialRadius-FMath::Max(0.f,Age)*RingApproachSpeed(F,BodyRadius));
         const float Angle=FMath::Atan2(F.Forward.Y,F.Forward.X)+2.f*PI*F.Slot/FMath::Max(1,F.MemberCount);
         return F.Anchor+FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*Radius;
     }
@@ -110,25 +163,102 @@ void ARogueEnemy::ConfigureFormation(ERogueEnemyFormationRole InRole,FVector Anc
     Formation.Forward=Forward.GetSafeNormal2D();if(Formation.Forward.IsNearlyZero())Formation.Forward=FVector::ForwardVector;
     Formation.Slot=FMath::Max(0,Slot);Formation.MemberCount=FMath::Max(1,Count);Formation.InitialRadius=FMath::Max(200.f,InitialRadius);
     Formation.Rotation=RogueRotation::CounterClockwiseSign;Formation.PhaseOffset=PhaseOffset;Formation.GroupId=GroupId;
-    Formation.bActive=InRole!=ERogueEnemyFormationRole::None;Formation.Phase=ERogueEnemyFormationPhase::Arrival;
+    Formation.bActive=InRole!=ERogueEnemyFormationRole::None;Formation.Phase=RogueEnemyFormations::PhaseAt(InRole,0.f);
     Formation.Target=InRole==ERogueEnemyFormationRole::HoundPack?GetActorLocation():RogueEnemyFormations::TargetAt(Formation,0,CollisionRadius);
     Formation.Radius=FVector::Dist2D(Formation.Anchor,Formation.Target);
     HoundOrbitAge=-PhaseOffset;HoundOrbitAngle=FMath::Atan2(GetActorLocation().Y-Anchor.Y,GetActorLocation().X-Anchor.X);
+    if(Mode)Mode->InvalidateFormationBlockers();
 }
 
 void ARogueEnemy::ReleaseFormation()
-{ Formation.bActive=false;Formation.Phase=ERogueEnemyFormationPhase::Released; }
+{ Formation.bActive=false;Formation.Phase=ERogueEnemyFormationPhase::Released;if(Mode)Mode->InvalidateFormationBlockers(); }
+
+void ARogueEnemy::SetTerrainRingPath(TSharedPtr<const FRogueShieldRingPath> Path)
+{
+    Formation.TerrainPath=MoveTemp(Path);Formation.Target=GetActorLocation();
+    Formation.Radius=FVector::Dist2D(Formation.Anchor,Formation.Target);
+}
+
+void ARogueEnemy::TickShieldRingMovement(float Dt)
+{
+    if(!Mode||!Mode->Hero||Formation.LastMotionTime==Mode->RunTime)return;
+    TArray<ARogueEnemy*,TInlineAllocator<128>> Members;
+    float Slowest=1.f;bool bPaused=false;
+    for(ARogueEnemy* Other:Mode->Enemies)
+        if(IsValid(Other)&&Other->IsIntactShieldRingMember()&&Other->Formation.GroupId==Formation.GroupId)
+        {
+            Members.Add(Other);Slowest=FMath::Min(Slowest,1.f-Other->GetMovementSlow());
+            bPaused|=Other->TelegraphRemaining>0.f||Other->ShieldMeleeRecoveryRemaining>0.f;
+        }
+    const bool bBreached=Members.Num()<Formation.MemberCount;
+    float OuterRadius=0.f;
+    for(const ARogueEnemy* Other:Members)OuterRadius=FMath::Max(OuterRadius,Other->Formation.Radius);
+    // A real breach remains open throughout escape. Far away, release surviving
+    // actors to existing pursuit; never award kills, replace them or move the anchor.
+    const float ViewWidth=Mode->Hero->Camera?Mode->Hero->Camera->OrthoWidth:1500.f;
+    bool bEscaped=bBreached&&FVector::Dist2D(Mode->Hero->GetActorLocation(),Formation.Anchor)>OuterRadius+ViewWidth*1.5f;
+    if(bEscaped)for(const ARogueEnemy* Other:Members)
+        bEscaped&=RogueEnemyFormations::RingFootprintOutsideView(Other->GetActorLocation()-Mode->Hero->GetActorLocation(),ViewWidth,RogueEnemyFormations::ViewAspect(this));
+    if(bEscaped){for(ARogueEnemy* Other:Members)Other->ReleaseFormation();return;}
+
+    const auto Path=Formation.TerrainPath;
+    const float OldAge=Formation.Age,Age=OldAge+FMath::Max(0.f,Dt);
+    const float ActiveTime=FMath::Clamp(Dt,0.f,.1f);
+    // Production's two bands use their shared path and per-band topology.
+    // The analytic single-circle branch remains for isolated formation fixtures.
+    const float Radius=Path.IsValid()||bPaused?Formation.Radius:FMath::Max(RogueEnemyFormations::RingMinimumRadius(Formation.MemberCount,CollisionRadius),
+        Formation.Radius-ActiveTime*RingApproachSpeed(Formation,CollisionRadius)*Slowest);
+    const float PathAge=Formation.TerrainPathAge+(bPaused?0.f:ActiveTime*Slowest);
+    TArray<FVector,TInlineAllocator<128>> Targets;Targets.Reserve(Members.Num());
+    TArray<ARogueEnemy*,TInlineAllocator<128>> OtherSolidShields;
+    for(ARogueEnemy* Other:Mode->Enemies)
+        if(IsValid(Other)&&Other->BlocksPlayerMovement()&&
+            (!Other->IsIntactShieldRingMember()||Other->Formation.GroupId!=Formation.GroupId))
+            OtherSolidShields.Add(Other);
+    bool bCanMove=true;
+    for(const ARogueEnemy* Other:Members)
+    {
+        FVector Target;
+        if(Path.IsValid()&&!Path->Frames.IsEmpty())
+        {
+            const float Frame=FMath::Clamp(PathAge/Path->SecondsPerFrame,0.f,float(Path->Frames.Num()-1));
+            const int32 A=FMath::FloorToInt(Frame),B=FMath::Min(A+1,Path->Frames.Num()-1);
+            Target=Other->Formation.Anchor+FMath::Lerp(Path->Frames[A][Other->Formation.Slot],Path->Frames[B][Other->Formation.Slot],Frame-A);
+        }
+        else
+        {
+            const float Angle=FMath::Atan2(Other->Formation.Forward.Y,Other->Formation.Forward.X)+2.f*PI*Other->Formation.Slot/Other->Formation.MemberCount;
+            Target=Other->Formation.Anchor+FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*Radius;
+        }
+        const FVector From=Other->GetActorLocation();Targets.Add(Target);
+        const FVector Ground=ARogueArena::ResolveMovement(From,Target,Other->CollisionRadius,Other);
+        const FVector Safe=RogueEnemyFormations::StopBeforeCircle(From,Target,Mode->Hero->GetActorLocation(),Other->CollisionRadius+24.f);
+        bCanMove&=Ground.Equals(Target,.01f)&&Safe.Equals(Target,.01f)&&ARogueArena::IsPositionClear(Target,Other->CollisionRadius,Other);
+        // Independently scheduled enclosures keep their own anchors and slots.
+        // Their shared frames may stop, but cannot pass through another rank
+        // or an intact shield escort moving through the same ground.
+        for(const ARogueEnemy* Blocker:OtherSolidShields)
+            if(!RogueEnemyFormations::StopBeforeCircle(From,Target,Blocker->GetActorLocation(),Other->CollisionRadius+Blocker->CollisionRadius+2.f).Equals(Target,.01f))
+            {bCanMove=false;break;}
+    }
+    for(int32 Index=0;Index<Members.Num();++Index)
+    {
+        ARogueEnemy* Other=Members[Index];auto& F=Other->Formation;
+        F.LastMotionTime=Mode->RunTime;F.Age=Age;F.Phase=ERogueEnemyFormationPhase::Active;
+        if(bCanMove){Other->SetActorLocation(Targets[Index]);F.Radius=Path.IsValid()?FVector::Dist2D(F.Anchor,Targets[Index]):Radius;F.TerrainPathAge=PathAge;}
+        F.Target=Other->GetActorLocation();
+        F.Angle=FMath::Atan2(F.Target.Y-F.Anchor.Y,F.Target.X-F.Anchor.X);
+    }
+}
 
 bool ARogueEnemy::TickFormationMovement(float Dt,FVector& Direction)
 {
     if(!Formation.bActive)return false;
+    if(IsIntactShieldRingMember())
+    {TickShieldRingMovement(Dt);Direction=FVector::ZeroVector;return Formation.bActive;}
+    if(IsIntactShieldPincerMember())
+    {TickShieldPincerMovement(Dt);Direction=FVector::ZeroVector;return Formation.bActive;}
     Formation.Age+=Dt;Formation.Phase=RogueEnemyFormations::PhaseAt(Formation.Role,Formation.Age);
-    if(Formation.Role==ERogueEnemyFormationRole::ShieldRing)
-    {
-        const float Departure=RingDepartureTime(Formation,CollisionRadius);
-        Formation.Phase=Formation.Age<2.5f?ERogueEnemyFormationPhase::Arrival:Formation.Age<Departure?ERogueEnemyFormationPhase::Active:
-            Formation.Age<Departure+10.f?ERogueEnemyFormationPhase::Departure:ERogueEnemyFormationPhase::Released;
-    }
     if(Formation.Role==ERogueEnemyFormationRole::BatSpiral&&Formation.DepartureAge>=0.f)Formation.Phase=ERogueEnemyFormationPhase::Departure;
     if(Formation.Role==ERogueEnemyFormationRole::BatSpiral)
     {
@@ -205,15 +335,15 @@ void ARogueEnemy::TickHoundBehavior(float Dt,const FVector& ToHero,FVector& Dire
         }
         return;
     }
-    if(Distance>350.f) {HoundPhase=ERogueHoundPhase::Approach;Direction=(ARogueArena::FindGroundSteeringTarget(GetActorLocation(),Mode->Hero->GetActorLocation(),CollisionRadius,this)-GetActorLocation()).GetSafeNormal2D();return;}
+    if(Distance>HoundEngagementRange) {HoundPhase=ERogueHoundPhase::Approach;Direction=(ARogueArena::FindGroundSteeringTarget(GetActorLocation(),Mode->Hero->GetActorLocation(),CollisionRadius,this)-GetActorLocation()).GetSafeNormal2D();return;}
     if(HoundPhase==ERogueHoundPhase::Approach)
     {HoundPhase=ERogueHoundPhase::Orbit;HoundOrbitAngle=FMath::Atan2(-ToHero.Y,-ToHero.X);}
     HoundOrbitAge+=Dt;HoundOrbitAngle+=RogueRotation::CounterClockwise(Dt*.85f);
-    const float Radius=FMath::Lerp(285.f,115.f,FMath::Clamp(HoundOrbitAge/3.4f,0.f,1.f));
+    const float Radius=FMath::Lerp(285.f,115.f,FMath::Clamp(HoundOrbitAge/HoundOrbitDuration,0.f,1.f));
     const FVector Target=Mode->Hero->GetActorLocation()+FVector(FMath::Cos(HoundOrbitAngle),FMath::Sin(HoundOrbitAngle),0)*Radius;
     if(Formation.Role==ERogueEnemyFormationRole::HoundPack){Formation.Target=Target;Formation.Radius=Radius;Formation.Angle=HoundOrbitAngle;}
     Direction=(ARogueArena::FindGroundSteeringTarget(GetActorLocation(),Target,CollisionRadius,this)-GetActorLocation()).GetSafeNormal2D();
-    if(HoundOrbitAge>=3.4f&&AttackCountdown<=0.f&&Mode->Hero->IsPointInCombatView(GetActorLocation(),25.f)&&Mode->TryBeginEnemyAttack(this,.7f,false))
+    if(HoundOrbitAge>=HoundOrbitDuration&&AttackCountdown<=0.f&&Mode->Hero->IsPointInCombatView(GetActorLocation(),25.f)&&Mode->TryBeginEnemyAttack(this,.7f,false))
     {
         TelegraphRemaining=.7f;
         FVector Aim=ToHero.GetSafeNormal2D();if(Aim.IsNearlyZero())Aim=FVector::ForwardVector;
@@ -225,40 +355,28 @@ void ARogueEnemy::TickHoundBehavior(float Dt,const FVector& ToHero,FVector& Dire
 
 void ARogueEnemy::TickShieldMelee(float Dt,const FVector& ToHero,FVector& Direction)
 {
-    if(ShieldBreakStaggerRemaining>0.f){Direction=FVector::ZeroVector;return;}
-    if(ShieldMeleeRecoveryRemaining>0.f)
-    {ShieldMeleeRecoveryRemaining=FMath::Max(0.f,ShieldMeleeRecoveryRemaining-Dt);Direction=FVector::ZeroVector;return;}
-    const float Reach=CollisionRadius+24.f;
-    if(TelegraphRemaining>0.f)
-    {
-        Direction=FVector::ZeroVector;TelegraphRemaining=FMath::Max(0.f,TelegraphRemaining-Dt);
-        if(TelegraphRemaining<=0.f)
-        {
-            CompleteWarningCast();
-            // Recheck actual contact at release: stepping out of the local warning dodges the blow.
-            if(ToHero.SizeSquared2D()<FMath::Square(Reach))
-                Mode->Hero->ReceiveDamage(ContactDamage*(IsRallied()?1.3f:1.f),DamageSource(TEXT("Melee")));
-            else if(Mode->Summons)
-                if(ARogueSummon* Ally=Mode->Summons->FindNearestAlly(GetActorLocation(),CollisionRadius+20.f))
-                    Ally->ReceiveDamage(ContactDamage*(IsRallied()?1.3f:1.f));
-            ShieldMeleeRecoveryRemaining=.75f;AttackCountdown=1.4f;
-        }
-        return;
-    }
-    const bool NearHero=ToHero.SizeSquared2D()<FMath::Square(Reach+14.f);
-    const bool NearAlly=Mode->Summons&&Mode->Summons->FindNearestAlly(GetActorLocation(),CollisionRadius+34.f);
-    if(AttackCountdown<=0.f&&(NearHero||NearAlly)&&Mode->TryBeginEnemyAttack(this,.5f,false))
-    {
-        TelegraphRemaining=.5f;TelegraphTarget=GetActorLocation();BeginWarningCast();
-        AddWarning(GetActorLocation(),Reach,TelegraphRemaining,FLinearColor(1.f,.43f,.12f));Direction=FVector::ZeroVector;
-    }
+    // Damage and cadence are shared with the independent contact channel. Keep
+    // the shield's existing planted recovery without a second damage path.
+    if(ShieldBreakStaggerRemaining>0.f||ShieldMeleeRecoveryRemaining>0.f)Direction=FVector::ZeroVector;
 }
 
 FVector ARogueEnemy::ResolveEnemyMovement(FVector From,FVector To) const
 {
     const auto Resolve=[&](FVector End)
     {
-        const FVector Result=IsFlyingKind(Kind)?ARogueArena::ResolveFlyingMovement(From,End,CollisionRadius,this):ARogueArena::ResolveMovement(From,End,CollisionRadius,this);
+        FVector Result=IsFlyingKind(Kind)?ARogueArena::ResolveFlyingMovement(From,End,CollisionRadius,this):ARogueArena::ResolveMovement(From,End,CollisionRadius,this);
+        if(BlocksPlayerMovement()&&Mode&&Mode->Hero)
+            Result=RogueEnemyFormations::StopBeforeCircle(From,Result,Mode->Hero->GetActorLocation(),CollisionRadius+24.f);
+        // Rings move atomically and cannot yield individual slots. A solid
+        // escort must respect the same clearance from its side of the contact;
+        // ordinary pass-through enemies retain their existing soft separation.
+        if(BlocksPlayerMovement()&&!IsIntactShieldRingMember()&&!IsIntactShieldPincerMember()&&Mode)
+            for(const auto& Weak:Mode->GetIntactFormationBlockers())
+            {
+                const ARogueEnemy* Other=Weak.Get();
+                if(IsValid(Other)&&Other!=this&&(Other->IsIntactShieldRingMember()||Other->IsIntactShieldPincerMember()))
+                    Result=RogueEnemyFormations::StopBeforeCircle(From,Result,Other->GetActorLocation(),CollisionRadius+Other->CollisionRadius+2.f);
+            }
         if(!ARogueArena::IsPositionClear(Result,CollisionRadius,this,IsFlyingKind(Kind)))return From;
         if(Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldRing&&Mode)
             for(const ARogueEnemy* Other:Mode->Enemies)if(IsValid(Other)&&Other!=this&&!Other->bDead&&Other->HasActiveFormation()&&Other->GetFormationSnapshot().GroupId==Formation.GroupId)
@@ -301,7 +419,7 @@ void ARogueEnemy::UpdateShieldVisual()
 void ARogueEnemy::BreakShield()
 {
     ShieldBreakRetreatDirection=FVector::ZeroVector;
-    if(Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldRing)
+    if(Formation.bActive&&(Formation.Role==ERogueEnemyFormationRole::ShieldRing||Formation.Role==ERogueEnemyFormationRole::ShieldPincer))
     {
         const FVector Outward=(GetActorLocation()-Formation.Anchor).GetSafeNormal2D();
         const FVector Aside(-Outward.Y,Outward.X,0);
@@ -312,7 +430,8 @@ void ARogueEnemy::BreakShield()
     if(Sprite)Sprite->PlayAnimation(ERogueAnimationState::Hit,true,ShieldBreakStaggerDuration);
 }
 
-void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,FName SecondarySource,float SecondaryFraction)
+void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,FName SecondarySource,float SecondaryFraction,
+    ERogueDamageType Type,ERogueDamageDelivery Delivery)
 {
     if(!FMath::IsFinite(Amount)||Amount<=0.f)return;
     if(Shield>0.f)
@@ -322,12 +441,19 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
         if(Shield<=0.f){URogueQuestTracker::RecordShieldBreak(this);BreakShield();}else UpdateShieldVisual();
         return; // The hit that breaks the shield never spills into health.
     }
-    const float Before=Health;Health=FMath::Max(0.f,Health-Amount);
+    // Burst may reach the next threshold, but each phase must actually release
+    // its first complete pattern. There is no timer gate or deferred damage.
+    // Also hold the next phase's floor between damage callbacks and its tick.
+    const float WardenFloor=Kind!=5?0.f:WardenPhase==1?MaxHealth*(bWardenPhasePatternComplete?.33f:.66f):
+        WardenPhase==2?(bWardenPhasePatternComplete?1.f:MaxHealth*.33f):bWardenPhasePatternComplete?0.f:1.f;
+    const float PhaseFloor=Kind==TalosKind?GetDunesPhaseDamageFloor():WardenFloor;
+    const float Before=Health;Health=FMath::Max(FMath::Min(Health,PhaseFloor),Health-Amount);
     const float Actual=FMath::Clamp(Before-Health,0.f,Before);
-    URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Actual,bCritical,false);
+    URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Actual,bCritical,false,
+        EnumHasAnyFlags(Delivery,ERogueDamageDelivery::DamageOverTime));
     if(Mode&&Mode->RunReport)
     {
-        Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction));
-        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction);
+        Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery);
+        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery);
     }
 }

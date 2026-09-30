@@ -48,11 +48,9 @@ void FreezeEffects(UWorld* World)
 bool GrantActualChoice(ARogueGameMode* Game,int32 Power)
 {
     if(!Game->Divinity||!Game->Divinity->IsEligible(Power)) return false;
-    Game->Phase=ERoguePhase::ChoosingBoon;
-    Game->BoonChoices={Power};Game->BoonChoiceRarities={ERogueRarity::Legendary};
     const int32 Before=Game->BoonRank(Power);
-    Game->ChooseBoon(0);
-    return Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Power)>Before;
+    return RogueValidation::GrantDiagnosticPowerRank(Game,URogueDivinity::GetDefinitions()[Power].Id,ERogueRarity::Legendary)&&
+        Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Power)>Before;
 }
 double DamageFor(ARogueGameMode* Game,FName Source)
 {
@@ -116,7 +114,7 @@ void URogueChronicleValidationSubsystem::TickWayfarer(float Dt,ARogueGameMode* G
             for(auto Kind:{ERogueMinimapKind::Experience,ERogueMinimapKind::Gear,ERogueMinimapKind::Heart,ERogueMinimapKind::Magnet,ERogueMinimapKind::OdynLightning})
                 Check(Markers.ContainsByPredicate([Kind](const auto& M){return M.Kind==Kind;}),FString::Printf(TEXT("Actual minimap query includes marker kind %d"),int32(Kind)));
             Check(Query.CellsVisited<=194&&Markers.Num()<=160,TEXT("Rendered minimap uses the bounded logical query"));
-            Check(Hero->GetDodgeCharges()==2&&Hero->GetMaxDodgeCharges()==2,TEXT("Compact HUD reflects both actual dodge charges"));
+            Check(Hero->GetDodgeCharges()==1&&Hero->GetMaxDodgeCharges()==1,TEXT("Compact HUD reflects the actual single dodge charge"));
             G->AnnouncementRemaining=0;bActionReady=true;Settle();break;
         }
         if(Shot(TEXT("01-Compact-HUD-Minimap.png"))) Advance();

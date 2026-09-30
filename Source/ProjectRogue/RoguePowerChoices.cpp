@@ -1,46 +1,142 @@
 #include "RogueDivinity.h"
+#include "RogueNumberFormatting.h"
+#include "RogueHealingBalance.h"
 #include "RogueGameMode.h"
 #include "RogueProgression.h"
 #include "RogueHero.h"
+#include "RogueDamage.h"
+#include "RogueRunReport.h"
+#include "RoguePowerEvolution.h"
+#include "RogueWeaponBalance.h"
+
+namespace
+{
+// Shared by current eligibility and the banish reachability check. These rules
+// only depend on ownership, so considering future levels cannot bypass a gate.
+bool MeetsOwnershipRequirements(const TArray<FRogueBoonDefinition>& Defs,int32 I,const TArray<int32>& Ranks,int32 Level)
+{
+    if(!Defs.IsValidIndex(I))return false;
+    const auto RankAt=[&](int32 Index){return Ranks.IsValidIndex(Index)?Ranks[Index]:0;};
+    const auto Rank=[&](FName Id){return RankAt(URogueDivinity::FindPower(Id));};
+    const auto& D=Defs[I];
+    if(D.Prerequisite>=0 && RankAt(D.Prerequisite)<=0)return false;
+    const bool bArmy=Rank(TEXT("AsphodelLegion"))||Rank(TEXT("ShadesOfStyx"))||Rank(TEXT("OssuaryArchers"))||Rank(TEXT("GraveCaptain"))||Rank(TEXT("AlphaPack"))||Rank(TEXT("SoulHarvest"));
+    if((I==40 || I==42 || I==43 || D.Id==TEXT("PackBond"))&&!bArmy)return false;
+    if(D.Id==TEXT("WildGrowth")&&!Rank(TEXT("Thornlash"))&&!Rank(TEXT("BirdSwarm"))&&!Rank(TEXT("StoneWard")))return false;
+    if(D.Id==TEXT("WildConcord"))
+    {
+        int32 Active=0;
+        for(FName Id:{FName(TEXT("AlphaPack")),FName(TEXT("Thornlash")),FName(TEXT("BirdSwarm")),FName(TEXT("StoneWard"))}) Active+=Rank(Id)>0?1:0;
+        if(Active<2)return false;
+    }
+    if(D.bLegendaryOnly)
+    {
+        if(Level<10)return false;
+        int Owned=0;for(int J=0;J<Defs.Num();++J)if(Defs[J].SchoolIndex==D.SchoolIndex&&RankAt(J)>0)++Owned;
+        if(Owned<2 || RankAt(I)>=D.MaxRank)return false;
+    }
+    return true;
+}
+}
 
 bool URogueDivinity::IsEligible(int32 I) const
 {
     const auto& Defs=GetDefinitions(); if(!Mode||!Defs.IsValidIndex(I))return false;
     const auto& D=Defs[I];
     if(BanishedPowers.Contains(D.Id))return false;
-    if(D.Prerequisite>=0 && Mode->BoonRank(D.Prerequisite)<=0)return false;
-    const bool bArmy=GetRank(TEXT("AsphodelLegion"))||GetRank(TEXT("ShadesOfStyx"))||GetRank(TEXT("OssuaryArchers"))||GetRank(TEXT("GraveCaptain"))||GetRank(TEXT("AlphaPack"));
-    if((I==40 || I==42 || I==43 || D.Id==TEXT("PackBond"))&&!bArmy)return false;
-    if(D.Id==TEXT("WildGrowth")&&!GetRank(TEXT("Thornlash"))&&!GetRank(TEXT("BirdSwarm"))&&!GetRank(TEXT("StoneWard")))return false;
-    if(D.Id==TEXT("WildConcord"))
-    {
-        int32 Active=0;
-        for(FName Id:{FName(TEXT("AlphaPack")),FName(TEXT("Thornlash")),FName(TEXT("BirdSwarm")),FName(TEXT("StoneWard"))}) Active+=GetRank(Id)>0?1:0;
-        if(Active<2)return false;
-    }
-    if(D.bLegendaryOnly)
-    {
-        if(Mode->Level<10)return false;
-        int Owned=0;for(int J=0;J<Defs.Num();++J)if(Defs[J].SchoolIndex==D.SchoolIndex&&Mode->BoonRank(J)>0)++Owned;
-        if(Owned<2 || Mode->BoonRank(I)>=D.MaxRank)return false;
-    }
-    return Mode->BoonRank(I)<D.MaxRank || GetRarity(D.Id)!=ERogueRarity::Legendary;
+    if(GetCategory(D.Id)==ERoguePowerCategory::Power&&Mode->BoonRank(I)==0&&GetAcquiredPowerCount()>=MaximumAcquiredPowers)return false;
+    if(!IsUpgradeEligible(D.Id)||!MeetsOwnershipRequirements(Defs,I,Mode->BoonRanks,Mode->Level))return false;
+    // Spear jumps scale by rank; its native 75% retention already meets the
+    // weapon-chain ceiling. A rarity-only promotion would spend a choice for no gain.
+    if(D.Id==TEXT("Ricochet")&&Mode->Hero&&Mode->Hero->GetActiveWeapon()==ERogueWeapon::Spear&&Mode->BoonRank(I)>=D.MaxRank)return false;
+    for(int32 Q=0;Q<=int(ERogueRarity::Legendary);++Q)
+        if(HasMeaningfulUpgrade(I,static_cast<ERogueRarity>(Q)))return true;
+    return false;
 }
-void URogueDivinity::GenerateChoices()
+
+bool URogueDivinity::IsEligibleForChoice(int32 I,ERogueChoiceSource Source) const
+{
+    if(!IsEligible(I))return false;
+    const bool bNewPower=GetCategory(GetDefinitions()[I].Id)==ERoguePowerCategory::Power&&Mode->BoonRank(I)==0;
+    return Source==ERogueChoiceSource::PowerScroll?bNewPower:!bNewPower;
+}
+
+bool URogueDivinity::CanFillPowerSlotsAfterBanish(FName Banned) const
+{
+    if(!Mode)return false;
+    const auto& Defs=GetDefinitions();
+    TArray<int32> PossibleRanks=Mode->BoonRanks;
+    PossibleRanks.SetNumZeroed(Defs.Num());
+    int32 Count=GetAcquiredPowerCount();
+    // Ownership prerequisites are monotonic. Build a real witness sequence of
+    // remaining acquisitions, including passive prerequisites between scrolls.
+    // Future mastery completions are not assumed by this safety check.
+    bool bChanged=true;
+    while(Count<MaximumAcquiredPowers&&bChanged)
+    {
+        bChanged=false;
+        for(int32 I=0;I<Defs.Num();++I)
+        {
+            const auto& D=Defs[I];
+            if(PossibleRanks[I]>0||D.Id==Banned||BanishedPowers.Contains(D.Id))continue;
+            if(!MeetsOwnershipRequirements(Defs,I,PossibleRanks,FMath::Max(10,Mode->Level)))continue;
+            const auto Category=GetCategory(D.Id);
+            if(Category==ERoguePowerCategory::WeaponUpgrade&&!IsUpgradeEligible(D.Id))continue;
+            if(!GetMasteryRequirement(D.Id).IsNone()&&!IsUpgradeEligible(D.Id))continue;
+            if(!RoguePowerEvolution::MeetsCapabilities(D.Id,[&](FName Id){const int32 J=FindPower(Id);return PossibleRanks.IsValidIndex(J)?PossibleRanks[J]:0;}))continue;
+            PossibleRanks[I]=1;bChanged=true;
+            if(Category==ERoguePowerCategory::Power&&++Count>=MaximumAcquiredPowers)return true;
+        }
+    }
+    return Count>=MaximumAcquiredPowers;
+}
+
+void URogueDivinity::CacheScrollDraft()
+{
+    if(!Mode||ChoiceSource!=ERogueChoiceSource::PowerScroll||ChoiceRewardId.IsNone())return;
+    auto& Draft=ScrollChoiceDrafts.FindOrAdd(ChoiceRewardId);
+    Draft.Choices=Mode->BoonChoices;Draft.Rarities=Mode->BoonChoiceRarities;Draft.Generation=ChoiceGeneration;
+}
+
+void URogueDivinity::SuspendChoices()
+{
+    CacheScrollDraft();
+    if(Mode){Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();}
+    ChoiceRewardId=NAME_None;ChoiceSource=ERogueChoiceSource::LevelUp;
+    ChoiceGeneration=SourceGenerations[int32(ChoiceSource)];
+}
+
+void URogueDivinity::GenerateChoices(ERogueChoiceSource Source,FName RewardId)
 {
     if(!Mode)return;
-    ++ChoiceGeneration;
+    CacheScrollDraft();
+    ChoiceSource=Source;ChoiceRewardId=Source==ERogueChoiceSource::PowerScroll?RewardId:NAME_None;
+    if(const auto* Draft=ScrollChoiceDrafts.Find(ChoiceRewardId);Source==ERogueChoiceSource::PowerScroll&&Draft)
+    {
+        ChoiceGeneration=Draft->Generation;
+        Mode->BoonChoices=Draft->Choices;Mode->BoonChoiceRarities=Draft->Rarities;
+        TSet<int32> Valid;
+        for(int32 Slot=0;Slot<Mode->BoonChoices.Num();++Slot)
+            if(Mode->BoonChoiceRarities.IsValidIndex(Slot)&&IsEligibleForChoice(Mode->BoonChoices[Slot],Source)&&
+                HasMeaningfulUpgrade(Mode->BoonChoices[Slot],Mode->BoonChoiceRarities[Slot]))Valid.Add(Mode->BoonChoices[Slot]);
+        // Reopening unchanged offers does not roll rarities or advance the RNG.
+        if(Valid.Num()!=Mode->BoonChoices.Num()||Mode->BoonChoices.IsEmpty())GenerateChoiceSet(Valid,false);
+        CacheScrollDraft();return;
+    }
+    ChoiceGeneration=++SourceGenerations[int32(Source)];
     LockedOffers.RemoveAll([this](const FLockedBlessingOffer& Offer)
     {
+        if(Offer.Source!=ChoiceSource)return false;
         const int32 Index=FindPower(Offer.PowerId);
-        return Offer.LastGeneration<ChoiceGeneration || !IsEligible(Index) ||
-            FMath::Min(Mode->BoonRank(Index)+1,GetDefinitions()[Index].MaxRank)!=Offer.Rank;
+        return Offer.LastGeneration<ChoiceGeneration || !IsEligibleForChoice(Index,ChoiceSource) ||
+            GetNextRank(Index)!=Offer.Rank || !HasMeaningfulUpgrade(Index,Offer.Rarity);
     });
     // Carry exact offers from the preceding choice, even though AcquireChoice cleared the cards.
     Mode->BoonChoices.Reset(); Mode->BoonChoiceRarities.Reset();
-    for(const auto& Offer:LockedOffers)
+    for(const auto& Offer:LockedOffers)if(Offer.Source==ChoiceSource)
     { Mode->BoonChoices.Add(FindPower(Offer.PowerId)); Mode->BoonChoiceRarities.Add(Offer.Rarity); }
     GenerateChoiceSet({},false);
+    CacheScrollDraft();
 }
 
 void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool bPreferDifferent)
@@ -50,7 +146,8 @@ void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool b
     const auto PreviousRarities=Mode->BoonChoiceRarities;
     TArray<int32> Kept; TArray<ERogueRarity> KeptRarities;
     for(int32 Slot=0;Slot<PreviousChoices.Num();++Slot)
-        if(PreviousRarities.IsValidIndex(Slot) && IsEligible(PreviousChoices[Slot]) &&
+        if(PreviousRarities.IsValidIndex(Slot) && IsEligibleForChoice(PreviousChoices[Slot],ChoiceSource) &&
+            HasMeaningfulUpgrade(PreviousChoices[Slot],PreviousRarities[Slot]) &&
             (PreservedPowers.Contains(PreviousChoices[Slot]) || IsChoiceLocked(Slot)))
         { Kept.Add(PreviousChoices[Slot]); KeptRarities.Add(PreviousRarities[Slot]); }
     Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();
@@ -60,14 +157,21 @@ void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool b
     const FName Hero=Mode->Progression?Mode->Progression->GetActiveCharacterId():NAME_None;
     for(int I=0;I<GetDefinitions().Num();++I)
     {
-        if(!IsEligible(I)||Mode->BoonChoices.Contains(I))continue;
+        if(!IsEligibleForChoice(I,ChoiceSource)||Mode->BoonChoices.Contains(I))continue;
         const auto& D=GetDefinitions()[I]; const int R=Mode->RunRandom.RandRange(0,999);
         ERogueRarity Q=R<600?ERogueRarity::Common:R<870?ERogueRarity::Magic:R<970?ERogueRarity::Rare:R<995?ERogueRarity::Unique:ERogueRarity::Legendary;
         if(D.bLegendaryOnly) {if(Mode->RunRandom.FRand()>.10f)continue;Q=ERogueRarity::Legendary;}
         const ERogueRarity OwnedQ=Mode->BoonRarities[I];
-        if(Mode->BoonRank(I)>=D.MaxRank && int(Q)<=int(OwnedQ))continue;
         Q=static_cast<ERogueRarity>(FMath::Max(int(Q),int(OwnedQ)));
+        if(RoguePowerEvolution::Find(D.Id))Q=ERogueRarity::Common;
+        if(!HasMeaningfulUpgrade(I,Q))continue;
         int Weight=Mode->BoonRank(I)>0?8:3;
+        const auto Category=GetCategory(D.Id);
+        if(Category==ERoguePowerCategory::WeaponUpgrade)Weight+=2;
+        if(Category==ERoguePowerCategory::PowerUpgrade)Weight+=3;
+        // Distant autonomous strikes are occasional commitments; close control,
+        // ground effects and the owned build receive more opportunities to grow.
+        if(Mode->BoonRank(I)==0&&(D.Id==TEXT("Thunderbolt")||D.Id==TEXT("TidalWave")||D.Id==TEXT("DivineReprisal")||D.Id==TEXT("WildHunt")))Weight=1;
         if(D.bLegendaryOnly) Weight=4;
         if(Hero==TEXT("Hecate") && I>=36 && I<=38 && Mode->BoonRank(I)==0)Weight=7;
         if(Hero==TEXT("Atalanta") && (I==31||I==32))Weight=8;
@@ -86,11 +190,12 @@ void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool b
     if(Pool.IsEmpty() && Mode->BoonChoices.IsEmpty())
         for(int32 I=0;I<GetDefinitions().Num();++I)
         {
-            if(!IsEligible(I))continue;
+            if(!IsEligibleForChoice(I,ChoiceSource))continue;
             const auto& D=GetDefinitions()[I];
-            const ERogueRarity Q=D.bLegendaryOnly?ERogueRarity::Legendary:
-                Mode->BoonRank(I)>=D.MaxRank?static_cast<ERogueRarity>(FMath::Min(4,int(GetRarity(D.Id))+1)):GetRarity(D.Id);
-            Pool.Add({I,Q,1});
+            const int32 First=RoguePowerEvolution::Find(D.Id)?0:int(GetRarity(D.Id));
+            for(int32 Q=First;Q<=int(ERogueRarity::Legendary);++Q)
+                if(HasMeaningfulUpgrade(I,static_cast<ERogueRarity>(Q)))
+                {Pool.Add({I,static_cast<ERogueRarity>(Q),1});break;}
         }
     if(bPreferDifferent)
     {
@@ -98,15 +203,16 @@ void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool b
         const int32 Alternatives=Pool.FilterByPredicate([&](const FCandidate& C){return !PreviousChoices.Contains(C.Index);}).Num();
         if(Alternatives>=Needed) Pool.RemoveAll([&](const FCandidate& C){return PreviousChoices.Contains(C.Index);});
     }
-    // During the first three level-ups, reserve one OFFER for a character foundation.
+    // Level foundations remain passives. Hecate's first scroll offers a summon.
     // It is a choice, never an automatic power grant; rejecting it keeps the other cards available.
     TArray<FName> Foundations;
-    if(Hero==TEXT("FallenHoplite") || Hero==TEXT("StyxWolf")) Foundations={TEXT("Rend")};
-    else if(Hero==TEXT("Atalanta")) Foundations={TEXT("Ricochet")};
-    else if(Hero==TEXT("Hecate")) Foundations={TEXT("AsphodelLegion"),TEXT("ShadesOfStyx")};
+    if(ChoiceSource==ERogueChoiceSource::LevelUp&&(Hero==TEXT("FallenHoplite") || Hero==TEXT("StyxWolf"))) Foundations={TEXT("Rend")};
+    else if(ChoiceSource==ERogueChoiceSource::LevelUp&&Hero==TEXT("Atalanta")) Foundations={TEXT("Ricochet")};
+    else if(ChoiceSource==ERogueChoiceSource::PowerScroll&&Hero==TEXT("Hecate")) Foundations={TEXT("AsphodelLegion"),TEXT("ShadesOfStyx")};
     bool bHasFoundation=false;
     for(FName Id:Foundations) bHasFoundation|=GetRank(Id)>0;
-    if(Mode->Level<=4 && !bHasFoundation && !bPreferDifferent && Mode->BoonChoices.Num()<3)
+    const bool bFoundationWindow=ChoiceSource==ERogueChoiceSource::PowerScroll?GetAcquiredPowerCount()==0:Mode->Level<=4;
+    if(bFoundationWindow && !bHasFoundation && !bPreferDifferent && Mode->BoonChoices.Num()<3)
     {
         TArray<int32> Available;
         for(int32 J=0;J<Pool.Num();++J) if(Foundations.Contains(GetDefinitions()[Pool[J].Index].Id)) Available.Add(J);
@@ -118,121 +224,171 @@ void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool b
     }
     while(Pool.Num() && Mode->BoonChoices.Num()<3)
     {
-        int Total=0;for(const auto& C:Pool)Total+=C.Weight;
+        TArray<int32> Candidates;
+        // Pick a build category before picking its entries. Adding many upgrade
+        // variants no longer floods the draft or makes weapon growth dominant.
+        // With no acquired power: 45% weapon / 55% passive. Once powers are
+        // owned: 50% owned power / 30% passive / 20% weapon; with three powers,
+        // 60% power / 30% passive / 10% weapon. Renormalize over
+        // categories that have legal candidates. Scroll acquisition is unchanged.
+        if(ChoiceSource==ERogueChoiceSource::LevelUp)
+        {
+            const auto GroupOf=[&](int32 Index)
+            {
+                const FName Id=GetDefinitions()[Index].Id,Parent=GetPowerParent(Id);
+                const auto Category=GetCategory(Id);
+                if(Category==ERoguePowerCategory::WeaponUpgrade)return 0;
+                return Category==ERoguePowerCategory::Passive||Parent==TEXT("GlacialTrail")?1:2;
+            };
+            TArray<int32> Groups[3];
+            for(int32 J=0;J<Pool.Num();++J)Groups[GroupOf(Pool[J].Index)].Add(J);
+            const int32 PowerCount=GetAcquiredPowerCount();const bool bHasPowers=PowerCount>0;
+            const int32 Weights[]={PowerCount>=3?10:bHasPowers?20:45,bHasPowers?30:55,PowerCount>=3?60:bHasPowers?50:0};
+            int32 GroupTotal=0;for(int32 G=0;G<3;++G)if(!Groups[G].IsEmpty())GroupTotal+=Weights[G];
+            if(GroupTotal>0)
+            {
+                int32 PickGroup=Mode->RunRandom.RandHelper(GroupTotal),ChosenGroup=1;
+                for(int32 G=0;G<3;++G)if(!Groups[G].IsEmpty())
+                {PickGroup-=Weights[G];if(PickGroup<0){ChosenGroup=G;break;}}
+                Candidates=Groups[ChosenGroup];
+                if(ChosenGroup==2)
+                {
+                    // Each acquired power gets the same chance to develop even
+                    // when one has more named or mastery upgrades than another.
+                    TArray<FName> Parents;
+                    const auto ParentOf=[&](int32 J){const FName Id=GetDefinitions()[Pool[J].Index].Id,Parent=GetPowerParent(Id);return Parent.IsNone()?Id:Parent;};
+                    for(int32 J:Candidates)Parents.AddUnique(ParentOf(J));
+                    const FName Selected=Parents[Mode->RunRandom.RandHelper(Parents.Num())];
+                    Candidates.RemoveAll([&](int32 J){return ParentOf(J)!=Selected;});
+                }
+            }
+        }
+        if(Candidates.IsEmpty())for(int32 J=0;J<Pool.Num();++J)Candidates.Add(J);
+        int Total=0;for(int32 J:Candidates)Total+=Pool[J].Weight;
         int Pick=Mode->RunRandom.RandHelper(Total),Chosen=Pool.Num()-1;
-        for(int J=0;J<Pool.Num();++J){Pick-=Pool[J].Weight;if(Pick<0){Chosen=J;break;}}
+        for(int32 J:Candidates){Pick-=Pool[J].Weight;if(Pick<0){Chosen=J;break;}}
         Mode->BoonChoices.Add(Pool[Chosen].Index);Mode->BoonChoiceRarities.Add(Pool[Chosen].Quality);Pool.RemoveAtSwap(Chosen);
     }
 }
 bool URogueDivinity::AcquireChoice(int32 Slot)
 {
     if(!Mode||Mode->bRunOverviewOpen||Mode->Phase!=ERoguePhase::ChoosingBoon||!Mode->BoonChoices.IsValidIndex(Slot)||!Mode->BoonChoiceRarities.IsValidIndex(Slot))return false;
-    const int I=Mode->BoonChoices[Slot]; if(!IsEligible(I)||!Mode->BoonRanks.IsValidIndex(I)||!Mode->BoonRarities.IsValidIndex(I))return false;
+    const int I=Mode->BoonChoices[Slot]; if(!IsEligibleForChoice(I,ChoiceSource)||!Mode->BoonRanks.IsValidIndex(I)||!Mode->BoonRarities.IsValidIndex(I))return false;
     const auto& D=GetDefinitions()[I];
     const ERogueRarity NewQ=Mode->BoonChoiceRarities[Slot];
+    if(RoguePowerEvolution::Find(D.Id)&&NewQ!=ERogueRarity::Common)return false;
     if(int(NewQ)>int(ERogueRarity::Legendary))return false;
-    if(Mode->BoonRank(I)>=D.MaxRank && int(NewQ)<=int(Mode->BoonRarities[I]))return false;
-    const int32 NextRank=FMath::Min(D.MaxRank,Mode->BoonRanks[I]+1);
-    const ERogueRarity NextQuality=static_cast<ERogueRarity>(FMath::Max(int(NewQ),int(Mode->BoonRarities[I])));
+    if(D.bLegendaryOnly&&NewQ!=ERogueRarity::Legendary)return false;
+    if(!HasMeaningfulUpgrade(I,NewQ))return false;
+    const int32 NextRank=GetNextRank(I);
+    const int32 OldRank=Mode->BoonRanks[I];
+    const ERogueRarity NextQuality=D.bRepeatable?ERogueRarity::Common:static_cast<ERogueRarity>(FMath::Max(int(NewQ),int(Mode->BoonRarities[I])));
     if(D.Id==TEXT("SilverVolley")) RecordSilverVolleyAcquisition(Mode->BoonRanks[I],Mode->BoonRarities[I],NextRank,NextQuality);
     Mode->BoonRanks[I]=NextRank;
     Mode->BoonRarities[I]=NextQuality;
-    LockedOffers.RemoveAll([&](const FLockedBlessingOffer& Offer){return Offer.PowerId==D.Id || Offer.LastGeneration<=ChoiceGeneration;});
+    RecordEvolutionImprovement(D.Id,OldRank);
+    LockedOffers.RemoveAll([&](const FLockedBlessingOffer& Offer){return Offer.PowerId==D.Id || (Offer.Source==ChoiceSource&&Offer.LastGeneration<=ChoiceGeneration);});
+    if(ChoiceSource==ERogueChoiceSource::PowerScroll&&!ChoiceRewardId.IsNone())ScrollChoiceDrafts.Remove(ChoiceRewardId);
     Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();
+    ChoiceSource=ERogueChoiceSource::LevelUp;ChoiceRewardId=NAME_None;ChoiceGeneration=SourceGenerations[0];
     return true;
 }
 FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
 {
     if(!GetDefinitions().IsValidIndex(I))return FString();
     if(Rank<=0)return TEXT("Not acquired");
-    const float V=Rank*QualityMultiplier(Q); const float S=DamageScale();
-    const float CD=Mode&&Mode->Hero?Mode->Hero->Stats.CooldownMultiplier:1.f;
-    const float A=Mode&&Mode->Hero?Mode->Hero->Stats.AreaMultiplier:1.f;
+    const FName PowerId=GetDefinitions()[I].Id;
+    const float PowerDamage=GetPowerDamageMultiplier(PowerId),PowerArea=GetPowerAreaMultiplier(PowerId),PowerTempo=GetPowerTempoMultiplier(PowerId);
+    const float TypeBonus=Mode&&Mode->Hero?Mode->Hero->Stats.DamageTypeBonuses.Get(RogueDamage::TypeForSource(URogueRunReport::PowerSource(PowerId))):0.f;
+    const float V=Rank*QualityMultiplier(Q); const float S=DamageScale()*PowerDamage*(1.f+TypeBonus);
+    const float A=(Mode&&Mode->Hero?Mode->Hero->Stats.AreaMultiplier:1.f)*PowerArea;
     const bool bMelee=Mode && Mode->Hero && Mode->Hero->IsMeleeWeapon();
-    auto Period=[&](float T){return FMath::Max(.25f,T*CD);};
+    if(I>=61)return DescribeMasteryAt(GetDefinitions()[I].Id,Rank,Q);
+    auto Period=[&](float T){return GetPowerInterval(PowerId,T,PowerId,Rank,Q);};
     auto Pct=[](float F){return F*100.f;};
     switch(I)
     {
-    case 0:return FString::Printf(TEXT("%.0f damage every %.1fs; up to %d targets"),(30+20*V)*S*(1+.2f*GetValue(TEXT("HighVoltage"))),Period(3),1+GetRank(TEXT("Stormchain")));
+    case 0:return FString::Printf(TEXT("%.0f damage every %s; up to %d targets; %.0f targeting range"),GetPowerBaseDamageAt(PowerId,Rank,Q,(30.f+20.f*Rank)/50.f)*S*(1+.2f*GetValue(TEXT("HighVoltage"))),*RogueNumberFormatting::Seconds(Period(3)),1+GetRank(TEXT("Stormchain")),1000.f*PowerArea*(1.f+GetPowerUpgradeValue(PowerId,TEXT("Range"))));
     case 1:return FString::Printf(TEXT("Lightning jumps +%d; each keeps %.0f%% damage"),Rank,100*FMath::Min(.95f,.8f+.05f*QualityMultiplier(Q)));
-    case 2:return FString::Printf(TEXT("%.0f damage every %.1fs; %.0f radius; 25%% slow for 3s"),(14+12*V)*S,Period(4),210*A);
-    case 3:return FString::Printf(TEXT("%.0f%% of the critical hit's damage to one other enemy; 0.6s cooldown"),25*V);
+    case 2:return FString::Printf(TEXT("A traveling storm core every %s; %.0f lightning damage per pulse in %.0f radius. 25%% slow for 3s. Electrified: +15%% lightning damage taken for 3s."),*RogueNumberFormatting::Seconds(Period(4)),GetPowerBaseDamageAt(PowerId,Rank,Q,(14.f+12.f*Rank)/26.f)*S,210*A);
+    case 3:return FString::Printf(TEXT("%.0f%% of the critical hit's damage to one other enemy; %.2fs cooldown"),25*V*PowerDamage,.6f*PowerTempo);
     case 4:return FString::Printf(TEXT("+%.0f%% Thunderbolt damage; +%.0f jump distance"),20*V,30*V);
-    case 5:return FString::Printf(TEXT("%.0f damage to each of up to 8 enemies every %.1fs"),110*S,Period(6));
-    case 6:return FString::Printf(TEXT("%.1f bleed damage/sec for 3s"),3.6f*S*V);
-    case 7:return FString::Printf(TEXT("%.0f damage every %.1fs; %.1f bleed/sec for 3s; %.0f radius"),(18+18*V)*S,Period(5),4*V*S,240*A);
+    case 5:return FString::Printf(TEXT("%.0f damage per strike to up to 8 enemies every %s; %.0f targeting range"),GetPowerBaseDamageAt(PowerId,Rank,Q)*S,*RogueNumberFormatting::Seconds(Period(6)),1100.f*PowerArea*(1.f+GetPowerUpgradeValue(PowerId,TEXT("Range"))));
+    case 6:return FString::Printf(TEXT("%.0f bleed damage/sec for 3s"),3.6f*S*V);
+    case 7:return FString::Printf(TEXT("%.0f damage every %s; %.0f bleed/sec for 3s; %.0f radius"),(18+18*V)*S,*RogueNumberFormatting::Seconds(Period(5)),4*V*S,240*A);
     case 8:return FString::Printf(TEXT("+%.0f%% basic attack damage against enemies below 35%% health"),15*V);
-    case 9:return FString::Printf(TEXT("Restore %.1f health per bleeding enemy killed; 1s cooldown"),ARogueHero::ScaleCombatHealing(1.5f*V));
-    case 10:return FString::Printf(TEXT("+%.0f%% attack speed and +%.0f%% basic attack damage for 4s, every %.1fs"),12*V,8*V,Period(9));
-    case 11:return FString::Printf(TEXT("%.0f damage; %.0f radius; 0.3s cooldown"),35*S,180*A);
-    case 12:return FString::Printf(TEXT("%.0f damage every %.1fs; %.0f%% slow for 3s; %.0f radius"),(18+13*V)*S,Period(4.5f),100*(.3f+.05f*GetValue(TEXT("DeepFreeze"))),(260+30*GetValue(TEXT("DeepFreeze")))*A);
+    case 9:return FString::Printf(TEXT("Bleeding kills restore +%.1f Life; 8s healing cooldown"),RogueHealingBalance::Discrete(.1f*V));
+    case 10:return FString::Printf(TEXT("+%.0f%% attack speed and +%.0f%% basic attack damage for 4s, every %s"),12*V,8*V,*RogueNumberFormatting::Seconds(Period(9)));
+    case 11:return FString::Printf(TEXT("%.0f damage; %.0f radius; %.2fs cooldown"),35*S,180*A,.3f*PowerTempo);
+    case 12:return FString::Printf(TEXT("%.0f damage every %s; %.0f%% slow for 3s; %.0f radius"),(18+13*V)*S*.85f,*RogueNumberFormatting::Seconds(Period(4.5f)),100*(.3f+.05f*GetValue(TEXT("DeepFreeze"))),(260+30*GetValue(TEXT("DeepFreeze")))*A);
     case 13:return FString::Printf(TEXT("Basic hits slow enemies by %.0f%% for 2s"),Pct(FMath::Min(.65f,.10f+.07f*V)));
     case 14:return FString::Printf(TEXT("%.0f frost damage per dodge; 50%% slow for 3s"),20*V*S);
     case 15:return FString::Printf(TEXT("+%.0f Frost Nova radius; slow increases from 30%% to %.0f%%"),30*V,30+5*V);
     case 16:return FString::Printf(TEXT("Block one entire hit after %.2fs without being hit. Any hit restarts the cooldown."),FMath::Max(6.f,8.f-.25f*V));
-    case 17:return FString::Printf(TEXT("%.0f damage every %.1fs; %.0f radius; 75%% slow for 3s"),95*S,Period(7),650*A);
-    case 18:return FString::Printf(TEXT("%.0f damage every %.1fs; %.0f radius; 25%% slow for 3s"),(18+18*V)*S,Period(4),170*A);
-    case 19:return FString::Printf(TEXT("%.0f damage every %.1fs; pull %.0f distance; 35%% slow for 3s"),12*V*S,Period(5),FMath::Min(110.f,30*V));
-    case 20:return FString::Printf(TEXT("Restore %.1f health every %.1fs"),ARogueHero::ScaleCombatHealing(4*V),Period(8));
+    case 17:return FString::Printf(TEXT("Gather orbiting ice every %s and release it when you stop or it is fully charged. %.0f damage across the hail release; 75%% slow for 3s."),*RogueNumberFormatting::Seconds(Period(7)),GetPowerBaseDamageAt(PowerId,Rank,Q)*S);
+    case 18:return FString::Printf(TEXT("A traveling crest every %s deals %.0f damage once per enemy; %.0f impact radius; 25%% slow for 3s."),*RogueNumberFormatting::Seconds(Period(4)),GetPowerBaseDamageAt(PowerId,Rank,Q,(18.f+18.f*Rank)/36.f)*S,170*A);
+    case 19:return FString::Printf(TEXT("%.0f damage every %s; %.0f radius; knock back %.0f distance; 35%% slow for 3s"),12*V*S*.85f,*RogueNumberFormatting::Seconds(Period(5)),440*A,
+        HasEvolution(TEXT("Undertow"),TEXT("RiptideWell"))?FMath::Min(150.f,30*V+60.f):FMath::Min(110.f,30*V));
+    case 20:return FString::Printf(TEXT("Restore +%.1f Life every 20s while injured; power cooldown bonuses do not affect this interval"),RogueHealingBalance::Discrete(.1f*V));
     case 21:return FString::Printf(TEXT("%.0f%% damage reduction for 2s after dodge"),8*V);
-    case 22:return FString::Printf(TEXT("%.0f damage every fifth basic attack; %.0f radius; 20%% slow for 3s"),22*V*S,170*A);
-    case 23:return FString::Printf(TEXT("%.0f damage every %.1fs; 60%% slow for 3s; restore %.1f health"),105*S,Period(8),ARogueHero::ScaleCombatHealing(10));
+    case 22:return FString::Printf(TEXT("Every fifth basic attack releases a piercing lance for %.0f first-hit damage. Lance reach +%.0f%%; 20%% slow for 3s."),GetPowerBaseDamageAt(PowerId,Rank,Q,float(Rank))*S,100.f*GetPowerUpgradeValue(PowerId,TEXT("Range")));
+    case 23:return FString::Printf(TEXT("Rain salvo every %s; %.0f damage per landing; 60%% slow for 3s. Restore +0.3 Life when cast (12s healing cooldown)."),*RogueNumberFormatting::Seconds(Period(8)),GetPowerBaseDamageAt(PowerId,Rank,Q)*S);
     case 24:return FString::Printf(TEXT("Take %.0f%% less damage; maximum 65%% reduction from powers"),4*V);
-    case 25:return FString::Printf(TEXT("%.0f damage; %.0f radius; 1s cooldown"),22*V*S,180*A);
-    case 26:return FString::Printf(TEXT("%.0f damage and %.1f health restored every %.1fs"),18*V*S,ARogueHero::ScaleCombatHealing(2*V),Period(6));
+    case 25:return FString::Printf(TEXT("%.0f damage; %.0f radius; %.2fs cooldown"),22*V*S,180*A,PowerTempo);
+    case 26:return FString::Printf(TEXT("%.0f total damage shared among enemies in each pulse, every %s. Restore +%.1f Life on a pulse (12s healing cooldown)."),GetPowerBaseDamageAt(PowerId,Rank,Q,float(Rank))*S,*RogueNumberFormatting::Seconds(Period(6)),RogueHealingBalance::Discrete(.1f*V,.3f));
     case 27:return FString::Printf(TEXT("+%.0f maximum health; take %.0f%% less damage below half health"),12*V,3.5f*V);
-    case 28:return FString::Printf(TEXT("2 bolts, %.0f damage each, every fourth basic attack"),20*V*S);
-    case 29:return FString::Printf(TEXT("Restore %.1f%% maximum health and deal %.0f damage below 35%% health; %.1fs cooldown"),ARogueHero::ScaleCombatHealing(30),80*S,Period(30));
+    case 28:return FString::Printf(TEXT("Every fourth basic attack sends 2 sacred bolts; %.0f damage per bolt across its flight and lingering contact."),GetPowerBaseDamageAt(PowerId,Rank,Q,float(Rank))*S);
+    case 29:return FString::Printf(TEXT("Restore +0.5 Life (40s healing cooldown) and deal %.0f damage below %d%% Life; %s burst cooldown"),80*S,GetRank(RoguePowerEvolution::MakeId(TEXT("UnbrokenOath"),TEXT("EarlyOath")))>0?45:35,*RogueNumberFormatting::Seconds(Period(30)));
     case 30:return FString::Printf(TEXT("Marked targets take +%.0f%% damage for 4s"),100*FMath::Min(.6f,.1f+.04f*V));
-    case 31:return bMelee?FString::Printf(TEXT("Attack speed +%d%%; basic attack damage +%.1f%%"),6*Rank,1.5f*V):FString::Printf(TEXT("Chain jumps +%d; damage kept per chain +%.1f%%"),Rank,1.5f*V);
-    case 32:return bMelee?FString::Printf(TEXT("+%.0f%% basic attack range; +%.1f%% basic attack damage"),5*V,2.5f*V):FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% projectile speed; +%.0f jump distance; +%.1f%% damage kept per jump"),5*V,10*V,45*V,2.5f*V);
+    case 31:
+        if(bMelee&&Mode->Hero->GetActiveWeapon()==ERogueWeapon::Spear)
+            return FString::Printf(TEXT("Every third basic attack throws a spear: +%d jumps; damage kept per jump +%.0f%%, up to 75%%. Extra spears share these jumps."),Rank,1.5f*V);
+        return bMelee?FString::Printf(TEXT("Attack speed +%d%%; basic attack damage +%.0f%%"),6*Rank,1.5f*V):FString::Printf(TEXT("Chain jumps +%d; damage kept per chain +%.0f%%, up to 75%%"),Rank,1.5f*V);
+    case 32:return bMelee?FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% basic attack damage"),5*V,2.5f*V):FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% projectile speed; +%.0f jump distance; +%.0f%% damage kept per jump, up to 75%%"),5*V,10*V,45*V,2.5f*V);
     case 33:
     {
-        const int32 Bonus=PreviewSilverVolleyAttackBonus(Rank,Q);
-        return bMelee?FString::Printf(TEXT("%d extra basic attack%s per cycle; +%.0f%% basic attack damage. Attacks are evenly spaced."),Bonus,Bonus==1?TEXT(""):TEXT("s"),3*V):
-            FString::Printf(TEXT("%d extra projectile%s per basic attack; +%.0f%% projectile damage"),Bonus,Bonus==1?TEXT(""):TEXT("s"),3*V);
+        const float SecondaryDamage=100.f*RogueWeaponBalance::SecondaryDamage(V);
+        return FString::Printf(TEXT("Basic attacks Echo once at %.0f%% damage. Echoes cannot Echo or trigger basic-attack effects."),SecondaryDamage);
     }
     case 34:return FString::Printf(TEXT("+%.0f%% critical hit chance; +%.0f%% critical hit damage"),3*V,10*V);
-    case 35:return TEXT("5 arrows every third basic attack; 65% basic attack damage each; 2 jumps, each keeping 75% damage");
+    case 35:return FString::Printf(TEXT("5 individually aimed arrows every third basic attack; %.0f damage each; 2 jumps, each keeping 75%% damage."),GetPowerBaseDamageAt(PowerId,Rank,Q)*S);
     case 36:case 37:case 38:case 39:case 44:case 45:
     {
-        const float B=10.f+(Mode?Mode->Level:1)*.8f;
+        const float B=10.f+(Mode?Mode->Level:1)*.45f;
         const float DM=Mode&&Mode->Hero?Mode->Hero->Stats.SummonDamageMultiplier:1.f;
-        const float Speed=Mode&&Mode->Hero?Mode->Hero->Stats.SummonAttackSpeedMultiplier:1.f;
         const float Life=Mode&&Mode->Hero?Mode->Hero->Stats.SummonDurationMultiplier:1.f;
         const float HP=Mode&&Mode->Hero?Mode->Hero->Stats.SummonHealthMultiplier:1.f;
+        const float SummonTypeBonus=Mode&&Mode->Hero?Mode->Hero->Stats.DamageTypeBonuses.Get(I==37||I==45?ERogueDamageType::Magic:ERogueDamageType::Physical):0.f;
         int Count=I==39?1:I>=44?6:I==38?Rank:1+Rank;
         float D=I==36?1+.2f*V:I==37?.8f+.15f*V:I==38?1+.2f*V:I==39?1.8f+.4f*V:I==44?1.7f:1.4f;
-        if((I==37||I==45)&&(I==45||GetRank(TEXT("ProcessionOfStyx"))))D*=1.35f;
-        const float Interval=I==36?1.f:I==37?.85f:I==38?1.3f:I==39?1.35f:I==44?.9f:.8f;
+        if((I==37||I==45)&&(I==45||GetRank(TEXT("ProcessionOfStyx"))))D*=1.15f;
         const float Dur=I==36?28:I==37?22:I==38?26:I==39?32:I==44?40:35;
         const float Health=I==36?55:I==37?36:I==38?38:I==39?100+18*V:I==44?85:50;
-        FString Result=FString::Printf(TEXT("Summons: %d; %.0f damage every %.2fs; %.0f health; %.0fs lifetime. Replace every 0.8s, summon limit applies."),Count,B*D*DM,FMath::Max(.15f,Interval/Speed),Health*HP,Dur*Life);
-        if(I==37||I==45)Result+=TEXT(" Curse: +10% damage taken for 3s.");
-        if(I==44||I==45)Result+=TEXT(" +6 summon limit.");
-        if(I==45)Result+=TEXT(" +35% damage for all ghosts.");
+        const float SummonPowerDamage=GetSummonPowerDamageMultiplier(PowerId);
+        FString Result=FString::Printf(TEXT("Summons: %d; %.0f damage every %s; %.0f health; %.0fs lifetime. Fallen maintained summons reform after about 4s."),Count,B*D*DM*SummonPowerDamage*(1.f+SummonTypeBonus),*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId)),Health*HP*PowerArea,Dur*Life*PowerArea);
+        if(I==37||I==45)Result+=TEXT(" Curse: +10% summon damage taken for 3s.");
+        if(I==45)Result+=TEXT(" +15% damage for all ghosts.");
         return Result;
     }
-    case 40:return FString::Printf(TEXT("+%.0f%% summon damage; +%.0f%% summon attack speed; +%d summon limit"),18*V,8*V,Rank);
-    case 41:return FString::Printf(TEXT("1 soul per 4 kills and every %.1fs; 3 souls summon up to %d ghosts for %.0fs; hold up to 6 souls"),FMath::Max(2.f,8-V),1+Rank,12.f*(Mode&&Mode->Hero?Mode->Hero->Stats.SummonDurationMultiplier:1.f));
+    case 40:return FString::Printf(TEXT("+%.0f%% summon damage; +%.0f%% summon attack speed; maintain %d Bound Shade%s"),10*V,3*V,Rank,Rank==1?TEXT(""):TEXT("s"));
+    case 41:return FString::Printf(TEXT("1 soul per 6 kills and every %.1fs; automatically spend 4 souls to summon %d ghost%s for %.0fs; soul storage is unlimited"),10.f/(1.f+.08f*V),Rank,Rank==1?TEXT(""):TEXT("s"),10.f*(Mode&&Mode->Hero?Mode->Hero->Stats.SummonDurationMultiplier:1.f));
     case 42:return FString::Printf(TEXT("+%.0f%% summon lifetime; +%.0f%% summon health"),25*V,20*V);
-    case 43:return FString::Printf(TEXT("%.0f damage; %.0f radius; 2s cooldown. Curse: +20%% damage taken for 4s"),14*V*(1+(Mode?Mode->Level:1)*.05f),160*A);
-    case 46:return FString::Printf(TEXT("+%.0f%% movement speed"),7*V);
-    case 47:return FString::Printf(TEXT("+%.0f%% attack speed"),10*V);
-    case 48:return FString::Printf(TEXT("+%.0f%% movement speed and +%.0f%% attack speed for 3s after dodging"),10*V,8*V);
-    case 49:return FString::Printf(TEXT("Restore %.1f health when dodging; %.0f%% shorter dodge recharge"),ARogueHero::ScaleCombatHealing(2*V),100*(1-FMath::Max(.4f,1-.05f*V)));
+    case 43:return FString::Printf(TEXT("%.0f damage; %.0f radius; %s cooldown. Curse: +10%% summon damage taken and +20%% Funeral Rites damage taken for 4s"),14*V*(1+(Mode?Mode->Level:1)*.015f)*PowerDamage,160*A,*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId)));
+    case 46:return FString::Printf(TEXT("Movement speed +%s%%; diminishing returns above +20%%, sustained bonus limited to +50%%"),*RogueNumberFormatting::Whole(4*V));
+    case 47:return FString::Printf(TEXT("+%s%% attack speed"),*RogueNumberFormatting::Whole(10*V));
+    case 48:return FString::Printf(TEXT("Movement speed +%s%% and attack speed +%.0f%% for 1.5s after dodging. Temporary movement bonuses combine up to +20%%."),*RogueNumberFormatting::Whole(3*V),8*V);
+    case 49:return FString::Printf(TEXT("Dodging restores +%.1f Life (shared 12s cooldown; combined maximum +0.5 Life); dodge recharge bonus +%s%%. Dodge recharge cannot fall below 3.5s."),RogueHealingBalance::Discrete(.1f*V),*RogueNumberFormatting::Whole(5*V));
     case 50:return FString::Printf(TEXT("+%.0f%% pickup range; +%.0f%% XP earned"),15*V,4*V);
-    case 51:return FString::Printf(TEXT("30%% shorter power cooldowns; %.0f damage every %.1fs; 70%% slow for 3s"),55*S,Period(6));
-    case 52:return FString::Printf(TEXT("+%.0f%% basic attack range; wider hits. Ordinary bonuses cap at 5x; named bonuses apply afterward."),25*V);
+    case 51:return FString::Printf(TEXT("30%% shorter power cooldowns. A rift every %s arms, then deals %.0f damage when it expires or %.0f when you touch it after arming; 70%% slow for 3s."),*RogueNumberFormatting::Seconds(Period(6)),GetPowerBaseDamageAt(PowerId,Rank,Q)*S,2.f*GetPowerBaseDamageAt(PowerId,Rank,Q)*S);
+    case 52:return FString::Printf(TEXT("+%s%% basic attack range; wider melee strikes and larger basic-attack projectiles. Ordinary bonuses cap at 5x; named bonuses apply afterward."),*RogueNumberFormatting::Whole(20*V));
     case 53:
     {
         const FRogueStats Stats=Mode&&Mode->Hero?Mode->Hero->Stats:FRogueStats();
         const float Concord=GetRank(TEXT("WildConcord"))>0?1.25f:1.f;
         const int32 Desired=1+Rank+(GetRank(TEXT("WildConcord"))>0?1:0);
-        return FString::Printf(TEXT("%d wolves; %.1f damage every %.2fs; %.0f health; %.0fs lifetime. Replace every 0.8s, summon limit applies."),
-            Stats.WolfLimitOverride>0?FMath::Min(Desired,Stats.WolfLimitOverride):Desired,
-            (10.f+.8f*(Mode?Mode->Level:1))*(1+.20f*V)*Stats.SummonDamageMultiplier*Stats.WolfDamageMultiplier*Concord,
-            FMath::Max(.15f,1.f/Stats.SummonAttackSpeedMultiplier),(45+20*V)*Stats.SummonHealthMultiplier*Stats.WolfHealthMultiplier,24*Stats.SummonDurationMultiplier);
+        return FString::Printf(TEXT("%d wolves; %.0f damage every %s; %.0f health; %.0fs lifetime. Fallen wolves reform after about 4s; wolf population is uncapped."),
+            Desired,(10.f+.45f*(Mode?Mode->Level:1))*(1+.20f*V)*Stats.SummonDamageMultiplier*Concord*GetSummonPowerDamageMultiplier(PowerId)*(1.f+Stats.DamageTypeBonuses.Physical),
+            *RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId)),(45+20*V)*Stats.SummonHealthMultiplier*PowerArea,24*Stats.SummonDurationMultiplier*PowerArea);
     }
     case 54:case 55:case 56:
     {
@@ -241,15 +397,15 @@ FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
         if(I==54)
         {
             const float Slow=100*FMath::Min(.65f,.25f+.05f*V);
-            return FString::Printf(TEXT("%d vines, %.0f range; %.1f damage every %.1fs. Slow: %.0f%% for 2s; elites %.0f%% for 1.2s; bosses %.0f%% for 0.6s."),2+Rank,(300+60*V)*RadiusScale,(16+14*V)*S*Concord,Period(4),Slow,Slow*.60f,Slow*.35f);
+            return FString::Printf(TEXT("Up to %d independently targeted vines, %.0f range; %.0f damage every %s. Pierce enemies along each path, once per enemy per cast. Slow: %.0f%% for 2s; elites %.0f%% for 1.2s; bosses %.0f%% for 0.6s."),2+Rank,(300+60*V)*RadiusScale,(16+14*V)*S*Concord,*RogueNumberFormatting::Seconds(Period(4)),Slow,Slow*.60f,Slow*.35f);
         }
-        if(I==55)return FString::Printf(TEXT("%.0f radius; %.1f damage every 1s"),(120+35*V)*RadiusScale,(4+4*V)*S*Concord);
-        return FString::Printf(TEXT("%d rocks; %.0f orbit radius; %.0f rock radius; %.1f damage each; each reforms in %.2fs"),FMath::Min(5,1+Rank+(GetRank(TEXT("WildConcord"))>0?1:0)),(100+10*V)*RadiusScale,(18+2*V)*FMath::Sqrt(RadiusScale),(12+10*V)*S*Concord,5.f/((1+.10f*FMath::Max(0.f,V-1))*(1+.20f*GetValue(TEXT("LivingStone")))));
+        if(I==55)return FString::Printf(TEXT("%.0f radius; %.0f damage every %s"),(120+35*V)*RadiusScale,(4+4*V)*S*Concord,*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId)));
+        return FString::Printf(TEXT("%d persistent rocks; %.0f orbit radius; %.0f rock radius; %.0f earth damage per contact. Orbit clockwise at %.1f degrees/s. Each rock hits again on new contact, with no hit delay."),FMath::Min(7,2*Rank+(GetRank(TEXT("WildConcord"))>0?1:0)),(100+10*V)*RadiusScale,(18+2*V)*FMath::Sqrt(RadiusScale),GetPowerBaseDamageAt(PowerId,Rank,Q,(12.f+10.f*Rank)/22.f)*S*Concord,112.5f*(1+.20f*GetValue(TEXT("LivingStone")))*(1.f+GetPowerUpgradeValue(PowerId,TEXT("Speed")))/FMath::Max(.1f,PowerTempo));
     }
     case 57:return FString::Printf(TEXT("+%.0f%% range for Thornlash, Bird Swarm and Stone Ward"),15*V);
-    case 58:return FString::Printf(TEXT("+%.0f%% summon damage; +%.0f%% summon attack speed"),12*V,8*V);
-    case 59:return FString::Printf(TEXT("Each rock reforms in %.2fs; +%.0f maximum health."),5.f/((1+.10f*FMath::Max(0.f,GetValue(TEXT("StoneWard"))-1))*(1+.20f*V)),8*V);
-    case 60:return TEXT("+25% Pan damage; +15% Pan range; +1 wolf and +1 rock for powers you own. Summon limit still applies.");
+    case 58:return FString::Printf(TEXT("+%.0f%% summon damage; +%.0f%% summon attack speed"),8*V,4*V);
+    case 59:return FString::Printf(TEXT("+%.0f%% Stone Ward orbit speed; +%.0f maximum health."),20*V,8*V);
+    case 60:return TEXT("+25% Pan damage; +15% Pan range; +1 wolf and +1 rock for powers you own. Wolves remain fully additive.");
     }
     return FString();
 }
@@ -257,16 +413,15 @@ FString URogueDivinity::DescribeEffect(int32 I) const
 {
     if(!GetDefinitions().IsValidIndex(I)) return FString();
     FString Result=GetDefinitions()[I].Description;
+    if(GetDefinitions()[I].Id==TEXT("UnbrokenOath")&&GetRank(RoguePowerEvolution::MakeId(TEXT("UnbrokenOath"),TEXT("EarlyOath")))>0)
+        Result.ReplaceInline(TEXT("35%"),TEXT("45%"));
     if(GetDefinitions()[I].Id==TEXT("SilverVolley"))
-    {
-        const TCHAR* Attacks=Mode&&Mode->Hero&&Mode->Hero->IsMeleeWeapon()?TEXT("attacks"):TEXT("projectiles");
-        const int32 Bonus=GetSilverVolleyAttackBonus();
-        return Bonus>0?FString::Printf(TEXT("Increase the number of basic %s by %d."),Attacks,Bonus):
-            FString::Printf(TEXT("Increase the number of basic %s."),Attacks);
-    }
+        return TEXT("Your basic attacks Echo once. Further ranks and rarity increase Echo damage.");
     if(Mode && Mode->Hero && Mode->Hero->IsMeleeWeapon())
     {
-        if(I==31) Result=TEXT("Basic attacks are faster and deal more damage.");
+        if(I==31) Result=Mode->Hero->GetActiveWeapon()==ERogueWeapon::Spear?
+            TEXT("Your thrown spear ricochets to additional enemies on every third basic attack."):
+            TEXT("Basic attacks are faster and deal more damage.");
         else if(I==32) Result=TEXT("Basic attacks reach farther and deal more damage.");
         else Result.ReplaceInline(TEXT("volley"),TEXT("strike"));
     }
@@ -276,36 +431,39 @@ FString URogueDivinity::DescribePower(int32 I) const
 {
     if(!Mode||!GetDefinitions().IsValidIndex(I))return FString();
     const auto& D=GetDefinitions()[I];
+    if(RoguePowerEvolution::Find(D.Id))return DescribeMasteryAt(D.Id,Mode->BoonRank(I),GetRarity(D.Id));
     FString Text=DescribeEffect(I)+TEXT("\n")+DescribeAt(I,Mode->BoonRank(I),GetRarity(D.Id));
     const float T=GetCooldownRemaining(D.Id);if(T>0.f)Text+=FString::Printf(TEXT("\nReady in %.1fs"),T);
     return Text;
 }
-FString URogueDivinity::DescribeChoice(int32 Slot) const
+FString URogueDivinity::DescribeChoiceEffect(int32 Slot) const
 {
     if(!Mode||!Mode->BoonChoices.IsValidIndex(Slot)||!Mode->BoonChoiceRarities.IsValidIndex(Slot))return FString();
     const int I=Mode->BoonChoices[Slot];const auto& D=GetDefinitions()[I];const int Rank=Mode->BoonRank(I);
+    if(const auto* Evolution=RoguePowerEvolution::Find(D.Id);Evolution&&!D.bRepeatable)
+        return FString::Printf(TEXT("Learn %s.\n\nNow: %s\n\nNext: %s"),*Evolution->Name,Rank>0?TEXT("Learned"):TEXT("Not learned"),*DescribeMasteryAt(D.Id,1,ERogueRarity::Common));
+    if(D.bRepeatable)
+        return DescribeEffect(I)+TEXT("\n\nNow: ")+DescribeMasteryAt(D.Id,Rank,ERogueRarity::Common)+
+            TEXT("\n\nNext: ")+DescribeMasteryAt(D.Id,GetNextRank(I),ERogueRarity::Common);
     if(D.Id==TEXT("SilverVolley"))
     {
-        const bool bMelee=Mode->Hero&&Mode->Hero->IsMeleeWeapon();
-        const int32 NextRank=FMath::Min(Rank+1,D.MaxRank);
+        const int32 NextRank=GetNextRank(I);
         const ERogueRarity NextQuality=static_cast<ERogueRarity>(FMath::Max(int(GetRarity(D.Id)),int(Mode->BoonChoiceRarities[Slot])));
-        const int32 CurrentBonus=GetSilverVolleyAttackBonus();
-        const int32 NextBonus=PreviewSilverVolleyAttackBonus(NextRank,NextQuality);
-        const int32 CurrentCount=FMath::Clamp(Mode->Hero?Mode->Hero->Stats.ProjectileCount:1+CurrentBonus,1,11);
-        const int32 NextCount=FMath::Min(11,CurrentCount+NextBonus-CurrentBonus);
-        const TCHAR* Unit=bMelee?TEXT("attacks per cycle"):TEXT("projectiles per volley");
-        const TCHAR* CurrentUnit=CurrentCount==1?(bMelee?TEXT("attack per cycle"):TEXT("projectile per volley")):Unit;
-        const TCHAR* Damage=bMelee?TEXT("basic attack damage"):TEXT("projectile damage");
-        const int32 Added=NextCount-CurrentCount;
-        const FString Summary=Added>0?FString::Printf(TEXT("Increase the number of basic %s by %d."),
-            bMelee?TEXT("attacks"):TEXT("projectiles"),Added):TEXT("Increase basic attack damage.");
-        const FString Gain=NextRank==Rank?TEXT("Rarity upgrade; attack count unchanged."):
-            Added==0?TEXT("Attack limit reached (11); damage still improves."):
-            FString::Printf(TEXT("+%d %s%s this rank.%s"),Added,bMelee?TEXT("melee attack"):TEXT("projectile"),Added==1?TEXT(""):TEXT("s"),
-                Added<NextBonus-CurrentBonus?TEXT(" Limited to 11 total."):TEXT(""));
-        return Summary+FString::Printf(TEXT("\n\nNow: %d %s; +%.0f%% %s\n\nNext: %s\n%d -> %d %s; +%.0f%% %s"),
-            CurrentCount,CurrentUnit,3*Rank*QualityMultiplier(GetRarity(D.Id)),Damage,*Gain,
-            CurrentCount,NextCount,Unit,3*NextRank*QualityMultiplier(NextQuality),Damage);
+        const float CurrentValue=Rank*QualityMultiplier(GetRarity(D.Id));
+        const float NextValue=NextRank*QualityMultiplier(NextQuality);
+        const FRogueStats* Stats=Mode->Hero?&Mode->Hero->Stats:nullptr;
+        const bool bCurrentEcho=Stats&&(Stats->bBasicAttackEcho||Stats->MeleeEchoCount>0||Stats->ProjectileCount>1);
+        const float CurrentDamage=100.f*(Stats?Stats->GetEchoDamageMultiplier():RogueWeaponBalance::SecondaryDamage(CurrentValue));
+        const float NextDamage=CurrentDamage+100.f*(RogueWeaponBalance::SecondaryDamage(NextValue)-RogueWeaponBalance::SecondaryDamage(CurrentValue));
+        const FString Now=bCurrentEcho?FString::Printf(TEXT("One basic-attack Echo at %.0f%% damage"),CurrentDamage):TEXT("No basic-attack Echo");
+        return FString::Printf(TEXT("%s\n\nNow: %s\n\nNext: One basic-attack Echo at %.0f%% damage. Echoes never create another Echo."),
+            bCurrentEcho?TEXT("Increase Echo damage."):TEXT("Your basic attacks now Echo once."),*Now,NextDamage);
     }
-    return DescribeEffect(I)+TEXT("\n\nNow: ")+DescribeAt(I,Rank,GetRarity(D.Id))+TEXT("\n\nNext: ")+DescribeAt(I,FMath::Min(Rank+1,D.MaxRank),Mode->BoonChoiceRarities[Slot]);
+    const auto Quality=static_cast<ERogueRarity>(FMath::Max(int(GetRarity(D.Id)),int(Mode->BoonChoiceRarities[Slot])));
+    FString Result=DescribeEffect(I)+TEXT("\n\nNow: ")+DescribeAt(I,Rank,GetRarity(D.Id))+TEXT("\n\nNext: ")+DescribeAt(I,GetNextRank(I),Quality);
+    const FName Parent=GetPowerParent(D.Id),TimedPower=Parent.IsNone()?D.Id:Parent;
+    const float Before=GetPowerCadenceSeconds(TimedPower),After=GetPowerCadenceSeconds(TimedPower,D.Id,GetNextRank(I),Quality);
+    if(Before>0.f&&!FMath::IsNearlyEqual(Before,After,UE_SMALL_NUMBER))
+        Result+=TEXT("\n\n")+GetPowerCadenceLabel(TimedPower)+TEXT(": ")+RogueNumberFormatting::SecondsComparison(Before,After);
+    return Result;
 }

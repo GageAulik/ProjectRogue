@@ -1,6 +1,7 @@
 #include "RogueHUD.h"
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
+#include "RogueHero.h"
 
 namespace RogueSanctuaryUI
 {
@@ -14,6 +15,7 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
     if(!Progression) return;
     const TArray<const URogueCharacterDefinition*> Characters=Progression->GetAvailableCharacters();
     const int32 Count=FMath::Min(4,Characters.Num());
+    const int32 DodgeCapacity=GetDefault<ARogueHero>()->GetMaxDodgeCharges();
     constexpr float CardWidth=636.f,CardHeight=306.f,TextInset=184.f,TextWidth=428.f;
     for(int32 I=0;I<Count;++I)
     {
@@ -34,7 +36,7 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
         CharacterPortrait(Character->CharacterId,X+24,Y+72,144,170);
         const FRogueStats& Base=Character->BaseStats;
         Label(FString::Printf(TEXT("%.0f HEALTH"),Base.MaxHealth),X+96,Y+250,12,Gold,148,true,25);
-        Label(TEXT("2 DODGE CHARGES"),X+96,Y+276,11,Muted,156,true,24);
+        Label(FString::Printf(TEXT("%d DODGE CHARGE%s"),DodgeCapacity,DodgeCapacity==1?TEXT(""):TEXT("S")),X+96,Y+276,11,Muted,156,true,24);
         Label(Character->Description.ToString(),X+TextInset,Y+103,15,Ivory,TextWidth,false,137);
         Button(FName(*(TEXT("Character_")+Character->CharacterId.ToString())),bActive?TEXT("SELECTED"):TEXT("CHOOSE CHARACTER"),
             X+TextInset,Y+253,TextWidth,40,!bActive&&!Progression->HasAnyPendingReroll(),true);

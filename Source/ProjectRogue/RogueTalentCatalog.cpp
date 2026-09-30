@@ -23,12 +23,28 @@ namespace RogueTalents
             return URogueProgression::DescribeAffix(Roll, Weapon);
         }
         case E::ExecuteDamage: return FString::Printf(TEXT("Deal %.0f%% more direct damage to enemies below 35%% health"), V * 100);
-        case E::KillHeal: return FString::Printf(TEXT("Kills restore %s health"), *FString::SanitizeFloat(V * FRogueStats::CombatHealingFactor, 0));
-        case E::DodgeHeal: return FString::Printf(TEXT("Dodging restores %s health"), *FString::SanitizeFloat(V * FRogueStats::CombatHealingFactor, 0));
-        case E::DodgeCost: return FString::Printf(TEXT("Dodge charges recharge in %.0f%% less time"), (1 - V) * 100);
+        case E::KillHeal: return FString::Printf(TEXT("Kills restore +%s Life (shared 8s cooldown; combined maximum +0.5 Life)"), *FString::SanitizeFloat(V * FRogueStats::CombatHealingFactor, 0));
+        case E::DodgeHeal: return FString::Printf(TEXT("Dodging restores +%s Life (shared 12s cooldown; combined maximum +0.5 Life)"), *FString::SanitizeFloat(V * FRogueStats::CombatHealingFactor, 0));
+        case E::DodgeCost: return FString::Printf(TEXT("Dodge recharge bonus +%.0f%%"), (1 - V) * 100);
         case E::Experience: return FString::Printf(TEXT("XP from pickups +%.0f%%"), V * 100);
         case E::PickupRadius: return FString::Printf(TEXT("Pickup range +%.0f%%"), V * 100);
         case E::HealthPickup: return FString::Printf(TEXT("Hearts heal %.0f%% more"), V * 100);
+        case E::WeaponBleed: return FString::Printf(TEXT("Basic attacks cause bleeding for 3s: %.0f%% basic attack damage per second"), V*100);
+        case E::WeaponVsBleeding: return FString::Printf(TEXT("Basic attacks deal +%.0f%% damage to bleeding enemies"), V*100);
+        case E::WeaponVsControlled: return FString::Printf(TEXT("Basic attacks deal +%.0f%% damage to slowed or cursed enemies"), V*100);
+        case E::DodgeAttackDamage: return FString::Printf(TEXT("After dodging, basic attack damage +%.0f%% for 3s"), V*100);
+        case E::FinisherDamage: return FString::Printf(TEXT("Every third basic attack deals +%.0f%% damage"), V*100);
+        case E::IndependentPowerDamage: return FString::Printf(TEXT("Independent powers deal +%.0f%% damage"), V*100);
+        case E::MeleeEcho:
+        {
+            const TCHAR* Attack = Character == TEXT("FallenHoplite") ? TEXT("Spear attacks") :
+                Character == TEXT("StyxWolf") ? TEXT("Sword attacks") : Character == TEXT("Hecate") ? TEXT("Staff Bolts") : TEXT("Arrows");
+            return FString::Printf(TEXT("%s Echo once at 50%% damage\nEcho damage +%.0f%% (50%% → %.0f%%)"), Attack, V, 50.f + V);
+        }
+        case E::SummonEcho: return TEXT("Summon attacks Echo once at 50% damage");
+        case E::EchoDamage: return FString::Printf(TEXT("Echo damage +%.0f%% (50%% → %.0f%%)"), V, 50.f + V);
+        case E::PowerEcho: return FString::Printf(TEXT("Your Powers Echo once at 50%% damage\nEcho damage +%.0f%% (50%% → %.0f%%)"), V, 50.f + V);
+        case E::WeaponSlow: return FString::Printf(TEXT("Basic attacks slow enemies by %.0f%% for 2s"), V*100);
         case E::MagnetDrop: return FString::Printf(TEXT("Magnet drops are %.0f%% more likely"), V * 100);
         default: return FString();
         }
@@ -66,26 +82,26 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
 
         StartCharacter(TEXT("FallenHoplite"));
         StartRoute(TEXT("Piercing Valor"));
-        Add(TEXT("Hoplite.BronzeDiscipline"), TEXT("Bronze Discipline"), {S(A::Strength,6)});
+        Add(TEXT("Hoplite.BronzeDiscipline"), TEXT("Bronze Discipline"), {S(A::Strength,5)});
         Add(TEXT("Hoplite.PointFirst"), TEXT("Point First"), {S(A::AttackSpeed,5)});
         Add(TEXT("Hoplite.EagleSight"), TEXT("Eagle Sight"), {S(A::CritChance,2)});
         Add(TEXT("Hoplite.AshShaft"), TEXT("Ash Shaft"), {S(A::Strength,6)});
         Add(TEXT("Hoplite.MeasuredForce"), TEXT("Measured Force"), {S(A::CritDamage,12)});
-        Add(TEXT("Hoplite.SoldiersGeometry"), TEXT("Soldier's Geometry"), {S(A::Area,8),S(A::Strength,4)});
+        Add(TEXT("Hoplite.SoldiersGeometry"), TEXT("Soldier's Geometry"), {S(A::Area,8),S(A::Strength,3)});
         Add(TEXT("Hoplite.Drillmaster"), TEXT("Drillmaster"), {S(A::AttackSpeed,6)});
         Add(TEXT("Hoplite.OpeningWound"), TEXT("Opening Wound"), {U(E::ExecuteDamage,.12f)});
         Add(TEXT("Hoplite.SecondRank"), TEXT("Second Rank"), {S(A::ExtraProjectiles,1)});
-        Add(TEXT("Hoplite.BronzeHorizon"), TEXT("Bronze Horizon"), {S(A::PrimaryAttackRange,12),S(A::AttackSpeed,6)});
+        Add(TEXT("Hoplite.BronzeHorizon"), TEXT("Bronze Horizon"), {S(A::PrimaryAttackRange,12),S(A::AttackSpeed,4)});
         Add(TEXT("Hoplite.VeteransGrip"), TEXT("Veteran's Grip"), {S(A::Strength,8)});
         Add(TEXT("Hoplite.SeamFinder"), TEXT("Seam Finder"), {S(A::CritChance,3)});
         Add(TEXT("Hoplite.ThroughTheRanks"), TEXT("Through the Ranks"), {S(A::Strength,6)});
         Add(TEXT("Hoplite.DecisiveThrust"), TEXT("Decisive Thrust"), {S(A::CritDamage,15)});
-        Add(TEXT("Hoplite.EfficientMotion"), TEXT("Efficient Motion"), {S(A::AttackSpeed,6),S(A::Stamina,8)});
+        Add(TEXT("Hoplite.EfficientMotion"), TEXT("Efficient Motion"), {S(A::AttackSpeed,4),S(A::Stamina,8)});
         Add(TEXT("Hoplite.BattlefieldReading"), TEXT("Battlefield Reading"), {U(E::Experience,.08f),U(E::PickupRadius,.1f)});
         Add(TEXT("Hoplite.SpearheadOath"), TEXT("Spearhead Oath"), {S(A::Strength,10),U(E::ExecuteDamage,.08f)});
         Add(TEXT("Hoplite.UnbrokenRhythm"), TEXT("Unbroken Rhythm"), {S(A::AttackSpeed,8),S(A::Cooldown,3)});
         Add(TEXT("Hoplite.PiercingJudgment"), TEXT("Piercing Judgment"), {U(E::RuntimeKeystone,1)}, TEXT("Every fifth spear attack:\n+50% damage and +25% basic attack range."));
-        Add(TEXT("Hoplite.BloodHarvest"), TEXT("Blood Harvest"), {U(E::RuntimeKeystone,1)}, TEXT("Killing a bleeding enemy restores 1.3 health.\nBleed damage +25%."));
+        Add(TEXT("Hoplite.BloodHarvest"), TEXT("Blood Harvest"), {U(E::RuntimeKeystone,1)}, TEXT("Killing a bleeding enemy adds +0.1 Life to kill recovery (shared 8s cooldown; combined maximum +0.5 Life).\nBleed damage +25%."));
 
         StartRoute(TEXT("Unbroken Phalanx"));
         Add(TEXT("Hoplite.ShieldBearing"), TEXT("Shield Bearing"), {S(A::MaxHealth,14)});
@@ -95,45 +111,45 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         Add(TEXT("Hoplite.CampPhysician"), TEXT("Camp Physician"), {U(E::HealthPickup,.15f)});
         Add(TEXT("Hoplite.HoldFormation"), TEXT("Hold Formation"), {S(A::MaxHealth,12),S(A::Stamina,8)});
         Add(TEXT("Hoplite.ReadyGuard"), TEXT("Ready Guard"), {S(A::Cooldown,4)});
-        Add(TEXT("Hoplite.SecondWind"), TEXT("Second Wind"), {U(E::DodgeHeal,2)});
-        Add(TEXT("Hoplite.BronzeGreaveDrill"), TEXT("Bronze Greave Drill"), {S(A::MoveSpeed,4)});
+        Add(TEXT("Hoplite.SecondWind"), TEXT("Second Wind"), {U(E::DodgeHeal,.1f)});
+        Add(TEXT("Hoplite.BronzeGreaveDrill"), TEXT("Bronze Greave Drill"), {S(A::MoveSpeed,2)});
         Add(TEXT("Hoplite.AmbrosialRation"), TEXT("Ambrosial Ration"), {U(E::HealthPickup,.15f),U(E::PickupRadius,.08f)});
         Add(TEXT("Hoplite.SharedResolve"), TEXT("Shared Resolve"), {S(A::MaxHealth,20)});
         Add(TEXT("Hoplite.FootworkMemory"), TEXT("Footwork Memory"), {U(E::DodgeCost,.94f),S(A::Stamina,8)});
-        Add(TEXT("Hoplite.ScarsOfStyx"), TEXT("Scars of Styx"), {U(E::KillHeal,.5f)});
+        Add(TEXT("Hoplite.ScarsOfStyx"), TEXT("Scars of Styx"), {U(E::KillHeal,.1f)});
         Add(TEXT("Hoplite.BracedRecovery"), TEXT("Braced Recovery"), {S(A::Cooldown,5)});
         Add(TEXT("Hoplite.IronLungs"), TEXT("Iron Lungs"), {S(A::Stamina,18)});
         Add(TEXT("Hoplite.VeteransShelter"), TEXT("Veteran's Shelter"), {S(A::MaxHealth,18),S(A::Strength,5)});
-        Add(TEXT("Hoplite.PatientDefiance"), TEXT("Patient Defiance"), {U(E::DodgeHeal,3)});
+        Add(TEXT("Hoplite.PatientDefiance"), TEXT("Patient Defiance"), {U(E::DodgeHeal,.2f)});
         Add(TEXT("Hoplite.StandTogether"), TEXT("Stand Together"), {S(A::MaxHealth,24),U(E::HealthPickup,.1f)});
         Add(TEXT("Hoplite.Counterthrust"), TEXT("Counterthrust"), {U(E::RuntimeKeystone,1)}, TEXT("Your next basic attack within 3s after dodging deals 70% more damage."));
         Add(TEXT("Hoplite.PhalanxOfTheFallen"), TEXT("Phalanx of the Fallen"), {U(E::RuntimeKeystone,1)}, TEXT("Dodging grants a 25-health shield for 3s.\nDodging again refreshes it."));
 
         StartRoute(TEXT("Crimson Legacy"));
-        Add(TEXT("Hoplite.RedResolve"), TEXT("Red Resolve"), {S(A::Strength,6)});
-        Add(TEXT("Hoplite.HungryEdge"), TEXT("Hungry Edge"), {U(E::KillHeal,.5f)});
+        Add(TEXT("Hoplite.RedResolve"), TEXT("Red Resolve"), {S(A::Strength,5)});
+        Add(TEXT("Hoplite.HungryEdge"), TEXT("Hungry Edge"), {U(E::KillHeal,.1f)});
         Add(TEXT("Hoplite.WarCry"), TEXT("War Cry"), {S(A::Area,8)});
         Add(TEXT("Hoplite.CopperTribute"), TEXT("Copper Tribute"), {S(A::Strength,7)});
-        Add(TEXT("Hoplite.PursuitOfShades"), TEXT("Pursuit of Shades"), {S(A::MoveSpeed,4)});
+        Add(TEXT("Hoplite.PursuitOfShades"), TEXT("Pursuit of Shades"), {S(A::MoveSpeed,2)});
         Add(TEXT("Hoplite.RedLessons"), TEXT("Red Lessons"), {U(E::Experience,.08f)});
         Add(TEXT("Hoplite.MortalPressure"), TEXT("Mortal Pressure"), {U(E::ExecuteDamage,.12f)});
         Add(TEXT("Hoplite.BattleTempo"), TEXT("Battle Tempo"), {S(A::AttackSpeed,5)});
-        Add(TEXT("Hoplite.VictorsBreath"), TEXT("Victor's Breath"), {U(E::KillHeal,.5f),S(A::Stamina,8)});
+        Add(TEXT("Hoplite.VictorsBreath"), TEXT("Victor's Breath"), {U(E::KillHeal,.1f),S(A::Stamina,8)});
         Add(TEXT("Hoplite.RiverSpoils"), TEXT("River Spoils"), {U(E::PickupRadius,.12f)});
         Add(TEXT("Hoplite.HemorrhagicForce"), TEXT("Hemorrhagic Force"), {S(A::Strength,9)});
         Add(TEXT("Hoplite.SanguineReach"), TEXT("Sanguine Reach"), {S(A::Area,10)});
         Add(TEXT("Hoplite.LastCut"), TEXT("Last Cut"), {U(E::ExecuteDamage,.15f)});
-        Add(TEXT("Hoplite.BloodAndBronze"), TEXT("Blood and Bronze"), {S(A::Strength,6),S(A::MaxHealth,12)});
+        Add(TEXT("Hoplite.BloodAndBronze"), TEXT("Blood and Bronze"), {S(A::Strength,5),S(A::MaxHealth,12)});
         Add(TEXT("Hoplite.RelentlessAdvance"), TEXT("Relentless Advance"), {S(A::AttackSpeed,7)});
         Add(TEXT("Hoplite.VictoryLibation"), TEXT("Victory Libation"), {U(E::HealthPickup,.2f),U(E::MagnetDrop,.15f)});
         Add(TEXT("Hoplite.PyreOfHeroes"), TEXT("Pyre of Heroes"), {S(A::Strength,10),S(A::CritDamage,10)});
-        Add(TEXT("Hoplite.BattlefieldReaping"), TEXT("Battlefield Reaping"), {S(A::Area,12),U(E::KillHeal,.5f)});
+        Add(TEXT("Hoplite.BattlefieldReaping"), TEXT("Battlefield Reaping"), {S(A::Area,12),U(E::KillHeal,.1f)});
         Add(TEXT("Hoplite.AchillesWager"), TEXT("Achilles' Wager"), {U(E::RuntimeKeystone,1)}, TEXT("Below 35% health:\nBasic attacks deal 40% more damage, but you take 20% more damage."));
         Add(TEXT("Hoplite.CrimsonTide"), TEXT("Crimson Tide"), {U(E::RuntimeKeystone,1)}, TEXT("Every sixth basic attack: blood burst (200 radius).\n70% basic attack damage, plus 20% per second as bleeding for 3s."));
 
         StartCharacter(TEXT("Hecate"));
         StartRoute(TEXT("Crossroads Sorcery"));
-        Add(TEXT("Hecate.FirstFlame"), TEXT("First Flame"), {S(A::Strength,6)});
+        Add(TEXT("Hecate.FirstFlame"), TEXT("First Flame"), {S(A::Strength,5)});
         Add(TEXT("Hecate.CinderCadence"), TEXT("Cinder Cadence"), {S(A::AttackSpeed,5)});
         Add(TEXT("Hecate.ChalkCircle"), TEXT("Chalk Circle"), {S(A::Area,8)});
         Add(TEXT("Hecate.SplitEmber"), TEXT("Split Ember"), {S(A::ExtraProjectiles,1)});
@@ -162,40 +178,40 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         Add(TEXT("Hecate.WitchsBreath"), TEXT("Witch's Breath"), {S(A::MaxHealth,12)});
         Add(TEXT("Hecate.SoulCartography"), TEXT("Soul Cartography"), {U(E::PickupRadius,.12f)});
         Add(TEXT("Hecate.Unraveling"), TEXT("Unraveling"), {S(A::CritDamage,12)});
-        Add(TEXT("Hecate.BlackSalt"), TEXT("Black Salt"), {U(E::DodgeHeal,2)});
+        Add(TEXT("Hecate.BlackSalt"), TEXT("Black Salt"), {U(E::DodgeHeal,.1f)});
         Add(TEXT("Hecate.EchoingOmen"), TEXT("Echoing Omen"), {S(A::ChainCount,1)});
         Add(TEXT("Hecate.RiverVeil"), TEXT("River Veil"), {U(E::DodgeCost,.94f),S(A::Stamina,8)});
         Add(TEXT("Hecate.NamesOfTheDead"), TEXT("Names of the Dead"), {S(A::Strength,8)});
         Add(TEXT("Hecate.GraveCertainty"), TEXT("Grave Certainty"), {U(E::ExecuteDamage,.15f)});
-        Add(TEXT("Hecate.CupOfNight"), TEXT("Cup of Night"), {U(E::KillHeal,.5f)});
+        Add(TEXT("Hecate.CupOfNight"), TEXT("Cup of Night"), {U(E::KillHeal,.1f)});
         Add(TEXT("Hecate.LingeringMalediction"), TEXT("Lingering Malediction"), {S(A::Cooldown,5)});
         Add(TEXT("Hecate.KindledMercy"), TEXT("Kindled Mercy"), {U(E::HealthPickup,.2f)});
         Add(TEXT("Hecate.ThresholdBargain"), TEXT("Threshold Bargain"), {U(E::Experience,.1f),U(E::MagnetDrop,.15f)});
         Add(TEXT("Hecate.SovereignGlyph"), TEXT("Sovereign Glyph"), {S(A::Strength,10),S(A::Area,8)});
-        Add(TEXT("Hecate.SoulTithe"), TEXT("Soul Tithe"), {S(A::MaxHealth,18),U(E::KillHeal,.5f)});
+        Add(TEXT("Hecate.SoulTithe"), TEXT("Soul Tithe"), {S(A::MaxHealth,18),U(E::KillHeal,.1f)});
         Add(TEXT("Hecate.HexDominion"), TEXT("Hex Dominion"), {U(E::RuntimeKeystone,1)}, TEXT("Basic attacks curse enemies for 4s.\nCursed enemies take 20% more damage. Does not stack."));
-        Add(TEXT("Hecate.SoulConduit"), TEXT("Soul Conduit"), {U(E::RuntimeKeystone,1)}, TEXT("Killing a cursed enemy restores 1.3 health."));
+        Add(TEXT("Hecate.SoulConduit"), TEXT("Soul Conduit"), {U(E::RuntimeKeystone,1)}, TEXT("Killing a cursed enemy adds +0.1 Life to kill recovery (shared 8s cooldown; combined maximum +0.5 Life)."));
 
         StartRoute(TEXT("Procession of Spirits"));
-        Add(TEXT("Hecate.FirstPact"), TEXT("First Pact"), {S(A::SummonDamage,8)});
-        Add(TEXT("Hecate.RestlessServants"), TEXT("Restless Servants"), {S(A::SummonAttackSpeed,6)});
+        Add(TEXT("Hecate.FirstPact"), TEXT("First Pact"), {S(A::SummonDamage,5)});
+        Add(TEXT("Hecate.RestlessServants"), TEXT("Restless Servants"), {S(A::SummonAttackSpeed,4)});
         Add(TEXT("Hecate.BoundLantern"), TEXT("Bound Lantern"), {S(A::SummonDuration,12)});
         Add(TEXT("Hecate.CovenCircle"), TEXT("Coven Circle"), {S(A::SummonCapacity,1)});
         Add(TEXT("Hecate.EctoplasmicWeave"), TEXT("Ectoplasmic Weave"), {S(A::SummonHealth,18)});
-        Add(TEXT("Hecate.SharedRites"), TEXT("Shared Rites"), {S(A::SummonDamage,6),S(A::Strength,4)});
-        Add(TEXT("Hecate.SpiritDrill"), TEXT("Spirit Drill"), {S(A::SummonAttackSpeed,7)});
+        Add(TEXT("Hecate.SharedRites"), TEXT("Shared Rites"), {S(A::SummonDamage,4),S(A::Strength,3)});
+        Add(TEXT("Hecate.SpiritDrill"), TEXT("Spirit Drill"), {S(A::SummonAttackSpeed,4)});
         Add(TEXT("Hecate.LongVigil"), TEXT("Long Vigil"), {S(A::SummonDuration,15)});
-        Add(TEXT("Hecate.WraithFangs"), TEXT("Wraith Fangs"), {S(A::SummonDamage,10)});
+        Add(TEXT("Hecate.WraithFangs"), TEXT("Wraith Fangs"), {S(A::SummonDamage,6)});
         Add(TEXT("Hecate.AncestralShell"), TEXT("Ancestral Shell"), {S(A::SummonHealth,20)});
         Add(TEXT("Hecate.UnseenLegion"), TEXT("Unseen Legion"), {S(A::SummonCapacity,1)});
-        Add(TEXT("Hecate.BellOfCommand"), TEXT("Bell of Command"), {S(A::SummonAttackSpeed,8)});
+        Add(TEXT("Hecate.BellOfCommand"), TEXT("Bell of Command"), {S(A::SummonAttackSpeed,5)});
         Add(TEXT("Hecate.SoulStitching"), TEXT("Soul Stitching"), {S(A::SummonHealth,22)});
         Add(TEXT("Hecate.CaptainsPact"), TEXT("Captain's Pact"), {S(A::SummonDamage,12)});
         Add(TEXT("Hecate.LanternWithoutDawn"), TEXT("Lantern Without Dawn"), {S(A::SummonDuration,18)});
         Add(TEXT("Hecate.LivingAndDeparted"), TEXT("Living and Departed"), {S(A::MaxHealth,12),S(A::SummonHealth,12)});
         Add(TEXT("Hecate.MusterAtMidnight"), TEXT("Muster at Midnight"), {S(A::SummonDamage,10),S(A::SummonAttackSpeed,6)});
         Add(TEXT("Hecate.EternalVigil"), TEXT("Eternal Vigil"), {S(A::SummonDuration,15),S(A::SummonHealth,15)});
-        Add(TEXT("Hecate.ArmyCommander"), TEXT("Army Commander"), {S(A::SummonCapacity,2),S(A::SummonDamage,-20)}, TEXT("Summon limit +2.\nSummon damage -20%."));
+        Add(TEXT("Hecate.ArmyCommander"), TEXT("Army Commander"), {S(A::SummonCapacity,2),S(A::SummonDamage,-10)}, TEXT("Start each run with 2 Bound Shades.\nSummon damage -10%."));
         Add(TEXT("Hecate.UndyingHost"), TEXT("Undying Host"), {S(A::SummonDuration,75),S(A::SummonHealth,50),S(A::SummonAttackSpeed,-15)}, TEXT("Summon lifetime +75% and health +50%.\nSummon attack speed -15%."));
 
         StartCharacter(TEXT("Atalanta"));
@@ -204,10 +220,10 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         Add(TEXT("Atalanta.LongArc"), TEXT("Long Arc"), {S(A::ChainRange,10)});
         Add(TEXT("Atalanta.SilverContinuity"), TEXT("Silver Continuity"), {S(A::ChainDamageRetention,3)});
         Add(TEXT("Atalanta.BranchingFlight"), TEXT("Branching Flight"), {S(A::ExtraProjectiles,1)});
-        Add(TEXT("Atalanta.FollowThrough"), TEXT("Follow Through"), {S(A::Strength,6)});
+        Add(TEXT("Atalanta.FollowThrough"), TEXT("Follow Through"), {S(A::Strength,5)});
         Add(TEXT("Atalanta.ConstellationMap"), TEXT("Constellation Map"), {U(E::PickupRadius,.12f)});
         Add(TEXT("Atalanta.StarToStar"), TEXT("Star to Star"), {S(A::ChainCount,1)});
-        Add(TEXT("Atalanta.SilverMomentum"), TEXT("Silver Momentum"), {S(A::AttackSpeed,5)});
+        Add(TEXT("Atalanta.SilverMomentum"), TEXT("Silver Momentum"), {S(A::AttackSpeed,4)});
         Add(TEXT("Atalanta.WideCanopy"), TEXT("Wide Canopy"), {S(A::ChainRange,12)});
         Add(TEXT("Atalanta.WholeShaft"), TEXT("Whole Shaft"), {S(A::ChainDamageRetention,4)});
         Add(TEXT("Atalanta.HuntersNetwork"), TEXT("Hunter's Network"), {S(A::Strength,8)});
@@ -223,7 +239,7 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
 
         StartRoute(TEXT("Patient Hunt"));
         Add(TEXT("Atalanta.SteadyDraw"), TEXT("Steady Draw"), {S(A::CritChance,2)});
-        Add(TEXT("Atalanta.BoarhideString"), TEXT("Boarhide String"), {S(A::Strength,6)});
+        Add(TEXT("Atalanta.BoarhideString"), TEXT("Boarhide String"), {S(A::Strength,5)});
         Add(TEXT("Atalanta.MeasuredAim"), TEXT("Measured Aim"), {S(A::CritDamage,12)});
         Add(TEXT("Atalanta.FletchersEye"), TEXT("Fletcher's Eye"), {S(A::CritChance,3)});
         Add(TEXT("Atalanta.SilentBreath"), TEXT("Silent Breath"), {S(A::Stamina,12)});
@@ -234,7 +250,7 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         Add(TEXT("Atalanta.PredatorsMemory"), TEXT("Predator's Memory"), {S(A::CritDamage,14)});
         Add(TEXT("Atalanta.TruestArrow"), TEXT("Truest Arrow"), {S(A::Strength,8)});
         Add(TEXT("Atalanta.GoldenSight"), TEXT("Golden Sight"), {S(A::CritChance,3)});
-        Add(TEXT("Atalanta.DrawAndRelease"), TEXT("Draw and Release"), {S(A::AttackSpeed,6)});
+        Add(TEXT("Atalanta.DrawAndRelease"), TEXT("Draw and Release"), {S(A::AttackSpeed,4)});
         Add(TEXT("Atalanta.ArcadianJudgment"), TEXT("Arcadian Judgment"), {S(A::CritDamage,18)});
         Add(TEXT("Atalanta.FinalQuarry"), TEXT("Final Quarry"), {U(E::ExecuteDamage,.15f)});
         Add(TEXT("Atalanta.Sightlines"), TEXT("Sightlines"), {S(A::ChainRange,10),U(E::PickupRadius,.1f)});
@@ -244,92 +260,92 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         Add(TEXT("Atalanta.TwinTrails"), TEXT("Twin Trails"), {U(E::RuntimeKeystone,1)}, TEXT("Every fourth bow attack fires up to 2 extra arrows."));
 
         StartRoute(TEXT("Fleet Pursuit"));
-        Add(TEXT("Atalanta.FleetAnkles"), TEXT("Fleet Ankles"), {S(A::MoveSpeed,4)});
+        Add(TEXT("Atalanta.FleetAnkles"), TEXT("Fleet Ankles"), {S(A::MoveSpeed,2)});
         Add(TEXT("Atalanta.RunnersLungs"), TEXT("Runner's Lungs"), {S(A::Stamina,12)});
         Add(TEXT("Atalanta.TrailMedicine"), TEXT("Trail Medicine"), {U(E::HealthPickup,.15f)});
         Add(TEXT("Atalanta.QuietLanding"), TEXT("Quiet Landing"), {U(E::DodgeCost,.94f)});
         Add(TEXT("Atalanta.Thornproof"), TEXT("Thornproof"), {S(A::MaxHealth,14)});
         Add(TEXT("Atalanta.PathfindersSatchel"), TEXT("Pathfinder's Satchel"), {U(E::PickupRadius,.15f)});
         Add(TEXT("Atalanta.RecoveredStride"), TEXT("Recovered Stride"), {S(A::Cooldown,4)});
-        Add(TEXT("Atalanta.HealingGait"), TEXT("Healing Gait"), {U(E::DodgeHeal,2)});
-        Add(TEXT("Atalanta.LowBranches"), TEXT("Low Branches"), {S(A::MoveSpeed,4),S(A::Stamina,8)});
+        Add(TEXT("Atalanta.HealingGait"), TEXT("Healing Gait"), {U(E::DodgeHeal,.1f)});
+        Add(TEXT("Atalanta.LowBranches"), TEXT("Low Branches"), {S(A::MoveSpeed,2),S(A::Stamina,8)});
         Add(TEXT("Atalanta.FreshTracks"), TEXT("Fresh Tracks"), {U(E::MagnetDrop,.15f)});
         Add(TEXT("Atalanta.LongPursuit"), TEXT("Long Pursuit"), {S(A::Stamina,18)});
         Add(TEXT("Atalanta.EffortlessBound"), TEXT("Effortless Bound"), {U(E::DodgeCost,.94f)});
         Add(TEXT("Atalanta.HareAndHound"), TEXT("Hare and Hound"), {S(A::AttackSpeed,6)});
-        Add(TEXT("Atalanta.RejoiningTrail"), TEXT("Rejoining Trail"), {U(E::DodgeHeal,3)});
+        Add(TEXT("Atalanta.RejoiningTrail"), TEXT("Rejoining Trail"), {U(E::DodgeHeal,.2f)});
         Add(TEXT("Atalanta.WildRecovery"), TEXT("Wild Recovery"), {S(A::Cooldown,5)});
         Add(TEXT("Atalanta.HuntWithoutEnd"), TEXT("Hunt Without End"), {S(A::MaxHealth,14),U(E::Experience,.08f)});
-        Add(TEXT("Atalanta.RaceTheDawn"), TEXT("Race the Dawn"), {S(A::MoveSpeed,6),S(A::AttackSpeed,4)});
-        Add(TEXT("Atalanta.TurningShot"), TEXT("Turning Shot"), {S(A::ChainRange,12),U(E::DodgeHeal,2)});
-        Add(TEXT("Atalanta.Windrunner"), TEXT("Windrunner"), {U(E::RuntimeKeystone,1)}, TEXT("After dodging, attack and move 25% faster for 3s."));
+        Add(TEXT("Atalanta.RaceTheDawn"), TEXT("Race the Dawn"), {S(A::MoveSpeed,3),S(A::AttackSpeed,4)});
+        Add(TEXT("Atalanta.TurningShot"), TEXT("Turning Shot"), {S(A::ChainRange,12),U(E::DodgeHeal,.1f)});
+        Add(TEXT("Atalanta.Windrunner"), TEXT("Windrunner"), {U(E::RuntimeKeystone,1)}, TEXT("After dodging, attack speed +25% for 3s and movement speed +12% for 1.5s. Temporary movement bonuses combine up to +20%."));
         Add(TEXT("Atalanta.FleetReprisal"), TEXT("Fleet Reprisal"), {U(E::RuntimeKeystone,1)}, TEXT("Your next basic attack after dodging chains to 2 more enemies."));
         // Append only: all existing character indices and stable IDs remain unchanged.
         StartCharacter(TEXT("StyxWolf"));
         StartRoute(TEXT("Feral Sword"));
-        Add(TEXT("StyxWolf.ExilesDiscipline"), TEXT("Exile's Discipline"), {S(A::Strength,6)});
-        Add(TEXT("StyxWolf.FirstFang"), TEXT("First Fang"), {S(A::AttackSpeed,5)});
+        Add(TEXT("StyxWolf.ExilesDiscipline"), TEXT("Exile's Discipline"), {S(A::Strength,4)});
+        Add(TEXT("StyxWolf.FirstFang"), TEXT("First Fang"), {S(A::AttackSpeed,4)});
         Add(TEXT("StyxWolf.KeenScent"), TEXT("Keen Scent"), {S(A::CritChance,2)});
         Add(TEXT("StyxWolf.WideBite"), TEXT("Wide Bite"), {S(A::Strength,6)});
         Add(TEXT("StyxWolf.SilverEdge"), TEXT("Silver Edge"), {S(A::CritDamage,12)});
-        Add(TEXT("StyxWolf.CrescentPractice"), TEXT("Crescent Practice"), {S(A::PrimaryAttackRange,15),S(A::Strength,4)});
+        Add(TEXT("StyxWolf.CrescentPractice"), TEXT("Crescent Practice"), {S(A::PrimaryAttackRange,8),S(A::Strength,3)});
         Add(TEXT("StyxWolf.FangAndClaw"), TEXT("Fang and Claw"), {S(A::AttackSpeed,6)});
-        Add(TEXT("StyxWolf.WoundedQuarry"), TEXT("Wounded Quarry"), {U(E::ExecuteDamage,.12f)});
+        Add(TEXT("StyxWolf.WoundedQuarry"), TEXT("Wounded Quarry"), {U(E::ExecuteDamage,.08f)});
         Add(TEXT("StyxWolf.UnceasingCuts"), TEXT("Unceasing Cuts"), {S(A::ExtraProjectiles,1)});
         Add(TEXT("StyxWolf.HuntersSweep"), TEXT("Hunter's Sweep"), {S(A::AttackSpeed,6)});
         Add(TEXT("StyxWolf.TemperedExile"), TEXT("Tempered Exile"), {S(A::Strength,8)});
         Add(TEXT("StyxWolf.FeralPrecision"), TEXT("Feral Precision"), {S(A::CritChance,3)});
         Add(TEXT("StyxWolf.SplitTheCircle"), TEXT("Split the Circle"), {S(A::Strength,6)});
         Add(TEXT("StyxWolf.RiversteelMemory"), TEXT("Riversteel Memory"), {S(A::CritDamage,15)});
-        Add(TEXT("StyxWolf.LongFang"), TEXT("Long Fang"), {S(A::PrimaryAttackRange,25)});
+        Add(TEXT("StyxWolf.LongFang"), TEXT("Long Fang"), {S(A::PrimaryAttackRange,12)});
         Add(TEXT("StyxWolf.PreysLastLesson"), TEXT("Prey's Last Lesson"), {U(E::Experience,.08f),U(E::PickupRadius,.1f)});
         Add(TEXT("StyxWolf.EdgeOfBanishment"), TEXT("Edge of Banishment"), {S(A::Strength,10),U(E::ExecuteDamage,.08f)});
         Add(TEXT("StyxWolf.BloodiedRhythm"), TEXT("Bloodied Rhythm"), {S(A::AttackSpeed,8),S(A::Strength,4)});
         // Preserve the purchased ID and exclusivity; this route now offers a true wide-sweep build.
-        Add(TEXT("StyxWolf.LonePredator"), TEXT("Colossus Fang"), {S(A::PrimaryAttackRange,60),S(A::AttackSpeed,-25),U(E::RuntimeKeystone,1)}, TEXT("Basic attack range +60%.\nSweep up to 40 degrees wider (178 maximum).\nAttack speed -25%."));
+        Add(TEXT("StyxWolf.LonePredator"), TEXT("Colossus Fang"), {S(A::PrimaryAttackRange,35),S(A::AttackSpeed,-25),U(E::RuntimeKeystone,1)}, TEXT("Basic attack range +35%.\nSweep up to 25 degrees wider.\nAttack speed -25%."));
         Add(TEXT("StyxWolf.BloodMoon"), TEXT("Blood Moon"), {U(E::RuntimeKeystone,1)}, TEXT("Every fifth sword attack causes bleeding for 3s.\n30% basic attack damage per second."));
 
         StartRoute(TEXT("River Pursuit"));
-        Add(TEXT("StyxWolf.ShoreboundStride"), TEXT("Shorebound Stride"), {S(A::MoveSpeed,4)});
+        Add(TEXT("StyxWolf.ShoreboundStride"), TEXT("Shorebound Stride"), {S(A::MoveSpeed,2)});
         Add(TEXT("StyxWolf.DeepHowl"), TEXT("Deep Howl"), {S(A::Stamina,12)});
         Add(TEXT("StyxWolf.CrossingRations"), TEXT("Crossing Rations"), {U(E::HealthPickup,.15f)});
         Add(TEXT("StyxWolf.SurePaw"), TEXT("Sure Paw"), {U(E::DodgeCost,.94f)});
         Add(TEXT("StyxWolf.BrushRunner"), TEXT("Brush Runner"), {S(A::MaxHealth,14)});
         Add(TEXT("StyxWolf.ScavengersScent"), TEXT("Scavenger's Scent"), {U(E::PickupRadius,.15f)});
         Add(TEXT("StyxWolf.ReturningBreath"), TEXT("Returning Breath"), {S(A::Cooldown,4)});
-        Add(TEXT("StyxWolf.MoonwaterStep"), TEXT("Moonwater Step"), {U(E::DodgeHeal,2)});
-        Add(TEXT("StyxWolf.SkimmingReeds"), TEXT("Skimming Reeds"), {S(A::MoveSpeed,4),S(A::Stamina,8)});
+        Add(TEXT("StyxWolf.MoonwaterStep"), TEXT("Moonwater Step"), {U(E::DodgeHeal,.1f)});
+        Add(TEXT("StyxWolf.SkimmingReeds"), TEXT("Skimming Reeds"), {S(A::MoveSpeed,2),S(A::Stamina,8)});
         Add(TEXT("StyxWolf.FerrymansTrail"), TEXT("Ferryman's Trail"), {U(E::MagnetDrop,.15f)});
         Add(TEXT("StyxWolf.UntiringTracker"), TEXT("Untiring Tracker"), {S(A::Stamina,18)});
         Add(TEXT("StyxWolf.LightOnStone"), TEXT("Light on Stone"), {U(E::DodgeCost,.94f)});
         Add(TEXT("StyxWolf.CutAndPursue"), TEXT("Cut and Pursue"), {S(A::AttackSpeed,6)});
-        Add(TEXT("StyxWolf.SilverLanding"), TEXT("Silver Landing"), {U(E::DodgeHeal,3)});
+        Add(TEXT("StyxWolf.SilverLanding"), TEXT("Silver Landing"), {U(E::DodgeHeal,.2f)});
         Add(TEXT("StyxWolf.TidewardRecovery"), TEXT("Tideward Recovery"), {S(A::Cooldown,5)});
         Add(TEXT("StyxWolf.RoadsOfExile"), TEXT("Roads of Exile"), {S(A::MaxHealth,14),U(E::Experience,.08f)});
-        Add(TEXT("StyxWolf.OutrunTheOars"), TEXT("Outrun the Oars"), {S(A::MoveSpeed,6),S(A::AttackSpeed,4)});
-        Add(TEXT("StyxWolf.TurningFang"), TEXT("Turning Fang"), {S(A::PrimaryAttackRange,15),U(E::DodgeHeal,2)});
-        Add(TEXT("StyxWolf.MoonlitReprisal"), TEXT("Moonlit Reprisal"), {U(E::RuntimeKeystone,1)}, TEXT("Your next sword attack within 3s after dodging deals 60% more damage."));
-        Add(TEXT("StyxWolf.RiverRunner"), TEXT("River Runner"), {U(E::DodgeCost,.70f),S(A::Strength,-10)}, TEXT("Dodge charges recharge in 30% less time.\nBasic attack damage -10%."));
+        Add(TEXT("StyxWolf.OutrunTheOars"), TEXT("Outrun the Oars"), {S(A::MoveSpeed,3),S(A::AttackSpeed,4)});
+        Add(TEXT("StyxWolf.TurningFang"), TEXT("Turning Fang"), {S(A::PrimaryAttackRange,15),U(E::DodgeHeal,.1f)});
+        Add(TEXT("StyxWolf.MoonlitReprisal"), TEXT("Moonlit Reprisal"), {U(E::RuntimeKeystone,1)}, TEXT("Your next sword attack within 3s after dodging deals 35% more damage."));
+        Add(TEXT("StyxWolf.RiverRunner"), TEXT("River Runner"), {U(E::DodgeCost,.70f),S(A::Strength,-10)}, TEXT("Dodge recharge bonus +30%.\nBasic attack damage -10%."));
 
         StartRoute(TEXT("Last Pack"));
         Add(TEXT("StyxWolf.WeatheredPelt"), TEXT("Weathered Pelt"), {S(A::MaxHealth,14)});
         Add(TEXT("StyxWolf.PacklessResolve"), TEXT("Packless Resolve"), {S(A::Stamina,12)});
         Add(TEXT("StyxWolf.UndercoatOfAsh"), TEXT("Undercoat of Ash"), {S(A::MaxHealth,16)});
-        Add(TEXT("StyxWolf.HuntersSustenance"), TEXT("Hunter's Sustenance"), {U(E::KillHeal,.5f)});
+        Add(TEXT("StyxWolf.HuntersSustenance"), TEXT("Hunter's Sustenance"), {U(E::KillHeal,.1f)});
         Add(TEXT("StyxWolf.BitterHerbs"), TEXT("Bitter Herbs"), {U(E::HealthPickup,.15f)});
-        Add(TEXT("StyxWolf.ScarredButStanding"), TEXT("Scarred but Standing"), {S(A::MaxHealth,12),S(A::Strength,4)});
+        Add(TEXT("StyxWolf.ScarredButStanding"), TEXT("Scarred but Standing"), {S(A::MaxHealth,12),S(A::Strength,3)});
         Add(TEXT("StyxWolf.GuardTheThroat"), TEXT("Guard the Throat"), {S(A::Cooldown,4)});
         Add(TEXT("StyxWolf.BreathThroughPain"), TEXT("Breath Through Pain"), {S(A::Stamina,14)});
-        Add(TEXT("StyxWolf.HungerRemembered"), TEXT("Hunger Remembered"), {U(E::ExecuteDamage,.12f)});
+        Add(TEXT("StyxWolf.HungerRemembered"), TEXT("Hunger Remembered"), {U(E::EchoDamage,4)});
         Add(TEXT("StyxWolf.GatherTheRemnants"), TEXT("Gather the Remnants"), {U(E::PickupRadius,.12f)});
         Add(TEXT("StyxWolf.RefuseTheGrave"), TEXT("Refuse the Grave"), {S(A::MaxHealth,20)});
         Add(TEXT("StyxWolf.EchoOfThePack"), TEXT("Echo of the Pack"), {S(A::Strength,7),S(A::Area,6)});
-        Add(TEXT("StyxWolf.FeastOfSurvival"), TEXT("Feast of Survival"), {U(E::KillHeal,.5f)});
+        Add(TEXT("StyxWolf.FeastOfSurvival"), TEXT("Feast of Survival"), {U(E::KillHeal,.1f)});
         Add(TEXT("StyxWolf.WinteredNerves"), TEXT("Wintered Nerves"), {S(A::Cooldown,5)});
         Add(TEXT("StyxWolf.UnyieldingRibs"), TEXT("Unyielding Ribs"), {S(A::MaxHealth,22)});
         Add(TEXT("StyxWolf.MercyAmongRuins"), TEXT("Mercy Among Ruins"), {U(E::HealthPickup,.2f),U(E::MagnetDrop,.1f)});
         Add(TEXT("StyxWolf.FinalDefiance"), TEXT("Final Defiance"), {S(A::Strength,10),U(E::ExecuteDamage,.1f)});
-        Add(TEXT("StyxWolf.NeverForgotten"), TEXT("Never Forgotten"), {S(A::MaxHealth,24),U(E::KillHeal,.5f)});
+        Add(TEXT("StyxWolf.NeverForgotten"), TEXT("Never Forgotten"), {S(A::MaxHealth,24),U(E::KillHeal,.1f)});
         Add(TEXT("StyxWolf.Gravehide"), TEXT("Gravehide"), {U(E::RuntimeKeystone,1)}, TEXT("After losing health, take 25% less damage for 2s.\nCooldown: 6s."));
         Add(TEXT("StyxWolf.LastOfThePack"), TEXT("Last of the Pack"), {U(E::RuntimeKeystone,1)}, TEXT("Below 40% health, your sword attacks are 30% faster."));
         // Original IDs and icon cells above remain the authoring source. Repeated
@@ -373,16 +389,52 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         // Preserve the compact catalog's existing optional tradeoffs and effects.
         Specialize(0,TEXT("Hoplite.ColossusDrill"),TEXT("Colossus Drill"),{S(A::PrimaryAttackRange,45),S(A::Area,20),S(A::AttackSpeed,-12)});
         Specialize(1,TEXT("Hoplite.AnchorOfBronze"),TEXT("Anchor of Bronze"),{S(A::MaxHealth,70),S(A::Stamina,25),S(A::MoveSpeed,-6)});
-        Specialize(2,TEXT("Hoplite.CrimsonOffering"),TEXT("Crimson Offering"),{U(E::ExecuteDamage,.40f),U(E::KillHeal,2),S(A::MaxHealth,-20)});
-        Specialize(3,TEXT("Hecate.ForkedRitual"),TEXT("Forked Ritual"),{S(A::ExtraProjectiles,2),S(A::Area,20),S(A::Strength,-15)});
+        Specialize(2,TEXT("Hoplite.CrimsonOffering"),TEXT("Crimson Offering"),{U(E::ExecuteDamage,.40f),U(E::KillHeal,.2f),S(A::MaxHealth,-20)});
+        Specialize(3,TEXT("Hecate.ForkedRitual"),TEXT("Forked Ritual"),{U(E::PowerEcho,20),S(A::Area,20),S(A::Strength,-15)});
         Specialize(4,TEXT("Hecate.WitchingHour"),TEXT("Witching Hour"),{S(A::Cooldown,18),U(E::ExecuteDamage,.25f),S(A::MaxHealth,-20)});
-        Specialize(5,TEXT("Hecate.BoundCourt"),TEXT("Bound Court"),{S(A::SummonDamage,40),S(A::SummonHealth,50),S(A::SummonCapacity,-1)});
+        Specialize(5,TEXT("Hecate.BoundCourt"),TEXT("Bound Court"),{S(A::SummonDamage,25),S(A::SummonHealth,40),S(A::SummonAttackSpeed,-15)});
         Specialize(6,TEXT("Atalanta.SilverWeb"),TEXT("Silver Web"),{S(A::ChainCount,2),S(A::ChainRange,35),S(A::AttackSpeed,-12)});
         Specialize(7,TEXT("Atalanta.HeavyDraw"),TEXT("Heavy Draw"),{S(A::CritDamage,65),S(A::PrimaryAttackRange,25),S(A::AttackSpeed,-15)});
-        Specialize(8,TEXT("Atalanta.LightQuiver"),TEXT("Light Quiver"),{S(A::MoveSpeed,12),S(A::AttackSpeed,25),S(A::MaxHealth,-20)});
-        Specialize(9,TEXT("StyxWolf.FellingStroke"),TEXT("Felling Stroke"),{S(A::PrimaryAttackRange,45),S(A::Area,25),S(A::AttackSpeed,-12)});
-        Specialize(10,TEXT("StyxWolf.HuntersRush"),TEXT("Hunter's Rush"),{U(E::DodgeCost,.8f),S(A::AttackSpeed,20),S(A::MaxHealth,-20)});
-        Specialize(11,TEXT("StyxWolf.PackOath"),TEXT("Pack Oath"),{S(A::SummonDamage,35),S(A::SummonHealth,35),S(A::Strength,-12)});
+        Specialize(8,TEXT("Atalanta.LightQuiver"),TEXT("Light Quiver"),{S(A::MoveSpeed,6),S(A::AttackSpeed,25),S(A::MaxHealth,-20)});
+        Specialize(9,TEXT("StyxWolf.FellingStroke"),TEXT("Felling Stroke"),{S(A::PrimaryAttackRange,25),S(A::Area,15),S(A::AttackSpeed,-20)});
+        Specialize(10,TEXT("StyxWolf.HuntersRush"),TEXT("Hunter's Rush"),{U(E::DodgeCost,.8f),U(E::DodgeAttackDamage,.20f),S(A::MaxHealth,-20)});
+        Specialize(11,TEXT("StyxWolf.PackOath"),TEXT("Pack Oath"),{S(A::SummonHealth,25),S(A::Strength,-12),U(E::RuntimeKeystone,1)});
+        // Replace stacking nodes in place: IDs, icon cells, ranks and graph positions survive.
+        const auto Rework=[&](const TCHAR* Id,TArray<FRogueTalentModifier> Mods,const TCHAR* Text=nullptr)
+        {
+            auto* D=Compact.FindByPredicate([&](const FRogueTalentDefinition& Entry){return Entry.Id==Id;});
+            check(D); D->Modifiers=MoveTemp(Mods);
+            TArray<FString> Lines;for(const auto& M:D->Modifiers){const FString Line=Describe(M,D->CharacterId);if(!Line.IsEmpty())Lines.Add(Line);}
+            D->Description=Text?Text:FString::Join(Lines,TEXT("\n"));
+        };
+        Rework(TEXT("Hoplite.PointFirst"),{U(E::WeaponBleed,.04f)});
+        Rework(TEXT("Hoplite.SecondRank"),{U(E::MeleeEcho,8)});
+        Rework(TEXT("Hoplite.BattleTempo"),{U(E::FinisherDamage,.15f)});
+        Rework(TEXT("Hecate.CinderCadence"),{U(E::IndependentPowerDamage,.05f)});
+        Rework(TEXT("Hecate.SplitEmber"),{U(E::PowerEcho,8)});
+        Rework(TEXT("Hecate.AncientArithmetic"),{U(E::IndependentPowerDamage,.05f),S(A::Cooldown,3)});
+        Rework(TEXT("Hecate.AshenMark"),{U(E::IndependentPowerDamage,.06f)});
+        Rework(TEXT("Hecate.Unraveling"),{U(E::WeaponSlow,.06f)});
+        Rework(TEXT("Hecate.CovenCircle"),{S(A::SummonCapacity,1)},TEXT("Start each run with 1 Bound Shade."));
+        Rework(TEXT("Hecate.TwinRoads"),{U(E::RuntimeKeystone,1)},TEXT("Every fourth Staff Bolt Echoes once.\nThat Echo gains +20% damage (50% → 70%). Multiple sources never create a second Echo."));
+        Rework(TEXT("Hecate.HexDominion"),{U(E::RuntimeKeystone,1)},TEXT("Basic attacks curse enemies for 4s. Independent powers and summons deal 20% more damage to cursed enemies."));
+        Rework(TEXT("Atalanta.SilverContinuity"),{S(A::ChainRange,5)});
+        Rework(TEXT("Atalanta.BranchingFlight"),{U(E::WeaponSlow,.15f)});
+        Rework(TEXT("Atalanta.WholeShaft"),{S(A::PrimaryAttackRange,8)});
+        Rework(TEXT("Atalanta.HuntersRelay"),{S(A::ChainCount,2),S(A::Strength,-15)},TEXT("Basic attack volleys share 2 extra chain jumps. Each jump keeps at most 75% damage. Basic attack damage -15%."));
+        Rework(TEXT("Atalanta.TwinNock"),{U(E::FinisherDamage,.35f)});
+        Rework(TEXT("Atalanta.HeavyDraw"),{S(A::PrimaryAttackRange,25),S(A::AttackSpeed,-15),U(E::RuntimeKeystone,1)},TEXT("Fire only one heavy arrow: +50% basic attack damage and +25% basic attack range. Attack speed -15%. Other extra-projectile bonuses do not add arrows."));
+        Rework(TEXT("Atalanta.TwinTrails"),{U(E::RuntimeKeystone,1)},TEXT("Every fourth bow attack deals 65% more damage. No additional arrows."));
+        Rework(TEXT("Atalanta.HareAndHound"),{U(E::DodgeAttackDamage,.1f)});
+        Rework(TEXT("Atalanta.LightQuiver"),{S(A::MoveSpeed,6),U(E::DodgeAttackDamage,.35f),S(A::MaxHealth,-20)});
+        Rework(TEXT("Atalanta.Windrunner"),{U(E::RuntimeKeystone,1)},TEXT("For 3s after dodging, basic attacks slow enemies by 25% for 2s. Movement speed +12% for 1.5s after dodging. Temporary movement bonuses combine up to +20%."));
+        Rework(TEXT("StyxWolf.UnceasingCuts"),{U(E::MeleeEcho,8)});
+        Rework(TEXT("StyxWolf.HuntersSweep"),{U(E::FinisherDamage,.10f)});
+        Rework(TEXT("StyxWolf.CutAndPursue"),{U(E::DodgeAttackDamage,.06f)});
+        Rework(TEXT("StyxWolf.HuntersRush"),{U(E::DodgeCost,.8f),U(E::DodgeAttackDamage,.20f),S(A::MaxHealth,-20)});
+        Rework(TEXT("StyxWolf.EchoOfThePack"),{U(E::SummonEcho,1),U(E::EchoDamage,4),S(A::SummonHealth,8)});
+        Rework(TEXT("StyxWolf.PackOath"),{S(A::SummonHealth,25),S(A::Strength,-12),U(E::RuntimeKeystone,1)},TEXT("Start each run with 2 Alpha wolves.\nSummon health +25%.\nBasic attack damage -12%."));
+        Rework(TEXT("StyxWolf.LastOfThePack"),{U(E::RuntimeKeystone,1)},TEXT("Below 40% health, take 15% less damage."));
         // Authored placements are fixed per character; -1 is a deliberate arrow cell.
         // Local indices retain each talent's stable ID, icon cell and gameplay effects.
         const int32 Layouts[4][8][5]={
@@ -471,7 +523,7 @@ FString URogueProgression::DescribeTalentRank(int32 TalentIndex,int32 Rank)
     if(!Catalog.IsValidIndex(TalentIndex)||Rank<=0) return TEXT("Not learned");
     const auto& Talent=Catalog[TalentIndex];
     Rank=FMath::Clamp(Rank,1,Talent.MaxRank);
-    if(Talent.bKeystone) return Talent.Description;
+    if(Talent.bKeystone || (Talent.MaxRank==1 && Talent.Modifiers.ContainsByPredicate([](const FRogueTalentModifier& M){return M.Effect==ERogueTalentEffect::RuntimeKeystone;}))) return Talent.Description;
     TArray<FString> Lines;
     for(auto Modifier:Talent.Modifiers)
     {

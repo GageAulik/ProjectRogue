@@ -8,6 +8,7 @@
 class URogueSpriteComponent;
 class ARogueEnemy;
 class ARogueGameMode;
+class URogueArtSpriteComponent;
 
 /** An ally never enters the enemy reward path. Inactive bodies return to their director's pool. */
 UCLASS()
@@ -41,12 +42,18 @@ public:
     UPROPERTY(BlueprintReadOnly) float MaxHealth = 0.f;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Sprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> BondMark;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> AscensionSprite;
+    int32 GetAscensionBranch() const;
+    int32 GetAscensionAttackCount() const { return AscensionAttackCount; }
+    float GetAscensionAttackAge() const { return AscensionAge; }
 private:
     friend class FRogueCombatTextHealingTest;
     friend class FRogueChainsAndSummonsTest;
     friend class FRogueSummonNavigationTest;
     friend class FRogueEliteTacticsTest;
     friend class FRogueSummonReleaseLifecycleTest;
+    friend class FRogueGroundEvolutionTest;
+    friend class FRogueAscensionCompanionTest;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     FRogueSummonRequest Spec;
     FRogueSummonRequest BaseSpec;
@@ -62,6 +69,13 @@ private:
     bool bPackLeader = false;
     bool bPackwardenBound = false;
     bool bVisualLeader = false;
+    int32 EvolutionAttackCount=0;
+    float EvolutionEchoRemaining=0.f,EvolutionEchoDamage=0.f;
+    TWeakObjectPtr<ARogueEnemy> EvolutionEchoTarget;
+    FVector EvolutionEchoOrigin=FVector::ZeroVector;
+    FVector EvolutionEchoAim=FVector::ForwardVector;
+    bool HasEvolution(const TCHAR* Key) const;
+    void TickEvolutionEcho(float DeltaSeconds);
     void RefreshWolfPresentation();
     TArray<FVector> Route;
     FVector RouteGoal = FVector::ZeroVector;
@@ -74,4 +88,23 @@ private:
     void ReleaseAttack();
     bool TryRegroup(const FVector& Home);
     FVector GroundGoal(const FVector& Goal,float DeltaSeconds);
+    bool ReleaseAscensionAttack();
+    bool TickAscension(float Dt);
+    void UpdateAscensionPresentation(float Dt);
+    void ClearAscension();
+    void ClearAscensionVisuals();
+    FName AscensionVisualKey(int32 Index) const;
+    void ApplyAscensionHit(ARogueEnemy* Enemy,FVector Origin,float Damage,bool bSecondary=false);
+    void SweepAscension(FVector Start,FVector End,float Radius,float Damage);
+    float AscensionDamage() const;
+    float AscensionRange() const;
+    int32 AscensionAttackCount=0,AscensionPhase=0,AscensionBranch=0;
+    float AscensionAge=0.f,AscensionDuration=0.f,AscensionAnimationAge=0.f,AscensionCapturedDamage=0.f;
+    FVector AscensionOrigin=FVector::ZeroVector,AscensionDestination=FVector::ZeroVector,AscensionPrevious=FVector::ZeroVector;
+    FVector AscensionVisualPrevious=FVector::ZeroVector;
+    TSet<TWeakObjectPtr<ARogueEnemy>> AscensionHits;
+    TArray<FVector> AscensionTargets;
+    TWeakObjectPtr<ARogueEnemy> AscensionPrey;
+    struct FAscensionEcho { TWeakObjectPtr<ARogueEnemy> Target; FVector Origin; float Damage=0.f,Remaining=.2f; };
+    TArray<FAscensionEcho> AscensionEchoes;
 };

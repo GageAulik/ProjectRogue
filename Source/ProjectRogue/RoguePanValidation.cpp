@@ -5,6 +5,7 @@
 #include "RogueHUD.h"
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
+#include "RogueValidationHelpers.h"
 #include "RogueExpedition.h"
 #include "RogueShrineCatalog.h"
 #include "RogueWorldInteraction.h"
@@ -61,7 +62,7 @@ void AdvancePan(ARogueGameMode* Game,float Seconds)
 bool HasRenderedComponent(ARogueVFXSystem* Effects,const FRogueVFXSpriteSnapshot& State)
 {
     if(!Effects||State.School!=ERogueVFXSchool::Pan) return false;
-    FVector2D UV,UVSize;ARogueVFXSystem::GetFrameRegion(State.School,State.Row,State.Frame,UV,UVSize);
+    FVector2D UV,UVSize;if(State.VisualId==TEXT("Thornlash"))ARogueVFXSystem::GetThornVineFrameRegion(State.Frame,UV,UVSize);else ARogueVFXSystem::GetFrameRegion(State.School,State.Row,State.Frame,UV,UVSize);
     TArray<URogueArtSpriteComponent*> Components;Effects->GetComponents(Components);
     for(const auto* Sprite:Components)
     {
@@ -92,8 +93,7 @@ bool VisibleStoneStates(ARogueGameMode* Game)
     {
         const FName Id(*FString::Printf(TEXT("PanStone%d"),Index));
         const auto* S=Visuals.FindByPredicate([Id](const auto& V){return V.PersistentId==Id;});
-        if(!S||!HasRenderedComponent(Effects,*S)||S->Frame!=(Combat.Stones[Index].bReady?0:
-            FMath::Clamp(4+FMath::FloorToInt((1.f-Combat.Stones[Index].RechargeRemaining/Game->Divinity->GetStoneWardRegenerationSeconds())*3.f),4,7))) return false;
+        if(!S||!HasRenderedComponent(Effects,*S)||S->Frame!=0||!Combat.Stones[Index].bReady) return false;
         // Standing rocks use the same grounded-foot anchor as the renderer.
         const FVector Expected=Combat.Stones[Index].Position+URogueArtSpriteComponent::FootOffset(S->Size.Y)+FVector(0,0,4);
         if(!S->Position.Equals(Expected,.1)) return false;
@@ -106,9 +106,7 @@ bool Grant(ARogueGameMode* Game,FName Id,ERogueRarity Quality=ERogueRarity::Comm
     const int32 Index=URogueDivinity::FindPower(Id);
     if(Index==INDEX_NONE||!Game->Divinity->IsEligible(Index)) return false;
     const int32 Before=Game->BoonRank(Index);
-    Game->Phase=ERoguePhase::ChoosingBoon;
-    Game->BoonChoices={Index};Game->BoonChoiceRarities={Quality};Game->ChooseBoon(0);
-    return Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Index)>Before;
+    return RogueValidation::GrantDiagnosticPowerRank(Game,Id,Quality)&&Game->Phase==ERoguePhase::Playing&&Game->BoonRank(Index)>Before;
 }
 ARogueArena* Arena(UWorld* World)
 {
@@ -161,7 +159,7 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
             {Hero->TryDodge();for(int32 Tick=0;Tick<24;++Tick) Hero->Tick(1.f/60.f);}
             if(SummaryTab) for(int32 Tick=0;Tick<54;++Tick) Hero->Tick(1.f/60.f);
             Hero->SetActorLocation(P);Hero->SetMoveInput(FVector2D::ZeroVector);
-            Check(Hero->GetDodgeCharges()==2-SummaryTab,FString::Printf(TEXT("%s HUD charge state %d comes from real dodge use"),*Characters[Character].ToString(),2-SummaryTab));
+            Check(Hero->GetDodgeCharges()==(SummaryTab==0?Hero->GetMaxDodgeCharges():0),FString::Printf(TEXT("%s HUD charge state %d comes from real dodge use"),*Characters[Character].ToString(),SummaryTab==0?Hero->GetMaxDodgeCharges():0));
             if(SummaryTab) Check(Hero->GetDodgeRechargeProgress()>0&&Hero->GetDodgeRechargeProgress()<1,
                 TEXT("HUD shows a real partially recharging charge: ")+Characters[Character].ToString()+FString::FromInt(SummaryTab));
             for(FName Key:{FName(TEXT("CombatPortraits")),FName(TEXT("PanIcons"))})
@@ -257,14 +255,14 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
             if(!Enemy) {Finish();break;}
             Enemy->SetActorTickEnabled(false);PursuedEnemy=Enemy;
             G->Divinity->Tick(.01f);const auto State=G->Divinity->GetPanSnapshot();
-            Check(State.Stones.Num()==2&&!State.Stones[0].bReady&&State.Stones[1].bReady&&State.StoneImpactCount==1,
-                TEXT("Only the colliding stone shatters and begins its own recharge"));
+            Check(State.Stones.Num()==2&&State.Stones[0].bReady&&State.Stones[1].bReady&&State.StoneImpactCount==1&&State.Stones[0].ActiveContacts>0,
+                TEXT("Both stones remain intact while physical contact prevents repeated overlap hits"));
             Check(DamageFor(G,TEXT("Power.StoneWard"))>0,TEXT("Actual stone impact retains divine damage attribution"));
             AdvancePan(G,.15f);FreezeEffects(GetWorld());
-            Check(VisibleStoneStates(G),TEXT("Both rendered stone components match live orbit positions and ready/recharging frames"));
+            Check(VisibleStoneStates(G),TEXT("Both rendered stone components match live orbit positions and intact frames"));
             G->AnnouncementRemaining=0;bActionReady=true;Settle();break;
         }
-        if(Shot(TEXT("06-Stone-Ward-One-Spent.png"))) Advance();
+        if(Shot(TEXT("06-Stone-Ward-Intact-On-Impact.png"))) Advance();
         break;
     case 7:
         if(!bActionReady)
@@ -273,11 +271,11 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
             AdvancePan(G,5.1f);
             const auto State=G->Divinity->GetPanSnapshot();
             Check(State.Stones.Num()==2&&State.Stones[0].bReady&&State.Stones[1].bReady&&State.StoneImpactCount==1,
-                TEXT("Expired individual recharge reforms the spent stone without a second impact"));
-            FreezeEffects(GetWorld());Check(VisibleStoneStates(G),TEXT("Reformed stone components move to their current orbit positions with intact frames"));
+                TEXT("Rocks remain intact after the target leaves their contact regions"));
+            FreezeEffects(GetWorld());Check(VisibleStoneStates(G),TEXT("Persistent stone components remain at their current orbit positions with intact frames"));
             bActionReady=true;Settle();break;
         }
-        if(Shot(TEXT("07-Stone-Ward-Reformed.png"))) Advance();
+        if(Shot(TEXT("07-Stone-Ward-Persistent.png"))) Advance();
         break;
     case 8:
         if(!bActionReady)
@@ -288,8 +286,8 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
             {AdvancePan(G,.81f);G->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);}
             for(ARogueSummon* Ally:G->Summons->GetPool()) if(IsValid(Ally)&&Ally->IsActive()) Ally->SetActorTickEnabled(false);
             const auto Army=G->Summons->GetSnapshot();
-            Check(Army.Wolves>0&&Army.AlphaLeaders==1&&Army.Warriors>0&&Army.Ghosts>0&&Army.ActiveCount<=G->Summons->GetCapacity()&&Army.ActiveCount<=24,
-                TEXT("Wolves, one alpha, skeletons and ghosts share the real bounded summon pool without kills"));
+            Check(Army.Wolves>0&&Army.AlphaLeaders==1&&Army.Warriors>0&&Army.Ghosts>0&&Army.Capacity==Army.ActiveCount&&Army.PoolCount>=Army.ActiveCount,
+                TEXT("Wolves, one alpha, skeletons and ghosts coexist without a shared population cap or kills"));
             Check(G->Kills==0,TEXT("All mixed formations establish without kill requirements"));
             const FVector Position=Hero->GetActorLocation()+FVector(230,0,0);auto* Target=G->SpawnEnemy(4,&Position);
             Check(IsValid(Target),TEXT("Thornlash fixture uses a real nearby elite"));
@@ -303,7 +301,7 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
             if(auto* Effects=ARogueVFXSystem::Get(GetWorld(),false))
                 for(const auto& Visual:Effects->GetActiveSprites())
                     if(Visual.School==ERogueVFXSchool::Pan&&Visual.Row==0&&Visual.Age>=.22f&&Visual.Age<.5f&&HasRenderedComponent(Effects,Visual)) ++VisibleVines;
-            Check(VisibleVines>=3,TEXT("All three actual growing vines have visible component art at a developed animation frame"));
+            Check(VisibleVines>=1,TEXT("Every independently targeted vine has visible component art at a developed animation frame"));
             Check(VisibleBirdRadius(G)&&VisibleStoneStates(G),TEXT("Mixed-army view retains correctly rendered bird aura and independent stones"));
             G->AnnouncementRemaining=0;bActionReady=true;Settle();break;
         }
@@ -345,7 +343,7 @@ void URogueChronicleValidationSubsystem::TickPanAudit(float Dt,ARogueGameMode* G
         if(Shot(TEXT("10-Pan-Eligible-Gifts-Rarities.png"))) Advance();
         break;
     case 11:
-        G->ChooseBoon(0);Check(G->Divinity->GetRank(TEXT("AlphaPack"))==1,TEXT("Presented Pan gift is accepted by the normal choice action"));
+        Check(RogueValidation::GrantDiagnosticPowerRank(G,TEXT("AlphaPack"))&&G->Divinity->GetRank(TEXT("AlphaPack"))==1,TEXT("Presented Pan gift follows Power Scroll acquisition rules"));
         for(int32 Pass=0;Pass<4;++Pass)
             for(const auto& Power:URogueDivinity::GetDefinitions())
                 if(Power.SchoolIndex==8&&G->Divinity->GetRank(Power.Id)<Power.MaxRank&&G->Divinity->IsEligible(URogueDivinity::FindPower(Power.Id)))

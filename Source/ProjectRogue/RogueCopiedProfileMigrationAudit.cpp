@@ -48,6 +48,8 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
         Type->ExportText(ActualText,Actual,nullptr,nullptr,PPF_None,nullptr);
         return ExpectedText==ActualText;
     };
+    const auto OldXPAtLevel=[](int32 Level)->int64
+    {const int64 Steps=Level-1;return 100*Steps+25*Steps*(Steps-1)/2;};
     TArray<FString> Rows;
     bool AllPassed=true;
     for(const FString& Path:Paths)
@@ -81,12 +83,23 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
                 for(const auto& Purchase:Character.TalentPurchases) TalentRefund+=Purchase.PaidCost;
                 Character.TalentPurchases.Reset(); Character.CharacterExperience=0;
             }
+            else if(Version<=12)
+            {
+                const int64 OldXP=Character.CharacterExperience;
+                int32 Level=1;
+                while(Level<50&&OldXP>=OldXPAtLevel(Level+1)) ++Level;
+                const int64 NewFloor=URogueProgression::GetExperienceForCharacterLevel(Level);
+                Character.CharacterExperience=NewFloor;
+                if(Level<50) Character.CharacterExperience+=(OldXP-OldXPAtLevel(Level))*
+                    (URogueProgression::GetExperienceForCharacterLevel(Level+1)-NewFloor)/
+                    (OldXPAtLevel(Level+1)-OldXPAtLevel(Level));
+            }
             if(Version<=9)
             {
                 ExpectedAccount.Inventory.Append(Character.Inventory);
                 Character.Inventory.Reset();
             }
-            if(Version==5) Character.Equipped.SetNum(URogueProgression::GetEquipmentSlotCount());
+            if(Version<=11) Character.Equipped.SetNum(URogueProgression::GetEquipmentSlotCount());
         }
         if(Version<=7)
         {
@@ -120,10 +133,10 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
             if(TestNotNull(TEXT("Read migrated native save"),Current))
             {
                 Passed&=TestEqual(TEXT("Copied migration commits the current profile version"),Current->Version,URogueSaveGame::CurrentVersion);
-                const FRogueQuestSaveData EmptyQuests;const FRogueDealerStock EmptyDealer;
-                NewFeaturesEmpty=SameStruct(FRogueQuestSaveData::StaticStruct(),&EmptyQuests,&Current->Quests)&&
-                    SameStruct(FRogueDealerStock::StaticStruct(),&EmptyDealer,&Current->DealerStock);
-                Passed&=TestTrue(TEXT("Migration initializes empty quests and dealer stock without retroactive rewards or rerolls"),NewFeaturesEmpty);
+                FRogueQuestSaveData ExpectedQuests=Original->Quests;RogueQuests::MigrateState(ExpectedQuests);const FRogueDealerStock ExpectedDealer=Original->DealerStock;
+                NewFeaturesEmpty=SameStruct(FRogueQuestSaveData::StaticStruct(),&ExpectedQuests,&Current->Quests)&&
+                    SameStruct(FRogueDealerStock::StaticStruct(),&ExpectedDealer,&Current->DealerStock);
+                Passed&=TestTrue(TEXT("Migration preserves quests and dealer stock without repaying rewards or rerolling"),NewFeaturesEmpty);
                 FString ExpectedText,ActualText;
                 FRogueAccountSaveData::StaticStruct()->ExportText(ExpectedText,&ExpectedAccount,nullptr,nullptr,PPF_None,nullptr);
                 FRogueAccountSaveData::StaticStruct()->ExportText(ActualText,&Current->Account,nullptr,nullptr,PPF_None,nullptr);
@@ -161,9 +174,9 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
                         const auto* Actual=RoundTrip->Characters.FindByPredicate([&](const auto& C){return C.CharacterId==Expected.CharacterId;});
                         ReloadExact&=Actual&&SameStruct(FRogueCharacterSaveData::StaticStruct(),&Expected,Actual);
                     }
-                    const FRogueQuestSaveData EmptyQuests;const FRogueDealerStock EmptyDealer;
-                    ReloadExact&=SameStruct(FRogueQuestSaveData::StaticStruct(),&EmptyQuests,&RoundTrip->Quests)&&
-                        SameStruct(FRogueDealerStock::StaticStruct(),&EmptyDealer,&RoundTrip->DealerStock);
+                    FRogueQuestSaveData ExpectedQuests=Original->Quests;RogueQuests::MigrateState(ExpectedQuests);const FRogueDealerStock ExpectedDealer=Original->DealerStock;
+                    ReloadExact&=SameStruct(FRogueQuestSaveData::StaticStruct(),&ExpectedQuests,&RoundTrip->Quests)&&
+                        SameStruct(FRogueDealerStock::StaticStruct(),&ExpectedDealer,&RoundTrip->DealerStock);
                 }
             }
             else ReloadExact=false;

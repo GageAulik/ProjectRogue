@@ -49,12 +49,13 @@ bool FRogueFruitTreeTest::RunTest(const FString& Parameters)
         return Mode->HasRunInteractionChoice()&&Mode->GetRunInteractionChoices().Num()==2;
     };
     if(!TestTrue(TEXT("The first map streams a Fruit Tree with exactly two real offerings"),OpenTree()))return false;
+    TestEqual(TEXT("The fruit describes one signed run level"),Mode->GetRunInteractionChoices()[0].Description,FString(TEXT("-10 Life: Grants +1 Level.")));
     auto* Tree=Expedition->GetFocusedSite(); // Focus getter is intentionally unavailable while interacting.
     for(TActorIterator<ARogueWorldInteractable> It(World);It;++It)
         if(It->Kind==ERogueWorldSite::FruitTree&&It->SiteId==FIntPoint(-1,0)&&!It->IsActorBeingDestroyed()){Tree=*It;break;}
     if(!TestNotNull(TEXT("Tree has a streamed production actor"),Tree))return false;
     const int32 Used=Expedition->GetUsedSiteCount();
-    for(float Health:{49.f,50.f})
+    for(float Health:{0.f,9.9f,10.f})
     {
         Hero->Health=Health;const auto Choices=Mode->GetRunInteractionChoices();
         TestTrue(TEXT("The sacrifice is disabled unless it leaves the player alive"),Choices.Num()==2&&!Choices[0].bAvailable&&Choices[1].bAvailable);
@@ -68,21 +69,24 @@ bool FRogueFruitTreeTest::RunTest(const FString& Parameters)
     Mode->Divinity->Tick(Mode->Divinity->GetRimeWardRechargeDuration()+.01f);
     TestTrue(TEXT("The sacrifice fixture begins with a real ready ward"),Mode->Divinity->IsRimeWardReady());
     Hero->TryDodge();TestTrue(TEXT("The fixture also has actual dodge invulnerability"),Hero->IsInvulnerable());
-    Mode->Experience=3;Hero->Stats.ExperienceMultiplier=1.4f;Mode->AddExperience(1);
+    Mode->Experience=3;Hero->Stats.ExperienceMultiplier=2.f;Mode->AddExperience(1);
     const int32 XP=Mode->Experience,Level=Mode->Level,RunObols=Mode->RunObols,Obols=Mode->Progression->Obols;
     const int64 CharacterXP=Mode->Progression->GetCharacterExperience();
+    const int32 OwnedPowers=Mode->Divinity->GetAcquiredPowerIds().Num();
     if(!TestTrue(TEXT("The unused tree can be reopened"),OpenTree()))return false;
     Mode->ChooseWorldInteraction(0);
-    TestTrue(TEXT("Picking fruit sacrifices exactly 50 health despite dodge and ward protection"),Hero->Health==20.f&&Mode->Divinity->IsRimeWardReady());
+    TestTrue(TEXT("Picking fruit sacrifices exactly 10 Life despite dodge and ward protection"),Hero->Health==60.f&&Mode->Divinity->IsRimeWardReady());
     TestTrue(TEXT("The first bonus level opens its normal divine choice"),Mode->Phase==ERoguePhase::ChoosingBoon&&Mode->Level==Level+1&&!Mode->BoonChoices.IsEmpty());
     TestTrue(TEXT("The tree is consumed before any repeated callback"),Tree->bConsumed&&Expedition->GetFruitPickedCount()==1&&Expedition->GetUsedSiteCount()==Used+1);
     Mode->ChooseWorldInteraction(0);Mode->ChooseWorldInteraction(1);
-    TestTrue(TEXT("Repeated pane callbacks cannot double spend health or award both outcomes"),Hero->Health==20.f&&Expedition->GetFruitChoicesTaken()==1);
+    TestTrue(TEXT("Repeated pane callbacks cannot double spend health or award both outcomes"),Hero->Health==60.f&&Expedition->GetFruitChoicesTaken()==1);
     int32 ChoicesResolved=0;
     while(Mode->Phase==ERoguePhase::ChoosingBoon&&ChoicesResolved<8){Mode->ChooseBoon(0);++ChoicesResolved;}
-    TestTrue(TEXT("Two granted levels resolve as two sequential blessing choices"),ChoicesResolved==2&&Mode->Level==Level+2&&Mode->Phase==ERoguePhase::Playing);
+    TestTrue(TEXT("Fruit resolves exactly one ordinary level-up choice"),ChoicesResolved==1&&Mode->Level==Level+1&&Mode->Phase==ERoguePhase::Playing);
+    TestEqual(TEXT("The fruit's level and chosen upgrade never restore Life"),Hero->Health,60.f);
+    TestEqual(TEXT("A fruit level cannot acquire an independent power"),Mode->Divinity->GetAcquiredPowerIds().Num(),OwnedPowers);
     TestEqual(TEXT("Granted levels preserve stored pickup XP"),Mode->Experience,XP);
-    Hero->Stats.ExperienceMultiplier=1.6f;Mode->AddExperience(1);
+    Hero->Stats.ExperienceMultiplier=2.f;Mode->AddExperience(1);
     TestEqual(TEXT("Granted levels preserve the fractional XP remainder too"),Mode->Experience,XP+2);
     TestTrue(TEXT("Fruit costs neither kind of obol and cannot grant permanent character XP"),Mode->RunObols==RunObols&&Mode->Progression->Obols==Obols&&Mode->Progression->GetCharacterExperience()==CharacterXP);
 
@@ -99,10 +103,10 @@ bool FRogueFruitTreeTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Stat refreshes cannot stack the same reward again"),FMath::IsNearlyEqual(Hero->Stats.MaxHealth,BaseMax+20.f)&&Hero->Health==Current);
     Restart();
     TestTrue(TEXT("The next run removes Fruit Tree health bonuses and counters"),FMath::IsNearlyEqual(Hero->Stats.MaxHealth,BaseMax)&&Expedition->GetFruitChoicesTaken()==0);
-    Hero->Health=50.25f;if(!OpenTree())return false;Mode->ChooseWorldInteraction(0);
+    Hero->Health=10.25f;if(!OpenTree())return false;Mode->ChooseWorldInteraction(0);
     TestTrue(TEXT("A valid near-lethal sacrifice leaves the exact positive remainder"),FMath::IsNearlyEqual(Hero->Health,.25f));
     Restart();Mode->AddExperience(1);
-    TestTrue(TEXT("Leaving before both choices resolve clears queued bonus levels"),Mode->Level==1&&Mode->Phase==ERoguePhase::Playing);
+    TestTrue(TEXT("Leaving before the choice resolves clears the bonus level state"),Mode->Level==1&&Mode->Phase==ERoguePhase::Playing);
     return true;
 }
 #endif

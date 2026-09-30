@@ -33,7 +33,7 @@
 
 namespace
 {
-FString Json(FString Value)
+FString EnvironmentAuditJson(FString Value)
 {
     Value.ReplaceInline(TEXT("\\"),TEXT("\\\\"));Value.ReplaceInline(TEXT("\""),TEXT("\\\""));
     Value.ReplaceInline(TEXT("\n"),TEXT("\\n"));Value.ReplaceInline(TEXT("\r"),TEXT("\\r"));
@@ -169,7 +169,7 @@ void URogueEnvironmentAuditSubsystem::CheckHUD(ARogueGameMode* Game,ARoguePlayer
             TEXT("Objective sits below the timer in its own centered region: ")+Context);
     Check(HUD->GetTextOverflowCount()==0,TEXT("HUD timer, XP and objective text fit their bounds: ")+Context);
     HUDDiagnostics.Add(FString::Printf(TEXT("{\"stage\":%s,\"timeSeconds\":%.2f,\"xpRatio\":%.4f,\"objective\":%s,\"objectiveProgress\":%.4f,\"timerBounds\":[%.2f,%.2f,%.2f,%.2f],\"xpBounds\":[%.2f,%.2f,%.2f,%.2f],\"objectiveBounds\":[%.2f,%.2f,%.2f,%.2f]}"),
-        *Json(Context),Game->RunTime,Ratio,*Json(Game->GetWorldObjectiveText()),Game->GetWorldObjectiveProgress(),
+        *EnvironmentAuditJson(Context),Game->RunTime,Ratio,*EnvironmentAuditJson(Game->GetWorldObjectiveText()),Game->GetWorldObjectiveProgress(),
         Timer.Min.X,Timer.Min.Y,Timer.Max.X,Timer.Max.Y,XP.Min.X,XP.Min.Y,XP.Max.X,XP.Max.Y,
         Objective.bIsValid?Objective.Min.X:0.,Objective.bIsValid?Objective.Min.Y:0.,Objective.bIsValid?Objective.Max.X:0.,Objective.bIsValid?Objective.Max.Y:0.));
 }
@@ -599,8 +599,8 @@ void URogueEnvironmentAuditSubsystem::Finish()
     const double CameraWidth=Game&&Game->Hero&&Game->Hero->Camera?Game->Hero->Camera->OrthoWidth:0.;
     FString Report=FString::Printf(TEXT("{\"passes\":%d,\"failures\":%d,\"seconds\":%.3f,\"viewport\":[%d,%d],\"cameraWidth\":%.3f,\"combatTiming\":{\"samples\":%d,\"averageFPS\":%.3f,\"p95Milliseconds\":%.3f,\"method\":\"Observed world tick wall intervals over three seconds, excluding the first 0.5 seconds after spawning 24 existing enemies; no baseline comparison\"},\"method\":\"Normal sanctuary and expedition with transient profile, real input, streaming, rebasing, site interactions and multiple terrain seeds; audit-only traversal and health protection\",\"checks\":["),
         Checks.Num()-Failures,Failures,Elapsed,W,H,CameraWidth,CombatFrameMilliseconds.Num(),CombatAverageFPS,CombatP95Milliseconds);
-    for(int32 I=0;I<Checks.Num();++I){if(I)Report+=TEXT(",");Report+=Json(Checks[I]);}Report+=TEXT("],\"screenshots\":[");
-    for(int32 I=0;I<Shots.Num();++I){if(I)Report+=TEXT(",");Report+=Json(Shots[I]);}Report+=TEXT("],\"hudCaptures\":[");
+    for(int32 I=0;I<Checks.Num();++I){if(I)Report+=TEXT(",");Report+=EnvironmentAuditJson(Checks[I]);}Report+=TEXT("],\"screenshots\":[");
+    for(int32 I=0;I<Shots.Num();++I){if(I)Report+=TEXT(",");Report+=EnvironmentAuditJson(Shots[I]);}Report+=TEXT("],\"hudCaptures\":[");
     for(int32 I=0;I<HUDDiagnostics.Num();++I){if(I)Report+=TEXT(",");Report+=HUDDiagnostics[I];}
     Report+=TEXT("],\"sceneryTimingAtCombatCapture\":")+SceneryTimingRecord+TEXT(",\"riverCrossing\":")+RiverCrossingRecord+TEXT("}");
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(OutputFolder/TEXT("Report.json")));

@@ -100,7 +100,7 @@ FRogueMinimapQueryStats URogueExpedition::QueryMinimap(const FVector& LocalCente
     {
         ++Stats.CellsVisited; const FIntPoint Key(X,Y);
         ERogueWorldSite Kind; FVector Relative;
-        if (!DescribeSite(Key,Kind,Relative)) continue;
+        if (!DescribeCurrentSite(Key,Kind,Relative)) continue;
         const FVector Position=FVector(double(X)*ARogueArena::ChunkSize,double(Y)*ARogueArena::ChunkSize,0)+Relative;
         if (FVector::DistSquared2D(Position,Center)>FMath::Square(Radius)) continue;
         FRogueMinimapMarker Marker;
@@ -108,6 +108,14 @@ FRogueMinimapQueryStats URogueExpedition::QueryMinimap(const FVector& LocalCente
         Marker.WorldPosition=ToLocal(Position); Marker.bConsumed=UsedSites.Contains(Key);
         if (const auto* Encounter=Encounters.Find(Key)) Marker.bActive=Encounter->State==ERogueEncounterState::Active;
         Marker.bAvailable=!Marker.bConsumed&&!Mode->bVictoryPending&&!Mode->HasActiveMiniboss()&&(!IsValid(Mode->Boss)||Mode->Boss->bDead)&&(!IsTrial(Kind)||!HasActiveEncounter());
+        if(Kind==ERogueWorldSite::DuneVault&&!IsDunesVaultUnlocked())Marker.bAvailable=false;
+        Candidates.Add(Marker);
+    }
+    if(bScarcityObjectivePlaced&&FVector::DistSquared2D(GetScarcityObjectivePosition(),LocalCenter)<=FMath::Square(Radius))
+    {
+        FRogueMinimapMarker Marker;Marker.Kind=ERogueMinimapKind::Shrine;Marker.WorldPosition=GetScarcityObjectivePosition();
+        Marker.bConsumed=IsScarcityObjectiveClaimed();
+        Marker.bAvailable=!Marker.bConsumed&&!Mode->bVictoryPending&&!Mode->HasActiveMiniboss()&&(!IsValid(Mode->Boss)||Mode->Boss->bDead);
         Candidates.Add(Marker);
     }
     Candidates.Sort([LocalCenter](const FRogueMinimapMarker& A,const FRogueMinimapMarker& B)

@@ -18,6 +18,8 @@ public:
     virtual TStatId GetStatId() const override;
     static void RecordEnemyDefeat(const UObject* Context,const ARogueEnemy* Enemy);
     static void RecordShieldBreak(const UObject* Context);
+    static void RecordDesertDiscovery(const UObject* Context,FName DiscoveryId);
+    static void RecordTalosHit(const UObject* Context);
     static void FinishRun(const UObject* Context,bool bVictory);
     static FName ResolveMapId(const ARogueGameMode* Game);
 private:
@@ -27,6 +29,7 @@ private:
     TSet<TWeakObjectPtr<const ARogueEnemy>> CountedEnemies;
     float ObserveCountdown=0,FlushCountdown=0;
     int32 MaxActiveSummons=0;
+    int32 MaxAcquiredPowers=0;
     bool bFinishing=false,bWon=false;
     TArray<FRogueQuestRunSnapshot> PendingFinals;
     void StartTracking(const ARogueGameMode* Game);

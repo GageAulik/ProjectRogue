@@ -15,7 +15,7 @@ ARogueWarningSigil::ARogueWarningSigil()
     Art->SetupAttachment(RootComponent);
     Art->SetRelativeRotation(FRotator::ZeroRotator);
     Art->SetRelativeLocation(FVector(0,0,12));
-    Art->TranslucencySortPriority=90;
+    Art->TranslucencySortPriority=-10; // Ground warnings stay below bodies on both maps.
     SetCanBeDamaged(false);
 }
 ARogueWarningSigil* ARogueWarningSigil::Spawn(UWorld* World,FVector Position,float Radius,float Duration,FLinearColor Color)
@@ -66,6 +66,92 @@ ARogueWarningSigil* ARogueWarningSigil::SpawnShape(UWorld* World,FVector Positio
 }
 bool ARogueWarningSigil::HasImportedArt() const
 {return Art&&Art->GetStaticMesh()&&Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0))&&bAnalytic;}
+void ARogueWarningSigil::StyleDunesCast(const TArray<TWeakObjectPtr<AActor>>& Warnings,ERogueDunesWarningStyle Style,int32 SegmentsPerRibbon)
+{
+    if(Style==ERogueDunesWarningStyle::None)return;
+    const int32 GroupSize=Style==ERogueDunesWarningStyle::Rings?Warnings.Num():
+        Style==ERogueDunesWarningStyle::Volley?FMath::Max(1,SegmentsPerRibbon):1;
+    for(int32 Start=0;Start<Warnings.Num();Start+=FMath::Max(1,GroupSize))
+    {
+        TArray<ARogueWarningSigil*> Group;
+        for(int32 Index=Start;Index<FMath::Min(Start+GroupSize,Warnings.Num());++Index)
+            if(auto* Warning=Cast<ARogueWarningSigil>(Warnings[Index].Get()))Group.Add(Warning);
+        if(Group.IsEmpty())continue;
+        bool bCompatible=true;
+        for(auto* Warning:Group)bCompatible&=(Warning->Shape==Group[0]->Shape&&FMath::IsNearlyEqual(Warning->HalfWidth,Group[0]->HalfWidth));
+        // Shader has a bounded sixteen-segment union. Single-footprint fallback
+        // remains fully warned if a future attack exceeds that authored budget.
+        if(Group.Num()>16||!bCompatible)
+        {for(auto* Warning:Group)Warning->SetDunesVisual(Style,{Warning});}
+        else Group[0]->SetDunesVisual(Style,Group);
+    }
+}
+void ARogueWarningSigil::SetDunesVisual(ERogueDunesWarningStyle Style,const TArray<ARogueWarningSigil*>& Group)
+{
+    auto* Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/AshenDunes/M_DunesWarning.M_DunesWarning"));
+    if(!Parent){UE_LOG(LogTemp,Error,TEXT("Required Dunes warning material M_DunesWarning is missing"));return;}
+    DunesStyle=Style;bDunesVisualFollower=false;bAnalytic=true;Art->SetMaterialParent(Parent);
+    Art->SetTranslucentSortPriority(-10); // Above terrain, below actors and scenery.
+    const bool bLane=Shape==ERogueWarningShape::Lane||Shape==ERogueWarningShape::Capsule;
+    const bool bUnion=bLane;
+    TArray<FVector4> Segments;
+    FVector2D Minimum(TNumericLimits<double>::Max(),TNumericLimits<double>::Max()),Maximum(-TNumericLimits<double>::Max(),-TNumericLimits<double>::Max());
+    FVector2D Center=FVector2D::ZeroVector;
+    if(bUnion)
+    {
+        for(auto* Warning:Group)
+        {
+            const FVector A=GetActorTransform().InverseTransformPosition(Warning->GetActorTransform().TransformPosition(FVector(-Warning->HalfLength,0,0)));
+            const FVector B=GetActorTransform().InverseTransformPosition(Warning->GetActorTransform().TransformPosition(FVector(Warning->HalfLength,0,0)));
+            Segments.Add(FVector4(A.X,A.Y,B.X,B.Y));
+            const FVector Across=FVector(-(B-A).Y,(B-A).X,0).GetSafeNormal2D()*HalfWidth;
+            if(Shape==ERogueWarningShape::Capsule)
+            {
+                Minimum.X=FMath::Min3(Minimum.X,A.X-HalfWidth,B.X-HalfWidth);Minimum.Y=FMath::Min3(Minimum.Y,A.Y-HalfWidth,B.Y-HalfWidth);
+                Maximum.X=FMath::Max3(Maximum.X,A.X+HalfWidth,B.X+HalfWidth);Maximum.Y=FMath::Max3(Maximum.Y,A.Y+HalfWidth,B.Y+HalfWidth);
+            }
+            else for(const FVector& Point:{A+Across,A-Across,B+Across,B-Across})
+            {Minimum.X=FMath::Min(Minimum.X,Point.X);Minimum.Y=FMath::Min(Minimum.Y,Point.Y);Maximum.X=FMath::Max(Maximum.X,Point.X);Maximum.Y=FMath::Max(Maximum.Y,Point.Y);}
+        }
+        Center=(Minimum+Maximum)*.5;
+    }
+    const float ExtentX=bUnion?(Maximum.X-Minimum.X)*.5f:bLane?HalfLength+(Shape==ERogueWarningShape::Capsule?HalfWidth:0):WarningRadius;
+    const float ExtentY=bUnion?(Maximum.Y-Minimum.Y)*.5f:bLane?HalfWidth:WarningRadius;
+    const float Width=(ExtentX+3.f)*2.f,Height=(ExtentY+3.f)*2.f;
+    Art->SetRelativeLocation(FVector(Center.X,Center.Y,12));Art->SetRelativeScale3D(FVector(Width/100.f,Height/100.f,1.f));
+    const FVector Facing=GetActorForwardVector();
+    if(auto* Material=Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0)))
+    {
+        Material->SetScalarParameterValue(TEXT("ShapeKind"),int32(Shape));
+        Material->SetVectorParameterValue(TEXT("ShapeFacing"),FLinearColor(Facing.X,Facing.Y,0,0));
+        Material->SetScalarParameterValue(TEXT("Width"),Width);Material->SetScalarParameterValue(TEXT("Height"),Height);
+        Material->SetScalarParameterValue(TEXT("Radius"),WarningRadius);Material->SetScalarParameterValue(TEXT("InnerRadius"),InnerRadius);
+        Material->SetScalarParameterValue(TEXT("HalfLength"),HalfLength);Material->SetScalarParameterValue(TEXT("HalfWidth"),HalfWidth);
+        Material->SetScalarParameterValue(TEXT("HalfAngle"),FMath::DegreesToRadians(HalfAngle));
+        Material->SetScalarParameterValue(TEXT("DunesStyle"),int32(Style));
+        Material->SetScalarParameterValue(TEXT("SegmentCount"),Segments.Num());
+        Material->SetScalarParameterValue(TEXT("RoundedEnds"),Shape==ERogueWarningShape::Capsule?1.f:0.f);
+        Material->SetScalarParameterValue(TEXT("RibbonLength"),FMath::Max(1.f,ExtentX*2.f));
+        for(int32 Index=0;Index<Segments.Num();++Index)
+        {
+            const auto& Segment=Segments[Index];
+            Material->SetVectorParameterValue(*FString::Printf(TEXT("Segment%d"),Index),FLinearColor(Segment.X-Center.X,Segment.Y-Center.Y,Segment.Z-Center.X,Segment.W-Center.Y));
+        }
+    }
+    DunesVisualSegmentCount=Segments.Num();
+    DunesVisualGroup.Reset();for(auto* Warning:Group)DunesVisualGroup.Add(Warning);
+    // Draw only one union, avoiding additive alpha and internal rectangle ends.
+    for(auto* Warning:Group)if(Warning!=this)
+    {Warning->DunesStyle=Style;Warning->bDunesVisualFollower=true;Warning->Art->SetVisibility(false);}
+    Art->SetVisibility(HasImportedArt());RefreshMaterial();
+}
+bool ARogueWarningSigil::ContainsDunesPresentationPoint(const FVector& WorldPoint) const
+{
+    if(bDunesVisualFollower)return false;
+    if(DunesVisualGroup.IsEmpty())return ContainsPoint(WorldPoint);
+    for(const auto& Warning:DunesVisualGroup)if(Warning.IsValid()&&Warning->ContainsPoint(WorldPoint))return true;
+    return false;
+}
 ARogueEnemy* ARogueWarningSigil::GetCaster() const {return Caster.Get();}
 bool ARogueWarningSigil::ContainsPoint(const FVector& WorldPoint) const
 {
@@ -106,6 +192,12 @@ void ARogueWarningSigil::CompleteCast(bool bPersistent,ERogueWarningActiveStyle 
     Remaining=ReleaseHold=.08f;bJustCompleted=true;
     RefreshMaterial();
 }
+void ARogueWarningSigil::ShowActiveImpact()
+{
+    if(Presentation!=ERogueWarningPresentation::Active)return;
+    ActiveImpactRemaining=.16f;bJustImpacted=true;
+    RefreshMaterial();
+}
 FVector2D ARogueWarningSigil::GetActiveRadialBand() const
 {
     if(Caster.IsValid()&&ActiveStyle==ERogueWarningActiveStyle::StompWave)
@@ -133,11 +225,16 @@ bool ARogueWarningSigil::IsPointFilled(const FVector& WorldPoint) const
 }
 void ARogueWarningSigil::RefreshMaterial()
 {
+    if(bDunesVisualFollower)return;
+    Art->SetTint(FMath::Lerp(WarningColor,FLinearColor(1.f,.94f,.70f),FMath::Clamp(GetActiveImpactStrength(),0.f,1.f)));
     if(auto* Material=Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0)))
     {
         Material->SetScalarParameterValue(TEXT("Progress"),GetCastProgress());
-        const bool bMoving=Presentation==ERogueWarningPresentation::Active&&ReleaseHold<=0.f;
+        const bool bMoving=Presentation==ERogueWarningPresentation::Active&&
+            (ReleaseHold<=0.f||ActiveStyle==ERogueWarningActiveStyle::FissureLane);
         Material->SetScalarParameterValue(TEXT("ActiveStyle"),bMoving?int32(ActiveStyle):0.f);
+        Material->SetScalarParameterValue(TEXT("ImpactStrength"),GetActiveImpactStrength());
+        Material->SetScalarParameterValue(TEXT("Presentation"),int32(Presentation));
         const auto Band=GetActiveRadialBand();
         Material->SetScalarParameterValue(TEXT("WaveInner"),Band.X);
         Material->SetScalarParameterValue(TEXT("WaveOuter"),Band.Y);
@@ -157,6 +254,8 @@ void ARogueWarningSigil::Tick(float Dt)
         return;
     }
     Dt=FMath::Max(0.f,Dt);
+    if(bJustImpacted)bJustImpacted=false;
+    else ActiveImpactRemaining=FMath::Max(0.f,ActiveImpactRemaining-Dt);
     // Do not consume the completion frame with the same large/stuttering tick
     // that released the ability before the renderer has seen its full fill.
     if(bJustCompleted){bJustCompleted=false;RefreshMaterial();return;}

@@ -152,8 +152,8 @@ void URogueMenuOverhaulAudit::Tick(float DeltaTime)
     if(Stage==3)
     {
         const auto XP=FRogueAudio::GetXPDiagnostics(this);
-        Check(XP.RequestedEvents>=21&&XP.CompletedEvents==XP.RequestedEvents&&XP.QueuedBytes==0,
-            TEXT("New XP notes finish while muted instead of replaying on unmute"));
+        Check(XP.RequestedEvents>=1&&XP.CompletedEvents+XP.DiscardedEvents==XP.RequestedEvents&&XP.ActiveNotes==0&&XP.QueuedBytes==0,
+            TEXT("Mute clears active pickup notes and creates no deferred sounds to replay on unmute"));
         S->RestoreDefaults();S->SetInterfaceScale(ReadingScale);
         if(!Shot(H,TEXT("02-Blessing-Upgrades.png")))return;
         const int32 Before=G->Progression->GetBlessingCapacity(TEXT("Hecate"),TEXT("BlessingReroll"));

@@ -5,6 +5,7 @@
 #include "RogueSummon.h"
 #include "RogueSummonDirector.h"
 #include "RogueSpriteComponent.h"
+#include "RogueArtSpriteComponent.h"
 #include "RogueWorldProjection.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/PlayerController.h"
@@ -29,7 +30,7 @@ void ARogueHUD::DrawOverheadHealthBars(ARogueGameMode* Game)
     const float Gap=FMath::RoundToFloat(5.f*Scale);
     const FLinearColor Outline(.008f,.010f,.008f,.96f),Empty(.055f,.060f,.050f,.94f);
     const FLinearColor EnemyRed(.73f,.045f,.045f,1),AllyGreen(.16f,.70f,.27f,1);
-    const auto DrawUnit=[&](const AActor* Actor,const URogueSpriteComponent* Sprite,float Ratio,FLinearColor Color,float Width)
+    const auto DrawUnit=[&](const AActor* Actor,const UMeshComponent* Sprite,float Ratio,FLinearColor Color,float Width)
     {
         if(!IsValid(Actor)||Actor->IsHidden()||!IsValid(Sprite)||!Sprite->IsVisible()||Ratio<=0.f) return;
         // The measured animation plane follows each pose's actual bounds and grounded foot
@@ -52,7 +53,9 @@ void ARogueHUD::DrawOverheadHealthBars(ARogueGameMode* Game)
     for(const TObjectPtr<ARogueEnemy>& Enemy:Game->Enemies)
     {
         if(!IsValid(Enemy)||Enemy->bDead||Enemy->Health<=0.f) continue;
-        DrawUnit(Enemy,Enemy->Sprite,RogueHealthBars::VisibleRatio(Enemy->Health,Enemy->MaxHealth),EnemyRed,Enemy==Game->Boss?54.f:36.f);
+        const UMeshComponent* VisibleSprite=Enemy->DunesArt&&Enemy->DunesArt->IsVisible()?
+            static_cast<const UMeshComponent*>(Enemy->DunesArt.Get()):static_cast<const UMeshComponent*>(Enemy->Sprite.Get());
+        DrawUnit(Enemy,VisibleSprite,RogueHealthBars::VisibleRatio(Enemy->Health,Enemy->MaxHealth),EnemyRed,Enemy==Game->Boss?54.f:36.f);
     }
     if(IsValid(Game->Hero)&&Game->Hero->Health>0.f)
         DrawUnit(Game->Hero,Game->Hero->Sprite,RogueHealthBars::VisibleRatio(Game->Hero->Health,Game->Hero->Stats.MaxHealth),AllyGreen,42.f);

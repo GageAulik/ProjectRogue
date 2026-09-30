@@ -25,22 +25,22 @@ void ARogueHUD::DrawSanctuaryDifficulty(URogueProgression* Progression)
     const auto& Catalog=RogueSanctuaryUpgrades::DifficultyCatalog();
     for(int32 I=0;I<Catalog.Num();++I)
     {
-        const auto& D=Catalog[I];const float Y=258.f+I*104.f;
+        const auto& D=Catalog[I];const float Y=258.f+I*86.f;
         const int32 Rank=Progression->GetDifficultySelectedRank(D.Id);
         const int32 Cost=Progression->GetDifficultyPurchaseCost(D.Id);
         const FString Reason=Progression->GetDifficultyPurchaseReason(D.Id);
-        Rect(100,Y,1238,94,FLinearColor(.020f,.014f,.012f,.52f));
-        Line(116,Y+93,1322,Y+93,FLinearColor(.31f,.25f,.14f,.68f));
-        BeginKeywordSource(FName(*(TEXT("Difficulty_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(112,Y+5),FVector2D(756,Y+88)));
-        Label(D.Name,122,Y+9,19,Ivory,625,false,32,true);
-        Label(D.Description,122,Y+43,13,Muted,625,false,43);
+        Rect(100,Y,1238,80,FLinearColor(.020f,.014f,.012f,.52f));
+        Line(116,Y+79,1322,Y+79,FLinearColor(.31f,.25f,.14f,.68f));
+        BeginKeywordSource(FName(*(TEXT("Difficulty_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(112,Y+5),FVector2D(756,Y+76)));
+        Label(D.Name,122,Y+6,19,Ivory,625,false,28,true);
+        Label(D.Description,122,Y+35,13,Muted,625,false,40);
         EndKeywordSource();
         Button(FName(*(TEXT("DifficultyDown_")+D.Id.ToString())),TEXT("−"),999,Y+15,46,40,
             Progression->GetDifficultyRefundReason(D.Id).IsEmpty());
         Label(FString::Printf(TEXT("%d / %d"),Rank,D.RankCosts.Num()),1137,Y+19,23,Rank>0?Gold:Muted,156,true,37);
         Button(FName(*(TEXT("DifficultyUp_")+D.Id.ToString())),TEXT("+"),1229,Y+15,46,40,Reason.IsEmpty());
         const FString NextCost=Rank>=D.RankCosts.Num()?TEXT("Max rank"):FString::Printf(TEXT("Next: %d obols"),Cost);
-        Label(NextCost,1137,Y+60,13,Cost>=0&&Progression->Obols<Cost?FLinearColor(.88f,.38f,.28f,1):Muted,310,true,26);
+        Label(NextCost,1137,Y+55,13,Cost>=0&&Progression->Obols<Cost?FLinearColor(.88f,.38f,.28f,1):Muted,310,true,23);
     }
     Label(SanctuaryUpgradeStatus.IsEmpty()?TEXT("Changes apply to your next run."):SanctuaryUpgradeStatus,
         720,792,13,SanctuaryUpgradeStatus.IsEmpty()?Muted:Gold,1216,true,28);

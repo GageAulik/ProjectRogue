@@ -28,3 +28,21 @@ Generated caches, IDE output, local tools, packaged builds, and personal saves a
 ## Share playable builds
 
 Attach the completed tester ZIP to a GitHub Release associated with the source commit used to build it. The ZIPs under `Releases` are intentionally excluded from Git. GitHub's automatically generated source ZIP is not a playable Windows build. Releases in a private repository require repository access to download.
+
+Commit the reviewed source, configuration, content, asset sources, build scripts,
+and matching patch notes before packaging. Keep local credentials in ignored
+configuration; never include the Android File Server security token in Git.
+
+`Scripts/build_evolutions_shipping.ps1` records the source commit, tree, and
+file hashes before a fresh Shipping build and verifies them afterward. Its
+staging and archive directories are unique per run. Supply its completed source
+manifest to `Scripts/package_friend_build.py --source-manifest` when bundling
+the release. The package includes `SOURCE-REVISION.json`; the validation report
+associates that revision with the ZIP checksum and each runtime file.
+
+Publish only after both source and archive checks pass. Tag the recorded build
+commit, not a later documentation commit or a dirty working tree. Upload the
+playable ZIP and checksum alongside the versioned patch notes and known
+limitations. Keep existing tags and assets immutable. Use a new package suffix
+for a replacement local build and retain earlier validation evidence. Never
+launch a finished build automatically.

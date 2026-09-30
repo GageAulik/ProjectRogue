@@ -51,7 +51,7 @@ void ARogueEnemy::ReleaseMinibossAttack()
 void ARogueEnemy::FinishMinibossAttack()
 {
     ResetMinibossApproach();
-    MinibossActiveRemaining=0.f;MinibossRecoveryRemaining=2.f;AttackCountdown=2.f;
+    MinibossActiveRemaining=0.f;MinibossRecoveryRemaining=1.85f;AttackCountdown=1.85f;
     ++MinibossPattern;
     for(auto& Warning:AttackWarnings)if(Warning.IsValid())Warning->Destroy();AttackWarnings.Reset();
 }
@@ -81,7 +81,7 @@ void ARogueEnemy::TickMinibossApproach(float DeltaSeconds)
         MinibossApproachRoute.RemoveAt(0);
     if(MinibossApproachRoute.IsEmpty())return;
     const FVector Delta=MinibossApproachRoute[0]-Position;
-    const double Travel=FMath::Min(Delta.Size2D(),double(MoveSpeed*(1.f-SlowFraction*.5f)*FMath::Min(.1f,DeltaSeconds)));
+    const double Travel=FMath::Min(Delta.Size2D(),double(MoveSpeed*(1.f-GetMovementSlow())*FMath::Min(.1f,DeltaSeconds)));
     const FVector Desired=Position+Delta.GetSafeNormal2D()*Travel;
     const FVector Resolved=ARogueArena::ResolveMovement(Position,Desired,CollisionRadius,this);
     // Sequential water/prop projection can otherwise push a wide body into

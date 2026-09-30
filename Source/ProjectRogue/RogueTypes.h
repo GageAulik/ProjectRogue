@@ -1,13 +1,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "RogueDamage.h"
 #include "RogueTypes.generated.h"
 
 UENUM(BlueprintType)
 enum class ERoguePhase : uint8 { Preparation, Playing, ChoosingBoon, Paused, Victory, Defeat, Interacting };
 
 UENUM(BlueprintType)
-enum class ERogueSlot : uint8 { Weapon = 0, Armor = 1, Boots = 2, Amulet = 3, Belt = 4, Gloves = 5, Ring = 6 };
+enum class ERogueSlot : uint8 { Weapon = 0, Armor = 1, Boots = 2, Amulet = 3, Belt = 4, Gloves = 5, Ring = 6, Head = 7 };
 
 UENUM(BlueprintType)
 enum class ERogueRarity : uint8 { Common, Magic, Rare, Unique, Legendary };
@@ -19,7 +20,16 @@ UENUM(BlueprintType)
 enum class ERogueWeapon : uint8 { Spear = 0, Bow = 1, Staff = 2, Sword = 3 };
 
 UENUM(BlueprintType)
-enum class ERogueTalentEffect : uint8 { Stat, ExecuteDamage, KillHeal, DodgeHeal, DodgeCost, Experience, PickupRadius, HealthPickup, MagnetDrop, RuntimeKeystone };
+enum class ERogueTalentEffect : uint8
+{
+    Stat, ExecuteDamage, KillHeal, DodgeHeal, DodgeCost, Experience, PickupRadius, HealthPickup, MagnetDrop,
+    RuntimeKeystone, WeaponBleed, WeaponVsBleeding, WeaponVsControlled, DodgeAttackDamage, FinisherDamage,
+    IndependentPowerDamage, MeleeEcho, WeaponSlow,
+    // Append-only: talent-effect ordinals may appear in authored/save data.
+    SummonEcho, EchoDamage,
+    // Append-only: lets gear and talents grant the shared Echo rule to Powers.
+    PowerEcho
+};
 
 UENUM(BlueprintType)
 enum class ERogueTalentCondition : uint8 { Always, Spear, Bow, Staff, ArmorEquipped, BootsEquipped, AmuletEquipped, Sword };
@@ -29,7 +39,8 @@ enum class ERogueAffix : uint8
 {
     Strength, Stamina, MaxHealth, AttackSpeed, MoveSpeed, CritChance, CritDamage,
     ExtraProjectiles, Pierce, Area, Cooldown, ChainCount, ChainRange, ChainDamageRetention,
-    SummonDamage, SummonAttackSpeed, SummonCapacity, SummonDuration, SummonHealth, PrimaryAttackRange
+    SummonDamage, SummonAttackSpeed, SummonCapacity, SummonDuration, SummonHealth, PrimaryAttackRange,
+    PhysicalDamage, MagicDamage, FireDamage, LightningDamage, IceDamage, EarthDamage
 };
 
 USTRUCT(BlueprintType)
@@ -37,13 +48,20 @@ struct PROJECTROGUE_API FRogueStats
 {
     GENERATED_BODY()
 
-    // The combat healing coefficient is shared with numerical descriptions.
-    static constexpr float CombatHealingFactor = .65f;
+    // Source values now state their actual small Life reward. No hidden scaling.
+    static constexpr float CombatHealingFactor = 1.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MaxHealth = 100.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MaxStamina = 100.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MoveSpeed = 420.f;
+    // Derived runtime budget, rebuilt from the character baseline on every stat refresh.
+    // These are not saved identities or authored stat values.
+    float MovementBaseSpeed = 0.f;
+    float MovementBonus = 0.f;
+    float MovementTemporaryBonus = 0.f;
+    float MovementPenalty = 0.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float Damage = 18.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) FRogueDamageTypeValues DamageTypeBonuses;
     // Applied only when resolving basic attacks, not independently scaled divine spells.
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float BasicAttackDamageMultiplier = 1.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float AttackInterval = .72f;
@@ -56,6 +74,23 @@ struct PROJECTROGUE_API FRogueStats
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float BonusAttackRangeMultiplier = 1.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float CooldownMultiplier = 1.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 ProjectileCount = 1;
+    // Legacy presentation fields retained for old definitions and save-compatible
+    // previews. Runtime converts any positive extra-attack count into one Echo.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MeleeEchoCount = 0;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bBasicAttackEcho = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bPowerEcho = false;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bSummonAttackEcho = false;
+    // Additive percentage expressed as a fraction: .08 changes 50% into 58%.
+    // Intentionally uncapped so a committed Echo build can exceed 100%.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float EchoDamageBonus = 0.f;
+    float GetEchoDamageMultiplier() const { return FMath::Max(0.f, .5f + EchoDamageBonus); }
+    float WeaponBleedFraction = 0.f;
+    float WeaponVsBleedingBonus = 0.f;
+    float WeaponVsControlledBonus = 0.f;
+    float DodgeAttackDamageBonus = 0.f;
+    float FinisherDamageBonus = 0.f;
+    float IndependentPowerDamageBonus = 0.f;
+    float WeaponSlowFraction = 0.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Pierce = 0;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float ExecuteDamageMultiplier = 1.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float KillHeal = 0.f;
@@ -157,6 +192,9 @@ struct PROJECTROGUE_API FRogueBoonDefinition
     UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Deity;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 MaxRank = 3;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Prerequisite = -1;
+    // Repeatable upgrades retain their existing ID and nominal MaxRank for
+    // authored compatibility. Runtime progression ignores that gameplay cap.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) bool bRepeatable = false;
 };
 
 USTRUCT(BlueprintType)

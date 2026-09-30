@@ -32,6 +32,9 @@ Attach the completed tester ZIP to a GitHub Release associated with the source c
 Commit the reviewed source, configuration, content, asset sources, build scripts,
 and matching patch notes before packaging. Keep local credentials in ignored
 configuration; never include the Android File Server security token in Git.
+The Android File Server plugin is disabled for this Windows project: its
+editor module otherwise creates and writes a token into DefaultEngine.ini
+during cooking, which changes the recorded source and embeds local settings.
 
 `Scripts/build_evolutions_shipping.ps1` records the source commit, tree, and
 file hashes before a fresh Shipping build and verifies them afterward. Its

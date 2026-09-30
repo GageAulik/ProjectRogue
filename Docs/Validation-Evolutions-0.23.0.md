@@ -99,12 +99,18 @@ and checks those inputs again afterward. The package embeds
 `SOURCE-REVISION.json` and binds its archive checksums to that recorded commit.
 
 Completion evidence belongs in
-`Saved/Validation/Shipping-Evolutions-0.23.0-r2/build-record.json` and
+`Saved/Validation/Shipping-Evolutions-0.23.0-r2b/build-record.json` and
 `Saved/Validation/Package-Evolutions-0.23.0-r2.json`. Publication is conditional
 on those records reporting success; the earlier package checks above do not
 substitute for the new build record. This packaging pass does not add gameplay
 changes or repeat the full gameplay audit suite, and the completed executable
 remains closed.
+
+The first source-associated attempt (`Shipping-Evolutions-0.23.0-r2`)
+compiled, cooked and archived successfully, but failed the after-build source
+check because Unreal's Android File Server editor module generated a token in
+DefaultEngine.ini. That archive is not publishable. The Windows project now
+disables that unused plugin; `r2b` records the fresh retry from its own commit.
 
 ## Controlled numerical method
 

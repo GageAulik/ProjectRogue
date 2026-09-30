@@ -10,9 +10,12 @@ $uat = Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat'
 $provenance = Join-Path $PSScriptRoot 'release_source_manifest.py'
 if (!(Test-Path -LiteralPath $PythonPath -PathType Leaf)) { throw 'PythonPath does not exist.' }
 if (!(Test-Path -LiteralPath $uat -PathType Leaf)) { throw 'EngineRoot does not contain RunUAT.bat.' }
+$workingBinaries = (Join-Path $project 'Binaries') + [IO.Path]::DirectorySeparatorChar
+# Previously packaged releases have separate binaries and may remain open.
 if (Get-CimInstance Win32_Process | Where-Object {
-    $_.Name -match '^(UnrealEditor|ProjectRogue).*\.exe$' -and $_.CommandLine -match 'ProjectRogue'
-}) { throw 'Another ProjectRogue game/editor is running.' }
+    ($_.Name -match '^UnrealEditor.*\.exe$' -and $_.CommandLine -match 'ProjectRogue') -or
+    ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($workingBinaries, [StringComparison]::OrdinalIgnoreCase))
+}) { throw 'The ProjectRogue editor or working build is running and may hold build inputs open.' }
 
 $stage = Join-Path $project ('Saved/FriendBuild/Stage-' + $RunId)
 $archive = Join-Path $project ('Saved/FriendBuild/Archive-' + $RunId)

@@ -51,7 +51,7 @@ bool FRoguePowerAscensionRuntime::Begin(URogueDivinity* D,FName Id,FVector Origi
     if(Id==TEXT("FuneralRites")&&D->HasEvolution(Id,TEXT("Communion")))D->Mode->Hero->TryRestoreLife(.1f,TEXT("Power.FuneralRites.Communion"),8.f);
     if(Id==TEXT("StaticField")&&D->HasEvolution(Id,TEXT("Echo")))
     {
-        for(int32 Pulse=0;Pulse<3;++Pulse)
+        for(int32 Pulse=0;Pulse<C.PulseCount;++Pulse)
             if(++D->EvolutionCastCounts.FindOrAdd(Id)%3==0)
             {if(Branch==1)C.NamedEchoGroups.Add(Pulse);else for(int32 Part=0;Part<4;++Part)C.NamedEchoGroups.Add(Pulse*4+Part);}
     }
@@ -79,6 +79,26 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     const float Reach=1.f+D->GetPowerUpgradeValue(Id,TEXT("Range"));
     const float TargetRange=Id==TEXT("DivineReprisal")?(Has(TEXT("Crossfire"))?700.f:FMath::Max(600.f*Area,R*1.8f)):FMath::Max(800.f*Area*Reach,R*2.f);
     auto Candidates=OrderedTargets(M,C.Origin,TargetRange);
+    // Cover separate packs before assigning another attack to the same cluster.
+    // Only the first twelve destinations are needed; avoid sorting a full horde.
+    if(Id==TEXT("StaticField")||Id==TEXT("FrostNova")||((Id==TEXT("BloodNova")||Id==TEXT("FrozenSpikes"))&&!A))
+    {
+        if(Id==TEXT("BloodNova"))Candidates.StableSort([](const ARogueEnemy& X,const ARogueEnemy& Y){return X.IsBleeding()&&!Y.IsBleeding();});
+        TArray<ARogueEnemy*> Spread;
+        while(!Candidates.IsEmpty()&&Spread.Num()<12)
+        {
+            int32 Best=0;double BestSeparation=-1.0;
+            for(int32 I=0;I<Candidates.Num()&&!Spread.IsEmpty();++I)
+            {
+                double Nearest=MAX_dbl;
+                for(auto* Chosen:Spread)Nearest=FMath::Min(Nearest,FVector::DistSquared2D(Chosen->GetActorLocation(),Candidates[I]->GetActorLocation()));
+                if(Id==TEXT("BloodNova")&&Candidates[I]->IsBleeding())Nearest*=1.15;
+                if(Nearest>BestSeparation){BestSeparation=Nearest;Best=I;}
+            }
+            Spread.Add(Candidates[Best]);Candidates.RemoveAt(Best);
+        }
+        Spread.Append(Candidates);Candidates=MoveTemp(Spread);
+    }
     auto Point=[&](int32 Index,float Distance)->FVector{return !Candidates.IsEmpty()?Candidates[Index%Candidates.Num()]->GetActorLocation():C.Origin+Aim.RotateAngleAxis(Index*47.f,FVector::UpVector)*Distance;};
     auto Add=[&](EPath Path,FName Form,FVector From,FVector To,float Start,float Duration,float Width,float Factor,int32 Group)->FPart&
     {FPart& P=C.Parts.AddDefaulted_GetRef();P.Path=Path;P.Form=Form;P.From=P.Anchor=From;P.To=ClearEndpoint(D->Mode.Get(),From,To);P.Start=Start;P.Duration=FMath::Max(.03f,Duration);P.Radius=FMath::Max(2.f,Width);P.DamageScale=Factor;P.Group=Group;P.HitGroup=C.Parts.Num()-1;P.SeekRange=TargetRange;return P;};
@@ -88,6 +108,28 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     {FPart& P=Add(Inward?EPath::ContractingRing:EPath::ExpandingRing,Form,At,At,Delay,Duration,26.f*Area,Factor,Group);P.Arc=Reach;return P;};
     auto Seek=[&](FPart& P,int32 Index,bool Lock=false)
     {P.bSeek=true;P.bLockOnRelease=Lock;if(!Candidates.IsEmpty())P.Target=Candidates[Index%Candidates.Num()];};
+    // Freeze an authored cast budget over intended contacts at commitment.
+    // Movement and deaths cannot redistribute it after the attacks start.
+    auto AllocateDamage=[&](int32 First,int32 Last,float Budget)
+    {
+        double Weight=0.0;
+        for(int32 I=First;I<Last;++I)
+        {
+            const FPart& P=C.Parts[I];int32 Contacts=P.bEndpointOnly&&P.Target.IsValid()?1:0;
+            if(P.bEndpointOnly){Weight+=P.DamageScale*FMath::Max(1,Contacts);continue;}
+            for(auto* E:Candidates)
+            {
+                const FVector At=E->GetActorLocation();float Fraction=0.f;bool Touch=false;
+                if(P.bEndpointOnly)Touch=P.Target==E;
+                else if(P.Path==EPath::Point)Touch=FVector::DistSquared2D(P.From,At)<=FMath::Square(P.Radius+E->CollisionRadius);
+                else if(P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)Touch=FVector::DistSquared2D(P.From,At)<=FMath::Square(P.Arc+P.Radius+E->CollisionRadius);
+                else Touch=ARogueProjectile::SegmentHitsCircle(P.From,P.To,At,P.Radius+E->CollisionRadius,Fraction);
+                if(Touch)++Contacts;
+            }
+            Weight+=P.DamageScale*FMath::Max(1,Contacts);
+        }
+        if(Weight>0.0)for(int32 I=First;I<Last;++I)C.Parts[I].DamageScale*=Budget/Weight;
+    };
     if(Id==TEXT("Thunderbolt")||Id==TEXT("IonSparks"))
     {
         const bool Ion=Id==TEXT("IonSparks");
@@ -100,7 +142,7 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
         if(Target&&Target!=C.SourceTarget.Get()&&!Target->bDead){Candidates.Remove(Target);Candidates.Insert(Target,0);}
         const int32 Investment=Ion?(Has(TEXT("Fork"))?1:0):D->GetRank(TEXT("Stormchain"));
         const float ChainRange=(Ion?420.f:380.f+30.f*D->GetValue(TEXT("HighVoltage")))*Area*Reach;
-        const float Retention=Ion?.88f:1.f;
+        const float Retention=Ion?.88f:(A?.82f:.75f);
         const int32 Waves=Ion?(A?2:3):(A?2+Investment:6+2*Investment);
         const int32 Generations=Ion?3+Investment:3+Investment;
         const int32 Fanout=2+Investment;
@@ -110,6 +152,7 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
         // Explicit later storm waves are new attacks, not recursive procs.
         for(int32 Wave=0;Wave<Waves&&!Candidates.IsEmpty();++Wave)
         {
+            const int32 WaveStart=C.Parts.Num();
             TArray<ARogueEnemy*> Frontier;TArray<int32> Depths;TSet<ARogueEnemy*> Visited;
             ARogueEnemy* First=Candidates[Wave%Candidates.Num()];Frontier.Add(First);Depths.Add(0);Visited.Add(First);
             const float Release=Wave*(Ion?.3f:(A?.42f:.28f))/Speed;
@@ -129,17 +172,27 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
                     if(++Children>=Fanout||Frontier.Num()>=PerWave)break;
                 }
             }
+            if(!Ion)AllocateDamage(WaveStart,C.Parts.Num(),((A?2.6f:2.5f)+.12f*Investment)*FMath::Min(1+2*Investment,Candidates.Num())/Waves);
             if(!A)
             {
                 // The loom sends real traveling surges over every reserved link;
                 // a storm column discharges on its live victim after branching.
                 if(Ion)for(int32 Node=0;Node<Frontier.Num();++Node)
-                {auto& Surge=Add(EPath::Tracking,NAME_None,C.Origin,Frontier[Node]->GetActorLocation(),Release+.35f,.3f/Speed,35.f*Area,1.25f,100+Wave);Surge.Target=Frontier[Node];Surge.bSeek=Surge.bLink=true;}
+                {auto& Surge=Add(EPath::Tracking,NAME_None,C.Origin,Frontier[Node]->GetActorLocation(),Release+.35f,.3f/Speed,35.f*Area,1.25f,100+Wave);Surge.Target=Frontier[Node];Surge.bSeek=Surge.bLink=Surge.bEndpointOnly=true;}
                 else {auto& Strike=Disc(NAME_None,First->GetActorLocation(),Release+.32f,100.f*Area,1.8f,100+Wave);Seek(Strike,Wave,true);Strike.Height=180.f;}
             }
         }
         if(A&&!Ion)for(int32 Strike=0;Strike<3+2*Investment;++Strike)
         {auto& Overload=Disc(NAME_None,Point(Strike,R),.45f+Strike*.18f,105.f*Area,1.6f,200+Strike);Seek(Overload,Strike,true);Overload.Height=180.f;}
+        if(!Ion)
+        {
+            // Independent columns share their authored discharge allocation.
+            // Freeze it once; later casualties do not inflate surviving hits.
+            TArray<int32> Discharges;
+            for(int32 I=0;I<C.Parts.Num();++I)if(C.Parts[I].Path==EPath::Point)Discharges.Add(I);
+            const float Budget=(.5f+.08f*Investment)*FMath::Min(1+2*Investment,Candidates.Num())/FMath::Max(1,Discharges.Num());
+            for(int32 I:Discharges)AllocateDamage(I,I+1,Budget);
+        }
         if(Ion)for(auto& Part:C.Parts)Part.ExcludedTarget=C.SourceTarget;
         if(!Ion&&Has(TEXT("Conduction"))&&Target&&Target->GetStatusRemaining(ERogueStatusEffect::Electrified)>0.f)
         {auto Neighbors=OrderedTargets(M,Target->GetActorLocation(),140.f);Neighbors.Remove(Target);for(int32 I=0;I<FMath::Min(3,Neighbors.Num());++I){auto& Arc=Add(EPath::Beam,NAME_None,Target->GetActorLocation(),Neighbors[I]->GetActorLocation(),.12f,.2f,14.f*Area,.4f,500);Arc.bLink=Arc.bSecondary=Arc.bEndpointOnly=true;Arc.Target=Neighbors[I];}}
@@ -147,40 +200,45 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     else if(Id==TEXT("StaticField"))
     {
         const float PulseGap=D->GetPowerInterval(Id,.9f);
+        const int32 Beats=FMath::Max(3,FMath::CeilToInt(2.65f/PulseGap));C.PulseCount=Beats;
         if(A)
         {
-            for(int32 Beat=0;Beat<3;++Beat)for(int32 I=0;I<3;++I)
+            for(int32 Beat=0;Beat<Beats;++Beat)
             {
+              for(int32 I=0;I<3;++I)
+              {
                 const FVector Center=ClearEndpoint(D->Mode.Get(),C.Origin,Point(Beat,R));const FVector V=FVector(R*.65f,0,0).RotateAngleAxis(I*120.f+Beat*40.f,FVector::UpVector);const FVector W=V.RotateAngleAxis(120.f,FVector::UpVector);
-                auto& P=Add(EPath::Beam,NAME_None,Center+V,Center+W,Beat*PulseGap,.75f/Speed,35.f*Area,1.8f,Beat);P.Anchor=Center;P.bLink=true;P.Angle=70.f;
-                auto& Inward=Add(EPath::Tracking,NAME_None,Center+V,Point(Beat*3+I,R),Beat*PulseGap+.25f/Speed,.4f/Speed,40.f*Area,1.25f,Beat);Seek(Inward,Beat*3+I);Inward.bLink=true;
+                auto& P=Add(EPath::Beam,NAME_None,Center+V,Center+W,Beat*PulseGap,.75f/Speed,35.f*Area,.65f,Beat);P.Anchor=Center;P.bLink=true;P.Angle=70.f;
+                auto& Inward=Add(EPath::Tracking,NAME_None,Center+V,Point(Beat*3+I,R),Beat*PulseGap+.25f/Speed,.4f/Speed,40.f*Area,.45f,Beat);Seek(Inward,Beat*3+I);Inward.bLink=true;
+              }
+              auto& Pulse=Disc(NAME_None,Point(Beat,R),Beat*PulseGap,R*.8f,1.2f,Beat);Seek(Pulse,Beat,true);
             }
         }
         else
         {
-            for(int32 Beat=0;Beat<3;++Beat)
+            for(int32 Beat=0;Beat<Beats;++Beat)
             {const FVector At=Point(Beat,200.f+Beat*80.f);auto& Core=Add(EPath::Tracking,NAME_None,Beat?Point(Beat-1,200.f):C.Origin,At,Beat*PulseGap,.85f/Speed,65.f*Area,1.5f,Beat*4);Seek(Core,Beat);
-                for(int32 I=0;I<3;++I){auto& Satellite=Add(EPath::Arc,NAME_None,At,Point(Beat+I+1,R),Beat*PulseGap+.6f/Speed,.35f/Speed,32.f*Area,.9f,Beat*4+I+1);Satellite.Arc=(I-1)*70.f;Seek(Satellite,Beat+I+1);}
-            }auto& Discharge=Disc(NAME_None,Point(2,360.f),2.f*PulseGap+.95f/Speed,R*1.25f,2.f,14);Seek(Discharge,2,true);
+                auto& Pulse=Disc(NAME_None,At,Beat*PulseGap+.85f/Speed,R*.95f,1.8f,Beat*4);Seek(Pulse,Beat,true);
+                for(int32 I=0;I<3;++I){auto& Satellite=Add(EPath::Arc,NAME_None,At,Point(Beat+I+1,R),Beat*PulseGap+.6f/Speed,.35f/Speed,32.f*Area,.55f,Beat*4+I+1);Satellite.Arc=(I-1)*70.f;Seek(Satellite,Beat+I+1);}
+            }auto& Discharge=Disc(NAME_None,Point(Beats-1,360.f),(Beats-1)*PulseGap+.95f/Speed,R*1.25f,2.f,Beats*4);Seek(Discharge,Beats-1,true);
         }
     }
     else if(Id==TEXT("BloodNova"))
     {
         if(A)
         {
-            for(int32 Beat=0;Beat<3;++Beat)for(int32 I=0;I<6;++I){auto& P=Add(EPath::Spiral,NAME_None,C.Origin,C.Origin,Beat*.28f,.95f,58.f*Area,1.6f,Beat);P.Angle=I*60.f+Beat*20.f;P.Arc=R*1.3f;P.bFollowHero=true;}
-            Ring(NAME_None,C.Origin,1.35f,.4f,R*1.4f,1.5f,4,true).bFollowHero=true;
+            for(int32 Beat=0;Beat<3;++Beat)for(int32 I=0;I<6;++I){auto& P=Add(EPath::Spiral,NAME_None,C.Origin,C.Origin,Beat*.28f,.95f,58.f*Area,1.2f,Beat);P.HitGroup=Beat;P.Angle=I*60.f+Beat*20.f;P.Arc=R*1.3f;P.bFollowHero=true;}
+            auto& Collapse=Ring(NAME_None,C.Origin,1.35f,.4f,R*1.4f,1.4f,4,true);Collapse.HitGroup=4;Collapse.bFollowHero=true;
         }
         else
         {
-            Candidates.StableSort([](const ARogueEnemy& X,const ARogueEnemy& Y){return X.IsBleeding()&&!Y.IsBleeding();});
-            for(int32 I=0;I<8;++I){const FVector Out=Aim.RotateAngleAxis(I*45.f,FVector::UpVector);const FVector At=C.Origin+Out*60.f;auto& P=Add(EPath::Line,NAME_None,At,Point(I,R*1.4f),.22f,.55f,45.f*Area,1.8f,0);Seek(P,I);P.Height=50.f;}
+            for(int32 I=0;I<8;++I){const FVector Out=Aim.RotateAngleAxis(I*45.f,FVector::UpVector);const FVector At=C.Origin+Out*60.f;const int32 Wave=I%3;auto& P=Add(EPath::Line,NAME_None,At,Point(I,R*1.4f),.22f+Wave*.18f,.55f,45.f*Area,1.8f,Wave);P.HitGroup=Wave;Seek(P,I);P.Height=50.f;}
         }
     }
     else if(Id==TEXT("FrostNova"))
     {
-        if(A)for(int32 I=0;I<8;++I){const FVector End=Point(I,R);auto& Lance=Add(EPath::Tracking,TEXT("IcePillar"),C.Origin,End,.12f,.6f,38.f*Area,1.4f,0);Seek(Lance,I);auto& Crystal=Disc(TEXT("IcePillar"),End,.76f,100.f*Area,1.f,1);Seek(Crystal,I,true);}
-        else{Ring(TEXT("IcePillar"),C.Origin,0.f,.5f,R*1.25f,1.5f,0);for(int32 I=0;I<10;++I){auto& Crystal=Disc(TEXT("IcePillar"),Point(I,R*.8f),.58f+I*.07f,110.f*Area,1.6f,1);Seek(Crystal,I,true);}}
+        if(A)for(int32 I=0;I<8;++I){const FVector End=Point(I,R);auto& Lance=Add(EPath::Tracking,TEXT("IcePillar"),C.Origin,End,.12f,.6f,38.f*Area,1.6f,0);Lance.HitGroup=0;Seek(Lance,I);auto& Crystal=Disc(TEXT("IcePillar"),End,.76f,100.f*Area,1.4f,1);Crystal.HitGroup=1;Seek(Crystal,I,true);}
+        else{Ring(TEXT("IcePillar"),C.Origin,0.f,.5f,R*1.25f,1.5f,0).HitGroup=0;for(int32 I=0;I<10;++I){auto& Crystal=Disc(TEXT("IcePillar"),Point(I,R*.8f),.58f+I*.07f,110.f*Area,2.f,1);Crystal.HitGroup=1;Seek(Crystal,I,true);}}
     }
     else if(Id==TEXT("TidalWave")||Id==TEXT("Riptide"))
     {
@@ -212,8 +270,8 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     }
     else if(Id==TEXT("SacredGround"))
     {
-        // Offensive emissions own their full hit damage. Healing remains the
-        // parent's separate capped callback, executed once when this cast ends.
+        // Preserve the parent's shared damage basis with a larger, frozen cast
+        // budget. Every visible attack lands; healing stays once per cast.
         if(A)for(int32 Beat=0;Beat<3;++Beat)for(int32 I=0;I<4;++I)
         {
             const FVector From=C.Origin+Aim.RotateAngleAxis(I*90.f,FVector::UpVector)*R*.45f;
@@ -229,6 +287,7 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
             Judgment.bLink=true;Seek(Judgment,Index+1);if(!Candidates.IsEmpty())Judgment.SourceTarget=Candidates[Index%Candidates.Num()];
             auto& EchoingImpact=Disc(TEXT("SpectralGuardian"),Point(Index+1,R),Release+.45f,110.f*Area,.75f,200+Index);Seek(EchoingImpact,Index+1,true);EchoingImpact.Height=55.f;
         }
+        AllocateDamage(0,C.Parts.Num(),A?3.5f:4.f);
     }
     else if(Id==TEXT("DivineReprisal"))
     {
@@ -246,17 +305,22 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     }
     else if(Id==TEXT("Thornlash"))
     {
-        const int32 Count=Candidates.IsEmpty()?0:D->GetThornlashRayCount();FVector Previous=C.Origin;
+        const int32 Count=FMath::Min(Candidates.Num(),D->GetThornlashRayCount());FVector Previous=C.Origin;
+        TSet<ARogueEnemy*> Reserved;
+        for(int32 I=0;I<Count;++I)Reserved.Add(Candidates[I]);
+        // Branches reserve distinct victims outside all opening vine paths.
+        for(auto* E:Candidates)for(int32 I=0;I<Count;++I)
+        {float Fraction=0.f;const FVector From=A||I==0?C.Origin:Point(I-1,R);if(ARogueProjectile::SegmentHitsCircle(From,Point(I,R),E->GetActorLocation(),36.f*Area+E->CollisionRadius,Fraction)){Reserved.Add(E);break;}}
         for(int32 I=0;I<Count;++I)
         {
-            const FVector End=Point(I,R);auto& P=Add(EPath::Beam,TEXT("HydraVine"),A?C.Origin:Previous,End,I*(A?.015f:.12f),.3f/Speed,36.f*Area,A?2.4f:1.8f,0);P.bLink=true;Seek(P,I);P.bFollowHero=A||I==0;if(!A&&I)P.SourceTarget=Candidates[(I-1)%Candidates.Num()];
-            if(A)for(int32 Bite=1;Bite<3;++Bite){auto& Snap=Add(EPath::Beam,TEXT("HydraVine"),C.Origin,End,(I*.015f+Bite*.32f)/Speed,.24f/Speed,32.f*Area,1.5f,Bite);Snap.bLink=Snap.bFollowHero=true;Seek(Snap,I);}
-            else{auto& Cut=Add(EPath::Beam,TEXT("HydraVine"),Previous,End,.65f,.28f/Speed,44.f*Area,1.8f,1);Cut.bLink=true;Seek(Cut,I);Cut.bFollowHero=I==0;if(I)Cut.SourceTarget=Candidates[(I-1)%Candidates.Num()];}
+            const FVector End=Point(I,R);auto& P=Add(EPath::Beam,TEXT("HydraVine"),A?C.Origin:Previous,End,I*(A?.015f:.12f),.3f/Speed,36.f*Area,A?1.5f:1.6f,0);P.HitGroup=0;P.bLink=true;Seek(P,I);P.bFollowHero=A||I==0;if(!A&&I)P.SourceTarget=Candidates[I-1];
+            if(A)for(int32 Bite=1;Bite<3;++Bite){auto& Snap=Add(EPath::Beam,TEXT("HydraVine"),C.Origin,End,(I*.015f+Bite*.32f)/Speed,.24f/Speed,32.f*Area,.65f,Bite);Snap.HitGroup=Bite;Snap.bLink=Snap.bFollowHero=true;Seek(Snap,I);}
+            else{auto& Cut=Add(EPath::Beam,TEXT("HydraVine"),Previous,End,.65f,.28f/Speed,44.f*Area,1.4f,1);Cut.HitGroup=1;Cut.bLink=true;Seek(Cut,I);Cut.bFollowHero=I==0;if(I)Cut.SourceTarget=Candidates[I-1];}
             if(Has(TEXT("Branching")))
             {
                 auto Neighbors=OrderedTargets(M,End,100.f+12.f*Area);int32 Used=0;
-                for(auto* E:Neighbors)if(Candidates.IndexOfByKey(E)>=Count||!Candidates.Contains(E))
-                {const float Delay=FMath::Max(.32f+I*.015f,(A?0.f:(Count-1)*.12f)+.3f/Speed);auto& B=Add(EPath::Beam,TEXT("HydraVine"),End,E->GetActorLocation(),Delay,.2f/Speed,20.f*Area,.4f*(A?2.4f:1.8f),0);B.bLink=true;B.bCanEcho=false;B.Target=E;B.SourceTarget=Candidates[I%Candidates.Num()];if(++Used==2)break;}
+                for(auto* E:Neighbors)if(!Reserved.Contains(E))
+                {Reserved.Add(E);const float Delay=FMath::Max(.32f+I*.015f,(A?0.f:(Count-1)*.12f)+.3f/Speed);auto& B=Add(EPath::Beam,TEXT("HydraVine"),End,E->GetActorLocation(),Delay,.2f/Speed,20.f*Area,.4f*(A?1.5f:1.6f),3);B.HitGroup=3;B.bLink=B.bEndpointOnly=true;B.bCanEcho=false;B.Target=E;B.SourceTarget=Candidates[I];if(++Used==2)break;}
             }
             Previous=End;
         }
@@ -348,17 +412,17 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     }
     else if(Id==TEXT("FrozenSpikes"))
     {
-        const int32 Paths=A?1:3;
+        const int32 Paths=A?1:FMath::Min(3,FMath::Max(1,Candidates.Num()));
         for(int32 Path=0;Path<Paths;++Path)
         {
             const FVector Destination=A?C.Origin+Aim*R:Point(Path,R),Direction=(Destination-C.Origin).GetSafeNormal2D();
             for(int32 I=0;I<6;++I)
             {
                 const FVector At=ClearEndpoint(D->Mode.Get(),C.Origin,FMath::Lerp(C.Origin,Destination,float(I+1)/6.f));
-                auto& Pillar=Disc(TEXT("IcePillar"),At,.12f+I*.13f,90.f*Area,A?1.6f:1.25f,0);if(!A&&I==5)Seek(Pillar,Path,true);
+                auto& Pillar=Disc(TEXT("IcePillar"),At,.12f+I*.13f,90.f*Area,A?1.6f:.35f,0);if(!A&&I==5)Seek(Pillar,Path,true);
                 if(A)Add(EPath::Line,TEXT("IcePillar"),At,At+Direction*130.f*Area,.25f+I*.13f,.3f,35.f*Area,1.f,1);
             }
-            if(!A){auto& Cluster=Disc(TEXT("IcePillar"),Destination,1.f,130.f*Area,2.f,1);Seek(Cluster,Path,true);}
+            if(!A){auto& Cluster=Disc(TEXT("IcePillar"),Destination,1.f,130.f*Area,1.2f,1);Seek(Cluster,Path,true);}
         }
     }
 }
@@ -407,8 +471,19 @@ void FRoguePowerAscensionRuntime::Deliver(URogueDivinity* D,FCast& C,FPart& P,FV
         float Slow=C.Slow;
         if(Id==TEXT("StaticField"))
         {
+            // Each new victim receives a fresh storm. Further beats against
+            // that victim weaken, while every edge/core/satellite still lands
+            // and inherits the same strength for its authored beat. This is
+            // local to one cast; cast cadence and fresh-target coverage remain.
+            const int32 Beat=C.Branch==1?P.Group:P.Group/4;
+            if(Beat<C.PulseCount)
+            {
+                auto& Strengths=C.StormPulseStrength.FindOrAdd(E);
+                if(!Strengths.Contains(Beat))Strengths.Add(Beat,FMath::Pow(.65f,Strengths.Num()));
+                Hit.Amount*=Strengths.FindChecked(Beat);
+            }
             Hit.Status.Effect=ERogueStatusEffect::Electrified;Hit.Status.Magnitude=.15f;Hit.Status.Duration=3.f;
-            const bool Outer=C.Branch==1?FVector::DistSquared2D(P.Anchor,At)>=FMath::Square(C.Radius*.5f):(P.Group<12&&P.Group%4>0);
+            const bool Outer=C.Branch==1?FVector::DistSquared2D(P.Anchor,At)>=FMath::Square(C.Radius*.5f):(P.Group<C.PulseCount*4&&P.Group%4>0);
             if(Outer&&Has(TEXT("Perimeter"))){Slow=FMath::Max(Slow,.65f);D->MarkEvolutionTarget(Source,E,3.f,.15f);}
         }
         if(Id==TEXT("EmberFan")||Id==TEXT("CinderTrail")||Id==TEXT("SearingBrand"))
@@ -438,7 +513,7 @@ void FRoguePowerAscensionRuntime::Deliver(URogueDivinity* D,FCast& C,FPart& P,FV
         if(Slow>0.f)E->ApplySlow(FMath::Min(.8f,Slow*Resistance),SlowDuration);
         if(P.bSecondary){Hit.bAllowStatus=false;Hit.Status=FRogueStatusPayload();Hit.BleedDPS=0.f;}
         C.CapturedDamage.FindOrAdd(E)+=Hit.Amount;
-        {TGuardValue<bool> Guard(D->bDispatching,true);E->TakeTypedHitFrom(Position,Hit);}
+        {TGuardValue<bool> Guard(D->bDispatching,true);E->TakeTypedHitFrom(Id==TEXT("Thornlash")?P.From:Position,Hit);}
         if(Hit.bEchoWillFollow&&!E->bDead)
         {
             float Delay=.6f;
@@ -453,7 +528,7 @@ void FRoguePowerAscensionRuntime::Deliver(URogueDivinity* D,FCast& C,FPart& P,FV
             {Pending=&D->EvolutionEvents.AddDefaulted_GetRef();Pending->PowerId=Id;Pending->Origin=C.Origin;Pending->Radius=C.Radius/FMath::Max(.01f,M->Hero->Stats.AreaMultiplier*D->GetPowerAreaMultiplier(Id));Pending->Remaining=Delay;Pending->bIsEcho=Pending->bCapturedTargets=true;}
             Pending->CapturedDamage.FindOrAdd(E)+=Hit.Amount*M->Hero->Stats.GetEchoDamageMultiplier();
         }
-        if(!E->bDead&&Ordinary&&!E->IsIntactShieldRingMember()&&!E->IsIntactShieldPincerMember()&&(Id==TEXT("Undertow")||(Id==TEXT("TidalWave")&&Has(TEXT("Crest")))))
+        if(!E->bDead&&Ordinary&&!E->IsCausewayRooted()&&!E->IsIntactShieldRingMember()&&!E->IsIntactShieldPincerMember()&&(Id==TEXT("Undertow")||(Id==TEXT("TidalWave")&&Has(TEXT("Crest")))))
         {
             const FVector Center=Id==TEXT("Undertow")?M->Hero->GetActorLocation():C.Origin;
             FVector Away=(At-Center).GetSafeNormal2D();if(Away.IsNearlyZero())Away=FVector::ForwardVector;
@@ -561,80 +636,118 @@ void FRoguePowerAscensionRuntime::Tick(URogueDivinity* D,float Dt)
         if(Generation!=ResetGeneration)break;
         if(D->Mode->Phase!=ERoguePhase::Playing){if(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon)Casts.Add(MoveTemp(C));continue;}
         ActiveCast=&C;
-        const float OldAge=C.Age;C.Age+=Dt;
-        for(FPart& Stored:C.Parts)
+        // Storm strength follows the order in which each victim encounters
+        // beats. Resolve it on an absolute cast-local grid so render frames
+        // cannot reorder delayed cores, edges and satellites. Retain every
+        // earned fraction and step; source cadence can be faster than this grid.
+        constexpr double StormStep=1.0/60.0;
+        const bool FixedStorm=C.Id==TEXT("StaticField");
+        if(FixedStorm)C.StormTimeRemainder+=double(Dt);
+        bool Retain=true;
+        // Float caller deltas can straddle a boundary by a few nanoseconds.
+        // Keep the tiny negative balance after rounding; never discard debt.
+        while(!FixedStorm||C.StormTimeRemainder+1.e-7>=StormStep)
         {
-            if(C.Age<Stored.Start)continue;
-            if(OldAge>Stored.Start+Stored.Duration){Visual(D,C,Stored,Stored.Position,1.f,false);continue;}
-            const float T=FMath::Clamp((C.Age-Stored.Start)/Stored.Duration,0.f,1.f);
-            const float OldT=FMath::Clamp((OldAge-Stored.Start)/Stored.Duration,0.f,1.f);
-            if(Stored.bSeek&&(!Stored.Target.IsValid()||Stored.Target->bDead)&&!Stored.bReleased)
+            if(FixedStorm)C.StormTimeRemainder-=StormStep;
+            const float OldAge=C.Age;
+            C.Age=FixedStorm?float((FMath::RoundToInt(OldAge*60.f)+1)/60.0):OldAge+Dt;
+            for(FPart& Stored:C.Parts)
             {
-                auto Live=OrderedTargets(D->Mode.Get(),D->Mode->Hero->GetActorLocation(),Stored.SeekRange);
-                Live.Remove(Stored.ExcludedTarget.Get());
-                if(!Live.IsEmpty())Stored.Target=Live[Stored.HitGroup%Live.Num()];
-            }
-            if(Stored.bLockOnRelease&&!Stored.bReleased)
-            {
-                if(Stored.Target.IsValid()&&!Stored.Target->bDead)Stored.From=Stored.To=Stored.Target->GetActorLocation();
-                Stored.bReleased=true;Stored.Target.Reset();
-            }
-            FPart P=Stored;const FVector HeroOffset=D->Mode->Hero->GetActorLocation()-C.HeroStart;
-            if(P.bFollowHero){P.From+=HeroOffset;P.To+=HeroOffset;}
-            if(P.bReturn)P.To+=HeroOffset;
-            if(P.SourceTarget.IsValid())P.From=P.SourceTarget->GetActorLocation();
-            if(P.Target.IsValid()&&!P.Target->bDead&&(P.Path==EPath::Tracking||P.bLink||P.bSeek))
-            {P.To=P.Target->GetActorLocation();if(P.Path==EPath::Point)P.From=P.To;}
-            if(P.Path==EPath::Beam&&P.Angle!=0.f)
-            {const FVector Middle=(P.From+P.To)*.5f;P.From=Middle+(P.From-Middle).RotateAngleAxis(P.Angle*T,FVector::UpVector);P.To=Middle+(P.To-Middle).RotateAngleAxis(P.Angle*T,FVector::UpVector);}
-            const FVector Forward=(P.To-P.From).GetSafeNormal2D(),Side(-Forward.Y,Forward.X,0.f);
-            auto PositionAt=[&](float Time)
-            {
-                if(P.Path==EPath::Point)return P.From;
-                if(P.Path==EPath::Spiral)return P.From+FVector(P.Arc*Time,0,0).RotateAngleAxis(P.Angle+Time*450.f,FVector::UpVector);
-                if(P.Path==EPath::Orbit)return P.From+FVector(P.Arc,0,0).RotateAngleAxis(P.Angle+Time*100.f,FVector::UpVector);
-                if(P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)return P.From+FVector(P.Arc*(P.Path==EPath::ContractingRing?1.f-Time:Time),0,0);
-                if(P.Path==EPath::Beam)return FMath::Lerp(P.From,P.To,FMath::Min(1.f,Time*3.f));
-                return FMath::Lerp(P.From,P.To,Time)+Side*(P.Arc*FMath::Sin(Time*PI));
-            };
-            FVector Next=PositionAt(T),Before=PositionAt(OldT);
-            if((P.Path==EPath::Tracking||P.bSeek)&&OldAge>Stored.Start)Before=Stored.Position;
-            if(P.Path==EPath::Beam)Before=P.From;
-            if(P.Path!=EPath::ExpandingRing&&P.Path!=EPath::ContractingRing&&P.Path!=EPath::Orbit&&P.Path!=EPath::Spiral)
-                Next=ClearEndpoint(D->Mode.Get(),Before,Next,3.f);
-            Stored.Position=Next;
-            if(P.Path!=EPath::Point||!Stored.bDelivered)
-            {
-                const float AngularTravel=P.Path==EPath::Spiral?450.f:P.Path==EPath::Orbit?100.f:P.Path==EPath::Arc?90.f:0.f;
-                const int32 Steps=FMath::Max(1,FMath::CeilToInt((T-OldT)*AngularTravel/8.f));
-                for(int32 Step=1;Step<=Steps;++Step)
+                if(C.Age<Stored.Start)continue;
+                if(OldAge>Stored.Start+Stored.Duration){Visual(D,C,Stored,Stored.Position,1.f,false);continue;}
+                const float T=FMath::Clamp((C.Age-Stored.Start)/Stored.Duration,0.f,1.f);
+                const float OldT=FMath::Clamp((OldAge-Stored.Start)/Stored.Duration,0.f,1.f);
+                if(Stored.bSeek&&(!Stored.Target.IsValid()||Stored.Target->bDead)&&!Stored.bReleased)
                 {
-                    FVector To=Step==Steps?Next:PositionAt(FMath::Lerp(OldT,T,float(Step)/Steps));
-                    Deliver(D,C,P,Before,To);Before=To;
-                    if(Generation!=ResetGeneration||D->Mode->Phase!=ERoguePhase::Playing)break;
+                    auto Live=OrderedTargets(D->Mode.Get(),D->Mode->Hero->GetActorLocation(),Stored.SeekRange);
+                    Live.Remove(Stored.ExcludedTarget.Get());
+                    if(C.Id==TEXT("Thornlash")||C.Id==TEXT("BloodNova")||C.Id==TEXT("FrostNova"))
+                    {
+                        const auto* AlreadyHit=C.Hits.Find(Stored.HitGroup);
+                        Live.RemoveAll([&](ARogueEnemy* E)
+                        {
+                            if(AlreadyHit&&AlreadyHit->Contains(E))return true;
+                            for(const auto& Other:C.Parts)if(&Other!=&Stored&&Other.HitGroup==Stored.HitGroup&&Other.Target==E)return true;
+                            return false;
+                        });
+                    }
+                    if(!Live.IsEmpty())Stored.Target=Live[Stored.HitGroup%Live.Num()];
                 }
-                // A choice menu can interrupt the target loop. Resume the
-                // undelivered contacts; phase hit sets exclude prior victims.
-                Stored.bDelivered=D->Mode->Phase==ERoguePhase::Playing;
+                if(Stored.bLockOnRelease&&!Stored.bReleased)
+                {
+                    if(Stored.Target.IsValid()&&!Stored.Target->bDead)Stored.From=Stored.To=Stored.Target->GetActorLocation();
+                    Stored.bReleased=true;Stored.Target.Reset();
+                }
+                FPart P=Stored;const FVector HeroOffset=D->Mode->Hero->GetActorLocation()-C.HeroStart;
+                if(P.bFollowHero){P.From+=HeroOffset;P.To+=HeroOffset;}
+                if(P.bReturn)P.To+=HeroOffset;
+                if(P.SourceTarget.IsValid())P.From=P.SourceTarget->GetActorLocation();
+                if(P.Target.IsValid()&&!P.Target->bDead&&(P.Path==EPath::Tracking||P.bLink||P.bSeek))
+                {P.To=P.Target->GetActorLocation();if(P.Path==EPath::Point)P.From=P.To;}
+                if(P.Path==EPath::Beam&&P.Angle!=0.f)
+                {const FVector Middle=(P.From+P.To)*.5f;P.From=Middle+(P.From-Middle).RotateAngleAxis(P.Angle*T,FVector::UpVector);P.To=Middle+(P.To-Middle).RotateAngleAxis(P.Angle*T,FVector::UpVector);}
+                const FVector Forward=(P.To-P.From).GetSafeNormal2D(),Side(-Forward.Y,Forward.X,0.f);
+                auto PositionAt=[&](float Time)
+                {
+                    if(P.Path==EPath::Point)return P.From;
+                    if(P.Path==EPath::Spiral)return P.From+FVector(P.Arc*Time,0,0).RotateAngleAxis(P.Angle+Time*450.f,FVector::UpVector);
+                    if(P.Path==EPath::Orbit)return P.From+FVector(P.Arc,0,0).RotateAngleAxis(P.Angle+Time*100.f,FVector::UpVector);
+                    if(P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)return P.From+FVector(P.Arc*(P.Path==EPath::ContractingRing?1.f-Time:Time),0,0);
+                    if(P.Path==EPath::Beam)return FMath::Lerp(P.From,P.To,FMath::Min(1.f,Time*3.f));
+                    return FMath::Lerp(P.From,P.To,Time)+Side*(P.Arc*FMath::Sin(Time*PI));
+                };
+                FVector Next=PositionAt(T),Before=PositionAt(OldT);
+                if((P.Path==EPath::Tracking||P.bSeek)&&OldAge>Stored.Start)Before=Stored.Position;
+                if(P.Path==EPath::Beam)Before=P.From;
+                if(P.Path!=EPath::ExpandingRing&&P.Path!=EPath::ContractingRing&&P.Path!=EPath::Orbit&&P.Path!=EPath::Spiral)
+                    Next=ClearEndpoint(D->Mode.Get(),Before,Next,3.f);
+                const FVector PreviousPosition=Stored.Position,PreviousHeroStart=C.HeroStart;
+                Stored.Position=Next;
+                if(P.Path!=EPath::Point||!Stored.bDelivered)
+                {
+                    const float AngularTravel=P.Path==EPath::Spiral?450.f:P.Path==EPath::Orbit?100.f:P.Path==EPath::Arc?90.f:0.f;
+                    const int32 Steps=FMath::Max(1,FMath::CeilToInt((T-OldT)*AngularTravel/8.f));
+                    for(int32 Step=1;Step<=Steps;++Step)
+                    {
+                        FVector To=Step==Steps?Next:PositionAt(FMath::Lerp(OldT,T,float(Step)/Steps));
+                        Deliver(D,C,P,Before,To);Before=To;
+                        if(Generation!=ResetGeneration||D->Mode->Phase!=ERoguePhase::Playing)break;
+                    }
+                    // A choice menu can interrupt the target loop. Resume the
+                    // undelivered contacts; phase hit sets exclude prior victims.
+                    Stored.bDelivered=D->Mode->Phase==ERoguePhase::Playing;
+                    if(FixedStorm&&(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon))
+                        Stored.Position=PreviousPosition+(C.HeroStart-PreviousHeroStart);
+                }
+                if(Generation!=ResetGeneration)break;
+                Visual(D,C,P,Next,T,T<1.f);
+                if(D->Mode->Phase!=ERoguePhase::Playing)break;
             }
             if(Generation!=ResetGeneration)break;
-            Visual(D,C,P,Next,T,T<1.f);
-            if(D->Mode->Phase!=ERoguePhase::Playing)break;
+            if(D->Mode->Phase!=ERoguePhase::Playing)
+            {
+                if(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon)
+                {
+                    C.Age=OldAge;
+                    // Replay the interrupted step after the choice. Hit sets keep
+                    // already delivered contacts unique; the remaining debt survives.
+                    if(FixedStorm)C.StormTimeRemainder+=StormStep;
+                }
+                else {Retain=false;for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);}
+                break;
+            }
+            if(C.Age>=C.Duration)
+            {
+                ActiveCast=nullptr;Retain=false;
+                if(D->Mode->Phase==ERoguePhase::Playing)Finish(D,C);
+                for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);
+                break;
+            }
+            if(!FixedStorm)break;
         }
         ActiveCast=nullptr;
         if(Generation!=ResetGeneration)break;
-        if(D->Mode->Phase!=ERoguePhase::Playing)
-        {
-            if(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon){C.Age=OldAge;Casts.Add(MoveTemp(C));}
-            else for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);
-            continue;
-        }
-        if(C.Age>=C.Duration)
-        {
-            if(D->Mode->Phase==ERoguePhase::Playing)Finish(D,C);
-            for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);
-        }
-        else Casts.Add(MoveTemp(C));
+        if(Retain)Casts.Add(MoveTemp(C));
     }
 }
 

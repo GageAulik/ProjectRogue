@@ -41,7 +41,9 @@ public:
     void CompleteCast(bool bPersistent=false,ERogueWarningActiveStyle Style=ERogueWarningActiveStyle::Full);
     /** Called by a real damage pulse, never by the warning's cosmetic clock. */
     void ShowActiveImpact();
-    float GetActiveImpactStrength() const {return ActiveImpactRemaining/.16f;}
+    /** Opt-in active color and separate interior/border alpha; cast geometry and clocks are unchanged. */
+    void SetActivePresentation(FLinearColor Color,float FillOpacity,float EdgeOpacity,float ImpactScale=0.f);
+    float GetActiveImpactStrength() const {return ActiveImpactRemaining/.16f*ActiveImpactScale;}
     bool HasImportedArt() const;
     bool UsesAnalyticMaterial() const {return HasImportedArt();}
     ERogueWarningShape GetShape() const {return Shape;}
@@ -78,6 +80,10 @@ private:
     int32 DunesVisualSegmentCount=0;
     TArray<TWeakObjectPtr<ARogueWarningSigil>> DunesVisualGroup;
     void SetDunesVisual(ERogueDunesWarningStyle Style,const TArray<ARogueWarningSigil*>& Group);
+    void RestoreShapeMaterialParameters();
     void RefreshMaterial();
     FLinearColor WarningColor=FLinearColor::White;
+    bool bCustomActivePresentation=false;
+    FLinearColor ActiveColor=FLinearColor::White;
+    float ActiveFillOpacity=.18f,ActiveEdgeOpacity=.87f,ActiveImpactScale=1.f;
 };

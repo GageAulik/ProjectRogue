@@ -243,6 +243,7 @@ private:
     friend class URogueQuestBoardAudit;
     friend class URogueQuestMasteryAudit;
     friend class FRogueAshenProgressionTest;
+    friend class FRogueCausewaySavedBoardsTest;
     friend class FRogueQuestTerminalRetryTest;
     friend class FRogueDealerTransactionTest;
     friend class FRogueDealerPersistenceTest;

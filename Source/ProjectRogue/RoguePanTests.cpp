@@ -308,6 +308,38 @@ bool FRogueThornLinksTest::RunTest(const FString& Parameters)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueThornGuardOriginTest,"ProjectRogue.Pan.ThornlashRespectsFrontalGuardFromActualRoot",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueThornGuardOriginTest::RunTest(const FString& Parameters)
+{
+    RoguePanTests::FWorld W;
+    float Damage[2]={0.f,0.f};
+    for(int32 Side=0;Side<2;++Side)
+    {
+        W.Reset();W.Power(TEXT("Thornlash"));
+        ARogueEnemy* Guard=W.Enemy(FVector(150,0,0),10000.f);
+        Guard->Initialize(ARogueEnemy::DuneHopliteKind,1.f);Guard->Health=Guard->MaxHealth=10000.f;
+        // Initialize faces the hero at the origin. No enemy ticks run, so moving
+        // the hero behind it changes the attack origin without turning its guard.
+        const FVector Facing=Guard->GetEliteFacing();
+        if(Side==1)W.Hero->SetActorLocation(FVector(300,0,0));
+        W.Hero->SetManualAim(true,Guard->GetActorLocation());
+        TestTrue(TEXT("The ordinary Dune Hoplite begins with its directional guard raised"),Guard->IsShieldRaised());
+        TestTrue(TEXT("The test guard faces its original front in both cases"),Facing.Equals(FVector(-1,0,0),.001f));
+        W.Mode->Divinity->Tick(.25f);
+        Damage[Side]=10000.f-Guard->Health;
+        TestTrue(TEXT("Thornlash actually damages the guarded target"),Damage[Side]>0.f);
+        TestTrue(TEXT("The target does not turn during the isolated Thornlash cast"),Guard->GetEliteFacing().Equals(Facing,.001f));
+        TestTrue(TEXT("The direct hit remains attributed to Thornlash"),FMath::Abs(W.Damage(TEXT("Power.Thornlash"))-double(Damage[Side]))<.01);
+        const auto State=W.Mode->Divinity->GetPanSnapshot();
+        TestEqual(TEXT("The one-target cast keeps one actual vine visual"),State.Vines.Num(),1);
+        if(State.Vines.Num()==1)
+            TestTrue(TEXT("The visible vine root uses the same hero-side origin as the guarded hit"),State.Vines[0].Start.Equals(W.Hero->GetActorLocation(),.001f));
+    }
+    TestTrue(TEXT("A frontal Thornlash hit deals the raised guard's 35 percent of equal-range rear damage"),
+        FMath::IsNearlyEqual(Damage[0],Damage[1]*.35f,.01f));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueAlphaPackTest,"ProjectRogue.Pan.AlphaPackMixedArmyLeadershipAndAttribution",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRogueAlphaPackTest::RunTest(const FString& Parameters)
 {

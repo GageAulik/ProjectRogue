@@ -2,7 +2,15 @@
 
 For cloning this project, Git LFS, and development prerequisites, see [working from GitHub](Docs/GitHubSetup.md).
 
-An original Greek mythology action roguelite built in Unreal Engine 5.8 C++. Choose the **Fallen Hoplite**, **Hecate**, **Atalanta** or **Keiana**, prepare a build in the safe sanctuary, and descend into **The Shores of Styx**. Four character trees, nine divine schools, maintained armies and projectile chaining support different builds. The current presentation uses coarse pixel artwork, Greek bronze menus, readable serif text and an illustrated, unified talent tree per character.
+An original Greek mythology action roguelite built in Unreal Engine 5.8 C++. Choose the **Fallen Hoplite**, **Hecate**, **Atalanta** or **Keiana**, prepare a build in the safe sanctuary, and descend into **The Shores of Styx**. Victories open **The Ashen Dunes**, then **The Mourning Causeway**. Four character trees, nine divine schools, maintained armies and projectile chaining support different builds. The current presentation uses coarse pixel artwork, Greek bronze menus, readable serif text and an illustrated, unified talent tree per character.
+
+Chapter III is a thirty-minute diagonal bridge expedition with two collectible
+Evolution chalices, four Scroll champions, independent scheduled encounters and
+Aeacus. Its final ten and five minutes introduce separate enemy families.
+See [the Causeway guide](Docs/MourningCauseway.md),
+[combat rules](Docs/CausewayCombat.md),
+[achievements and unlocks](Docs/MourningCausewayProgression.md), and
+[experience consolidation](Docs/ExperienceConsolidation.md).
 
 ## Play
 

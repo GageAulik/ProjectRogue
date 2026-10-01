@@ -132,7 +132,7 @@ bool FRogueRunFlowTest::RunTest(const FString& Parameters)
     Mode->StartRun();
     TestTrue(TEXT("Restart gets a different reward identity"), Mode->RunId.IsValid() && Mode->RunId != FirstRun);
     TestEqual(TEXT("Restart resets run time"), Mode->RunTime, 0.f);
-    TestEqual(TEXT("Restart resets experience"), Mode->Experience, 0);
+    TestEqual(TEXT("Restart resets experience"), Mode->Experience, int64(0));
     TestEqual(TEXT("Restart resets level"), Mode->Level, 1);
     TestEqual(TEXT("Restart resets run currency"), Mode->RunObols, 0);
     TestEqual(TEXT("Restart restores hero health"), Hero->Health, Hero->Stats.MaxHealth);

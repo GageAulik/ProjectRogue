@@ -82,7 +82,7 @@ bool FRoguePowerAcquisitionFlowTest::RunTest(const FString& Parameters)
             }
             ARoguePickup* Pickup=F.Approach(Id);if(!TestNotNull(TEXT("An earned scroll materializes for physical collection"),Pickup))return false;
             Mode->Experience=1;F.Hero->Health=F.Hero->Stats.MaxHealth*.4f;
-            const float Health=F.Hero->Health;const int32 Level=Mode->Level,XP=Mode->Experience;
+            const float Health=F.Hero->Health;const int32 Level=Mode->Level;const int64 XP=Mode->Experience;
             if(!TestTrue(TEXT("The actual pickup opens the acquisition menu"),Pickup->TryCollect()&&Mode->ActivePowerScrollId==Id&&Mode->Phase==ERoguePhase::ChoosingBoon))return false;
             TestTrue(TEXT("Draft has one to three options"),Mode->BoonChoices.Num()>0&&Mode->BoonChoices.Num()<=3);
             TSet<int32> Unique;

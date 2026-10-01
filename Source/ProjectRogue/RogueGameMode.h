@@ -60,6 +60,7 @@ public:
     bool IsExpeditionUnlocked(FName MapId) const;
     FName GetActiveMapId() const { return ActiveMapId; }
     bool IsAshenDunes() const { return ActiveMapId==TEXT("AshenDunes"); }
+    bool IsMourningCauseway() const { return ActiveMapId==TEXT("MourningCauseway"); }
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Run") float RunDuration = 900.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Run") int32 MaximumEnemies = 360;
     int32 GetEnemyPopulationLimit() const;
@@ -89,7 +90,7 @@ public:
     // Indices 0..12 retain the existing roster; 13 is Shield Skeleton and 14 is Whirl Bat.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Enemies") TArray<FRogueEnemySpec> EnemyArchetypes;
     UPROPERTY(BlueprintReadOnly) int32 Level = 1;
-    UPROPERTY(BlueprintReadOnly) int32 Experience = 0;
+    UPROPERTY(BlueprintReadOnly) int64 Experience = 0;
     UPROPERTY(BlueprintReadOnly) int32 ExperienceForNext = 6;
     UPROPERTY(BlueprintReadOnly) int32 Kills = 0;
     UPROPERTY(BlueprintReadOnly) int32 RunObols = 0;
@@ -120,7 +121,8 @@ public:
     UFUNCTION(BlueprintCallable) void TogglePause();
     UFUNCTION(BlueprintCallable) void ToggleRunOverview();
     UFUNCTION(BlueprintCallable) void ChooseBoon(int32 ChoiceSlot);
-    UFUNCTION(BlueprintCallable) void AddExperience(int32 Amount);
+    UFUNCTION(BlueprintCallable) void AddExperience(int64 Amount);
+    bool CanAddExperience(int64 Amount) const;
     void GrantRunLevels(int32 Count);
     UFUNCTION(BlueprintCallable) void EndRun(bool bVictory);
     int64 CalculateRunCharacterExperience(bool bVictory) const;
@@ -142,6 +144,7 @@ public:
     FRogueEnemySeparationProfile GetEnemySeparationProfile() const { return EnemySeparation.GetProfile(); }
     int32 SpawnEncounterFormation(ERogueEncounterFormation Formation,int32 PowerEncounterIndex=INDEX_NONE,int32 ShieldRingOpportunityId=INDEX_NONE);
     int32 GetNextPowerEncounterIndex() const;
+    float GetPowerEncounterDueTime(int32 Index) const;
     ARogueEnemy* GetPowerEncounterEnemy(int32 Index) const;
     bool HasCompletedPowerEncounters() const;
     FVector AdvanceFormationCenter(int32 GroupId,FVector SpawnAnchor,float DeltaSeconds,float FollowSpeed=18.f);
@@ -177,6 +180,16 @@ public:
     FRogueDifficultyEffects RunDifficulty;
     int32 RunDifficultyRanks=0;
 private:
+    friend class FRogueCausewayScheduleTest;
+    friend class URogueCausewayVisualAudit;
+    void TickCausewayDirector(float DeltaSeconds);
+    bool SpawnCausewayChampion(int32 Index);
+    void TickCausewayProcessions();
+    void ResetCausewaySchedule();
+    bool CausewayProcessionSlots[2][46] = {};
+    bool CausewayCompanySlots[9][12] = {};
+    bool CausewayExtraDelivered[2] = {};
+    float NextCausewayProcessionAttempt=0.f,NextCausewayCompanyAttempt[9]={},NextCausewayExtraAttempt[2]={};
     friend class FRogueFormationBlockerCacheTest;
     friend class FRogueDunesLateDensityTest;
     friend class URogueDunesLateAudit;
@@ -205,6 +218,7 @@ private:
     friend class FRoguePowerEncounterScheduleTest;
     void ClearRunActors();
     void OfferNextLevel();
+    bool CalculateExperienceCredit(int64 Amount,int64& Whole,double& Fraction) const;
     float SpawnCountdown = 1.f;
     float NextEliteTime = 90.f;
     // Each authored event owns its due time and retry state, independently of

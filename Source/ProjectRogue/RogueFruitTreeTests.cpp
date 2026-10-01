@@ -70,7 +70,8 @@ bool FRogueFruitTreeTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("The sacrifice fixture begins with a real ready ward"),Mode->Divinity->IsRimeWardReady());
     Hero->TryDodge();TestTrue(TEXT("The fixture also has actual dodge invulnerability"),Hero->IsInvulnerable());
     Mode->Experience=3;Hero->Stats.ExperienceMultiplier=2.f;Mode->AddExperience(1);
-    const int32 XP=Mode->Experience,Level=Mode->Level,RunObols=Mode->RunObols,Obols=Mode->Progression->Obols;
+    const int64 XP=Mode->Experience;
+    const int32 Level=Mode->Level,RunObols=Mode->RunObols,Obols=Mode->Progression->Obols;
     const int64 CharacterXP=Mode->Progression->GetCharacterExperience();
     const int32 OwnedPowers=Mode->Divinity->GetAcquiredPowerIds().Num();
     if(!TestTrue(TEXT("The unused tree can be reopened"),OpenTree()))return false;

@@ -3,6 +3,7 @@
 #include "RogueGameMode.h"
 #include "RogueHero.h"
 #include "RoguePowerScrolls.h"
+#include "RogueCausewayWorld.h"
 #include "Engine/World.h"
 
 namespace RogueScarcityObjective
@@ -37,6 +38,13 @@ bool URogueExpedition::PlaceScarcityObjective()
 {
     if(bScarcityObjectivePlaced)return true;
     if(!bScarcityObjectiveStarted||!Mode||!Mode->PowerScrolls||!Mode->Hero)return false;
+    if(Arena&&Arena->IsCausewayMap())
+    {
+        ScarcityLogicalPosition=FVector(4608,1080,0);
+        RogueCausewayWorld::Route(ScarcitySpawnLogical,ScarcityLogicalPosition,ScarcityLogicalRoute,URoguePowerScrolls::GroundRadius);
+        bScarcityObjectivePlaced=RogueCausewayWorld::IsWalkable(ScarcityLogicalPosition,URoguePowerScrolls::GroundRadius);
+        return bScarcityObjectivePlaced;
+    }
     const FVector LaneOrigin(FMath::RoundToDouble(ScarcitySpawnLogical.X/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,
         FMath::RoundToDouble(ScarcitySpawnLogical.Y/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,0);
     const FVector Directions[]={FVector(1,0,0),FVector(0,1,0),FVector(-1,0,0),FVector(0,-1,0)};

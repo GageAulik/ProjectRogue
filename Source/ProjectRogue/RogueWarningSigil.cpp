@@ -88,8 +88,11 @@ void ARogueWarningSigil::StyleDunesCast(const TArray<TWeakObjectPtr<AActor>>& Wa
 }
 void ARogueWarningSigil::SetDunesVisual(ERogueDunesWarningStyle Style,const TArray<ARogueWarningSigil*>& Group)
 {
-    auto* Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/AshenDunes/M_DunesWarning.M_DunesWarning"));
-    if(!Parent){UE_LOG(LogTemp,Error,TEXT("Required Dunes warning material M_DunesWarning is missing"));return;}
+    const TCHAR* ParentPath=bCustomActivePresentation?
+        TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayRibbonWarning.M_CausewayRibbonWarning"):
+        TEXT("/Game/Art/AshenDunes/M_DunesWarning.M_DunesWarning");
+    auto* Parent=LoadObject<UMaterialInterface>(nullptr,ParentPath);
+    if(!Parent){UE_LOG(LogTemp,Error,TEXT("Required ribbon warning material %s is missing"),ParentPath);return;}
     DunesStyle=Style;bDunesVisualFollower=false;bAnalytic=true;Art->SetMaterialParent(Parent);
     Art->SetTranslucentSortPriority(-10); // Above terrain, below actors and scenery.
     const bool bLane=Shape==ERogueWarningShape::Lane||Shape==ERogueWarningShape::Capsule;
@@ -198,6 +201,49 @@ void ARogueWarningSigil::ShowActiveImpact()
     ActiveImpactRemaining=.16f;bJustImpacted=true;
     RefreshMaterial();
 }
+void ARogueWarningSigil::SetActivePresentation(FLinearColor Color,float FillOpacity,float EdgeOpacity,float ImpactScale)
+{
+    bCustomActivePresentation=true;
+    const float Brightest=FMath::Max3(Color.R,Color.G,Color.B);
+    ActiveColor=Brightest>1.f?Color/Brightest:Color;ActiveColor.A=1.f;
+    ActiveFillOpacity=FMath::Clamp(FillOpacity,0.f,1.f);
+    ActiveEdgeOpacity=FMath::Clamp(EdgeOpacity,0.f,1.f);
+    ActiveImpactScale=FMath::Clamp(ImpactScale,0.f,1.f);
+    if(bDunesVisualFollower)return;
+    if(DunesStyle!=ERogueDunesWarningStyle::None)
+    {
+        TArray<ARogueWarningSigil*> Group;
+        for(const auto& Warning:DunesVisualGroup)if(Warning.IsValid())Group.Add(Warning.Get());
+        if(Group.IsEmpty())Group.Add(this);
+        // Rebuild all captured union parameters on the new parent. This calls
+        // RefreshMaterial once, without re-entering this opt-in method.
+        SetDunesVisual(DunesStyle,Group);return;
+    }
+    auto* Parent=LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayWarning.M_CausewayWarning"));
+    if(!Parent){UE_LOG(LogTemp,Error,TEXT("Required Causeway warning material M_CausewayWarning is missing"));return;}
+    Art->SetMaterialParent(Parent);bAnalytic=true;
+    RestoreShapeMaterialParameters();Art->SetVisibility(HasImportedArt());
+    RefreshMaterial();
+}
+void ARogueWarningSigil::RestoreShapeMaterialParameters()
+{
+    // Parent swaps replace the dynamic material instance. Restore the same
+    // captured shape and display dimensions used by SpawnShape before styling.
+    if(auto* Material=Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0)))
+    {
+        const FVector Facing=GetActorForwardVector(),Scale=Art->GetRelativeScale3D();
+        Material->SetScalarParameterValue(TEXT("ShapeKind"),int32(Shape));
+        Material->SetVectorParameterValue(TEXT("ShapeFacing"),FLinearColor(Facing.X,Facing.Y,0,0));
+        Material->SetScalarParameterValue(TEXT("Width"),Scale.X*100.f);
+        Material->SetScalarParameterValue(TEXT("Height"),Scale.Y*100.f);
+        Material->SetScalarParameterValue(TEXT("Radius"),WarningRadius);
+        Material->SetScalarParameterValue(TEXT("InnerRadius"),InnerRadius);
+        Material->SetScalarParameterValue(TEXT("HalfLength"),HalfLength);
+        Material->SetScalarParameterValue(TEXT("HalfWidth"),HalfWidth);
+        Material->SetScalarParameterValue(TEXT("HalfAngle"),FMath::DegreesToRadians(HalfAngle));
+    }
+}
 FVector2D ARogueWarningSigil::GetActiveRadialBand() const
 {
     if(Caster.IsValid()&&ActiveStyle==ERogueWarningActiveStyle::StompWave)
@@ -226,9 +272,19 @@ bool ARogueWarningSigil::IsPointFilled(const FVector& WorldPoint) const
 void ARogueWarningSigil::RefreshMaterial()
 {
     if(bDunesVisualFollower)return;
-    Art->SetTint(FMath::Lerp(WarningColor,FLinearColor(1.f,.94f,.70f),FMath::Clamp(GetActiveImpactStrength(),0.f,1.f)));
+    // Existing warnings retain their exact impact tint. Opted-in support and
+    // hostile fields keep their authored hue while an actual impact lifts fill.
+    Art->SetTint(bCustomActivePresentation&&Presentation==ERogueWarningPresentation::Active?ActiveColor:
+        FMath::Lerp(WarningColor,FLinearColor(1.f,.94f,.70f),FMath::Clamp(GetActiveImpactStrength(),0.f,1.f)));
     if(auto* Material=Cast<UMaterialInstanceDynamic>(Art->GetMaterial(0)))
     {
+        if(bCustomActivePresentation)
+        {
+            Material->SetScalarParameterValue(TEXT("CustomActivePresentation"),1.f);
+            Material->SetVectorParameterValue(TEXT("ActiveColor"),ActiveColor);
+            Material->SetScalarParameterValue(TEXT("ActiveFillOpacity"),ActiveFillOpacity);
+            Material->SetScalarParameterValue(TEXT("ActiveEdgeOpacity"),ActiveEdgeOpacity);
+        }
         Material->SetScalarParameterValue(TEXT("Progress"),GetCastProgress());
         const bool bMoving=Presentation==ERogueWarningPresentation::Active&&
             (ReleaseHold<=0.f||ActiveStyle==ERogueWarningActiveStyle::FissureLane);

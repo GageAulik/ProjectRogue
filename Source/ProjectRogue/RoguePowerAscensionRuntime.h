@@ -37,8 +37,8 @@ private:
         FName Key,Form;
         FVector From=FVector::ZeroVector,To=FVector::ZeroVector,Position=FVector::ZeroVector,Anchor=FVector::ZeroVector;
         float Start=0.f,Duration=.4f,Radius=30.f,DamageScale=1.f,Height=0.f,Arc=0.f,Angle=0.f;
-        // Group preserves named-upgrade phases; HitGroup identifies a real
-        // attack. Separate attacking bodies never divide one damage budget.
+        // Group preserves named-upgrade phases; HitGroup identifies a contact
+        // phase. Thornlash paths share a phase so crossings cannot multiply it.
         int32 Group=0,HitGroup=0,RequiredHitGroup=INDEX_NONE;
         EPath Path=EPath::Point;
         bool bFollowHero=false,bLink=false,bHarmless=false,bDelivered=false,bReturn=false,bSecondary=false,bCanEcho=true;
@@ -51,13 +51,15 @@ private:
     struct FCast
     {
         FName Id;
-        int32 Branch=0,BleedingTargets=0,DeliveredHits=0;
+        int32 Branch=0,BleedingTargets=0,DeliveredHits=0,PulseCount=0;
         FVector Origin=FVector::ZeroVector,End=FVector::ZeroVector,HeroStart=FVector::ZeroVector;
         float Age=0.f,Duration=0.f,Radius=0.f,Damage=0.f,Slow=0.f,Bleed=0.f,StatusDPS=0.f,StatusDuration=3.f;
+        double StormTimeRemainder=0.0;
         bool bHex=false,bFinish=true,bAllowEcho=true;
         TWeakObjectPtr<ARogueEnemy> SourceTarget;
         TArray<FPart> Parts;
         TMap<int32,TSet<TWeakObjectPtr<ARogueEnemy>>> Hits;
+        TMap<TWeakObjectPtr<ARogueEnemy>,TMap<int32,float>> StormPulseStrength;
         TSet<int32> NamedEchoGroups;
         TMap<TWeakObjectPtr<ARogueEnemy>,float> CapturedDamage;
     };

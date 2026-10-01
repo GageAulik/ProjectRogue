@@ -60,11 +60,11 @@ struct FWorld
         for(int32 Choice=0;Choice<16&&Mode->Phase==ERoguePhase::ChoosingBoon;++Choice)Mode->ChooseBoon(0);
         return Mode->Phase==ERoguePhase::Playing;
     }
-    void TickActors(float Dt)
+    void TickActorsAfterDirector(float Dt)
     {
-        // Exercise the same production ticks as live play, including pursuit,
-        // ambient population, projectiles, pickups, and terrain streaming.
-        Mode->Tick(Dt);Hero->Tick(Dt);
+        // The caller ticks the director and inspects any new arrival before
+        // ordinary hero and formation movement can carry it into view.
+        Hero->Tick(Dt);
         TArray<TWeakObjectPtr<AActor>> Actors;
         for(TActorIterator<AActor> It(World);It;++It)
             if(*It!=Mode&&*It!=Hero&&*It!=Arena&&!It->IsActorBeingDestroyed()&&It->IsActorTickEnabled())Actors.Add(*It);
@@ -128,10 +128,9 @@ bool FRogueShieldRingLiveDeliveryTest::RunTest(const FString&)
                     if(Champion->bDead)++ScriptedChampionDeaths;
                 }
             }
-            F.TickActors(Dt);
-            const float StepDistance=FVector::Dist2D(Before,H->GetActorLocation());DistanceWalked+=StepDistance;
-            PeakPopulation=FMath::Max(PeakPopulation,M->Enemies.Num());PopulationBounded&=M->Enemies.Num()<=M->GetTotalEnemyPopulationLimit()&&M->GetOrdinaryEnemyPopulationCount()<=M->GetEnemyPopulationLimit();
-            if(PopulationAtCue==0&&M->RunTime>=180.f)PopulationAtCue=M->Enemies.Num();
+            M->Tick(Dt);
+            // Validate the real committed actors at arrival, before this
+            // frame's hero movement or the rings' first approach step.
             if(FirstGroup==INDEX_NONE)
             {
                 for(const auto& Enemy:M->Enemies)if(IsValid(Enemy)&&!Enemy->bDead&&Enemy->GetFormationSnapshot().Role==ERogueEnemyFormationRole::ShieldRing)
@@ -155,6 +154,10 @@ bool FRogueShieldRingLiveDeliveryTest::RunTest(const FString&)
                         FirstPath->RingStarts[0]==0&&FirstPath->RingStarts[1]==FirstPath->RingCounts[0]&&FirstPath->RingCounts[0]+FirstPath->RingCounts[1]==SpawnedMembers&&Slots.Num()==SpawnedMembers&&SpawnedMembers<=Reserved;
                 }
             }
+            F.TickActorsAfterDirector(Dt);
+            const float StepDistance=FVector::Dist2D(Before,H->GetActorLocation());DistanceWalked+=StepDistance;
+            PeakPopulation=FMath::Max(PeakPopulation,M->Enemies.Num());PopulationBounded&=M->Enemies.Num()<=M->GetTotalEnemyPopulationLimit()&&M->GetOrdinaryEnemyPopulationCount()<=M->GetEnemyPopulationLimit();
+            if(PopulationAtCue==0&&M->RunTime>=180.f)PopulationAtCue=M->Enemies.Num();
             if(FirstPath.IsValid())
             {
                 bool Seen[2]={false,false};
@@ -171,7 +174,8 @@ bool FRogueShieldRingLiveDeliveryTest::RunTest(const FString&)
         TestTrue(*FString::Printf(TEXT("%s advances the actual playing clock through the first cue plus ninety seconds"),*Label),LivePhase&&M->RunTime>=EndTime-.11f);
         const bool Delivered=CompleteAtArrival&&FirstArrival>=180.f&&FirstArrival<=EndTime;
         TestTrue(*FString::Printf(TEXT("%s receives a complete two-band enclosure without a placement-search route"),*Label),Delivered);
-        TestTrue(*FString::Printf(TEXT("%s starts both complete ranks wholly offscreen as opaque physical shields"),*Label),WhollyOffscreenAtArrival&&OpaqueAtArrival);
+        TestTrue(*FString::Printf(TEXT("%s starts both complete ranks wholly offscreen at commit"),*Label),WhollyOffscreenAtArrival);
+        TestTrue(*FString::Printf(TEXT("%s starts both complete ranks as opaque physical shields"),*Label),OpaqueAtArrival);
         TestTrue(*FString::Printf(TEXT("%s creates no ring arrival decals or indicators"),*Label),NoRingIndicators);
         TestTrue(*FString::Printf(TEXT("%s actually sees both active shield bands at normal zoom within the delivery window"),*Label),FirstVisible>=FirstArrival&&FirstVisible>=180.f&&FirstVisible<=EndTime);
         TestTrue(*FString::Printf(TEXT("%s retains the bounded ordinary plus exclusive ring population"),*Label),PopulationBounded);

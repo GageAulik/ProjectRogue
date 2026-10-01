@@ -180,7 +180,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     Hero->Stats.ExperienceMultiplier = 1.2f;
     Mode->ExperienceForNext = 1000;
     for (int32 Index = 0; Index < 5; ++Index) Mode->AddExperience(1);
-    TestEqual(TEXT("Reduced XP and fractional bonuses accumulate across individual pickups"), Mode->Experience, 4);
+    TestEqual(TEXT("Reduced XP and fractional bonuses accumulate across individual pickups"), Mode->Experience, int64(4));
 
     const FVector EnemyPosition(180.f, 0.f, 0.f);
     ARogueEnemy* Enemy = Mode->SpawnEnemy(0, &EnemyPosition);
@@ -195,7 +195,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Returning empties the enemy registry"), Mode->Enemies.Num(), 0);
     Mode->StartRun();
     Mode->AddExperience(1);
-    TestEqual(TEXT("The next run starts without accumulated experience, fractions or an unsaved multiplier"), Mode->Experience, 0);
+    TestEqual(TEXT("The next run starts without accumulated experience, fractions or an unsaved multiplier"), Mode->Experience, int64(0));
     return true;
 }
 
@@ -299,7 +299,8 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
     for(TActorIterator<ARoguePickup> It(F.World);It;++It)
         NearVisible|=!It->IsActorBeingDestroyed() && It->ExperienceRecordId==NearId;
     TestTrue(TEXT("A full visual pool immediately makes room for a new nearby shard"),NearVisible);
-    TestEqual(TEXT("Replacing an idle visual retains all XP records"),Ledger->GetExperienceRecordCount(),33);
+    TestEqual(TEXT("Excess reachable idle crystals consolidate to the normal field size"),Ledger->GetExperienceRecordCount(),32);
+    TestEqual(TEXT("Replacing an idle visual retains every raw XP reward"),Ledger->GetOutstandingExperience(),int64(33));
     TestEqual(TEXT("Replacing an idle visual preserves the actor cap"),Ledger->GetActiveShardCount(),32);
     Ledger->Reset();
     int64 Expected=0;
@@ -309,7 +310,9 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
         Ledger->SpawnExperience(FVector(I<30?500:120000+I*40,200,0),Value);
     }
     Ledger->RefreshPresentation();
-    TestEqual(TEXT("All 500 individual drops are recorded without merging"),Ledger->GetExperienceRecordCount(),500);
+    const int32 CrystalsAfterConsolidation=Ledger->GetExperienceRecordCount();
+    TestEqual(TEXT("A below-cap local field and unproven unloaded terrain retain separate records"),CrystalsAfterConsolidation,500);
+    TestEqual(TEXT("Remote overflow cannot shrink the thirty local crystals"),Ledger->GetActiveShardCount(),30);
     TestEqual(TEXT("Recorded XP includes remote drops"),Ledger->GetOutstandingExperience(),Expected);
     TestTrue(TEXT("Only nearby shards need an actor"),Ledger->GetActiveShardCount()>0 && Ledger->GetActiveShardCount()<=32);
     F.Hero->SetActorLocation(FVector(26000,27000,0));
@@ -318,11 +321,12 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
     Ledger->RefreshPresentation();
     TestEqual(TEXT("Walking away virtualizes old shards without deleting XP"),Ledger->GetActiveShardCount(),0);
     TestEqual(TEXT("Origin rebasing preserves all outstanding XP"),Ledger->GetOutstandingExperience(),Expected);
-    TestEqual(TEXT("Magnet claims every existing drop, including unloaded terrain"),Ledger->ActivateMagnet(),500);
+    const int32 CrystalsBeforeMagnet=Ledger->GetExperienceRecordCount();
+    TestEqual(TEXT("Magnet claims every existing crystal, including unloaded terrain"),Ledger->ActivateMagnet(),CrystalsBeforeMagnet);
     TestEqual(TEXT("A second magnet does not duplicate claimed shards"),Ledger->ActivateMagnet(),0);
     Ledger->SpawnExperience(FVector(900000,0,0),7);
     Ledger->RefreshPresentation();
-    TestEqual(TEXT("Magnet does not award XP before physical arrivals"),F.Mode->Experience,0);
+    TestEqual(TEXT("Magnet does not award XP before physical arrivals"),F.Mode->Experience,int64(0));
     TestTrue(TEXT("Magnet flights obey the active actor cap"),Ledger->GetActiveShardCount()<=32);
     ARoguePickup* Flight=nullptr;
     for(TActorIterator<ARoguePickup> It(F.World);It;++It) if(It->IsGloballyAttracted()&&!It->IsActorBeingDestroyed()){Flight=*It;break;}
@@ -357,7 +361,7 @@ bool FRogueMagnetWorldTest::RunTest(const FString& Parameters)
     }
     TestTrue(TEXT("A mass collection safely opens and resumes level choices"),SawLevelPause);
     TestEqual(TEXT("Every claimed shard arrives exactly once"),Ledger->GetCollectedShardCount(),int64(500));
-    TestEqual(TEXT("Every crystal, regardless of its XP tier, requests exactly one pickup note"),FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents-XPNotesBefore,uint64(500));
+    TestEqual(TEXT("Every actual crystal arrival requests one pickup note, including combined crystals"),FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents-XPNotesBefore,uint64(CrystalsBeforeMagnet));
     TestEqual(TEXT("All magnet flights finish"),Ledger->GetMagnetPendingCount(),0);
     TestEqual(TEXT("Future XP is left on the map"),Ledger->GetOutstandingExperience(),int64(7));
     TestEqual(TEXT("Collected run XP is reduced once and conserved across levels"),AwardedRunXP+F.Mode->Experience,Expected*3/4);
@@ -475,7 +479,7 @@ bool FRogueTargetExperienceTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("A final crystal can be attracted without a global magnet"),Ledger->AttractExperience(Final));
     TestTrue(TEXT("Repeated targeting is idempotent"),Ledger->AttractExperience(Final));
     TestEqual(TEXT("Only the requested crystal is marked for flight"),Ledger->GetMagnetPendingCount(),1);
-    TestEqual(TEXT("Targeting is not immediate XP credit"),F.Mode->Experience,0);
+    TestEqual(TEXT("Targeting is not immediate XP credit"),F.Mode->Experience,int64(0));
     const uint64 AudioBefore=FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents;
     for(int32 Frame=0;Frame<180&&Ledger->IsExperiencePending(Final);++Frame)
     {
@@ -486,12 +490,12 @@ bool FRogueTargetExperienceTest::RunTest(const FString& Parameters)
     }
     TestFalse(TEXT("Final crystal is removed exactly once after its physical arrival"),Ledger->IsExperiencePending(Final));
     TestTrue(TEXT("Unrelated distant XP is not swept into final collection"),Ledger->IsExperiencePending(Ordinary));
-    TestEqual(TEXT("A top-tier crystal credits 75 percent of its value and retains the fraction"),F.Mode->Experience,56);
+    TestEqual(TEXT("A top-tier crystal credits 75 percent of its value and retains the fraction"),F.Mode->Experience,int64(56));
     TestEqual(TEXT("One high-value final crystal produces one pickup note"),FRogueAudio::GetXPDiagnostics(F.Mode).RequestedEvents-AudioBefore,uint64(1));
     TestFalse(TEXT("A collected crystal cannot be paid twice"),Ledger->CollectExperience(Final));
     TestEqual(TEXT("Exactly one ordinary XP remains in the ledger"),Ledger->GetOutstandingExperience(),int64(1));
     TestTrue(TEXT("The remaining ordinary crystal can still be collected"),Ledger->CollectExperience(Ordinary));
-    TestEqual(TEXT("The final crystal's quarter-point combines with the next ordinary pickup"),F.Mode->Experience,57);
+    TestEqual(TEXT("The final crystal's quarter-point combines with the next ordinary pickup"),F.Mode->Experience,int64(57));
     return true;
 }
 

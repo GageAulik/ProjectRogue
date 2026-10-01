@@ -183,6 +183,94 @@ bool FRogueOverdriveCompanionTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("Shared target receives six distinct approach lanes"),Lanes.Num(),6);
         TestTrue(TEXT("Approach lanes produce visibly different actual trajectories"),Locations.Num()>=4);
     }
+    const auto SeleneProfile=[&]()
+    {
+        auto Profile=D->GetMoonScytheProfile();Profile.Damage=100.f;Profile.Radius=34.f;
+        Profile.TravelRange=600.f;Profile.Speed=420.f;Profile.bReturnToPlayer=true;return Profile;
+    };
+    const auto SeleneVolley=[&](const FRogueMoonScytheProfile& Profile,int32 Count)
+    {
+        TArray<ARogueProjectile*> Volley;
+        for(int32 I=0;I<Count;++I)
+        {
+            auto* Blade=ARogueProjectile::SpawnMoonScythe(W.World,W.Hero->GetActorLocation());
+            Blade->InitializeMoonScythe(FVector(0,1,0),Profile,I,Count);Volley.Add(Blade);
+        }
+        ARogueProjectile::AssignMoonVolleyTargets(MakeArrayView(Volley),FVector(0,1,0));return Volley;
+    };
+
+    // Distinct enemy identities can still waste all the landing areas on one
+    // pack. The farther packs are reachable and deserve independent landings.
+    W.Reset();if(!Evolve(TEXT("MoonScythe"),2))return false;
+    const FVector SeleneOrigin=W.Hero->GetActorLocation();
+    auto* Close=W.Enemy(SeleneOrigin+FVector(0,220,0));W.Enemy(SeleneOrigin+FVector(12,230,0));
+    auto* LeftPack=W.Enemy(SeleneOrigin+FVector(-180,330,0));auto* RightPack=W.Enemy(SeleneOrigin+FVector(180,330,0));
+    auto Distributed=SeleneVolley(SeleneProfile(),3);TSet<ARogueEnemy*> LandingTargets;
+    for(auto* Blade:Distributed)LandingTargets.Add(Blade->MoonTarget.Get());
+    TestEqual(TEXT("Landing distribution retains every acquired crescent"),Distributed.Num(),3);
+    TestTrue(TEXT("Selene covers both separated packs instead of reserving adjacent enemies in one landing"),
+        LandingTargets.Contains(Close)&&LandingTargets.Contains(LeftPack)&&LandingTargets.Contains(RightPack));
+    for(int32 I=0;I<Distributed.Num();++I)for(int32 J=I+1;J<Distributed.Num();++J)
+        TestTrue(TEXT("Available separated packs receive nonoverlapping landing footprints"),
+            FVector::Dist2D(Distributed[I]->MoonAscensionDestination,Distributed[J]->MoonAscensionDestination)>=
+            (Distributed[I]->Radius+Distributed[J]->Radius)*2.f);
+    for(int32 Frame=0;Frame<240;++Frame)for(auto* Blade:Distributed)if(!Blade->IsActorBeingDestroyed())Blade->Tick(1.f/60.f);
+    TestTrue(TEXT("Separated reservations deliver real damage to all three packs"),
+        Close->Health<Close->MaxHealth&&LeftPack->Health<LeftPack->MaxHealth&&RightPack->Health<RightPack->MaxHealth);
+    for(auto* Blade:Distributed)TestTrue(TEXT("Distributed landing and recovery remain finite"),Blade->IsActorBeingDestroyed());
+
+    W.Reset();if(!Evolve(TEXT("MoonScythe"),2))return false;
+    auto* LostLanding=W.Enemy(W.Hero->GetActorLocation()+FVector(0,260,0));
+    auto* ReplacementLanding=W.Enemy(W.Hero->GetActorLocation()+FVector(120,370,0));
+    auto* Committing=SeleneVolley(SeleneProfile(),1)[0];
+    const float CommitTime=.65f*420.f/Committing->MoonOutboundSpeed*Committing->MoonPhaseTempo;
+    Committing->Tick(CommitTime-.001f);
+    TestTrue(TEXT("Late target death fixture stops in the final hold step"),Committing->MoonAscensionPhase==3&&Committing->MoonTarget.Get()==LostLanding);
+    LostLanding->bDead=true;Committing->Tick(.002f);
+    TestTrue(TEXT("A target lost at the hold boundary is replaced before descent commits"),
+        Committing->MoonAscensionPhase==4&&Committing->MoonTarget.Get()==ReplacementLanding&&
+        Committing->MoonAscensionDestination.Equals(ReplacementLanding->GetActorLocation(),.01f));
+    const FVector CommittedLanding=Committing->MoonAscensionDestination;
+    ReplacementLanding->SetActorLocation(ReplacementLanding->GetActorLocation()+FVector(100,0,0));Committing->Tick(.03f);
+    TestTrue(TEXT("A committed landing does not chase a moving target"),Committing->MoonAscensionDestination.Equals(CommittedLanding,.01f));
+    ReplacementLanding->bDead=true;W.Enemy(W.Hero->GetActorLocation()+FVector(-100,350,0));Committing->Tick(.03f);
+    TestTrue(TEXT("A committed landing stays fixed even if its victim dies"),Committing->MoonAscensionDestination.Equals(CommittedLanding,.01f));
+    Committing->Tick(4.f);TestTrue(TEXT("Losing the committed target cannot prolong Selene's return"),Committing->IsActorBeingDestroyed());
+
+    W.Reset();if(!Evolve(TEXT("MoonScythe"),2))return false;
+    auto* PhaseVictim=W.Enemy(W.Hero->GetActorLocation()+FVector(0,300,0));W.Mode->Enemies.Add(PhaseVictim);
+    auto* Returning=SeleneVolley(SeleneProfile(),1)[0];
+    for(int32 Frame=0;Frame<120&&!Returning->IsMoonReturning()&&!Returning->IsActorBeingDestroyed();++Frame)Returning->Tick(1.f/60.f);
+    TestTrue(TEXT("Selene enters the learned return after one descent and one landing"),Returning->IsMoonReturning());
+    TestTrue(TEXT("Selene's return keeps half the root damage"),FMath::IsNearlyEqual(Returning->Damage,50.f));
+    W.Hero->SetActorLocation(W.Hero->GetActorLocation()+FVector(-80,0,0));Returning->Tick(3.f);
+    TestTrue(TEXT("Selene's finite return catches the owner's changed position"),
+        Returning->IsActorBeingDestroyed()&&Returning->GetActorLocation().Equals(W.Hero->GetActorLocation(),.01f));
+    const float ExpectedPhaseDamage=RogueDamage::ResolveAmount(100.f*4.5f,W.Hero->Stats.DamageTypeBonuses.Magic,PhaseVictim->GetResistance(ERogueDamageType::Magic),0.f);
+    TestTrue(TEXT("Descent, landing and return retain their 2.2, 1.8 and 0.5 damage budgets"),
+        FMath::IsNearlyEqual(PhaseVictim->MaxHealth-PhaseVictim->Health,ExpectedPhaseDamage,.1f));
+    const auto PhaseSummary=W.Mode->RunReport->GetSummary();
+    const auto* PhaseSource=PhaseSummary.Damage.FindByPredicate([](const FRogueDamageEntry& Entry){return Entry.SourceId==TEXT("Power.MoonScythe");});
+    TestTrue(TEXT("Duplicate registry entries and repeated sweeps cannot add a fourth Selene hit"),PhaseSource&&PhaseSource->Hits==3);
+
+    double PartitionDamage=-1.;int64 PartitionHits=-1;
+    for(int32 Partition=0;Partition<2;++Partition)
+    {
+        W.Reset();if(!Evolve(TEXT("MoonScythe"),2))return false;
+        W.Enemy(W.Hero->GetActorLocation()+FVector(0,300,0));W.Enemy(W.Hero->GetActorLocation()+FVector(45,315,0));
+        auto* Blade=SeleneVolley(SeleneProfile(),1)[0];
+        if(!Partition)Blade->Tick(4.f);
+        else for(int32 Frame=0;Frame<480&&!Blade->IsActorBeingDestroyed();++Frame)Blade->Tick(1.f/120.f);
+        const auto Summary=W.Mode->RunReport->GetSummary();
+        const auto* Source=Summary.Damage.FindByPredicate([](const FRogueDamageEntry& Entry){return Entry.SourceId==TEXT("Power.MoonScythe");});
+        if(!TestTrue(TEXT("Frame partition fixture produces source-owned damage and finishes"),Source&&Blade->IsActorBeingDestroyed()))return false;
+        if(!Partition){PartitionDamage=Source->Damage;PartitionHits=Source->Hits;}
+        else
+        {
+            TestTrue(TEXT("Long and short frames conserve Selene damage"),FMath::IsNearlyEqual(Source->Damage,PartitionDamage,.1));
+            TestEqual(TEXT("Long and short frames preserve Selene's finite contact count"),int64(Source->Hits),PartitionHits);
+        }
+    }
     const FName Parents[]={TEXT("AsphodelLegion"),TEXT("ShadesOfStyx"),TEXT("OssuaryArchers"),TEXT("GraveCaptain"),TEXT("SoulHarvest"),TEXT("AlphaPack")};
     const ERogueSummonKind Kinds[]={ERogueSummonKind::SkeletonWarrior,ERogueSummonKind::Ghost,ERogueSummonKind::SkeletonArcher,ERogueSummonKind::GraveCaptain,ERogueSummonKind::Ghost,ERogueSummonKind::AlphaWolf};
     for(int32 P=0;P<6;++P)for(int32 Branch=1;Branch<=2;++Branch)

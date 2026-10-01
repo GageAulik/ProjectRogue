@@ -2,12 +2,13 @@
 
 bool URogueProgression::IsExpeditionUnlocked(FName MapId) const
 {
-    return MapId==TEXT("ShoresOfStyx")||(MapId==TEXT("AshenDunes")&&RogueQuests::HasExpeditionVictory(QuestState,TEXT("ShoresOfStyx")));
+    return MapId==TEXT("ShoresOfStyx")||(MapId==TEXT("AshenDunes")&&RogueQuests::HasExpeditionVictory(QuestState,TEXT("ShoresOfStyx")))||
+        (MapId==TEXT("MourningCauseway")&&RogueQuests::HasExpeditionVictory(QuestState,TEXT("AshenDunes")));
 }
 
 bool URogueProgression::RecordExpeditionVictory(FName MapId)
 {
-    if(bSaveBlocked||(MapId!=TEXT("ShoresOfStyx")&&MapId!=TEXT("AshenDunes")))return false;
+    if(bSaveBlocked||!RogueQuests::IsKnownExpedition(MapId))return false;
     if(QuestState.CompletedExpeditions.Contains(MapId))return true;
     QuestState.CompletedExpeditions.Add(MapId);
     if(Save())return true;

@@ -4,6 +4,7 @@
 #include "RogueHero.h"
 #include "RoguePickup.h"
 #include "RogueWaterTerrain.h"
+#include "RogueCausewayWorld.h"
 #include "EngineUtils.h"
 
 void URoguePowerScrolls::Initialize(ARogueGameMode* InMode)
@@ -63,8 +64,8 @@ void URoguePowerScrolls::StartRun()
         FRecord& Record=Records.AddDefaulted_GetRef();Record.Id=NextId++;
         if(Index>=ExplorationCount)continue;
         Record.bExploration=true;Record.State=ERoguePowerScrollState::Available;
-        const FVector Direction=Directions[Index==0?FirstDirection:SecondDirection];
-        const int32 Chunks=Index==0?8:10;
+        const FVector Direction=Mode->IsMourningCauseway()?FVector(Index==0?-1:1,0,0):Directions[Index==0?FirstDirection:SecondDirection];
+        const int32 Chunks=Mode->IsMourningCauseway()?5:Index==0?8:10;
         Record.LogicalRoute.Add(SpawnLogical);
         if(!SpawnLogical.Equals(LaneOrigin,.01))Record.LogicalRoute.Add(LaneOrigin);
         for(int32 Step=1;Step<=Chunks;++Step)Record.LogicalRoute.Add(LaneOrigin+Direction*(Step*ARogueArena::ChunkSize));
@@ -99,6 +100,7 @@ bool URoguePowerScrolls::ConnectsToOpenLane(FVector Position) const
     // First try a direct, checked route to the nearby permanent walkway. Most drops need
     // only one segment. A bounded flood search handles props and river-bank approaches.
     const FVector Logical=ToLogical(Position);
+    if(Mode&&Mode->IsMourningCauseway())return IsGroundSegmentClear(Position,ToLocal(FVector(Logical.X,0,0)));
     const FVector Center=ToLocal(FVector(FMath::RoundToDouble(Logical.X/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,
         FMath::RoundToDouble(Logical.Y/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,0));
     const FVector Goals[]={FVector(Center.X,Position.Y,0),FVector(Position.X,Center.Y,0),Center};
@@ -134,7 +136,7 @@ bool URoguePowerScrolls::PlaceEncounterDrop(FRecord& Record)
     // Unloaded distant scenery is not sufficient evidence of safe ground. Keep the reward
     // and its direction until the player approaches and its real terrain is available.
     if(FVector::DistSquared2D(Death,Mode->Hero->GetActorLocation())>FMath::Square(2500.f))return false;
-    const FVector LogicalGround=Mode->IsAshenDunes()?Record.LogicalPosition:RogueWaterTerrain::NearestLand(Record.LogicalPosition,GroundRadius,Arena?Arena->DecorationSeed:714);
+    const FVector LogicalGround=Mode->IsMourningCauseway()?RogueCausewayWorld::ClampToWalkable(Record.LogicalPosition,GroundRadius):Mode->IsAshenDunes()?Record.LogicalPosition:RogueWaterTerrain::NearestLand(Record.LogicalPosition,GroundRadius,Arena?Arena->DecorationSeed:714);
     const FVector Ground=ToLocal(LogicalGround);
     for(int32 Ring=0;Ring<=8;++Ring)for(int32 Step=0;Step<(Ring==0?1:16);++Step)
     {

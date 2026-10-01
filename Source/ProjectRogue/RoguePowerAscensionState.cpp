@@ -7,6 +7,7 @@
 #include "RoguePowerScrolls.h"
 #include "RogueExpedition.h"
 #include "RogueMaps.h"
+#include "RogueCausewayWorld.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 
@@ -92,12 +93,12 @@ void URogueDivinity::TickEvolutionNotice(float Dt)
 }
 void URogueDivinity::ResetAscensionState()
 {
-    if(auto* Actor=DivineSparkActor.Get())Actor->Destroy();
-    DivineSparkActor.Reset();SparkArena.Reset();EvolutionImprovements.Reset();ChosenAscensions.Reset();
+    for(auto& Record:DivineSparkRecords)if(auto* Actor=Record.Actor.Get())Actor->Destroy();
+    DivineSparkRecords.Reset();SparkArena.Reset();EvolutionImprovements.Reset();ChosenAscensions.Reset();
     PowerCadenceInvestment.Reset();PowerCadenceImprovements.Reset();TriggerCadenceCredit.Reset();
-    EvolutionNotices.Reset();EvolutionNoticeRemaining=0.f;DivineSparkCount=0;DivineSparkRewardId=0;
-    bDivineSparkStarted=bDivineSparkPlaced=bDivineSparkCollected=false;SparkRefreshCountdown=0.f;
-    SparkLogicalRoute.Reset();SparkLogicalPosition=SparkSpawnLogical=SparkEngineOffset=FVector::ZeroVector;
+    EvolutionNotices.Reset();EvolutionNoticeRemaining=0.f;DivineSparkCount=0;
+    bDivineSparkStarted=false;SparkRefreshCountdown=0.f;
+    SparkSpawnLogical=SparkEngineOffset=FVector::ZeroVector;
     // NextDivineSparkRewardId deliberately survives resets to reject old actor callbacks.
 }
 FVector URogueDivinity::SparkToLogical(const FVector& P) const
@@ -113,14 +114,24 @@ void URogueDivinity::StartDivineSpark()
 {
     if(bDivineSparkStarted||!Mode||!Mode->Hero||Mode->bInSanctuary||RogueMaps::EvolutionOpportunities(Mode->GetActiveMapId())<=0)return;
     for(TActorIterator<ARogueArena> It(Mode->GetWorld());It;++It){SparkArena=*It;break;}
-    bDivineSparkStarted=true;DivineSparkRewardId=NextDivineSparkRewardId++;
+    bDivineSparkStarted=true;
     SparkSpawnLogical=SparkToLogical(Mode->Hero->GetActorLocation());
-    PlaceDivineSpark();TickDivineSpark(0.f);
+    DivineSparkRecords.SetNum(RogueMaps::EvolutionOpportunities(Mode->GetActiveMapId()));
+    for(int32 Index=0;Index<DivineSparkRecords.Num();++Index)
+    {DivineSparkRecords[Index].Id=NextDivineSparkRewardId++;PlaceDivineSpark(Index);}
+    TickDivineSpark(0.f);
 }
-bool URogueDivinity::PlaceDivineSpark()
+bool URogueDivinity::PlaceDivineSpark(int32 Index)
 {
-    if(bDivineSparkPlaced)return true;
-    if(!Mode||!Mode->PowerScrolls||!bDivineSparkStarted)return false;
+    if(!Mode||!Mode->PowerScrolls||!bDivineSparkStarted||!DivineSparkRecords.IsValidIndex(Index))return false;
+    auto& Record=DivineSparkRecords[Index];if(Record.bPlaced)return true;
+    if(RogueMaps::IsCauseway(Mode->GetActiveMapId()))
+    {
+        Record.LogicalPosition=FVector(Index==0?-13824.:13824.,0,0);
+        RogueCausewayWorld::Route(SparkSpawnLogical,Record.LogicalPosition,Record.LogicalRoute,URoguePowerScrolls::GroundRadius);
+        Record.bPlaced=RogueCausewayWorld::IsWalkable(Record.LogicalPosition,URoguePowerScrolls::GroundRadius);
+        return Record.bPlaced;
+    }
     const FVector Origin(FMath::RoundToDouble(SparkSpawnLogical.X/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,
         FMath::RoundToDouble(SparkSpawnLogical.Y/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,0);
     const FVector Directions[]={FVector(1,0,0),FVector(0,1,0),FVector(-1,0,0),FVector(0,-1,0)};
@@ -149,43 +160,52 @@ bool URogueDivinity::PlaceDivineSpark()
             if(!Mode->PowerScrolls->IsGroundSegmentClear(SparkToLocal(Route[Step-1]),SparkToLocal(Route[Step])))
             {bReachable=false;break;}
         if(!bReachable)continue;
-        SparkLogicalPosition=Destination;SparkLogicalRoute=MoveTemp(Route);bDivineSparkPlaced=true;return true;
+        Record.LogicalPosition=Destination;Record.LogicalRoute=MoveTemp(Route);Record.bPlaced=true;return true;
     }
     return false;
 }
-ARoguePickup* URogueDivinity::GetDivineSparkActor() const
-{auto* Actor=DivineSparkActor.Get();return IsValid(Actor)&&!Actor->IsActorBeingDestroyed()?Actor:nullptr;}
-bool URogueDivinity::GetDivineSparkMarker(FVector& Out) const
+int64 URogueDivinity::GetDivineSparkRewardId(int32 Index) const
+{return DivineSparkRecords.IsValidIndex(Index)?DivineSparkRecords[Index].Id:0;}
+int32 URogueDivinity::GetCollectedDivineSparkCount() const
+{int32 Count=0;for(const auto& Record:DivineSparkRecords)Count+=Record.bCollected;return Count;}
+ARoguePickup* URogueDivinity::GetDivineSparkActor(int32 Index) const
+{auto* Actor=DivineSparkRecords.IsValidIndex(Index)?DivineSparkRecords[Index].Actor.Get():nullptr;return IsValid(Actor)&&!Actor->IsActorBeingDestroyed()?Actor:nullptr;}
+bool URogueDivinity::GetDivineSparkMarker(FVector& Out,int32 Index) const
 {
-    if(!Mode||Mode->bInSanctuary||!bDivineSparkPlaced||bDivineSparkCollected)return false;
-    Out=SparkToLocal(SparkLogicalPosition);return true;
+    if(!Mode||Mode->bInSanctuary||!DivineSparkRecords.IsValidIndex(Index))return false;
+    const auto& Record=DivineSparkRecords[Index];if(!Record.bPlaced||Record.bCollected)return false;
+    Out=SparkToLocal(Record.LogicalPosition);return true;
 }
-bool URogueDivinity::GetDivineSparkRoute(TArray<FVector>& Out) const
+bool URogueDivinity::GetDivineSparkRoute(TArray<FVector>& Out,int32 Index) const
 {
-    Out.Reset();if(!bDivineSparkPlaced)return false;
-    for(const FVector& P:SparkLogicalRoute)Out.Add(SparkToLocal(P));return true;
+    Out.Reset();if(!DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced)return false;
+    for(const FVector& P:DivineSparkRecords[Index].LogicalRoute)Out.Add(SparkToLocal(P));return true;
 }
 void URogueDivinity::TickDivineSpark(float Dt)
 {
-    if(!Mode||!Mode->Hero||!Mode->GetWorld()||Mode->bInSanctuary||!bDivineSparkStarted||bDivineSparkCollected)return;
+    if(!Mode||!Mode->Hero||!Mode->GetWorld()||Mode->bInSanctuary||!bDivineSparkStarted)return;
     SparkRefreshCountdown-=FMath::Max(0.f,Dt);if(SparkRefreshCountdown>0.f)return;SparkRefreshCountdown=.2f;
-    if(!PlaceDivineSpark())return;
-    const FVector Position=SparkToLocal(SparkLogicalPosition);
-    const double Distance=FVector::DistSquared2D(Position,Mode->Hero->GetActorLocation());
-    if(auto* Actor=GetDivineSparkActor())
-    {if(Distance>FMath::Square(2100.f)){Actor->Destroy();DivineSparkActor.Reset();}else return;}
-    if(Distance>FMath::Square(1900.f)||!ARogueArena::IsPositionClear(Position,30.f,Mode))return;
-    if(auto* Actor=Mode->GetWorld()->SpawnActor<ARoguePickup>(Position,FRotator::ZeroRotator))
-    {Actor->InitializeDivineSpark(DivineSparkRewardId);DivineSparkActor=Actor;}
+    for(int32 Index=0;Index<DivineSparkRecords.Num();++Index)
+    {
+        auto& Record=DivineSparkRecords[Index];if(Record.bCollected||!PlaceDivineSpark(Index))continue;
+        const FVector Position=SparkToLocal(Record.LogicalPosition);
+        const double Distance=FVector::DistSquared2D(Position,Mode->Hero->GetActorLocation());
+        if(auto* Actor=GetDivineSparkActor(Index))
+        {if(Distance>FMath::Square(2100.f)){Actor->Destroy();Record.Actor.Reset();}else continue;}
+        if(Distance>FMath::Square(1900.f)||!ARogueArena::IsPositionClear(Position,30.f,Mode))continue;
+        if(auto* Actor=Mode->GetWorld()->SpawnActor<ARoguePickup>(Position,FRotator::ZeroRotator))
+        {Actor->InitializeDivineSpark(Record.Id);Record.Actor=Actor;}
+    }
 }
 bool URogueDivinity::CollectDivineSpark(int64 Id,ARoguePickup* Collector)
 {
+    const int32 Index=DivineSparkRecords.IndexOfByPredicate([Id](const FDivineSparkRecord& Record){return Record.Id==Id;});
     if(!Mode||!Mode->Hero||Mode->bInSanctuary||Mode->bVictoryPending||Mode->Phase!=ERoguePhase::Playing||
-        !bDivineSparkPlaced||bDivineSparkCollected||Id!=DivineSparkRewardId||!IsValid(Collector)||
-        Collector!=GetDivineSparkActor()||Collector->Kind!=ERoguePickupKind::DivineSpark||
+        !DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced||DivineSparkRecords[Index].bCollected||!IsValid(Collector)||
+        Collector!=GetDivineSparkActor(Index)||Collector->Kind!=ERoguePickupKind::DivineSpark||
         Collector->DivineSparkRecordId!=Id||Collector->IsConsumed()||
         FVector::DistSquared2D(Collector->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(58.f))return false;
-    bDivineSparkCollected=true;++DivineSparkCount;DivineSparkActor.Reset();
+    auto& Record=DivineSparkRecords[Index];Record.bCollected=true;++DivineSparkCount;Record.Actor.Reset();
     EvolutionNotices.Add(GetEligibleEvolutionPowers().IsEmpty()?
         TEXT("Divine Spark collected. Upgrade a power three times to evolve it."):
         TEXT("Divine Spark collected. Open your Powers to choose an Evolution."));

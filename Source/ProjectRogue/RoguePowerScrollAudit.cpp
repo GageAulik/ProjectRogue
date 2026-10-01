@@ -47,7 +47,7 @@ bool URoguePowerScrollAudit::Collect(ARogueGameMode* Game,int64 Id)
 {
     GoTo(Game,Game->PowerScrolls->GetLocalPosition(Id));
     Game->Hero->SetActorLocation(Game->PowerScrolls->GetLocalPosition(Id));
-    const int32 Before=Game->Divinity->GetAcquiredPowerCount(),Level=Game->Level,XP=Game->Experience;
+    const int32 Before=Game->Divinity->GetAcquiredPowerCount(),Level=Game->Level;const int64 XP=Game->Experience;
     const float Health=Game->Hero->Health;
     const bool Opened=Game->BeginPowerScrollChoice(Id);
     Check(Opened&&Game->BoonChoices.Num()>0&&Game->BoonChoices.Num()<=3,TEXT("Physical scroll opens one nonempty acquisition draft"));

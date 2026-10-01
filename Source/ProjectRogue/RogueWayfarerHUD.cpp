@@ -289,11 +289,12 @@ void ARogueHUD::DrawPlaying(ARogueGameMode* Game)
     if(IsValid(Game->Boss)&&Game->Boss->Health>0)
     {
         const bool Desert=Game->Boss->Kind==ARogueEnemy::TalosKind;
-        const FString BossTitle=Desert?FString::Printf(TEXT("TALOS, THE LAST SENTINEL  /  PHASE %d"),Game->Boss->GetDunesPhase()):FString::Printf(TEXT("STYGIAN WARDEN  /  PHASE %d"),Game->Boss->GetWardenPhase());
+        const bool Causeway=Game->Boss->Kind==ARogueEnemy::AeacusKind;
+        const FString BossTitle=Causeway?FString::Printf(TEXT("AEACUS, JUDGE OF THE DEAD  /  PHASE %d"),Game->Boss->GetCausewayPhase()):Desert?FString::Printf(TEXT("TALOS, THE LAST SENTINEL  /  PHASE %d"),Game->Boss->GetDunesPhase()):FString::Printf(TEXT("STYGIAN WARDEN  /  PHASE %d"),Game->Boss->GetWardenPhase());
         Label(BossTitle,720,58+HeaderOffset,12,Gold,480,true,26,true);
         Rect(530,87+HeaderOffset,380,5,FLinearColor(.05f,.01f,.02f,.8f));
         Rect(530,87+HeaderOffset,380*FMath::Clamp(Game->Boss->Health/FMath::Max(1.f,Game->Boss->MaxHealth),0.f,1.f),5,FLinearColor(.65f,.09f,.11f,1));
-        const FString Attack=Desert?(Game->Boss->IsDunesCoreExposed()?TEXT("OVERHEATED CORE / Attack now"):Game->Boss->GetDunesAttackName()):Game->Boss->TelegraphRemaining>0?Game->Boss->GetWardenAttackName():Game->Boss->GetWardenRecoveryRemaining()>0?TEXT("Recovering"):TEXT("");
+        const FString Attack=Causeway?Game->Boss->GetCausewayAttackName():Desert?(Game->Boss->IsDunesCoreExposed()?TEXT("OVERHEATED CORE / Attack now"):Game->Boss->GetDunesAttackName()):Game->Boss->TelegraphRemaining>0?Game->Boss->GetWardenAttackName():Game->Boss->GetWardenRecoveryRemaining()>0?TEXT("Recovering"):TEXT("");
         Label(Attack,720,98+HeaderOffset,11,Muted,390,true,24);
     }
     if(Game->Phase==ERoguePhase::Playing)

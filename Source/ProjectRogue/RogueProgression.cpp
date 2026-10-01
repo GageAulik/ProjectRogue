@@ -865,7 +865,8 @@ bool URogueProgression::LoadProfile()
     if (!UGameplayStatics::DoesSaveGameExist(SaveSlot, 0)) { return Save(); }
     URogueSaveGame* Data = Cast<URogueSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot, 0));
     const int32 OriginalVersion=Data?Data->Version:0;
-    const bool bBoardMigration=Data&&Data->Quests.BoardRevision==0;
+    const int32 OriginalBoardRevision=Data?Data->Quests.BoardRevision:0;
+    const bool bBoardMigration=Data&&OriginalBoardRevision>=0&&OriginalBoardRevision<RogueQuests::CurrentBoardRevision;
     const bool bMigration=OriginalVersion>=5 && OriginalVersion<=URogueSaveGame::CurrentVersion &&
         (OriginalVersion<URogueSaveGame::CurrentVersion||bBoardMigration);
     if(OriginalVersion==5)
@@ -914,7 +915,7 @@ bool URogueProgression::LoadProfile()
     {
         TArray<uint8> Original,Existing,Verify;
         FString BackupSlot=SaveSlot+FString::Printf(TEXT("_v%d_backup"),OriginalVersion);
-        if(OriginalVersion==URogueSaveGame::CurrentVersion&&bBoardMigration)BackupSlot+=TEXT("_quest_boards_v0");
+        if(OriginalVersion==URogueSaveGame::CurrentVersion&&bBoardMigration)BackupSlot+=FString::Printf(TEXT("_quest_boards_v%d"),OriginalBoardRevision);
         bool bBackedUp=UGameplayStatics::LoadDataFromSlot(Original,SaveSlot,0),bNeedsBackupWrite=true;
         if(bBackedUp&&UGameplayStatics::DoesSaveGameExist(BackupSlot,0))
         {

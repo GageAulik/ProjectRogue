@@ -86,12 +86,15 @@ bool FRogueEncounterCombatTest::RunTest(const FString& Parameters)
     const float Before=Hero->Health;
     Boss->Tick(1.2f);
     TestEqual(TEXT("Leaving the warning avoids the seal"),Hero->Health,Before);
-    TestTrue(TEXT("A released cast gives a melee retaliation opening"),Boss->GetWardenRecoveryRemaining()>1.8f);
+    TestTrue(TEXT("A released cast gives a recovery interval between special attacks"),Boss->GetWardenRecoveryRemaining()>1.8f);
     const FVector BossPosition=Boss->GetActorLocation();
     Hero->SetActorLocation(BossPosition);
     Hero->InvulnerabilityRemaining=0.f;
+    const float RecoveryBeforeContact=Boss->GetWardenRecoveryRemaining();
     Boss->Tick(.1f);
-    TestEqual(TEXT("The exposed Warden does not punish melee contact"),Hero->Health,Before);
+    TestEqual(TEXT("The recovering Warden still deals its independent contact hit"),Hero->Health,Before-Boss->ContactDamage);
+    TestTrue(TEXT("Contact does not interrupt the Warden's special-attack recovery"),
+        Boss->GetWardenRecoveryRemaining()>0.f&&Boss->GetWardenRecoveryRemaining()<RecoveryBeforeContact&&Boss->TelegraphRemaining==0.f);
 
     Boss->Health=Boss->MaxHealth*.60f;
     Boss->Tick(.01f);

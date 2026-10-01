@@ -84,7 +84,7 @@ bool FRogueObolAccountingTest::RunTest(const FString& Parameters)
     Coin->Tick(.1f);
     TestTrue(TEXT("The next pickup tick leaves the new spin frame anchored"),Coin->Sprite->GetRelativeLocation().Equals(Pivot,.001));
     TestFalse(TEXT("Calling collection from outside pickup distance cannot pay"),Coin->TryCollect());
-    const int32 XP=F.Mode->Experience;
+    const int64 XP=F.Mode->Experience;
     F.Hero->SetActorLocation(Coin->GetActorLocation()+FVector(38.1,0,0));
     TestFalse(TEXT("Collection boundary is enforced"),Coin->TryCollect());
     F.Hero->SetActorLocation(Coin->GetActorLocation()+FVector(37.9,0,0));

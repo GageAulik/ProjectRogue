@@ -66,7 +66,9 @@ const TArray<FRogueQuestBoardDefinition>& Boards()
             {TEXT("Board.Mastery.Pan"),TEXT("Pan"),5,8,
                 {TEXT("..###.."),TEXT(".#####."),TEXT("..###.."),TEXT("...#..."),TEXT("...#..."),TEXT("..##..."),TEXT(".......")}},
             {TEXT("Board.ChapterII"),TEXT("Ashen Dunes"),6,-1,
-                {TEXT("......."),TEXT(".###..."),TEXT("...#..."),TEXT("..####."),TEXT("..#..#."),TEXT("..###.."),TEXT(".......")}}
+                {TEXT("......."),TEXT(".###..."),TEXT("...#..."),TEXT("..####."),TEXT("..#..#."),TEXT("..###.."),TEXT(".......")}},
+            {TEXT("Board.ChapterIII"),TEXT("Mourning Causeway"),7,-1,
+                {TEXT("......."),TEXT("..###.."),TEXT("..#.#.."),TEXT(".#####."),TEXT("..#.#.."),TEXT("..###.."),TEXT("...#...")}}
         };
         TArray<FRogueQuestBoardDefinition> Result;
         for(const auto& Shape:Shapes)
@@ -91,6 +93,7 @@ const TArray<FRogueQuestBoardDefinition>& Boards()
                 for(int32 Index=0;Index<FMath::Min(4,B.QuestIds.Num());++Index)B.StarterQuestIds.Add(B.QuestIds[Index]);
             if(Shape.Category==0)B.StarterQuestIds={TEXT("Shores.FirstDescent"),TEXT("Shores.FirstFifty"),TEXT("Shores.FirstCoins"),TEXT("Shores.TwoMinutes"),TEXT("Shores.RunLevelFive"),TEXT("Shores.ThreeGear")};
             if(Shape.Category==6)B.StarterQuestIds={TEXT("Ashen.BuriedTreasury"),TEXT("Ashen.ThreeObelisks"),TEXT("Ashen.Oracle"),TEXT("Ashen.FourChampions")};
+            if(Shape.Category==7)B.StarterQuestIds={TEXT("Causeway.FirstBrazier"),TEXT("Causeway.SilentWatch"),TEXT("Causeway.TwentyMinutes")};
             for(int32 Y=0;Y<BoardRows;++Y)for(int32 X=0;X<BoardColumns;++X)
                 if(Shape.Rows[Y][X]==TEXT('#'))B.Cells.Add(FIntPoint(X,Y));
             checkf(B.QuestIds.Num()==B.Cells.Num()&&!B.StarterQuestIds.IsEmpty()&&Connected(B.Cells),TEXT("Quest board %s must have one connected cell per objective and an attainable starter."),*B.Id.ToString());
@@ -140,12 +143,16 @@ TArray<FName> BoardNeighbors(const FRogueQuestSaveData& State,FName QuestId)
 bool ValidateBoards(const FRogueQuestSaveData& State)
 {
     if(State.BoardRevision==0)return State.Boards.IsEmpty()&&State.LegacyRevealedQuests.IsEmpty();
-    if(State.BoardRevision!=CurrentBoardRevision||State.Boards.Num()!=Boards().Num())return false;
+    if(State.BoardRevision<1||State.BoardRevision>CurrentBoardRevision)return false;
+    const bool OldSet=State.BoardRevision==1;
+    int32 ExpectedBoards=0,ExpectedQuests=0;
+    for(const auto& D:Boards())if(!OldSet||D.CategoryIndex<LegacyCategoryCount){++ExpectedBoards;ExpectedQuests+=D.QuestIds.Num();}
+    if(State.Boards.Num()!=ExpectedBoards)return false;
     TSet<FName> BoardIds,QuestIds,Legacy;
     for(const auto& B:State.Boards)
     {
         const auto* Definition=Boards().FindByPredicate([&B](const auto& D){return D.Id==B.BoardId;});
-        if(!Definition||BoardIds.Contains(B.BoardId)||B.LayoutRevision!=CurrentBoardRevision||B.Seed==0||B.Tiles.Num()!=Definition->QuestIds.Num()||!Definition->StarterQuestIds.Contains(B.StarterQuestId))return false;
+        if(!Definition||(OldSet&&Definition->CategoryIndex>=LegacyCategoryCount)||BoardIds.Contains(B.BoardId)||B.LayoutRevision!=CurrentLayoutRevision||B.Seed==0||B.Tiles.Num()!=Definition->QuestIds.Num()||!Definition->StarterQuestIds.Contains(B.StarterQuestId))return false;
         BoardIds.Add(B.BoardId);TSet<FIntPoint> Cells;bool CenteredStarter=false;
         for(const auto& Tile:B.Tiles)
         {
@@ -155,7 +162,7 @@ bool ValidateBoards(const FRogueQuestSaveData& State)
         }
         if(!CenteredStarter)return false;
     }
-    if(QuestIds.Num()!=Catalog().Num())return false;
+    if(QuestIds.Num()!=ExpectedQuests)return false;
     for(FName Id:State.LegacyRevealedQuests)
     {if(!Find(Id)||Legacy.Contains(Id))return false;Legacy.Add(Id);}
     return true;
@@ -163,13 +170,15 @@ bool ValidateBoards(const FRogueQuestSaveData& State)
 
 bool InitializeBoards(FRogueQuestSaveData& State,int32 Seed)
 {
-    if(State.BoardRevision!=0)return ValidateBoards(State);
+    if(State.BoardRevision==CurrentBoardRevision)return ValidateBoards(State);
     if(!ValidateBoards(State))return false;
     FRogueQuestSaveData Next=State;
     if(Seed==0){Seed=static_cast<int32>(FGuid::NewGuid().A);if(Seed==0)Seed=1;}
     for(const auto& Definition:Boards())
     {
-        auto& B=Next.Boards.AddDefaulted_GetRef();B.BoardId=Definition.Id;B.LayoutRevision=CurrentBoardRevision;
+        // An additive chapter never rerolls any existing seed, starter or tile assignment.
+        if(SavedBoard(Next,Definition.Id))continue;
+        auto& B=Next.Boards.AddDefaulted_GetRef();B.BoardId=Definition.Id;B.LayoutRevision=CurrentLayoutRevision;
         B.Seed=static_cast<int32>(uint32(Seed)^FCrc::StrCrc32(*Definition.Id.ToString()));if(B.Seed==0)B.Seed=1;
         FRandomStream Random(B.Seed);TArray<FName> Assigned=Definition.QuestIds;
         const int32 Center=Definition.Cells.IndexOfByKey(FIntPoint(3,3));

@@ -31,10 +31,15 @@ void ARogueProjectile::AcquireMoonTarget()
 {
     MoonSeekRemaining=.12f;MoonTarget.Reset();if(!Mode)return;
     TMap<ARogueEnemy*,int32> Reserved;
+    TArray<TPair<FVector,float>,TInlineAllocator<8>> Landings;
     if(MoonVolley)for(const auto& Entry:*MoonVolley)
         if(auto* Blade=Entry.Get();IsValid(Blade)&&Blade!=this&&!Blade->bMoonReturning&&Blade->MoonTarget.IsValid())
+        {
             ++Reserved.FindOrAdd(Blade->MoonTarget.Get());
-    float Best=MAX_flt;TSet<ARogueEnemy*> Seen;
+            if(MoonAscensionBranch==2&&!Blade->IsActorBeingDestroyed()&&!Blade->MoonTarget->bDead)
+                Landings.Emplace(Blade->MoonAscensionPhase>=4?Blade->MoonAscensionDestination:Blade->MoonTargetPoint(),Blade->Radius*2.f);
+        }
+    float Best=MAX_flt,LeastOverlap=MAX_flt;int32 LeastReserved=MAX_int32;TSet<ARogueEnemy*> Seen;
     for(ARogueEnemy* Enemy:Mode->Enemies)
     {
         if(!IsValid(Enemy)||Enemy->bDead||Seen.Contains(Enemy)||(MoonAscensionPhase==0&&HasHit(Enemy)))continue;Seen.Add(Enemy);
@@ -44,8 +49,21 @@ void ARogueProjectile::AcquireMoonTarget()
         const float Alignment=FVector::DotProduct(Delta.GetSafeNormal2D(),MoonAscensionDirection);
         // Reservations dominate proximity; facing breaks ties, but enemies
         // behind a moving target remain eligible for a smooth reacquisition.
-        const float Score=Reserved.FindRef(Enemy)*100000.f+Distance+(1.f-Alignment)*MaximumTravelDistance;
-        if(Score<Best){Best=Score;MoonTarget=Enemy;}
+        const int32 Reservations=Reserved.FindRef(Enemy);
+        const float Score=Reservations*100000.f+Distance+(1.f-Alignment)*MaximumTravelDistance;
+        float Overlap=0.f;
+        if(MoonAscensionBranch==2)
+        {
+            // Separate the actual landing footprints, not just their target
+            // identities. Preserve every blade when targets or space are scarce.
+            const FVector Landing=MoonAscensionOrigin+(Enemy->GetActorLocation()-MoonAscensionOrigin).GetClampedToMaxSize2D(MaximumTravelDistance);
+            for(const auto& Other:Landings)
+                Overlap+=FMath::Max(0.f,1.f-float(FVector::Dist2D(Landing,Other.Key))/(Radius*2.f+Other.Value));
+        }
+        const bool BetterLanding=Reservations<LeastReserved||(Reservations==LeastReserved&&
+            (Overlap<LeastOverlap-KINDA_SMALL_NUMBER||(FMath::IsNearlyEqual(Overlap,LeastOverlap)&&Score<Best)));
+        if(MoonAscensionBranch==2?BetterLanding:Score<Best)
+        {Best=Score;LeastReserved=Reservations;LeastOverlap=Overlap;MoonTarget=Enemy;}
     }
 }
 
@@ -138,10 +156,17 @@ bool ARogueProjectile::TickMoonAscension(float Dt)
         else
         {
             const float Rise=.35f*SpeedFactor,Hold=.3f*SpeedFactor,Fall=.65f*SpeedFactor;
-            if(MoonAscensionAge<Rise+Hold)
+            const bool CommitDescent=MoonAscensionAge>=Rise+Hold&&MoonAscensionPhase<4;
+            if(MoonAscensionAge<Rise+Hold||CommitDescent)
             {
                 if(!MoonTarget.IsValid()||MoonTarget->bDead)AcquireMoonTarget();
-                if(MoonTarget.IsValid())MoonAscensionDestination+=(MoonTargetPoint()-MoonAscensionDestination).GetClampedToMaxSize2D(MoonOutboundSpeed*Step*1.5f);
+                if(MoonTarget.IsValid())
+                {
+                    // Revalidate on the boundary too: an enemy can die during
+                    // the last hold step. Once falling, the landing stays fixed.
+                    if(CommitDescent)MoonAscensionDestination=MoonTargetPoint();
+                    else MoonAscensionDestination+=(MoonTargetPoint()-MoonAscensionDestination).GetClampedToMaxSize2D(MoonOutboundSpeed*Step*1.5f);
+                }
             }
             const FVector Side=FVector::CrossProduct(FVector::UpVector,MoonAscensionDirection).GetSafeNormal2D();
             const FVector Crest=FMath::Lerp(MoonAscensionOrigin,MoonAscensionDestination,.45f)+

@@ -1,5 +1,55 @@
 # Player-facing naming and wording
 
+## Chapter III and conserved experience — October 1, 2026
+
+Use **The Mourning Causeway** for Chapter III; preserve `MourningCauseway` as its
+stable map identity. **Aeacus, Judge of the Dead** is its final boss. The run lasts
+thirty minutes before his arrival: twenty-five minutes of escalation followed
+by five mandatory minutes of **The Last Passage**. Do not describe minute 25 as
+victory or an optional extension. Chapter III unlocks after defeating Talos in
+the Ashen Dunes.
+
+The new golden **Chalice** is the vessel for a **Divine Spark**, not a third
+upgrade currency. Each of the two collectible chalices grants one Spark. The
+existing three committed power-upgrade requirement and one Evolution per power
+remain unchanged. Power Scrolls remain separate: two exploration rewards plus
+four designated champion rewards, with the weapon outside the six power slots.
+
+Merged experience crystals retain the exact sum of their raw experience.
+Crystal color represents a value tier, not a promise that the stored amount is
+exactly its tier threshold. Consolidation does not award experience; collection
+still applies the existing run multiplier once. Avoid calling reduced crystal
+count reduced experience, and keep run experience separate from character XP.
+
+## Evolution damage and recruitment clarity — October 1, 2026
+
+Distinguish attack count from damage per attack. Sacred Ground's transformed
+attacks share a larger cast damage budget across intended victims; never call
+every pillar a full-strength parent cast. Thornlash can hit an enemy once in
+each strike phase even when multiple paths cross it. Later bites and contraction
+are separate strikes. Show these behavior changes without changing saved IDs.
+
+For Blood Nova and Frost Nova Evolutions, describe the named attack phases
+instead of promising a full hit from every overlapping visual. **Crimson
+Maelstrom** hits each enemy once per crown and once on collapse. **Sanguine
+Spears** releases eight spears in three waves; each wave can hit an enemy once.
+**Winter's Crown** allows one lance hit and one crystal hit per enemy per cast.
+**Glacial Rupture** allows one front hit and one eruption hit per enemy per cast.
+These rules do not limit how many different enemies a phase can hit.
+
+**Storm Cage** and **Ball Lightning** release more pulses as offensive cadence
+improves. Each further pulse that hits the same enemy deals **35% less damage**
+than the preceding pulse against that enemy during that storm. This reduction
+compounds; do not describe all later pulses as a flat 35% reduction from the
+first. Multiple strikes within one pulse use the same reduction. A new storm
+starts fresh, and Ball Lightning's final discharge retains full damage. Keep
+this damage rule distinct from the displayed time between pulses.
+
+Soul Harvest stores eight souls and spends four per group, at most once every
+two seconds. Overflow is not banked. Its spirits retain individual lifetimes,
+attack upgrades and count benefits; this is not a global army-size limit.
+Recruitment is separate from the improving **Time between summon attacks**.
+
 ## Every invested power attacks more often — September 30, 2026
 
 Every successful ordinary upgrade belonging to an owned attacking power also

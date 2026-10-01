@@ -7,6 +7,13 @@
 void URogueExpedition::UpdateExperiencePosition(FExperienceRecord& Record,const FVector& Position)
 {
     if (Record.LogicalPosition.Equals(Position,.01f)) return;
+    const FIntPoint PreviousKey=FRogueMinimapDensity::Key(Record.LogicalPosition),NewKey=FRogueMinimapDensity::Key(Position);
+    if(PreviousKey!=NewKey)
+    {
+        if(auto* Cell=ExperienceCells.Find(PreviousKey))
+        { Cell->Remove(Record.Id);if(Cell->IsEmpty())ExperienceCells.Remove(PreviousKey); }
+        if(CanConsolidateExperience(Record))ExperienceCells.FindOrAdd(NewKey).Add(Record.Id);
+    }
     ExperienceDensity.Adjust(Record.LogicalPosition,Record.Amount,ERogueRarity::Common,-1);
     Record.LogicalPosition=Position;
     ExperienceDensity.Adjust(Position,Record.Amount,ERogueRarity::Common,1);
@@ -94,8 +101,11 @@ FRogueMinimapQueryStats URogueExpedition::QueryMinimap(const FVector& LocalCente
         }
     }
     // Site identity is deterministic in logical chunks, independent of streamed actors.
-    const FIntPoint SiteMin(FMath::FloorToInt((Center.X-Radius)/ARogueArena::ChunkSize),FMath::FloorToInt((Center.Y-Radius)/ARogueArena::ChunkSize));
-    const FIntPoint SiteMax(FMath::FloorToInt((Center.X+Radius)/ARogueArena::ChunkSize),FMath::FloorToInt((Center.Y+Radius)/ARogueArena::ChunkSize));
+    // Causeway side alcoves live in the neighboring centered chunk. Match its
+    // site identity instead of losing a nearby marker at a half-chunk boundary.
+    const double SiteChunkOffset=Arena&&Arena->IsCausewayMap()?ARogueArena::ChunkSize*.5:0.;
+    const FIntPoint SiteMin(FMath::FloorToInt((Center.X-Radius+SiteChunkOffset)/ARogueArena::ChunkSize),FMath::FloorToInt((Center.Y-Radius+SiteChunkOffset)/ARogueArena::ChunkSize));
+    const FIntPoint SiteMax(FMath::FloorToInt((Center.X+Radius+SiteChunkOffset)/ARogueArena::ChunkSize),FMath::FloorToInt((Center.Y+Radius+SiteChunkOffset)/ARogueArena::ChunkSize));
     for (int32 X=SiteMin.X;X<=SiteMax.X;++X) for (int32 Y=SiteMin.Y;Y<=SiteMax.Y;++Y)
     {
         ++Stats.CellsVisited; const FIntPoint Key(X,Y);
@@ -104,7 +114,8 @@ FRogueMinimapQueryStats URogueExpedition::QueryMinimap(const FVector& LocalCente
         const FVector Position=FVector(double(X)*ARogueArena::ChunkSize,double(Y)*ARogueArena::ChunkSize,0)+Relative;
         if (FVector::DistSquared2D(Position,Center)>FMath::Square(Radius)) continue;
         FRogueMinimapMarker Marker;
-        Marker.Kind=IsTrial(Kind)?ERogueMinimapKind::Trial:Kind==ERogueWorldSite::Treasure?ERogueMinimapKind::Treasure:ERogueMinimapKind::Shrine;
+        Marker.Kind=IsTrial(Kind)?ERogueMinimapKind::Trial:
+            (Kind==ERogueWorldSite::Treasure||Kind==ERogueWorldSite::FuneraryAlcove)?ERogueMinimapKind::Treasure:ERogueMinimapKind::Shrine;
         Marker.WorldPosition=ToLocal(Position); Marker.bConsumed=UsedSites.Contains(Key);
         if (const auto* Encounter=Encounters.Find(Key)) Marker.bActive=Encounter->State==ERogueEncounterState::Active;
         Marker.bAvailable=!Marker.bConsumed&&!Mode->bVictoryPending&&!Mode->HasActiveMiniboss()&&(!IsValid(Mode->Boss)||Mode->Boss->bDead)&&(!IsTrial(Kind)||!HasActiveEncounter());

@@ -1,5 +1,48 @@
 # Art direction
 
+## Mourning Causeway — October 1, 2026
+
+Chapter III uses the existing fixed camera and pixel scale. Its new production
+sources live in `ArtSource/MourningCauseway`; keep each original PNG and its
+generation prompt. Runtime imports use nearest sampling, no mipmaps, true alpha,
+and measured per-pose bounds on one fixed canvas per sheet. Ordinary enemies use
+a 48-pixel longest canvas axis, champions 64, Aeacus 80, and world props 64.
+The pickup's Chalice silhouette must remain readable at small marker size with
+the same yellow edge treatment as Power Scrolls. A larger generated source is
+not permission to display finer detail than those native budgets.
+
+Use gray marble, aged bronze, dark teal cloth and restrained spectral green to
+distinguish the bridge from the desert. Reuse suitable established Greek paving,
+parapets and columns. Keep all three core movement lanes clear. The depths are
+visibly below the deck; collision follows the actual broken edges.
+
+Animation requires articulated idle, movement, warning, release, recovery and
+death poses. Keep foot anchors, body scale, facing and lighting consistent.
+Neighboring frames must not leak into the visible crop. The Causeway material
+may mask measured, disjoint foreign fragments only when alpha validation proves
+zero pixels belonging to the current pose are removed. Never clip limbs to hide
+a bad sheet. Leave the existing Dunes material unchanged.
+Measured fixed canvases may legitimately extend beyond an atlas edge. Preserve
+their full UV origin and size in the Causeway material; clamping that padding
+shifts the body between poses. The measured frame mask supplies transparent
+padding. Verify the actual material transform and ground pivot, not only the
+metadata rectangle.
+
+Validate production sprites beside a playable hero at the normal camera, in
+both 1600×900 and 1920×1080 captures. Inspect warnings and releases as well as
+idle art. Ground telegraphs remain clean outline/fill/cast-fill shapes, and
+processions have no whole-formation ground decal. Measurements support visual
+review; they do not replace it. This addition does not implement the planned
+illustrated art overhaul described later in this guide.
+
+The normal-zoom review required preserving species colors through the release
+pose, restrained neutral exposure for the darkest bodies, and art-only standing
+heights of 126 for the Colossus, 144 for the Titan and 190 for Aeacus. These are
+presentation dimensions, not permission to enlarge collision or pixel budgets.
+Causeway warning materials are separate assets: active support/tether fields
+use a 9% fill, hostile fields 16%, and clear 86% borders. Harmless fields do not
+flash as damaging impacts. Do not overwrite the earlier maps' material parents.
+
 ## Unleashed Evolution readability — September 30, 2026
 
 The 0.24.0 pass reuses the approved 18 Evolution forms and established power
@@ -13,8 +56,17 @@ Keep each projectile, landing and chain visibly tied to its live attack path.
 Moon Scythes retain authored flat saw-blade rotation while following separate
 targets; target seeking is movement, not a replacement animation. Animated
 summon silhouettes and anchored poses remain the reference for companion art.
-Every visible attacking piece must have its own appropriate contact or phase;
-several pictures must not disguise one divided damage budget.
+Every visible attacking piece must have its own appropriate contact or phase.
+The October 1 balance pass allows explicitly authored shared cast damage for
+Sacred Ground's Evolutions and finite wave/discharge budgets for Thunderbolt.
+Each piece still lands its own attack; multiplying pictures must not multiply
+the full parent damage unintentionally. Thornlash's crossing paths share one
+contact per enemy per strike, with separate later bites or contraction phases.
+Blood Nova crowns and spear waves, and Frost Nova's lances/fronts and crystal
+eruptions, likewise define separate contact phases instead of multiplying damage
+where pieces overlap. Static Field's transformed pulses grow weaker against
+the same victim within one storm, but every pulse still deals damage.
+Keep these rules clear in descriptions and preserve the visible transformations.
 
 Review all 58 branches at the normal camera width, against moving crowds and
 lone bosses, with full and reduced optional effects. Inspect silhouette,

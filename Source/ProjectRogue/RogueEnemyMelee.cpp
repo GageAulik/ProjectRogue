@@ -18,7 +18,7 @@ int32 ARogueEnemy::GetCloseMeleeVisualPhase() const
     // Main attacks retain their authored pose, including exposed recovery. The
     // independent contact hit still occurs; it never takes over that animation.
     if(!bCloseMeleeOwnsVisual||HasCommittedAttack()||EliteRecoveryRemaining>0.f||MinibossRecoveryRemaining>0.f||
-        WardenRecoveryRemaining>0.f||DunesRecoveryRemaining>0.f||HoundRecoveryRemaining>0.f||bWardenNextVolleyPending)return 0;
+        WardenRecoveryRemaining>0.f||DunesRecoveryRemaining>0.f||CausewayRecoveryRemaining>0.f||HoundRecoveryRemaining>0.f||bWardenNextVolleyPending)return 0;
     return GetCloseMeleePhase();
 }
 
@@ -73,14 +73,14 @@ bool ARogueEnemy::TickCloseMelee(float Dt,FVector& MoveDirection)
     CloseMeleeImpactRemaining=.16f;
     CloseMeleeRecoveryRemaining=Kind==ShieldSkeletonKind?.75f:bHeavy?.6f:.45f;
     if(Kind==ShieldSkeletonKind)ShieldMeleeRecoveryRemaining=CloseMeleeRecoveryRemaining;
-    const float Damage=ContactDamage*(IsRallied()?1.3f:1.f);
+    const float Damage=ContactDamage*(IsRallied()?1.3f:1.f)*GetCausewaySupportMultiplier();
     if(TargetAlly)TargetAlly->ReceiveDamage(Damage);
     else Mode->Hero->ReceiveDamage(Damage,DamageSource(TEXT("Melee")));
 
     // No warning reservation, shared attack clock, or cast/projectile mutation.
     // When no special owns the body, begin on the authored strike frame now.
     bCloseMeleeOwnsVisual=!HasCommittedAttack()&&EliteRecoveryRemaining<=0.f&&MinibossRecoveryRemaining<=0.f&&
-        WardenRecoveryRemaining<=0.f&&DunesRecoveryRemaining<=0.f&&HoundRecoveryRemaining<=0.f&&!bWardenNextVolleyPending&&
+        WardenRecoveryRemaining<=0.f&&DunesRecoveryRemaining<=0.f&&CausewayRecoveryRemaining<=0.f&&HoundRecoveryRemaining<=0.f&&!bWardenNextVolleyPending&&
         (Sprite->GetAnimationState()!=ERogueAnimationState::Attack||Sprite->IsAnimationFinished());
     if(bCloseMeleeOwnsVisual)
     {

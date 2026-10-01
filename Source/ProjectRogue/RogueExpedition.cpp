@@ -12,6 +12,7 @@
 #include "RogueObolLedger.h"
 #include "RoguePlayerController.h"
 #include "RogueShrineCatalog.h"
+#include "RogueCausewayWorld.h"
 #include "RogueDunesWorld.h"
 #include "RogueQuestTracker.h"
 #include "Engine/World.h"
@@ -38,7 +39,12 @@ FVector URogueExpedition::ToLocal(const FVector& Position) const
 void URogueExpedition::Reset()
 {
     ResetScarcityObjective();
-    for (auto& Pair : ExperienceRecords) if (Pair.Value.Actor.IsValid()) Pair.Value.Actor->Destroy();
+    for (auto& Pair : ExperienceRecords) if (Pair.Value.Actor.IsValid())
+    { Pair.Value.Actor->DeactivateExperience();Pair.Value.Actor->Destroy(); }
+    for (auto& Actor:ExperienceActorPool) if(Actor.IsValid()) Actor->Destroy();
+    ExperienceActorPool.Reset();ExperienceCells.Reset();ExperienceScanIds.Reset();
+    ExperienceScanCursor=NearbyExperienceCount=0;OutstandingExperience=0;ExperienceDiagnostics={};
+    bExperienceNeighborhoodKnown=false;ExperienceNeighborhoodCenter=FVector::ZeroVector;
     for (auto& Pair : Sites) if (Pair.Value.IsValid()) Pair.Value->Destroy();
     for (auto& Pair : EquipmentRecords) if (Pair.Value.Actor.IsValid()) Pair.Value.Actor->Destroy();
     for (auto& Pair : Encounters)
@@ -48,29 +54,139 @@ void URogueExpedition::Reset()
     EquipmentRecords.Reset(); Encounters.Reset(); ActiveEncounterId = FIntPoint::ZeroValue;
     NextEquipmentId = 1;
     FocusedSite.Reset(); SelectedSite.Reset();
-    NextExperienceId = 1; CollectedShards = 0;
+    // IDs stay monotonic for this ledger's lifetime: an old callback must never claim a new run's drop.
+    CollectedShards = 0;
     Blessings.Reset(); FruitMaxHealth=0; FruitPicked=FruitResisted=0; PresentationCountdown = 0;
     DunesObelisks=0;DunesOracleMaxLife=0;DunesOraclePickup=0;
 }
 
-int64 URogueExpedition::SpawnExperience(const FVector& Position, int32 Amount)
+int64 URogueExpedition::SpawnExperience(const FVector& Position,int64 Amount,bool bProtectFromConsolidation)
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing || Amount <= 0) return 0;
+    // Reject an unrepresentable ledger before mutating anything; never wrap or silently clamp XP.
+    if(Amount>MAX_int64-OutstandingExperience || NextExperienceId==MAX_int64)
+    { ++ExperienceDiagnostics.RejectedAmounts;return 0; }
     const int64 Id = NextExperienceId++;
     FExperienceRecord Record;
-    Record.LogicalPosition = ToLogical(Position); Record.Amount = Amount;
+    Record.Id=Id;Record.LogicalPosition=ToLogical(Position);Record.Amount=Amount;
+    Record.bProtected=bProtectFromConsolidation;
+    const FVector HeroLogical=Mode->Hero?ToLogical(Mode->Hero->GetActorLocation()):FVector::ZeroVector;
+    if(!bExperienceNeighborhoodKnown){ExperienceNeighborhoodCenter=HeroLogical;bExperienceNeighborhoodKnown=true;}
+    const bool NeighborhoodCurrent=Mode->Hero&&ExperienceNeighborhoodCenter.Equals(HeroLogical,.01);
+    Record.bNearby=Mode->Hero&&FVector::DistSquared2D(Record.LogicalPosition,ExperienceNeighborhoodCenter)<FMath::Square(1750.0);
+    Record.ScanIndex=ExperienceScanIds.Add(Id);
     ExperienceRecords.Add(Id, Record);
+    if(!Record.bProtected)ExperienceCells.FindOrAdd(FRogueMinimapDensity::Key(Record.LogicalPosition)).Add(Id);
+    OutstandingExperience+=Amount;NearbyExperienceCount+=Record.bNearby?1:0;
     ExperienceDensity.Adjust(Record.LogicalPosition,Record.Amount,ERogueRarity::Common,1);
-    // New records are visible promptly; presentation is capped independently of stored XP.
+    // The new ID survives. Ordinary deaths have no external ID owners; protected boss IDs never merge.
+    // Moving/teleporting can invalidate the cached local population. Defer until the bounded
+    // presentation pass refreshes it instead of shrinking a new field using the old neighborhood.
+    if(NeighborhoodCurrent&&ExperienceRecords.Num()>FMath::Clamp(Mode->MaximumExperiencePickups,32,512)) TryConsolidateExperience(Id);
     PresentationCountdown = 0;
     return Id;
 }
 
 int64 URogueExpedition::GetOutstandingExperience() const
 {
-    int64 Amount = 0;
-    for (const auto& Pair : ExperienceRecords) Amount += Pair.Value.Amount;
-    return Amount;
+    return OutstandingExperience;
+}
+
+void URogueExpedition::RemoveExperienceCell(const FExperienceRecord& Record)
+{
+    const FIntPoint Key=FRogueMinimapDensity::Key(Record.LogicalPosition);
+    if(auto* Cell=ExperienceCells.Find(Key))
+    { Cell->Remove(Record.Id);if(Cell->IsEmpty()) ExperienceCells.Remove(Key); }
+}
+
+void URogueExpedition::RemoveExperienceIndex(const FExperienceRecord& Record)
+{
+    RemoveExperienceCell(Record);
+    if(ExperienceScanIds.IsValidIndex(Record.ScanIndex))
+    {
+        ExperienceScanIds.RemoveAtSwap(Record.ScanIndex,1,EAllowShrinking::No);
+        if(ExperienceScanIds.IsValidIndex(Record.ScanIndex))
+            ExperienceRecords.FindChecked(ExperienceScanIds[Record.ScanIndex]).ScanIndex=Record.ScanIndex;
+    }
+    NearbyExperienceCount-=Record.bNearby?1:0;
+}
+
+bool URogueExpedition::CanConsolidateExperience(const FExperienceRecord& Record) const
+{
+    return !Record.bProtected&&!Record.bMagnetClaimed&&
+        (!Record.Actor.IsValid()||(!Record.Actor->IsAttracted()&&!Record.Actor->IsConsumed()));
+}
+
+bool URogueExpedition::TryConsolidateExperience(int64 SurvivorId)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+    if(!bExperienceConsolidationEnabledForAudit)return false;
+#endif
+    FExperienceRecord* Survivor=ExperienceRecords.Find(SurvivorId);
+    if(!Mode||!Survivor||!CanConsolidateExperience(*Survivor))return false;
+    const int32 Limit=FMath::Clamp(Mode->MaximumExperiencePickups,32,512);
+    if(ExperienceRecords.Num()<=Limit||(Survivor->bNearby&&NearbyExperienceCount<=Limit))return false;
+    const FIntPoint Center=FRogueMinimapDensity::Key(Survivor->LogicalPosition);
+    int64 DonorId=0;double BestDistance=FMath::Square(600.0);int32 Checked=0;
+    ++ExperienceDiagnostics.Searches;
+    // Fixed nine-cell stencil, capped candidate examinations. No all-pairs work on a crowded field.
+    // Examine the home cell first so a dense same-cell pile cannot be starved by neighboring cells.
+    static const FIntPoint Offsets[]={{0,0},{-1,0},{1,0},{0,-1},{0,1},{-1,-1},{-1,1},{1,-1},{1,1}};
+    for(const FIntPoint& Offset:Offsets)
+    {
+        if(const auto* Cell=ExperienceCells.Find(Center+Offset)) for(int64 Id:*Cell)
+        {
+            if(Checked>=ExperienceMergeCandidateBudget)break;
+            ++Checked;
+            const FExperienceRecord* Candidate=ExperienceRecords.Find(Id);
+            if(Id==SurvivorId||!Candidate||Candidate->bNearby!=Survivor->bNearby||!CanConsolidateExperience(*Candidate))continue;
+            const double Distance=FVector::DistSquared2D(Survivor->LogicalPosition,Candidate->LogicalPosition);
+            if(Distance<BestDistance||(Distance==BestDistance&&(DonorId==0||Id<DonorId)))
+            { DonorId=Id;BestDistance=Distance; }
+        }
+        if(Checked>=ExperienceMergeCandidateBudget)break;
+    }
+    ExperienceDiagnostics.CandidateChecks+=Checked;
+    ExperienceDiagnostics.MaxCandidateChecksPerSearch=FMath::Max(ExperienceDiagnostics.MaxCandidateChecksPerSearch,Checked);
+    if(!DonorId)return false;
+    FExperienceRecord Donor=ExperienceRecords.FindChecked(DonorId);
+    if(Arena&&!Arena->IsExperienceMergePathClear(ToLocal(Survivor->LogicalPosition),ToLocal(Donor.LogicalPosition)))return false;
+    // OutstandingExperience bounds the sum already. Both source counts were accepted individually.
+    ExperienceDensity.Adjust(Survivor->LogicalPosition,Survivor->Amount,ERogueRarity::Common,-1);
+    ExperienceDensity.Adjust(Donor.LogicalPosition,Donor.Amount,ERogueRarity::Common,-1);
+    RemoveExperienceIndex(Donor);
+    ReleaseExperienceActor(Donor);
+    ExperienceRecords.Remove(DonorId);
+    Survivor=ExperienceRecords.Find(SurvivorId);
+    Survivor->Amount+=Donor.Amount;Survivor->SourceShards+=Donor.SourceShards;
+    ExperienceDensity.Adjust(Survivor->LogicalPosition,Survivor->Amount,ERogueRarity::Common,1);
+    if(Survivor->Actor.IsValid())Survivor->Actor->InitializeExperience(Survivor->Amount);
+    ++ExperienceDiagnostics.Merges;
+    return true;
+}
+
+void URogueExpedition::ReleaseExperienceActor(FExperienceRecord& Record)
+{
+    if(Record.Actor.IsValid()&&!Record.Actor->IsActorBeingDestroyed())
+    {
+        Record.Actor->DeactivateExperience();
+        ExperienceActorPool.Add(Record.Actor);
+        ++ExperienceDiagnostics.ActorsReleased;
+    }
+    Record.Actor.Reset();
+}
+
+ARoguePickup* URogueExpedition::AcquireExperienceActor()
+{
+    while(!ExperienceActorPool.IsEmpty())
+    {
+        const auto Actor=ExperienceActorPool.Pop(EAllowShrinking::No);
+        if(Actor.IsValid()&&!Actor->IsActorBeingDestroyed())
+        { ++ExperienceDiagnostics.ActorsReused;return Actor.Get(); }
+    }
+    ARoguePickup* Actor=Mode->GetWorld()->SpawnActor<ARoguePickup>();
+    if(Actor)++ExperienceDiagnostics.ActorsCreated;
+    return Actor;
 }
 
 int32 URogueExpedition::GetActiveShardCount() const
@@ -91,10 +207,15 @@ int32 URogueExpedition::GetMagnetPendingCount() const
 bool URogueExpedition::CollectExperience(int64 Id)
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return false;
+    const FExperienceRecord* Pending=ExperienceRecords.Find(Id);
+    if(!Pending||!Mode->CanAddExperience(Pending->Amount))return false;
     FExperienceRecord Record;
     if (!ExperienceRecords.RemoveAndCopyValue(Id, Record)) return false;
+    RemoveExperienceIndex(Record);
     ExperienceDensity.Adjust(Record.LogicalPosition,Record.Amount,ERogueRarity::Common,-1);
-    ++CollectedShards;
+    OutstandingExperience-=Record.Amount;
+    CollectedShards+=Record.SourceShards;
+    ReleaseExperienceActor(Record);
     FRogueAudio::Play(Mode, TEXT("XP"));
     Mode->AddExperience(Record.Amount);
     return true;
@@ -112,6 +233,7 @@ int32 URogueExpedition::ActivateMagnet()
         Record.bMagnetClaimed = true;
         if (Record.Actor.IsValid()) Record.Actor->AttractGlobally();
     }
+    ExperienceCells.Reset(); // Claimed flights do not occupy bounded merge-search slots.
     PresentationCountdown = 0;
     return NewlyClaimed;
 }
@@ -122,6 +244,7 @@ bool URogueExpedition::AttractExperience(int64 Id)
     FExperienceRecord* Record=ExperienceRecords.Find(Id);
     if (!Record) return false;
     Record->bMagnetClaimed=true;
+    RemoveExperienceCell(*Record);
     if (Record->Actor.IsValid()) Record->Actor->AttractGlobally();
     PresentationCountdown=0.f;
     return true;
@@ -132,6 +255,27 @@ void URogueExpedition::RefreshExperience()
     if (!Mode || !Mode->Hero) return;
     const FVector HeroPosition = Mode->Hero->GetActorLocation();
     const int32 Limit = FMath::Clamp(Mode->MaximumExperiencePickups, 32, 512);
+    ExperienceNeighborhoodCenter=ToLogical(HeroPosition);bExperienceNeighborhoodKnown=true;
+    NearbyExperienceCount=0;
+    for(auto& Pair:ExperienceRecords)
+    {
+        FExperienceRecord& Record=Pair.Value;
+        if(Record.Actor.IsValid()&&!Record.Actor->IsActorBeingDestroyed())
+            UpdateExperiencePosition(Record,ToLogical(Record.Actor->GetActorLocation()));
+        if(!CanConsolidateExperience(Record))RemoveExperienceCell(Record);
+        Record.bNearby=FVector::DistSquared2D(ToLocal(Record.LogicalPosition),HeroPosition)<FMath::Square(1750.0);
+        NearbyExperienceCount+=Record.bNearby?1:0;
+    }
+    int32 Seeds=0;
+    // Protected/isolated overflow remains on the map; each refresh resumes a bounded round-robin pass.
+    // Stop at the budget immediately rather than reducing the field to a handful of large crystals.
+    while(ExperienceRecords.Num()>Limit&&Seeds<ExperienceMergeSeedBudget&&!ExperienceScanIds.IsEmpty())
+    {
+        ExperienceScanCursor%=ExperienceScanIds.Num();
+        const int64 Id=ExperienceScanIds[ExperienceScanCursor++];
+        TryConsolidateExperience(Id);++Seeds;
+    }
+    ExperienceDiagnostics.MaxSeedsPerRefresh=FMath::Max(ExperienceDiagnostics.MaxSeedsPerRefresh,Seeds);
     struct FCandidate { int64 Id; double Distance; bool bClaimed; bool bActiveFlight; };
     TArray<FCandidate> Candidates;
     TArray<int64> ActiveIds;
@@ -140,19 +284,17 @@ void URogueExpedition::RefreshExperience()
         FExperienceRecord& Record = Pair.Value;
         if (Record.Actor.IsValid() && !Record.Actor->IsActorBeingDestroyed())
         {
-            // Following shards keep their updated logical position through a later unload/rebase.
-            UpdateExperiencePosition(Record,ToLogical(Record.Actor->GetActorLocation()));
             const double Distance = FVector::DistSquared2D(Record.Actor->GetActorLocation(), HeroPosition);
-            if (!Record.bMagnetClaimed && Distance > FMath::Square(1900.0))
+            if (!Record.bMagnetClaimed && !Record.Actor->IsAttracted() && Distance > FMath::Square(1900.0))
             {
-                Record.Actor->Destroy(); Record.Actor.Reset();
+                ReleaseExperienceActor(Record);
             }
             else ActiveIds.Add(Pair.Key);
         }
         const double Distance = FVector::DistSquared2D(ToLocal(Record.LogicalPosition), HeroPosition);
         const bool bActive=Record.Actor.IsValid() && !Record.Actor->IsActorBeingDestroyed();
         if (Record.bMagnetClaimed || bActive || Distance < FMath::Square(1750.0))
-            Candidates.Add({Pair.Key, Distance, Record.bMagnetClaimed, Record.bMagnetClaimed && bActive});
+            Candidates.Add({Pair.Key, Distance, Record.bMagnetClaimed, bActive && Record.Actor->IsAttracted()});
     }
     Candidates.Sort([](const FCandidate& A, const FCandidate& B)
     {
@@ -164,12 +306,11 @@ void URogueExpedition::RefreshExperience()
     TSet<int64> VisibleIds;
     for(int32 Index=0;Index<VisibleCount;++Index) VisibleIds.Add(Candidates[Index].Id);
     // Nearer new drops can replace distant idle visuals even while the actor pool is full.
-    // Ongoing global flights retain their slots; replacing a visual never removes its XP record.
+    // Both local and global flights retain their slots; replacing an idle visual retains its XP.
     for(int64 Id:ActiveIds) if(!VisibleIds.Contains(Id))
     {
         FExperienceRecord& Record=ExperienceRecords.FindChecked(Id);
-        if(Record.Actor.IsValid()) Record.Actor->Destroy();
-        Record.Actor.Reset();
+        ReleaseExperienceActor(Record);
     }
     int32 Spawned=0;
     for (int32 Index = 0; Index < VisibleCount && Spawned<48; ++Index)
@@ -185,14 +326,17 @@ void URogueExpedition::RefreshExperience()
             if (Direction.IsNearlyZero()) Direction = FVector::ForwardVector;
             Position = HeroPosition + Direction * (670.f + (Candidates[Index].Id % 7) * 23.f);
         }
-        ARoguePickup* Pickup = Mode->GetWorld()->SpawnActor<ARoguePickup>(Position, FRotator::ZeroRotator);
+        ARoguePickup* Pickup=AcquireExperienceActor();
         if (!Pickup) continue;
-        Pickup->InitializeExperience(Record.Amount);
-        Pickup->ExperienceRecordId = Candidates[Index].Id;
+        Pickup->ActivateExperience(Record.Amount,Candidates[Index].Id,Position);
         if (Record.bMagnetClaimed) Pickup->AttractGlobally();
         Record.Actor = Pickup;
         ++Spawned;
     }
+    // Lowering the configured cap can leave spare pooled actors; dispose only of that surplus.
+    const int32 ActiveCount=GetActiveShardCount();
+    while(ExperienceActorPool.Num()+ActiveCount>Limit&&!ExperienceActorPool.IsEmpty())
+    { auto Actor=ExperienceActorPool.Pop(EAllowShrinking::No);if(Actor.IsValid())Actor->Destroy(); }
 }
 
 bool URogueExpedition::DescribeSite(FIntPoint Key, ERogueWorldSite& Kind, FVector& RelativePosition)
@@ -225,6 +369,7 @@ bool URogueExpedition::DescribeSite(FIntPoint Key, ERogueWorldSite& Kind, FVecto
 
 bool URogueExpedition::DescribeCurrentSite(FIntPoint Key,ERogueWorldSite& Kind,FVector& RelativePosition) const
 {
+    if(Arena&&Arena->IsCausewayMap())return RogueCausewayWorld::DescribeSite(Key,Kind,RelativePosition);
     return Arena&&Arena->IsAshenDunesMap()?RogueDunesWorld::DescribeSite(Key,Kind,RelativePosition):DescribeSite(Key,Kind,RelativePosition);
 }
 
@@ -350,9 +495,10 @@ FString URogueExpedition::GetInteractionTitle() const
 void URogueExpedition::Interact()
 {
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
-    if (Mode->bVictoryPending) {Mode->Announce(Mode->IsAshenDunes()?TEXT("Gather Talos' final offering. Your passage is opening."):TEXT("Gather the Warden's final gift. Your passage is opening."),2.f);return;}
-    if(Mode->HasActiveMiniboss()){Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
-    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
+    const bool Causeway=Arena&&Arena->IsCausewayMap();
+    if (Mode->bVictoryPending) {Mode->Announce(Causeway?TEXT("Gather Aeacus's final offering. Your passage is opening."):Mode->IsAshenDunes()?TEXT("Gather Talos' final offering. Your passage is opening."):TEXT("Gather the Warden's final gift. Your passage is opening."),2.f);return;}
+    if(Mode->HasActiveMiniboss()){Mode->Announce(Causeway?TEXT("Defeat the champion before invoking another seal."):Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
+    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Mode->Announce(Causeway?TEXT("Defeat Aeacus before invoking another seal."):Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
     // Activate exactly the displayed focus; never silently retarget on this key press.
     if (!GetFocusedSite()) return;
     SelectedSite = FocusedSite;
@@ -374,10 +520,12 @@ TArray<FRogueWorldChoice> URogueExpedition::GetChoices() const
     };
     if (IsValid(Mode->Boss) && !Mode->Boss->bDead)
     {
-        if(Mode->IsAshenDunes())Add(0,TEXT("The desert is sealed"),TEXT("Talos holds every shrine and seal until its defeat."),TEXT("Defeat Talos first"),false);
+        if(Arena&&Arena->IsCausewayMap())Add(0,TEXT("The causeway is sealed"),TEXT("Aeacus holds every shrine and seal until his defeat."),TEXT("Defeat Aeacus first"),false);
+        else if(Mode->IsAshenDunes())Add(0,TEXT("The desert is sealed"),TEXT("Talos holds every shrine and seal until its defeat."),TEXT("Defeat Talos first"),false);
         else Add(0,TEXT("The shore is sealed"),TEXT("The Warden holds every shrine and seal until its defeat."),TEXT("Defeat the Warden first"),false);
         return Choices;
     }
+    if(RogueCausewayWorld::IsDiscovery(SelectedSite->Kind))return GetCausewayChoices(SelectedSite->Kind);
     if(SelectedSite->Kind==ERogueWorldSite::DuneObelisk)
         Add(0,TEXT("Restore the inscription"),TEXT("Awaken this obelisk. Three restored inscriptions open the Vault of the Buried Sun."),
             FString::Printf(TEXT("%d / 3 inscriptions restored. No cost."),DunesObelisks));
@@ -451,8 +599,9 @@ void URogueExpedition::Choose(int32 ChoiceId)
 {
     if (!HasChoice() || !Mode->Hero || !Mode->Progression) return;
     if (Mode->bVictoryPending) {Cancel();return;}
-    if(Mode->HasActiveMiniboss()){Cancel();Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
-    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Cancel(); Mode->Announce(Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
+    const bool Causeway=Arena&&Arena->IsCausewayMap();
+    if(Mode->HasActiveMiniboss()){Cancel();Mode->Announce(Causeway?TEXT("Defeat the champion before invoking another seal."):Mode->IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;}
+    if (IsValid(Mode->Boss) && !Mode->Boss->bDead) { Cancel(); Mode->Announce(Causeway?TEXT("Defeat Aeacus before invoking another seal."):Mode->IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("Defeat the Warden before invoking another seal."),2.f); return; }
     ARogueWorldInteractable* Site = SelectedSite.Get();
     if (UsedSites.Contains(Site->SiteId) || FVector::DistSquared2D(Site->GetActorLocation(), Mode->Hero->GetActorLocation()) > FMath::Square(250.0)) { Cancel(); return; }
     const TArray<FRogueWorldChoice> Choices = GetChoices();
@@ -463,7 +612,8 @@ void URogueExpedition::Choose(int32 ChoiceId)
     Cancel(); // Restore gameplay before creating rewards; repeated UI callbacks no longer have a selected site.
     FRogueAudio::Play(Mode, TEXT("Interact"));
     const int32 ItemLevel = FMath::Clamp(1 + FMath::FloorToInt(Mode->RunTime / 120.f), 1, 20);
-    if(Kind==ERogueWorldSite::DuneObelisk)
+    if(RogueCausewayWorld::IsDiscovery(Kind))ApplyCausewayChoice(Site->SiteId,Kind,Position);
+    else if(Kind==ERogueWorldSite::DuneObelisk)
     {
         DunesObelisks=FMath::Min(3,DunesObelisks+1);
         URogueQuestTracker::RecordDesertDiscovery(Mode,TEXT("Obelisk"));
@@ -598,7 +748,7 @@ void URogueExpedition::BeginEncounter(FIntPoint Id, ERogueWorldSite Kind, const 
     FEncounter Encounter;
     Encounter.Kind = Kind;
     Encounter.LogicalCenter = ToLogical(Position);
-    Encounter.Target = Kind == ERogueWorldSite::TempleTrial ? 1 : Kind==ERogueWorldSite::DuneVault?5:3;
+    Encounter.Target = Kind == ERogueWorldSite::TempleTrial ? 1 : Kind==ERogueWorldSite::DuneVault?5:Kind==ERogueWorldSite::CausewayGuardian?4:3;
     Encounters.Add(Id,Encounter);
     ActiveEncounterId = Id;
     Mode->Announce(Kind == ERogueWorldSite::SurvivalTrial ? TEXT("VIGIL BEGINS • Survive 35 seconds within the marked grounds") :
@@ -634,7 +784,9 @@ void URogueExpedition::TickEncounter(float DeltaSeconds)
         const FVector RawPosition = Center+FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*(bSurvival ? 540.f : 350.f);
         const FVector Position = ARogueArena::ResolveMovement(RawPosition,RawPosition,48.f,Mode);
         const bool DunesGuard=Encounter.Kind==ERogueWorldSite::DuneTreasury||Encounter.Kind==ERogueWorldSite::DuneVault;
-        const int32 Kind = DunesGuard?(Encounter.Spawned%3==0?ARogueEnemy::BronzeSentinelKind:Encounter.Spawned%3==1?ARogueEnemy::DuneHopliteKind:ARogueEnemy::EmberLamiaKind):
+        const int32 Kind = Encounter.Kind==ERogueWorldSite::CausewayGuardian?
+            (Encounter.Spawned==0?ARogueEnemy::GatebreakerTitanKind:ARogueEnemy::OathboundHopliteKind):
+            DunesGuard?(Encounter.Spawned%3==0?ARogueEnemy::BronzeSentinelKind:Encounter.Spawned%3==1?ARogueEnemy::DuneHopliteKind:ARogueEnemy::EmberLamiaKind):
             bSurvival ? (Encounter.Spawned%4 == 3 ? 6 : 0) :
             Encounter.Kind == ERogueWorldSite::TempleTrial ? 10 :
             Encounter.Kind == ERogueWorldSite::BurialTrial ? (Encounter.Spawned == 0 ? 11 : 1) :
@@ -663,6 +815,15 @@ void URogueExpedition::FinishEncounter(bool bSuccess)
         return;
     }
     // State changes before rewards, so repeated callbacks and revisiting a streamed site cannot pay twice.
+    if(Encounter.Kind==ERogueWorldSite::CausewayGuardian)
+    {
+        const FVector Position=ToLocal(Encounter.LogicalCenter);
+        Mode->SpawnObols(Position+FVector(-45,0,0),30);
+        SpawnExperience(Position+FVector(45,0,0),24);
+        FRogueAudio::Play(Mode,TEXT("Interact"));
+        Mode->Announce(TEXT("The Silent Watch rests. 30 obols and experience await."),4.f);
+        return;
+    }
     const bool bDunesTreasury=Encounter.Kind==ERogueWorldSite::DuneTreasury;
     const bool bDunesVault=Encounter.Kind==ERogueWorldSite::DuneVault;
     const int32 Obols = bDunesTreasury?14:bDunesVault?30:Encounter.Kind == ERogueWorldSite::SurvivalTrial ? 18 :
@@ -707,6 +868,7 @@ FString URogueExpedition::GetObjectiveText() const
     if (Encounter.Kind == ERogueWorldSite::SurvivalTrial)
         return FString::Printf(TEXT("Hecate's Vigil • Survive %.0fs"),FMath::CeilToFloat(35.f-Encounter.Elapsed));
     return FString::Printf(TEXT("%s • Guardians %d / %d"),Encounter.Kind==ERogueWorldSite::DuneTreasury?TEXT("Buried Treasury"):
+        Encounter.Kind==ERogueWorldSite::CausewayGuardian?TEXT("The Silent Watch"):
         Encounter.Kind==ERogueWorldSite::DuneVault?TEXT("Vault of the Buried Sun"):Encounter.Kind == ERogueWorldSite::RelicGuardian ? TEXT("Forgotten Vault") :
         Encounter.Kind == ERogueWorldSite::BurialTrial ? TEXT("Oathbound Dead") : TEXT("Bronze Watch"),Encounter.Defeated,Encounter.Target);
 }

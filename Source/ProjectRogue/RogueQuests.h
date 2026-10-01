@@ -12,7 +12,8 @@ enum class ERogueQuestMetric : uint8
     Elites, Minibosses, WardenVictories, CharacterLevel, FinishedRuns, FruitPicked, FruitResisted, ShieldBreaks,
     // Append only: these indices are persisted in active-run checkpoints.
     DifficultyRanks, AcquiredPowers, DamageTaken, WardenHitsTaken, AsterionHitsTaken,
-    TalosVictories, DesertTreasuries, DesertObelisks, DesertVaults, DesertOracles, DesertChampions, TalosHitsTaken, Count
+    TalosVictories, DesertTreasuries, DesertObelisks, DesertVaults, DesertOracles, DesertChampions, TalosHitsTaken,
+    AeacusVictories, CausewayBraziers, CausewayAlcoves, CausewayGuardian, CausewayChampions, CausewayScrolls, CausewaySparks, Count
 };
 
 enum class ERogueQuestScope : uint8 { BestRun, Cumulative };
@@ -161,14 +162,15 @@ namespace RogueQuests
     bool MigrateState(FRogueQuestSaveData& State);
     bool IsCompleted(const FRogueQuestSaveData& State,FName Id);
     bool HasExpeditionVictory(const FRogueQuestSaveData& State,FName MapId);
+    bool IsKnownExpedition(FName MapId);
     int32 CompletedCount(const FRogueQuestSaveData& State);
     double GetExperienceBonus(const FRogueQuestSaveData& State);
     FString GetExperienceBonusText(const FRogueQuestSaveData& State);
     FName MasteryQuestId(FName PowerId,int32 Tier);
-    // Frozen legacy catalog range, used by migration topology. Navigation uses metadata.
-    constexpr int32 CategoryCount=7;
+    // Preserve the revision-one discovery topology; current navigation uses metadata.
+    constexpr int32 LegacyCategoryCount=7,CategoryCount=8;
     constexpr int32 CurrentCatalogRevision=1;
-    constexpr int32 CurrentBoardRevision=1;
+    constexpr int32 CurrentBoardRevision=2,CurrentLayoutRevision=1;
     constexpr int32 BoardColumns=7,BoardRows=7;
     const TArray<FRogueQuestBoardDefinition>& Boards();
     const FRogueQuestBoardDefinition* Board(int32 CategoryIndex,int32 BoardIndex=0);

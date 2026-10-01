@@ -252,7 +252,7 @@ FString URogueRunReport::BuildReportText() const
         *Summary.CharacterName, *Summary.CharacterId.ToString(), *Summary.Outcome,
         FMath::FloorToInt(Summary.Duration / 60.f), FMath::FloorToInt(Summary.Duration) % 60,
         Summary.Level, Summary.Kills, Summary.Obols, Summary.Loot.Num(), Summary.TotalDamage, Summary.DamageTaken);
-    Result+=FString::Printf(TEXT("Expedition: %s [%s]\n"),Summary.MapId==TEXT("AshenDunes")?TEXT("The Ashen Dunes"):TEXT("The Shores of Styx"),*Summary.MapId.ToString());
+    Result+=FString::Printf(TEXT("Expedition: %s [%s]\n"),Summary.MapId==TEXT("MourningCauseway")?TEXT("The Mourning Causeway"):Summary.MapId==TEXT("AshenDunes")?TEXT("The Ashen Dunes"):TEXT("The Shores of Styx"),*Summary.MapId.ToString());
     Result+=FString::Printf(TEXT("Character XP earned: %lld | Character level: %d to %d\n"),
         Summary.CharacterExperienceEarned,Summary.CharacterLevelBefore,Summary.CharacterLevelAfter);
     if (!Summary.CauseOfDeath.IsEmpty()) Result += TEXT("Final damage source: ") + Summary.CauseOfDeath + TEXT("\n");

@@ -8,6 +8,7 @@
 #include "RogueRunReport.h"
 #include "RoguePowerEvolution.h"
 #include "RogueWeaponBalance.h"
+#include "RogueSoulHarvest.h"
 
 namespace
 {
@@ -391,7 +392,7 @@ FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
         return Result;
     }
     case 40:return FString::Printf(TEXT("+%.0f%% summon damage; +%.0f%% summon attack speed; maintain %d Bound Shade%s"),10*V,3*V,Rank,Rank==1?TEXT(""):TEXT("s"));
-    case 41:return FString::Printf(TEXT("1 soul per 6 kills and every %s; automatically spend 4 souls to summon %d ghost%s for %.0fs. Ghost attacks every %s; soul storage is unlimited"),*RogueNumberFormatting::Seconds(10.f*PowerTempo/(1.f+.08f*V)),Rank,Rank==1?TEXT(""):TEXT("s"),10.f*PowerArea*(Mode&&Mode->Hero?Mode->Hero->Stats.SummonDurationMultiplier:1.f),*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId,PowerId,Rank,Q)));
+    case 41:return FString::Printf(TEXT("1 soul per 6 kills and every %s; store up to %d souls. Spend %d souls to summon %d ghost%s for %.0fs, at most once every %s. Ghost attacks every %s; recruitment is separate from attack speed"),*RogueNumberFormatting::Seconds(10.f*PowerTempo/(1.f+.08f*V)),RogueSoulHarvest::StoredSoulLimit,RogueSoulHarvest::SoulsPerGroup,Rank,Rank==1?TEXT(""):TEXT("s"),10.f*PowerArea*(Mode&&Mode->Hero?Mode->Hero->Stats.SummonDurationMultiplier:1.f),*RogueNumberFormatting::Seconds(RogueSoulHarvest::GroupRecruitmentInterval),*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId,PowerId,Rank,Q)));
     case 42:return FString::Printf(TEXT("+%.0f%% summon lifetime; +%.0f%% summon health"),25*V,20*V);
     case 43:return FString::Printf(TEXT("%.0f damage; %.0f radius; %s cooldown. Curse: +10%% summon damage taken and +20%% Funeral Rites damage taken for 4s"),14*V*(1+(Mode?Mode->Level:1)*.015f)*PowerDamage,160*A,*RogueNumberFormatting::Seconds(GetPowerCadenceSeconds(PowerId,PowerId,Rank,Q)));
     case 46:return FString::Printf(TEXT("Movement speed +%s%%; diminishing returns above +20%%, sustained bonus limited to +50%%"),*RogueNumberFormatting::Whole(4*V));

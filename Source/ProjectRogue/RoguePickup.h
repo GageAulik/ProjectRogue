@@ -23,7 +23,7 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
-    UPROPERTY(BlueprintReadOnly) int32 ExperienceAmount = 1;
+    UPROPERTY(BlueprintReadOnly) int64 ExperienceAmount = 1;
     UPROPERTY(BlueprintReadOnly) int32 ExperienceTier = 0;
     UPROPERTY(BlueprintReadOnly) int32 ObolAmount = 0;
     UPROPERTY(BlueprintReadOnly) bool bEquipment = false;
@@ -44,7 +44,10 @@ public:
     int64 ObolRecordId = 0;
     int64 PowerScrollRecordId = 0;
     int64 DivineSparkRecordId = 0;
-    void InitializeExperience(int32 Amount);
+    void InitializeExperience(int64 Amount);
+    // Only the XP ledger owns these reusable presentations. Inactive actors cannot collect.
+    void ActivateExperience(int64 Amount,int64 RecordId,const FVector& Position);
+    void DeactivateExperience();
     void InitializeObols(int32 Amount);
     void InitializeEquipment(const FRogueItem& InItem);
     void InitializeHeart(float Fraction = .15f);

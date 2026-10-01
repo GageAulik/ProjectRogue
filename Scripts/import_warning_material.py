@@ -1,8 +1,15 @@
 """Author clean boundary-and-fill hostile warnings; no source art needed."""
+import os
 import unreal
 
 DEST='/Game/Art/Environment'
 NAME='M_HostileWarning'
+# Override the complete package path to author a separate material without
+# loading, recompiling, or saving the legacy parent.
+TARGET=os.environ.get('ROGUE_WARNING_MATERIAL_TARGET',f'{DEST}/{NAME}').rstrip('/')
+if not TARGET.startswith('/Game/') or '.' in TARGET:
+    raise ValueError('ROGUE_WARNING_MATERIAL_TARGET must be a /Game/path/Material package path')
+DEST,NAME=TARGET.rsplit('/',1)
 tools=unreal.AssetToolsHelpers.get_asset_tools()
 lib=unreal.MaterialEditingLibrary
 unreal.EditorAssetLibrary.make_directory(DEST)
@@ -31,8 +38,11 @@ tint.set_editor_property('default_value',unreal.LinearColor(.95,.25,.08,1))
 head=node(unreal.MaterialExpressionVectorParameter)
 head.set_editor_property('parameter_name','HeadPosition')
 head.set_editor_property('default_value',unreal.LinearColor(0,0,0,0))
-inputs={'Position':position,'Origin':origin,'Facing':facing,'HeadPosition':head,'Tint':tint}
-for name,value in [('ShapeKind',0),('Width',206),('Height',206),('Radius',100),('InnerRadius',0),('HalfLength',100),('HalfWidth',30),('HalfAngle',.55),('Progress',0),('Presentation',0),('ActiveStyle',0),('WaveInner',140),('WaveOuter',163),('PixelStep',2),('ImpactStrength',0)]:
+active_color=node(unreal.MaterialExpressionVectorParameter)
+active_color.set_editor_property('parameter_name','ActiveColor')
+active_color.set_editor_property('default_value',unreal.LinearColor(.95,.25,.08,1))
+inputs={'Position':position,'Origin':origin,'Facing':facing,'HeadPosition':head,'Tint':tint,'ActiveColor':active_color}
+for name,value in [('ShapeKind',0),('Width',206),('Height',206),('Radius',100),('InnerRadius',0),('HalfLength',100),('HalfWidth',30),('HalfAngle',.55),('Progress',0),('Presentation',0),('ActiveStyle',0),('WaveInner',140),('WaveOuter',163),('PixelStep',2),('ImpactStrength',0),('CustomActivePresentation',0),('ActiveFillOpacity',.18),('ActiveEdgeOpacity',.87)]:
     inputs[name]=scalar(name,value)
 opacity=node(unreal.MaterialExpressionCustom)
 pins=[]
@@ -86,7 +96,17 @@ float alpha=lerp(.035,.105,filled)+border*(.57+.21*progress);
 if(active>0)alpha=max(lerp(.055,.18,filled)+border*.69,saturate(ImpactStrength)*.33);
 // Release cues must not imply a lingering damaging ground area.
 if(released>0)alpha=.02+border*.36;
-return float4(Tint.rgb,footprint*saturate(alpha));
+float3 color=Tint.rgb;
+// Per-instance opt-in only. The old path above remains exact for every warning
+// without the override. Active interior and border are controlled separately.
+if(active>0 && CustomActivePresentation>.5)
+{
+    float fill=lerp(saturate(ActiveFillOpacity)*.3,saturate(ActiveFillOpacity),filled);
+    fill=saturate(fill+saturate(ImpactStrength)*.12);
+    alpha=lerp(fill,saturate(ActiveEdgeOpacity),saturate(border));
+    color=ActiveColor.rgb;
+}
+return float4(color,footprint*saturate(alpha));
 ''')
 for name,n in inputs.items():assert lib.connect_material_expressions(n,'',opacity,name)
 rgb=node(unreal.MaterialExpressionComponentMask)
@@ -99,4 +119,4 @@ assert lib.connect_material_property(rgb,'',unreal.MaterialProperty.MP_EMISSIVE_
 assert lib.connect_material_property(alpha,'',unreal.MaterialProperty.MP_OPACITY)
 lib.layout_material_expressions(mat);lib.recompile_material(mat)
 assert unreal.EditorAssetLibrary.save_loaded_asset(mat)
-unreal.log('HOSTILE WARNING MATERIAL COMPLETE')
+unreal.log(f'HOSTILE WARNING MATERIAL COMPLETE: {TARGET}')

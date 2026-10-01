@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.23.0-evolutions - September 30, 2026
+Windows 64-bit early playtest - 0.25.0-causeway - October 1, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -19,12 +19,25 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.23.0: POWER EVOLUTIONS
+NEW IN 0.25.0: THE MOURNING CAUSEWAY
+Defeat Talos in the Ashen Dunes to unlock Chapter III. Cross a Greek underworld
+bridge with new enemies, advancing shield processions and discoveries. Veteran
+enemies join at 20:00; the Last Passage begins at 25:00. Aeacus arrives at 30:00.
+Find two chalices containing Divine Sparks and earn 16 new achievements.
+Overloaded crystal fields now combine excess nearby XP without losing any.
+This build also contains the completed Evolution balance pass, including
+Thornlash overlap fixes and Soul Harvest recruitment changes.
+Please focus on the complete Chapter III difficulty curve, attack readability
+in moving crowds, animation continuity and late-run performance.
+See PATCH-NOTES.md for the full change list and known limitations.
+
+POWER EVOLUTIONS
 Upgrade an acquired power three times to make it eligible for Evolution.
 Follow the yellow-outlined Divine Spark marker, collect its bronze vessel,
 then open your Powers overview to spend the Spark on one of two Evolutions.
-Each map currently contains one Spark. You can collect it before a power is
-ready; canceling a choice keeps it. Your six Power Scrolls remain separate.
+The Shores and Dunes each contain one Spark; the Causeway contains two. You
+can collect a Spark before a power is ready; canceling a choice keeps it.
+Your six Power Scrolls remain separate.
 There are 58 branches across 29 ordinary powers. Legendary-only signature
 powers will receive Evolutions later. Ordinary powers at Legendary rarity
 can evolve now. Learned upgrades, power rank and rarity are preserved.

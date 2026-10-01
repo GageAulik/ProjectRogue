@@ -168,7 +168,7 @@ void URogueDivinity::TickPan(float Dt)
                 Hit.Delivery|=ERogueDamageDelivery::Area;
                 Hit.BleedDPS=HasEvolution(TEXT("Thornlash"),TEXT("Barbs"))?Damage*.2f:0.f;
                 Hit.bAllowEcho=!Vine.bBranch;
-                Enemy->TakeTypedHit(Hit);
+                Enemy->TakeTypedHitFrom(Vine.Start,Hit);
                 if(Mode->Phase!=ERoguePhase::Playing)return;
             }
             if(!Vine.bBranch&&!Vine.bArrived&&Vine.Progress>=1.f)

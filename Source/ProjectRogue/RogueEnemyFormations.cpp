@@ -1,4 +1,5 @@
 #include "RogueEnemyFormations.h"
+#include "RogueCausewaySchedule.h"
 #include "RogueEnemy.h"
 #include "RogueQuestTracker.h"
 #include "RogueGameMode.h"
@@ -7,6 +8,7 @@
 #include "RogueSpriteComponent.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueRunReport.h"
+#include "RogueEvolutionDamageAudit.h"
 #include "RogueWorldProjection.h"
 #include "RogueRotation.h"
 #include "RogueSummon.h"
@@ -115,6 +117,7 @@ namespace
 
 ERogueEnemyFormationPhase RogueEnemyFormations::PhaseAt(ERogueEnemyFormationRole Role,float Age)
 {
+    if(Role==ERogueEnemyFormationRole::FuneralProcession)return ERogueEnemyFormationPhase::Active;
     const bool Bat=Role==ERogueEnemyFormationRole::BatSpiral;
     const bool Ring=Role==ERogueEnemyFormationRole::ShieldRing;
     if(Ring)return ERogueEnemyFormationPhase::Active;
@@ -128,6 +131,15 @@ ERogueEnemyFormationPhase RogueEnemyFormations::PhaseAt(ERogueEnemyFormationRole
 FVector RogueEnemyFormations::TargetAt(const FRogueEnemyFormationSnapshot& F,float Age,float BodyRadius)
 {
     const FVector Side(-F.Forward.Y,F.Forward.X,0);
+    if(F.Role==ERogueEnemyFormationRole::FuneralProcession)
+    {
+        // PhaseOffset is the fixed scheduled start on the run clock. Both ranks
+        // keep their original slots and leave the central boss court open.
+        constexpr int32 Columns=RogueCausewaySchedule::ProcessionColumns;
+        const float Progress=FMath::Clamp(Age/FMath::Max(1.f,1500.f-F.PhaseOffset),0.f,1.f);
+        const float Distance=FMath::Lerp(F.InitialRadius,500.f,Progress)+(F.Slot/Columns)*78.f;
+        return F.Anchor+F.Forward*Distance+Side*((F.Slot%Columns-(Columns-1)*.5f)*78.f);
+    }
     if(F.Role==ERogueEnemyFormationRole::ShieldPincer&&F.PincerPath.IsValid()&&F.PincerPath->Frames.Num()>=2&&F.PincerPath->Frames[0].IsValidIndex(F.Slot))
         return F.Anchor+FMath::Lerp(F.PincerPath->Frames[0][F.Slot],F.PincerPath->Frames[1][F.Slot],FMath::Clamp(Age/F.PincerPath->SecondsPerFrame,0.f,1.f));
     if(F.Role==ERogueEnemyFormationRole::ShieldRing)
@@ -254,6 +266,25 @@ void ARogueEnemy::TickShieldRingMovement(float Dt)
 bool ARogueEnemy::TickFormationMovement(float Dt,FVector& Direction)
 {
     if(!Formation.bActive)return false;
+    if(Formation.Role==ERogueEnemyFormationRole::FuneralProcession)
+    {
+        // These physical actors tick at any distance. The target follows the
+        // run clock; actual movement is swept and speed-bounded even after a
+        // hitch, obstruction, slow or origin rebase. There is no near-view snap.
+        Formation.Age=Mode?FMath::Max(0.f,Mode->RunTime-Formation.PhaseOffset):Formation.Age+FMath::Max(0.f,Dt);
+        Formation.Phase=ERogueEnemyFormationPhase::Active;
+        Formation.Target=RogueEnemyFormations::TargetAt(Formation,Formation.Age,CollisionRadius);
+        Formation.Radius=FVector::Dist2D(Formation.Anchor,Formation.Target);
+        const FVector From=GetActorLocation(),Delta=Formation.Target-From;
+        const float Speed=FMath::Max(0.f,Formation.InitialRadius-500.f)/FMath::Max(1.f,1500.f-Formation.PhaseOffset);
+        const FVector Step=Delta.GetClampedToMaxSize(Speed*FMath::Max(0.f,Dt)*(1.f-GetMovementSlow()));
+        SetActorLocation(ResolveEnemyMovement(From,From+Step));
+        bCausewayMoving=!GetActorLocation().Equals(From,.01f);
+        if(TelegraphRemaining<=0.f&&CausewayActiveRemaining<=0.f)
+        {Sprite->SetWorldFacing(-Formation.Forward);EliteFacing=-Formation.Forward;}
+        Direction=FVector::ZeroVector;
+        return true;
+    }
     if(IsIntactShieldRingMember())
     {TickShieldRingMovement(Dt);Direction=FVector::ZeroVector;return Formation.bActive;}
     if(IsIntactShieldPincerMember())
@@ -438,6 +469,16 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     {
         const float Before=Shield;Shield=FMath::Max(0.f,Shield-Amount);
         URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Before-Shield,bCritical,true);
+#if WITH_DEV_AUTOMATION_TESTS
+        if(RogueEvolutionDamageAudit::Observer)
+        {
+            RogueEvolutionDamageAudit::FEvent Event;
+            Event.Enemy=this;Event.SourceId=SourceId;Event.SecondarySource=SecondarySource;
+            Event.ResolvedDamage=Amount;Event.ShieldLost=Before-Shield;Event.SecondaryFraction=SecondaryFraction;
+            Event.Type=Type;Event.Delivery=Delivery;Event.bCritical=bCritical;
+            RogueEvolutionDamageAudit::Observer(Event);
+        }
+#endif
         if(Shield<=0.f){URogueQuestTracker::RecordShieldBreak(this);BreakShield();}else UpdateShieldVisual();
         return; // The hit that breaks the shield never spills into health.
     }
@@ -446,7 +487,7 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     // Also hold the next phase's floor between damage callbacks and its tick.
     const float WardenFloor=Kind!=5?0.f:WardenPhase==1?MaxHealth*(bWardenPhasePatternComplete?.33f:.66f):
         WardenPhase==2?(bWardenPhasePatternComplete?1.f:MaxHealth*.33f):bWardenPhasePatternComplete?0.f:1.f;
-    const float PhaseFloor=Kind==TalosKind?GetDunesPhaseDamageFloor():WardenFloor;
+    const float PhaseFloor=Kind==AeacusKind?GetCausewayPhaseDamageFloor():Kind==TalosKind?GetDunesPhaseDamageFloor():WardenFloor;
     const float Before=Health;Health=FMath::Max(FMath::Min(Health,PhaseFloor),Health-Amount);
     const float Actual=FMath::Clamp(Before-Health,0.f,Before);
     URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Actual,bCritical,false,
@@ -456,4 +497,15 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
         Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery);
         if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery);
     }
+#if WITH_DEV_AUTOMATION_TESTS
+    if(RogueEvolutionDamageAudit::Observer)
+    {
+        RogueEvolutionDamageAudit::FEvent Event;
+        Event.Enemy=this;Event.SourceId=SourceId;Event.SecondarySource=SecondarySource;
+        Event.ResolvedDamage=Amount;Event.ActualHpLost=Actual;Event.SecondaryFraction=SecondaryFraction;
+        Event.Overkill=FMath::Max(0.,double(Amount)-FMath::Max(0.,double(Before)));
+        Event.Type=Type;Event.Delivery=Delivery;Event.bKilled=Before>0.f&&Health<=0.f;Event.bCritical=bCritical;
+        RogueEvolutionDamageAudit::Observer(Event);
+    }
+#endif
 }

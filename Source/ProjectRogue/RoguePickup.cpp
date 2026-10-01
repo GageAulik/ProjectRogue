@@ -15,6 +15,8 @@
 #include "RoguePowerScrolls.h"
 #include "RoguePowerScrollArt.h"
 #include "RogueDivineSparkArt.h"
+#include "RogueCausewayArt.h"
+#include "RogueMaps.h"
 #include "RogueDivinity.h"
 #include "Engine/Texture2D.h"
 #include "Engine/StaticMesh.h"
@@ -103,10 +105,10 @@ void ARoguePickup::UpdateEquipmentBeamVisibility()
     EquipmentBeam->SetVisibility(Kind==ERoguePickupKind::Equipment&&!bConsumed&&!bRunEnded&&EquipmentBeamMaterial!=nullptr);
 }
 
-void ARoguePickup::InitializeExperience(int32 Amount)
+void ARoguePickup::InitializeExperience(int64 Amount)
 {
     EquipmentBeam->SetVisibility(false);
-    ExperienceAmount = FMath::Max(1, Amount);
+    ExperienceAmount = FMath::Max(int64(1), Amount);
     Kind = ERoguePickupKind::Experience; bEquipment = false;
     RarityBadge->SetVisibility(false);
     ExperienceTier = RogueExperience::TierIndexForAmount(ExperienceAmount);
@@ -135,6 +137,24 @@ bool ARoguePickup::IsUsingExperienceArt() const
 {
     return Kind == ERoguePickupKind::Experience && CrystalArt && CrystalArt->IsVisible() &&
         CrystalArt->GetArtTexture() && Cast<UMaterialInstanceDynamic>(CrystalArt->GetMaterial(0));
+}
+
+void ARoguePickup::ActivateExperience(int64 Amount,int64 RecordId,const FVector& Position)
+{
+    bConsumed=false;bMagnetized=false;bGlobalMagnet=false;AttractionSpeed=120.f;Age=0.f;
+    ExperienceRecordId=RecordId;
+    EquipmentRecordId=ObolRecordId=PowerScrollRecordId=DivineSparkRecordId=0;
+    FVector Ground=ARogueArena::ResolveMovement(Position,Position,0.f,this);
+    Ground.Z=Position.Z;SetActorLocation(Ground);
+    InitializeExperience(Amount);
+    SetActorHiddenInGame(false);SetActorTickEnabled(true);
+}
+
+void ARoguePickup::DeactivateExperience()
+{
+    bConsumed=true;bMagnetized=false;bGlobalMagnet=false;
+    ExperienceRecordId=0;
+    SetActorHiddenInGame(true);SetActorTickEnabled(false);
 }
 
 void ARoguePickup::InitializeObols(int32 Amount)
@@ -246,9 +266,11 @@ void ARoguePickup::InitializeDivineSpark(int64 RewardId)
     constexpr float Height=58.f;
     Sprite->SetSprite(TEXT("LegendaryMark"),Height,Height);Sprite->SetTint(FLinearColor(1.f,.78f,.35f));
     const auto Form=RogueAscensionArt::EForm::DivineSpark;
-    const FVector2D Size=RogueAscensionArt::Configure(CrystalArt,Form,Height,Height,0);
+    const bool bChalice=Mode&&RogueMaps::IsCauseway(Mode->GetActiveMapId());
+    const FVector2D Size=bChalice?RogueCausewayArt::Configure(CrystalArt,TEXT("Chalice"),Height):
+        RogueAscensionArt::Configure(CrystalArt,Form,Height,Height,0);
     const bool bArtReady=!Size.IsNearlyZero();
-    CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,RogueAscensionArt::Region(Form).Anchor));
+    if(!bChalice)CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,RogueAscensionArt::Region(Form).Anchor));
     Sprite->SetRelativeLocation(CrystalArt->GetRelativeLocation());
     CrystalArt->SetVisibility(bArtReady);Sprite->SetVisibility(!bArtReady);
     ConfigureHalo(FLinearColor(.24f,.12f,.035f,1.f),62.f);
@@ -275,11 +297,12 @@ bool ARoguePickup::TryCollect()
         bConsumed=true;Destroy();return true;
     }
     if (Kind == ERoguePickupKind::Heart && Hero->Health >= Hero->Stats.MaxHealth - .01f) return false;
+    if (Kind == ERoguePickupKind::Experience && !Mode->CanAddExperience(ExperienceAmount)) return false;
     if (Kind == ERoguePickupKind::Experience && ExperienceRecordId > 0)
     {
-        if (!Mode->Expedition || !Mode->Expedition->CollectExperience(ExperienceRecordId)) return false;
-        bConsumed = true; Destroy();
-        return true;
+        // The ledger retires this presentation before awarding XP (which may open a menu).
+        // Do not destroy it here: it belongs to the reusable XP presentation pool.
+        return Mode->Expedition && Mode->Expedition->CollectExperience(ExperienceRecordId);
     }
     if (Kind == ERoguePickupKind::Equipment && EquipmentRecordId > 0)
     {
@@ -339,11 +362,19 @@ void ARoguePickup::Tick(float DeltaSeconds)
     if (Kind == ERoguePickupKind::Experience || Kind==ERoguePickupKind::OdynLightning || Kind==ERoguePickupKind::PowerScroll) CrystalArt->SetRelativeLocation(Sprite->GetRelativeLocation());
     if(Kind==ERoguePickupKind::DivineSpark)
     {
-        const auto Form=RogueAscensionArt::EForm::DivineSpark;
-        const int32 Frame=FMath::FloorToInt(Age*RogueAscensionArt::FramesPerSecond(Form))%RogueAscensionArt::FrameCount(Form);
-        RogueAscensionArt::ApplyFrame(CrystalArt,Form,Frame);
-        const FVector Scale=CrystalArt->GetRelativeScale3D();
-        CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Scale.X*100.f,Scale.Y*100.f,RogueAscensionArt::Region(Form,Frame).Anchor)+FVector(0,0,FMath::Sin(Age*3.4f)*3.f));
+        if(RogueMaps::IsCauseway(Mode->GetActiveMapId()))
+        {
+            RogueCausewayArt::Pose(CrystalArt,TEXT("Chalice"),0);
+            CrystalArt->AddRelativeLocation(FVector(0,0,FMath::Sin(Age*3.4f)*3.f));
+        }
+        else
+        {
+            const auto Form=RogueAscensionArt::EForm::DivineSpark;
+            const int32 Frame=FMath::FloorToInt(Age*RogueAscensionArt::FramesPerSecond(Form))%RogueAscensionArt::FrameCount(Form);
+            RogueAscensionArt::ApplyFrame(CrystalArt,Form,Frame);
+            const FVector Scale=CrystalArt->GetRelativeScale3D();
+            CrystalArt->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Scale.X*100.f,Scale.Y*100.f,RogueAscensionArt::Region(Form,Frame).Anchor)+FVector(0,0,FMath::Sin(Age*3.4f)*3.f));
+        }
     }
     if(Kind==ERoguePickupKind::PowerScroll || Kind==ERoguePickupKind::DivineSpark)
     {

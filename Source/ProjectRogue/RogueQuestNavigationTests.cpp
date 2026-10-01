@@ -9,9 +9,9 @@ namespace RogueQuestNavigationTests
 TArray<FRogueQuestCategoryDefinition> Expanded()
 {
     auto Definitions=RogueQuestNavigation::Categories();
-    const TCHAR* Numerals[]={TEXT("III"),TEXT("IV"),TEXT("V"),TEXT("VI")};
+    const TCHAR* Numerals[]={TEXT("IV"),TEXT("V"),TEXT("VI"),TEXT("VII")};
     for(int32 I=0;I<4;++I)
-        Definitions.Add({FName(*FString::Printf(TEXT("Audit.Chapter%d"),I+3)),I+10,ERogueQuestCategoryGroup::Chapter,I+3,
+        Definitions.Add({FName(*FString::Printf(TEXT("Audit.Chapter%d"),I+4)),I+10,ERogueQuestCategoryGroup::Chapter,I+4,
             FString::Printf(TEXT("Chapter %s"),Numerals[I]),TEXT("Temporary navigation fixture"),NAME_None});
     return Definitions;
 }
@@ -21,11 +21,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueQuestCategoryIdentityTest,"ProjectRogue.Q
 bool FRogueQuestCategoryIdentityTest::RunTest(const FString& Parameters)
 {
     using namespace RogueQuestNavigation;
-    const auto& Definitions=Categories();const TArray<int32> Expected={1,2,3,4,5,0,6};
+    const auto& Definitions=Categories();const TArray<int32> Expected={1,2,3,4,5,0,6,7};
     TestTrue(TEXT("Character-first order preserves every original catalog key"),Ordered(Definitions)==Expected);
     TestEqual(TEXT("Keiana retains her code/save identity"),Find(Definitions,4)->CharacterId,FName(TEXT("StyxWolf")));
     TestEqual(TEXT("Shores retains category zero"),Find(Definitions,0)->Id,FName(TEXT("Chapter.ShoresOfStyx")));
     TestEqual(TEXT("Ashen Dunes retains category six"),Find(Definitions,6)->Id,FName(TEXT("Chapter.AshenDunes")));
+    TestEqual(TEXT("Mourning Causeway appends category seven"),Find(Definitions,7)->Id,FName(TEXT("Chapter.MourningCauseway")));
     TSet<FName> Ids;TSet<int32> Keys;
     for(const auto& D:Definitions)
     {
@@ -36,7 +37,7 @@ bool FRogueQuestCategoryIdentityTest::RunTest(const FString& Parameters)
     }
     for(const auto& Q:RogueQuests::Catalog())TestTrue(TEXT("No catalog objective loses its category"),Keys.Contains(Q.CategoryIndex));
     auto Reversed=RogueQuestNavigationTests::Expanded();Algo::Reverse(Reversed);
-    const TArray<int32> ExpandedExpected={1,2,3,4,5,0,6,10,11,12,13};
+    const TArray<int32> ExpandedExpected={1,2,3,4,5,0,6,7,10,11,12,13};
     TestTrue(TEXT("Numerical chapter presentation order is independent of insertion and sparse saved keys"),Ordered(Reversed)==ExpandedExpected);
     for(int32 I=0;I<ExpandedExpected.Num();++I)
     {

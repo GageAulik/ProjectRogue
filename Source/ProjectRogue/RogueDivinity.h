@@ -167,14 +167,17 @@ public:
     bool TryAscend(FName EvolutionId);
     void StartDivineSpark();
     bool CollectDivineSpark(int64 RewardId,ARoguePickup* Collector);
-    bool GetDivineSparkMarker(FVector& OutPosition) const;
-    bool GetDivineSparkRoute(TArray<FVector>& OutLocalPoints) const;
-    int64 GetDivineSparkRewardId() const { return DivineSparkRewardId; }
-    ARoguePickup* GetDivineSparkActor() const;
+    bool GetDivineSparkMarker(FVector& OutPosition,int32 Index=0) const;
+    bool GetDivineSparkRoute(TArray<FVector>& OutLocalPoints,int32 Index=0) const;
+    int64 GetDivineSparkRewardId(int32 Index=0) const;
+    ARoguePickup* GetDivineSparkActor(int32 Index=0) const;
+    int32 GetDivineSparkRewardCount() const { return DivineSparkRecords.Num(); }
+    int32 GetCollectedDivineSparkCount() const;
     void ApplyDivineSparkWorldOffset(const FVector& Offset,bool bWorldShift);
     FString GetEvolutionNotice() const;
     void TickEvolutionNotice(float DeltaSeconds);
     static constexpr int64 DivineSparkMarkerId=-9002;
+    static constexpr int64 GetDivineSparkMarkerId(int32 Index) { return DivineSparkMarkerId-Index; }
     int32 GetChoiceCharges(FName Id) const;
     FString GetRerollChoicesReason() const;
     FString GetBanishChoiceReason(int32 ChoiceSlot) const;
@@ -204,7 +207,7 @@ private:
     void RecordEvolutionImprovement(FName ChoiceId,int32 OldRank);
     void ResetAscensionState();
     void TickDivineSpark(float DeltaSeconds);
-    bool PlaceDivineSpark();
+    bool PlaceDivineSpark(int32 Index=0);
     FVector SparkToLogical(const FVector& Position) const;
     FVector SparkToLocal(const FVector& Position) const;
     FString DescribeChoiceEffect(int32 ChoiceSlot) const;
@@ -219,19 +222,28 @@ private:
     TArray<FString> EvolutionNotices;
     float EvolutionNoticeRemaining=0.f;
     int32 DivineSparkCount=0;
-    int64 NextDivineSparkRewardId=1,DivineSparkRewardId=0;
-    bool bDivineSparkStarted=false,bDivineSparkPlaced=false,bDivineSparkCollected=false;
+    struct FDivineSparkRecord
+    {
+        int64 Id=0;
+        bool bPlaced=false,bCollected=false;
+        FVector LogicalPosition=FVector::ZeroVector;
+        TArray<FVector> LogicalRoute;
+        TWeakObjectPtr<ARoguePickup> Actor;
+    };
+    TArray<FDivineSparkRecord> DivineSparkRecords;
+    int64 NextDivineSparkRewardId=1;
+    bool bDivineSparkStarted=false;
     float SparkRefreshCountdown=0.f;
-    FVector SparkLogicalPosition=FVector::ZeroVector,SparkSpawnLogical=FVector::ZeroVector,SparkEngineOffset=FVector::ZeroVector;
-    TArray<FVector> SparkLogicalRoute;
-    UPROPERTY(Transient) TWeakObjectPtr<ARoguePickup> DivineSparkActor;
+    FVector SparkSpawnLogical=FVector::ZeroVector,SparkEngineOffset=FVector::ZeroVector;
     UPROPERTY(Transient) TWeakObjectPtr<ARogueArena> SparkArena;
     friend class FRoguePowerAscensionStateTest;
     friend class FRoguePowerAscensionWorldTest;
+    friend class FRogueCausewaySparksTest;
     friend class FRogueAscensionCompanionTest;
     friend class FRogueOverdriveCompanionTest;
     friend class FRogueAscensionDeliveryTest;
     friend class FRogueAscensionUnleashedTest;
+    friend class FRogueThornAscensionBudgetTest;
     friend class FRogueAscensionBalanceTest;
     friend class URogueAscensionAudit;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;

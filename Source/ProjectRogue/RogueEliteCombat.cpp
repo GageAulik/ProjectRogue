@@ -10,7 +10,7 @@
 #include "RogueWarningSigil.h"
 
 bool ARogueEnemy::IsShieldRaised() const
-{return !bDead&&((Kind==4&&EliteRecoveryRemaining<=0.f)||((Kind==DuneHopliteKind||Kind==SpearCommanderKind)&&DunesRecoveryRemaining<=0.f));}
+{return IsCausewayGuardRaised()||(!bDead&&((Kind==4&&EliteRecoveryRemaining<=0.f)||((Kind==DuneHopliteKind||Kind==SpearCommanderKind)&&DunesRecoveryRemaining<=0.f)));}
 
 bool ARogueEnemy::IsRallied() const
 {return RallyRemaining>0.f&&RallySource.IsValid()&&!RallySource->bDead&&RallySource->EliteActiveRemaining>0.f;}

@@ -3,7 +3,7 @@
 #include "RogueQuestNavigation.h"
 #include "RogueDivinity.h"
 
-namespace RogueQuests { void ExpandCatalog(TArray<FRogueQuestDefinition>& Entries); void ExpandAshenCatalog(TArray<FRogueQuestDefinition>& Entries); }
+namespace RogueQuests { void ExpandCatalog(TArray<FRogueQuestDefinition>& Entries); void ExpandAshenCatalog(TArray<FRogueQuestDefinition>& Entries); void ExpandCausewayCatalog(TArray<FRogueQuestDefinition>& Entries); }
 
 int64 FRogueQuestRunSnapshot::Get(ERogueQuestMetric Metric) const
 {const int32 Index=static_cast<int32>(Metric);return Values.IsValidIndex(Index)?FMath::Max<int64>(0,Values[Index]):0;}
@@ -14,6 +14,8 @@ int64 FRogueQuestRunSnapshot::GetSourceDamage(FName SourceId) const
 
 namespace RogueQuests
 {
+    bool IsKnownExpedition(FName MapId)
+    {return MapId==TEXT("ShoresOfStyx")||MapId==TEXT("AshenDunes")||MapId==TEXT("MourningCauseway");}
     FName CategoryCharacter(int32 Index)
     {
         const auto* Category=RogueQuestNavigation::Find(RogueQuestNavigation::Categories(),Index);
@@ -98,9 +100,10 @@ namespace RogueQuests
 
             ExpandCatalog(Out);
             ExpandAshenCatalog(Out);
+            ExpandCausewayCatalog(Out);
             // Frozen revision-one topology, retained ONLY to migrate previously
             // visible objectives. Live boards use their persisted cardinal cells.
-            for(int32 CategoryIndex=0;CategoryIndex<CategoryCount;++CategoryIndex)
+            for(int32 CategoryIndex=0;CategoryIndex<LegacyCategoryCount;++CategoryIndex)
             {
                 TArray<int32> Indices;for(int32 Index=0;Index<Out.Num();++Index)if(Out[Index].CategoryIndex==CategoryIndex)Indices.Add(Index);
                 const int32 Columns=7;
@@ -133,7 +136,7 @@ namespace RogueQuests
         if(!ValidateBoards(State))return false;
         if(State.CatalogRevision<0||State.CatalogRevision>CurrentCatalogRevision)return false;
         TSet<FName> Maps;for(FName Id:State.CompletedExpeditions)
-        {if((Id!=TEXT("ShoresOfStyx")&&Id!=TEXT("AshenDunes"))||Maps.Contains(Id))return false;Maps.Add(Id);}
+        {if(!IsKnownExpedition(Id)||Maps.Contains(Id))return false;Maps.Add(Id);}
         const bool Legacy=State.CatalogRevision==0;
         if(State.Progress.Num()>Catalog().Num()||State.RecordedRuns.Num()>100000||State.DeliveredAchievements.Num()>Catalog().Num())return false;
         TSet<FName> Ids;for(const auto& P:State.Progress)
@@ -152,7 +155,7 @@ namespace RogueQuests
         if(State.ActiveRun.RunId.IsValid())
         {
             bool Known=false;for(int32 Index=1;Index<5;++Index)Known|=State.ActiveRun.CharacterId==CategoryCharacter(Index);
-            if((State.ActiveRun.MapId!=TEXT("ShoresOfStyx")&&State.ActiveRun.MapId!=TEXT("AshenDunes"))||!Known||(State.ActiveRun.bFinished&&!Runs.Contains(State.ActiveRun.RunId)))return false;
+            if(!IsKnownExpedition(State.ActiveRun.MapId)||!Known||(State.ActiveRun.bFinished&&!Runs.Contains(State.ActiveRun.RunId)))return false;
         }
         else if(!State.ActiveRun.Values.IsEmpty()||!State.ActiveRun.MapId.IsNone()||!State.ActiveRun.CharacterId.IsNone()||State.ActiveRun.bFinished||!State.ActiveRun.SourceDamage.IsEmpty()||State.ActiveRun.bHasMasteryTelemetry)return false;
         TSet<FName> Delivered;for(FName Id:State.DeliveredAchievements)
@@ -191,9 +194,9 @@ namespace RogueQuests
     {return Find(Id)&&State.Progress.ContainsByPredicate([Id](const auto& Entry){return Entry.Id==Id&&Entry.bCompleted;});}
     bool HasExpeditionVictory(const FRogueQuestSaveData& State,FName MapId)
     {
-        if(MapId!=TEXT("ShoresOfStyx")&&MapId!=TEXT("AshenDunes"))return false;
+        if(!IsKnownExpedition(MapId))return false;
         if(State.CompletedExpeditions.Contains(MapId))return true;
-        const auto Metric=MapId==TEXT("ShoresOfStyx")?ERogueQuestMetric::WardenVictories:ERogueQuestMetric::TalosVictories;
+        const auto Metric=MapId==TEXT("ShoresOfStyx")?ERogueQuestMetric::WardenVictories:MapId==TEXT("AshenDunes")?ERogueQuestMetric::TalosVictories:ERogueQuestMetric::AeacusVictories;
         if(State.ActiveRun.MapId==MapId&&State.ActiveRun.bFinished&&State.ActiveRun.Get(Metric)>0&&State.RecordedRuns.Contains(State.ActiveRun.RunId))return true;
         for(const auto& P:State.Progress)
         {
@@ -217,7 +220,7 @@ namespace RogueQuests
     bool IsRevealed(const FRogueQuestSaveData& State,FName Id)
     {
         const auto* D=Find(Id);if(!D)return false;
-        if(State.BoardRevision==CurrentBoardRevision)
+        if(State.BoardRevision>0&&State.BoardRevision<=CurrentBoardRevision)
         {
             const auto* B=BoardForQuest(Id);if(!B)return false;
             if(BoardStarter(State,B->Id)==Id||State.LegacyRevealedQuests.Contains(Id)||IsCompleted(State,Id))return true;
@@ -277,7 +280,7 @@ namespace RogueQuests
     }
     bool ApplySnapshot(FRogueQuestSaveData& State,const FRogueQuestRunSnapshot& Snapshot,TArray<FName>& Completed,int32& Reward)
     {
-        Completed.Reset();Reward=0;if(!Snapshot.RunId.IsValid()||(Snapshot.MapId!=TEXT("ShoresOfStyx")&&Snapshot.MapId!=TEXT("AshenDunes"))||Snapshot.CharacterId.IsNone()||!IsValidState(State))return false;
+        Completed.Reset();Reward=0;if(!Snapshot.RunId.IsValid()||!IsKnownExpedition(Snapshot.MapId)||Snapshot.CharacterId.IsNone()||!IsValidState(State))return false;
         if(Snapshot.Values.Num()>static_cast<int32>(ERogueQuestMetric::Count))return false;
         for(int64 Value:Snapshot.Values)if(Value<0||Value>1000000000000LL)return false;
         if(Snapshot.SourceDamage.Num()>256)return false;
@@ -329,7 +332,7 @@ namespace RogueQuests
         if(Snapshot.bFinished)
         {
             State.ActiveRun.bFinished=true;State.RecordedRuns.AddUnique(Snapshot.RunId);Changed=true;
-            const auto VictoryMetric=Snapshot.MapId==TEXT("ShoresOfStyx")?ERogueQuestMetric::WardenVictories:ERogueQuestMetric::TalosVictories;
+            const auto VictoryMetric=Snapshot.MapId==TEXT("ShoresOfStyx")?ERogueQuestMetric::WardenVictories:Snapshot.MapId==TEXT("AshenDunes")?ERogueQuestMetric::TalosVictories:ERogueQuestMetric::AeacusVictories;
             if(Snapshot.Get(VictoryMetric)>0)State.CompletedExpeditions.AddUnique(Snapshot.MapId);
         }
         return Changed;

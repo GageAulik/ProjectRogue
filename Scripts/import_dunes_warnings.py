@@ -4,10 +4,16 @@ Run with Unreal's Python editor commandlet. This creates M_DunesWarning; the
 companion import_warning_material.py gives Shores the same boundary-and-fill
 language. Runtime footprints and Presentation/Progress use gameplay clocks.
 """
+import os
 import unreal
 
 DEST = '/Game/Art/AshenDunes'
 NAME = 'M_DunesWarning'
+# Set a complete package path to author the Causeway ribbon as its own asset.
+TARGET = os.environ.get('ROGUE_WARNING_MATERIAL_TARGET', f'{DEST}/{NAME}').rstrip('/')
+if not TARGET.startswith('/Game/') or '.' in TARGET:
+    raise ValueError('ROGUE_WARNING_MATERIAL_TARGET must be a /Game/path/Material package path')
+DEST, NAME = TARGET.rsplit('/', 1)
 lib = unreal.MaterialEditingLibrary
 unreal.EditorAssetLibrary.make_directory(DEST)
 mat = unreal.load_asset(f'{DEST}/{NAME}')
@@ -44,6 +50,7 @@ inputs = {
     'Origin': node(unreal.MaterialExpressionObjectPositionWS),
     'Facing': vector('ShapeFacing', (1, 0, 0, 0)),
     'HeadPosition': vector('HeadPosition', (0, 0, 0, 0)),
+    'ActiveColor': vector('ActiveColor', (.94, .44, .12, 1)),
 }
 for name, value in [
     ('ShapeKind', 0), ('Width', 206), ('Height', 206), ('Radius', 100),
@@ -52,6 +59,7 @@ for name, value in [
     ('DunesStyle', 1), ('SegmentCount', 0), ('RibbonLength', 200), ('RoundedEnds', 0),
     ('PixelStep', 2), ('ImpactStrength', 0),
     ('ActiveStyle', 0), ('WaveInner', 140), ('WaveOuter', 163),
+    ('CustomActivePresentation', 0), ('ActiveFillOpacity', .18), ('ActiveEdgeOpacity', .87),
 ]:
     inputs[name] = scalar(name, value)
 for index in range(16):
@@ -161,6 +169,15 @@ if(active>0)
 }
 // A projectile cast is a launch cue, never a damaging-ground impact flash.
 if(released>0)alpha=.02+border*.36;
+// Opted-in Causeway fields retain their authored hue and quiet interior, with
+// an independent readable border. Dunes callers preserve the exact path above.
+if(active>0 && CustomActivePresentation>.5)
+{
+    float fill=lerp(saturate(ActiveFillOpacity)*.3,saturate(ActiveFillOpacity),filled);
+    fill=saturate(fill+saturate(ImpactStrength)*.12);
+    alpha=lerp(fill,saturate(ActiveEdgeOpacity),saturate(border));
+    color=ActiveColor.rgb;
+}
 return float4(color,inside*saturate(alpha));
 ''')
 for name, expression in inputs.items():
@@ -182,4 +199,4 @@ assert lib.connect_material_property(alpha, '', unreal.MaterialProperty.MP_OPACI
 lib.layout_material_expressions(mat)
 lib.recompile_material(mat)
 assert unreal.EditorAssetLibrary.save_loaded_asset(mat)
-unreal.log('DUNES WARNING MATERIAL COMPLETE')
+unreal.log(f'DUNES WARNING MATERIAL COMPLETE: {TARGET}')

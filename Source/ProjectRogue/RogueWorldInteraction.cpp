@@ -3,6 +3,8 @@
 #include "RogueScarcityArt.h"
 #include "RogueDunesArt.h"
 #include "RogueDunesWorld.h"
+#include "RogueCausewayWorld.h"
+#include "RogueCausewayArt.h"
 #include "RogueSpriteComponent.h"
 #include "RogueArtSpriteComponent.h"
 #include "RogueEnvironmentArt.h"
@@ -127,6 +129,33 @@ void ARogueWorldInteractable::Initialize(FIntPoint Id, ERogueWorldSite InKind, b
         }
         Flame->SetVisibility(false);Flame->StopFlipbook();LocalLightRadius=0.f;
     }
+    if(RogueCausewayWorld::IsDiscovery(Kind))
+    {
+        const FName Name=Kind==ERogueWorldSite::MemorialBrazier?TEXT("MemorialBrazier"):
+            Kind==ERogueWorldSite::FuneraryAlcove?TEXT("FuneraryAlcove"):TEXT("CausewayBell");
+        const auto Region=RogueCausewayArt::Region(Name,0);
+        const FVector2D Size=RogueCausewayArt::Configure(Art,Name,Kind==ERogueWorldSite::CausewayGuardian?205.f:180.f);
+        if(!Size.IsNearlyZero())
+        {
+            ShadowUVMin=Region.UVMin;ShadowUVSize=Region.UVSize;ShadowAnchor=Region.Anchor;ShadowArtSize=Size;
+            const FVector Clearance=RogueWorldProjection::GroundClearanceOffset(Size.Y,Region.Anchor);
+            Art->SetRelativeLocation(URogueArtSpriteComponent::AnchorOffset(Size.X,Size.Y,Region.Anchor)+Clearance);
+            if(Kind==ERogueWorldSite::MemorialBrazier)
+            {
+                // The imported vessel is unlit. Its activated spectral flame
+                // uses the existing measured low-resolution motion atlas.
+                UTexture2D* Motion=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/Refinement/T_EnvironmentMotion.T_EnvironmentMotion"));
+                const auto FireRegion=URogueArtSpriteComponent::EnvironmentFrameRegion(3);
+                const float FlameW=Size.X*.42f,FlameH=Size.Y*.38f;
+                EffectColor=FLinearColor(.5f,.83f,1.f);
+                Flame->SetArt(Motion,FireRegion.UVMin,FireRegion.UVSize,FlameW,FlameH,EffectColor);
+                Flame->SetRelativeLocation(Clearance+RogueWorldProjection::Up()*(Size.Y*.68f)+RogueWorldProjection::TowardCamera()+
+                    URogueArtSpriteComponent::AnchorOffset(FlameW,FlameH,FireRegion.Anchor));
+                Flame->SetEnvironmentFlipbook(3,8.f,Phase);
+                LocalLightColor=FLinearColor(.18f,.55f,1.f);LocalLightRadius=280.f;
+            }
+        }
+    }
     // An analytic ring stays thin and antialiased at every zoom. Keep this
     // treatment local to world-site focus; combat and pickup glyphs are unchanged.
     UMaterialInterface* HaloMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Environment/M_SiteHalo.M_SiteHalo"));
@@ -147,6 +176,7 @@ void ARogueWorldInteractable::Initialize(FIntPoint Id, ERogueWorldSite InKind, b
     Halo->SetComponentTickEnabled(false);
     HaloColor=Kind==ERogueWorldSite::AmbrosialSpring ? FLinearColor(.55f,.72f,.28f) : Kind == ERogueWorldSite::FruitTree ? FLinearColor(.38f,.58f,.18f) : Kind == ERogueWorldSite::RelicGuardian ? FLinearColor(.9f,.35f,.04f) :
         Kind == ERogueWorldSite::SurvivalTrial ? FLinearColor(.25f,.3f,.7f) : Color;
+    if(RogueCausewayWorld::IsDiscovery(Kind))HaloColor=Kind==ERogueWorldSite::FuneraryAlcove?FLinearColor(.72f,.51f,.24f):FLinearColor(.24f,.58f,.83f);
     Halo->SetTint(HaloColor*.28f);
     Halo->SetVisibility(bHasHaloMaterial);
     RefreshPresentationVisibility();
@@ -230,6 +260,8 @@ void ARogueWorldInteractable::SetConsumed()
     Sprite->SetTint(FLinearColor(.55f,.61f,.58f,1.f));
     Art->SetTint(FLinearColor(.55f,.61f,.58f,1.f));
     FLinearColor FireTint=EffectColor*.45f; FireTint.A=1.f;
+    if(Kind==ERogueWorldSite::MemorialBrazier)
+    {Sprite->SetTint(PropColor);Art->SetTint(PropColor);FireTint=EffectColor;}
     Flame->SetTint(FireTint);
     RefreshPresentationVisibility();
     UpdateLocalLight();
@@ -247,8 +279,9 @@ void ARogueWorldInteractable::UpdateShadow()
 void ARogueWorldInteractable::UpdateLocalLight()
 {
     const FVector Emitter=GetActorLocation()+FVector(0,0,65.f);
+    const float Strength=Kind==ERogueWorldSite::MemorialBrazier?(bConsumed?.64f:0.f):(bConsumed?.24f:.64f);
     URogueLightingSubsystem::AddLight(Flame,Flame->GetComponentTransform().InverseTransformPosition(Emitter),LocalLightColor,
-        FMath::Max(40.f,LocalLightRadius),LocalLightRadius>0.f?(bConsumed?.24f:.64f):0.f,.09f);
+        FMath::Max(40.f,LocalLightRadius),LocalLightRadius>0.f?Strength:0.f,.09f);
 }
 
 bool ARogueWorldInteractable::IsUsingImportedBody() const
@@ -269,7 +302,8 @@ void ARogueWorldInteractable::RefreshPresentationVisibility()
     Art->SetVisibility(bImported);
     Sprite->SetVisibility(!bImported);
     const bool bHasFlame = Kind==ERogueWorldSite::TempleTrial || Kind==ERogueWorldSite::RelicGuardian ||
-        Kind==ERogueWorldSite::Shrine || Kind==ERogueWorldSite::SurvivalTrial || Kind==ERogueWorldSite::CursedAltar;
+        Kind==ERogueWorldSite::Shrine || Kind==ERogueWorldSite::SurvivalTrial || Kind==ERogueWorldSite::CursedAltar ||
+        (Kind==ERogueWorldSite::MemorialBrazier&&bConsumed);
     Flame->SetVisibility(bHasFlame && Flame->GetArtTexture() && Cast<UMaterialInstanceDynamic>(Flame->GetMaterial(0)));
 }
 
@@ -290,6 +324,9 @@ FString ARogueWorldInteractable::GetSiteName() const
     case ERogueWorldSite::DuneObelisk: return TEXT("Broken Sun Obelisk");
     case ERogueWorldSite::DuneVault: return TEXT("Vault of the Buried Sun");
     case ERogueWorldSite::DuneOracle: return TEXT("Oracle of the Dunes");
+    case ERogueWorldSite::MemorialBrazier: return TEXT("Memorial Brazier");
+    case ERogueWorldSite::FuneraryAlcove: return TEXT("Sealed Funerary Alcove");
+    case ERogueWorldSite::CausewayGuardian: return TEXT("Bell of the Silent Watch");
     case ERogueWorldSite::FruitTree: return TEXT("Fruit Tree");
     case ERogueWorldSite::TempleTrial: return TEXT("Temple of the Bronze Watch");
     case ERogueWorldSite::SurvivalTrial: return TEXT("Hecate's Vigil");
@@ -310,6 +347,9 @@ FString ARogueWorldInteractable::GetInteractionAction() const
     case ERogueWorldSite::DuneObelisk: return TEXT("Restore the inscription");
     case ERogueWorldSite::DuneVault: return TEXT("Inspect the buried vault");
     case ERogueWorldSite::DuneOracle: return TEXT("Choose an offering");
+    case ERogueWorldSite::MemorialBrazier: return TEXT("Light the memorial flame");
+    case ERogueWorldSite::FuneraryAlcove: return TEXT("Break the funerary seal");
+    case ERogueWorldSite::CausewayGuardian: return TEXT("Summon the Silent Watch");
     case ERogueWorldSite::FruitTree: return TEXT("Inspect the fruit");
     case ERogueWorldSite::Treasure: return TEXT("Open reliquary");
     case ERogueWorldSite::Shrine: return TEXT("Choose one of three blessings");

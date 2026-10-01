@@ -201,7 +201,7 @@ bool FRogueDivineRuntimeTest::RunTest(const FString& Parameters)
     D->Tick(.8f);M->Summons->TickComponent(1.f,LEVELTICK_All,nullptr);const auto Army=M->Summons->GetSnapshot();
     TestTrue(TEXT("Both armies raise immediately without kills"),Army.Warriors>0&&Army.Ghosts>0&&Army.Archers>0&&Army.Captains>0);
     TestTrue(TEXT("Every requested formation coexists without a separate capacity ceiling"),Army.ActiveCount==Army.Capacity&&Army.PoolCount>=Army.ActiveCount);
-    const int Kills=M->Kills,XP=M->Experience,Loot=M->RunLoot.Num();
+    const int Kills=M->Kills,Loot=M->RunLoot.Num();const int64 XP=M->Experience;
     for(ARogueSummon* Ally:M->Summons->GetPool())if(Ally&&Ally->IsActive())Ally->ReceiveDamage(100000.f);
     TestTrue(TEXT("Ally deaths grant no enemy rewards"),M->Kills==Kills&&M->Experience==XP&&M->RunLoot.Num()==Loot);
     W.Give(TEXT("SoulHarvest"));for(int I=0;I<5;++I)D->OnEnemyKilled(P,false,false,false);

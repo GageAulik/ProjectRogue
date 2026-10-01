@@ -5,6 +5,8 @@
 #include "RogueScarcityArt.h"
 #include "RoguePowerScrollArt.h"
 #include "RogueDivineSparkArt.h"
+#include "RogueCausewayArt.h"
+#include "RogueMaps.h"
 #include "RogueDivinity.h"
 #include "RoguePowerScrollMarkerLayout.h"
 #include "Engine/Canvas.h"
@@ -41,19 +43,25 @@ void ARogueHUD::DrawPowerScrollMarkers(ARogueGameMode* Game)
     FVector SpringPosition;FVector2D SpringScreen;
     if(Game->Expedition&&Game->Expedition->GetScarcityMarker(SpringPosition)&&PlayerOwner->ProjectWorldLocationToScreen(SpringPosition,SpringScreen))
         Inputs.Add({URogueExpedition::ScarcityMarkerId,(SpringScreen-UIOrigin)/UIScale,58.f});
-    FVector SparkPosition;FVector2D SparkScreen;
-    if(Game->Divinity&&Game->Divinity->GetDivineSparkMarker(SparkPosition)&&PlayerOwner->ProjectWorldLocationToScreen(SparkPosition,SparkScreen))
-        Inputs.Add({URogueDivinity::DivineSparkMarkerId,(SparkScreen-UIOrigin)/UIScale,58.f});
+    if(Game->Divinity)for(int32 Index=0;Index<Game->Divinity->GetDivineSparkRewardCount();++Index)
+    {
+        FVector SparkPosition;FVector2D SparkScreen;
+        if(Game->Divinity->GetDivineSparkMarker(SparkPosition,Index)&&PlayerOwner->ProjectWorldLocationToScreen(SparkPosition,SparkScreen))
+            Inputs.Add({URogueDivinity::GetDivineSparkMarkerId(Index),(SparkScreen-UIOrigin)/UIScale,58.f});
+    }
     ScrollMarkerMotion.Update(Inputs,View,RoguePowerScrollMarkerLayout::HUDReservations(),FMath::Clamp(float(FApp::GetDeltaTime()),0.f,.1f));
     for(const auto& Visual:ScrollMarkerMotion.Visuals)
     {
         const FVector2D Center=Visual.Center;
         const bool bSpring=Visual.Id==URogueExpedition::ScarcityMarkerId;
-        const bool bSpark=Visual.Id==URogueDivinity::DivineSparkMarkerId;
-        UTexture2D* IconTexture=bSpark?RogueDivineSparkArt::Texture():Texture;
-        const FVector2D IconMin=bSpark?RogueDivineSparkArt::UVMin():RoguePowerScrollArt::UVMin();
-        const FVector2D IconSize=bSpark?RogueDivineSparkArt::UVSize():RoguePowerScrollArt::UVSize();
-        const float H=Visual.Extent>50?45.f:31.f,W=H*(bSpark?RogueDivineSparkArt::Aspect():RoguePowerScrollArt::Aspect());
+        const bool bSpark=Game->Divinity&&Visual.Id<=URogueDivinity::DivineSparkMarkerId&&
+            Visual.Id>URogueDivinity::DivineSparkMarkerId-Game->Divinity->GetDivineSparkRewardCount();
+        const bool bChalice=bSpark&&RogueMaps::IsCauseway(Game->GetActiveMapId());
+        const auto ChaliceRegion=RogueCausewayArt::Region(TEXT("Chalice"),0);
+        UTexture2D* IconTexture=bChalice?RogueCausewayArt::Texture(TEXT("Chalice")):bSpark?RogueDivineSparkArt::Texture():Texture;
+        const FVector2D IconMin=bChalice?ChaliceRegion.UVMin:bSpark?RogueDivineSparkArt::UVMin():RoguePowerScrollArt::UVMin();
+        const FVector2D IconSize=bChalice?ChaliceRegion.UVSize:bSpark?RogueDivineSparkArt::UVSize():RoguePowerScrollArt::UVSize();
+        const float H=Visual.Extent>50?45.f:31.f,W=H*(bChalice?RogueCausewayArt::Aspect(TEXT("Chalice")):bSpark?RogueDivineSparkArt::Aspect():RoguePowerScrollArt::Aspect());
         if(!bSpring&&!bSpark&&IconTexture&&IconTexture->GetResource()&&ScrollOutlineMaterial&&ScrollOutlineMaterial->IsComplete()&&!ScrollOutlineMaterial->IsCompiling())
         {
             // One instance per reward keeps queued draws from sharing opacity
@@ -76,7 +84,7 @@ void ARogueHUD::DrawPowerScrollMarkers(ARogueGameMode* Game)
         }
         if(bSpark)
         {
-            UMaterialInterface* Material=RogueDivineSparkArt::MarkerMaterial();
+            UMaterialInterface* Material=bChalice?RogueCausewayArt::ChaliceMarkerMaterial():RogueDivineSparkArt::MarkerMaterial();
             if(Material&&Material->IsComplete()&&!Material->IsCompiling())
             {
                 UMaterialInstanceDynamic* Instance=ScrollOutlineInstances.FindRef(Visual.Id);

@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "RogueEnemyFormations.h"
 #include "RogueDamage.h"
+#include "RogueCausewayCombat.h"
 #include "RogueEnemy.generated.h"
 
 class ARogueGameMode;
@@ -35,6 +36,7 @@ class PROJECTROGUE_API ARogueEnemy : public AActor
 {
     GENERATED_BODY()
     friend class FRogueAscensionBalanceTest;
+    friend class FRogueEvolutionMaxDamageAuditTest;
 public:
     static constexpr float EliteShieldHalfAngle=65.f;
     static constexpr float EliteBashRange=270.f;
@@ -56,7 +58,25 @@ public:
     static constexpr int32 EliteLamiaKind=22;
     static constexpr int32 BronzeGuardianKind=23;
     static constexpr int32 TalosKind=24;
+    static constexpr int32 OathboundHopliteKind=25;
+    static constexpr int32 SepulchralArbalistKind=26;
+    static constexpr int32 WingedKeresKind=27;
+    static constexpr int32 MourningIdolKind=28;
+    static constexpr int32 ChainBearerKind=29;
+    static constexpr int32 FuneraryColossusKind=30;
+    static constexpr int32 GorgonSeerKind=31;
+    static constexpr int32 PhalanxMarshalKind=32;
+    static constexpr int32 GraveCantorKind=33;
+    static constexpr int32 ErinysExecutionerKind=34;
+    static constexpr int32 GatebreakerTitanKind=35;
+    static constexpr int32 EclipseHierophantKind=36;
+    static constexpr int32 OathbreakerCaptainKind=37;
+    static constexpr int32 FuneralCharioteerKind=38;
+    static constexpr int32 GorgonOracleKind=39;
+    static constexpr int32 CerberanGatekeeperKind=40;
+    static constexpr int32 AeacusKind=41;
     static bool IsDunesKind(int32 EnemyKind) {return EnemyKind>=DuneHopliteKind&&EnemyKind<=TalosKind;}
+    static bool IsCausewayKind(int32 EnemyKind) {return EnemyKind>=OathboundHopliteKind&&EnemyKind<=AeacusKind;}
     static constexpr float ShieldBreakStaggerDuration=.9f;
     static constexpr float AsterionChargeLength=480.f;
     static constexpr float AsterionChargeHalfWidth=62.f;
@@ -84,6 +104,7 @@ public:
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Sprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> ShieldSprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> DunesArt;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> CausewayArt;
     UPROPERTY(Transient) TArray<TObjectPtr<URogueArtSpriteComponent>> DunesColumns;
     void Initialize(int32 InKind, float DifficultyScale);
     bool ConfigureDunesLateVariant(ERogueDunesLateVariant Variant);
@@ -97,7 +118,7 @@ public:
         FName SourceId = NAME_None, FName SecondaryBleedSource = NAME_None, float SecondaryBleedDPS = 0.f, bool bCritical = false);
     void TakeHitFrom(const FVector& AttackOrigin, float Amount, bool bPhysical = true, float BleedDamagePerSecond = 0.f, bool bFromSummon = false,
         FName SourceId = NAME_None, FName SecondaryBleedSource = NAME_None, float SecondaryBleedDPS = 0.f, bool bCritical = false);
-    static bool IsFlyingKind(int32 EnemyKind) { return EnemyKind==6||EnemyKind==WhirlBatKind; }
+    static bool IsFlyingKind(int32 EnemyKind) { return EnemyKind==6||EnemyKind==WhirlBatKind||EnemyKind==WingedKeresKind; }
     float GetShieldRatio() const { return MaxShield>0.f?Shield/MaxShield:0.f; }
     float GetShieldBreakStaggerRemaining() const { return ShieldBreakStaggerRemaining; }
     float GetShieldMeleeRecoveryRemaining() const { return ShieldMeleeRecoveryRemaining; }
@@ -113,7 +134,8 @@ public:
     void SetTerrainRingPath(TSharedPtr<const FRogueShieldRingPath> Path);
     void SetShieldPincerPath(TSharedPtr<const FRogueShieldPincerPath> Path);
     bool HasActiveFormation() const { return Formation.bActive; }
-    bool BlocksPlayerMovement() const { return Kind==ShieldSkeletonKind&&Shield>0.f&&!bDead&&!IsActorBeingDestroyed(); }
+    bool IsFuneralProcessionMember() const { return Kind==OathboundHopliteKind&&Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::FuneralProcession&&!bDead&&!IsActorBeingDestroyed(); }
+    bool BlocksPlayerMovement() const { return !bDead&&!IsActorBeingDestroyed()&&(Kind==ShieldSkeletonKind&&Shield>0.f||IsFuneralProcessionMember()); }
     bool IsIntactShieldRingMember() const { return Kind==ShieldSkeletonKind&&Shield>0.f&&!bDead&&!IsActorBeingDestroyed()&&Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldRing; }
     bool IsIntactShieldPincerMember() const { return BlocksPlayerMovement()&&Formation.bActive&&Formation.Role==ERogueEnemyFormationRole::ShieldPincer; }
     void ReleaseFormation();
@@ -133,9 +155,33 @@ public:
     void ApplyHex(float Duration, float Vulnerability = .2f);
     bool IsBleeding() const { return BleedRemaining > 0.f || BleedPerSecond > 0.f; }
     bool IsHexed() const { return HexRemaining > 0.f; }
-    static bool IsEliteKind(int32 EnemyKind) { return EnemyKind == 4 || EnemyKind == 10 || EnemyKind == 11 || EnemyKind == MinibossKind || (EnemyKind>=SpearCommanderKind&&EnemyKind<=BronzeGuardianKind); }
-    static bool IsMajorBossKind(int32 EnemyKind) { return EnemyKind == 5 || EnemyKind == MinibossKind || EnemyKind==ScorpionMinibossKind || EnemyKind==TalosKind; }
-    bool HasCommittedAttack() const { return TelegraphRemaining>0.f || ChargeRemaining>0.f || EliteActiveRemaining>0.f || MinibossActiveRemaining>0.f || DunesActiveRemaining>0.f; }
+    static bool IsEliteKind(int32 EnemyKind) { return EnemyKind == 4 || EnemyKind == 10 || EnemyKind == 11 || EnemyKind == MinibossKind || (EnemyKind>=SpearCommanderKind&&EnemyKind<=BronzeGuardianKind) || (EnemyKind>=OathbreakerCaptainKind&&EnemyKind<=CerberanGatekeeperKind); }
+    static bool IsMajorBossKind(int32 EnemyKind) { return EnemyKind == 5 || EnemyKind == MinibossKind || EnemyKind==ScorpionMinibossKind || EnemyKind==TalosKind || EnemyKind==AeacusKind; }
+    bool HasCommittedAttack() const { return TelegraphRemaining>0.f || ChargeRemaining>0.f || EliteActiveRemaining>0.f || MinibossActiveRemaining>0.f || DunesActiveRemaining>0.f || CausewayActiveRemaining>0.f; }
+    int32 GetCausewayPhase() const {return CausewayPhase;}
+    int32 GetCausewayAttackId() const {return CausewayAttack;}
+    int32 GetCausewayAttackStep() const {return CausewayStep;}
+    int32 GetCausewayVisualPose() const;
+    FName GetCausewayArtName() const {return CausewayConstructRole==1?FName(TEXT("CausewayBell")):CausewayConstructRole==2?FName(TEXT("MemorialBrazier")):RogueCausewayCombat::Name(Kind);}
+    FString GetCausewayAttackName() const;
+    float GetCausewayRecoveryRemaining() const {return CausewayRecoveryRemaining;}
+    float GetCausewayPhaseDamageFloor() const;
+    bool IsCausewayGuardRaised() const;
+    float GetCausewaySupportMultiplier() const;
+    float GetCausewayArmorMultiplier(const FVector& AttackOrigin) const;
+    bool HasCausewayCoordinatedGuard() const;
+    bool IsCausewayConstruct() const {return CausewayConstructRole!=0;}
+    bool IsCausewayRooted() const {return Kind==MourningIdolKind||IsCausewayConstruct();}
+    bool IsCausewayResurrected() const {return bCausewayResurrected;}
+    bool HasCausewayRewards() const {return !IsCausewayConstruct()&&!bCausewayResurrected&&!bCausewaySummoned;}
+    float GetCausewayGazeExposure() const;
+    bool HasCausewayTether() const;
+    bool IsCausewaySummoned() const {return bCausewaySummoned;}
+    const TArray<FRogueCausewayFootprint>& GetCausewayFootprints() const {return CausewayFootprints;}
+    bool CausewayContainsPoint(const FVector& Point) const;
+#if WITH_DEV_AUTOMATION_TESTS
+    bool DebugBeginCausewayAttack(int32 Attack,int32 Phase=0);
+#endif
     float GetDunesPhaseDamageFloor() const;
     int32 GetDunesVisualPose() const;
     FVector2D GetDunesArtDimensions() const {return DunesArtSize;}
@@ -153,7 +199,7 @@ public:
     float GetMinibossWaveRadius() const { return MinibossWaveRadius; }
     float GetMinibossPreviousWaveRadius() const { return MinibossPreviousWaveRadius; }
     uint32 GetWarningCastSerial() const { return WarningCastSerial; }
-    float GetWarningActiveRemaining() const { return FMath::Max(FMath::Max3(ChargeRemaining,EliteActiveRemaining,MinibossActiveRemaining),DunesActiveRemaining); }
+    float GetWarningActiveRemaining() const { return FMath::Max(FMath::Max3(ChargeRemaining,EliteActiveRemaining,MinibossActiveRemaining),FMath::Max(DunesActiveRemaining,CausewayActiveRemaining)); }
     FString GetMinibossAttackName() const;
     static bool PointInCone(const FVector& Origin, const FVector& Direction, const FVector& Point, float Range, float HalfAngleDegrees);
     int32 GetWardenPhase() const { return WardenPhase; }
@@ -173,6 +219,10 @@ public:
     void TryContactHeroAlongMovement(const FVector& From,const FVector& To);
     bool DefeatByOdynLightning();
 private:
+    friend class FRogueCausewayCombatTest;
+    friend class FRogueCausewayLifecycleTest;
+    friend class FRogueCausewayRolesTest;
+    friend class URogueCausewayVisualAudit;
     friend class FRogueFormationBlockerCacheTest;
     FDelegateHandle SeparationTransformHandle;
     friend class URogueSanctuaryAuditSubsystem;
@@ -378,4 +428,38 @@ private:
     bool DunesContainsPoint(const FVector& Point) const;
     void DamageDunesVictims();
     FVector ClipDunesLane(FVector Start,FVector End,float Radius) const;
+    TArray<FRogueCausewayFootprint> CausewayFootprints;
+    TArray<FRogueCausewayShot> CausewayShots;
+    TArray<FVector> CausewaySummonPoints;
+    TArray<TWeakObjectPtr<ARogueEnemy>> CausewayAdds;
+    TArray<TWeakObjectPtr<ARogueEnemy>> CausewayConstructs;
+    TWeakObjectPtr<ARogueEnemy> CausewayConstructOwner;
+    TWeakObjectPtr<ARogueEnemy> CausewayTetherAnchor;
+    TMap<TWeakObjectPtr<AActor>,float> CausewayGazeExposure;
+    TSet<TWeakObjectPtr<AActor>> CausewayHitVictims;
+    FVector CausewayOrigin=FVector::ZeroVector,CausewayAim=FVector::ForwardVector,CausewayEnd=FVector::ZeroVector;
+    FVector CausewayPreviousVisualLocation=FVector::ZeroVector;
+    FVector2D CausewayArtSize=FVector2D::ZeroVector;
+    float CausewayWindup=1.f,CausewayActiveRemaining=0.f,CausewayActiveDuration=.25f,CausewayRecoveryRemaining=0.f;
+    float CausewayVisualAge=0.f,CausewayDeathAge=0.f,CausewayDifficulty=1.f,CausewayDamageScale=1.f,CausewaySlow=0.f;
+    float CausewayConstructLife=0.f;
+    float CausewayTetherVisualCountdown=0.f;
+    int32 CausewayConstructRole=0,CausewayResurrectionKind=INDEX_NONE;
+    int32 CausewayPhase=1,CausewayPattern=0,CausewayAttack=0,CausewayStep=0,CausewayStepCount=1,CausewaySummonCount=0,LastCausewayPose=INDEX_NONE;
+    bool bCausewayCharge=false,bCausewayPhaseComplete=false,bCausewayMoving=false,bCausewayHasArt=false,bCausewaySummoned=false;
+    bool bCausewayResurrected=false,bCausewayResurrectionUsed=false;
+    void InitializeCauseway(float Difficulty);
+    void TickCausewayAttack(float Dt,const FVector& ToHero,FVector& MoveDirection);
+    void BeginCausewayWarning(bool Continue=false,int32 ForcedAttack=INDEX_NONE);
+    void ReleaseCausewayAttack();
+    void FinishCausewayAttack();
+    void CancelCausewayAttack();
+    void DamageCausewayVictims();
+    void SpawnCausewayAdds();
+    ARogueEnemy* SpawnCausewayConstruct(int32 ConstructRole,FVector Position,float Life);
+    void TickCausewayConstruct(float Dt);
+    void TickCausewayGaze(float Dt);
+    void TickCausewayTether(float Dt);
+    void PruneCausewayConstructWarnings();
+    void UpdateCausewayArt(float Dt);
 };

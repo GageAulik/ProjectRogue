@@ -59,7 +59,7 @@ const TArray<FRogueBoonDefinition>& URogueDivinity::GetDefinitions()
         Add(TEXT("OssuaryArchers"),TEXT("Ossuary Archers"),6,TEXT("Summon skeleton archers whose bone arrows deal physical damage. Fallen archers are replaced automatically."));
         Add(TEXT("GraveCaptain"),TEXT("Grave Captain"),6,TEXT("Summon one armored skeleton captain with a sweeping attack. The captain is replaced automatically."));
         Add(TEXT("GravePact"),TEXT("Grave Pact"),6,TEXT("Increase summon damage and attack speed, and maintain one Bound Shade per rank. Requires an army or wolf pack."));
-        Add(TEXT("SoulHarvest"),TEXT("Soul Harvest"),6,TEXT("Gain uncapped souls from kills and over time. Every four souls automatically summon temporary ghosts."));
+        Add(TEXT("SoulHarvest"),TEXT("Soul Harvest"),6,TEXT("Gain souls from kills and over time, storing up to eight. Every four souls summon a group of temporary ghosts, at most once every 2s."));
         Add(TEXT("UnfinishedBusiness"),TEXT("Unfinished Business"),6,TEXT("Increase summon lifetime and health. Requires an army or wolf pack."));
         Add(TEXT("FuneralRites"),TEXT("Funeral Rites"),6,TEXT("Summon kills trigger a burst that damages and curses nearby enemies. The burst cannot trigger itself."));
         Add(TEXT("ArmyOfForgotten"),TEXT("Army of the Forgotten"),6,TEXT("Summon six veteran skeletons. Fallen veterans reform automatically."),36,true);

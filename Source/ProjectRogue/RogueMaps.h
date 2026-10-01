@@ -7,10 +7,12 @@ namespace RogueMaps
 {
     inline FName Shores() { return TEXT("ShoresOfStyx"); }
     inline FName Dunes() { return TEXT("AshenDunes"); }
+    inline FName Causeway() { return TEXT("MourningCauseway"); }
     inline bool IsDunes(FName Id) { return Id==Dunes(); }
-    inline float Duration(FName Id) { return IsDunes(Id)?1200.f:900.f; }
+    inline bool IsCauseway(FName Id) { return Id==Causeway(); }
+    inline float Duration(FName Id) { return IsCauseway(Id)?1800.f:IsDunes(Id)?1200.f:900.f; }
     // Separate from the six acquisition Scrolls; future chapters can set their own allowance.
-    inline int32 EvolutionOpportunities(FName Id) { return Id==Shores()||Id==Dunes()?1:0; }
+    inline int32 EvolutionOpportunities(FName Id) { return IsCauseway(Id)?2:Id==Shores()||Id==Dunes()?1:0; }
     inline float OrdinaryHealth(float Progress) { return FMath::Lerp(1.25f,1.60f,FMath::Clamp(Progress,0.f,1.f)); }
     inline float Density(float Seconds) { return FMath::Lerp(1.f,1.15f,FMath::Clamp((Seconds-60.f)/120.f,0.f,1.f)); }
     // Real-clock, run-local pressure. The first fifteen minutes are unchanged;

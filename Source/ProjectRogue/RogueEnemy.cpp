@@ -1,4 +1,5 @@
 #include "RogueEnemy.h"
+#include "RogueCausewayCorpses.h"
 #include "RogueMaps.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
@@ -49,15 +50,16 @@ void ARogueEnemy::EndPlay(const EEndPlayReason::Type Reason)
     if(RootComponent)RootComponent->TransformUpdated.Remove(SeparationTransformHandle);
     if(IsValid(Mode))Mode->InvalidateEnemySeparation();
     CancelDunesAttack();
+    CancelCausewayAttack();
     Super::EndPlay(Reason);
 }
 
 void ARogueEnemy::Initialize(int32 InKind, float DifficultyScale)
 {
     ResetMinibossApproach();
-    Kind = FMath::Clamp(InKind, 0, TalosKind);
+    Kind = FMath::Clamp(InKind, 0, AeacusKind);
     DunesLateVariant=ERogueDunesLateVariant::None;
-    const FRogueEnemySpec Spec = Mode && Mode->EnemyArchetypes.IsValidIndex(Kind) ? Mode->EnemyArchetypes[Kind] : FRogueEnemySpec();
+    const FRogueEnemySpec Spec = Mode && Mode->EnemyArchetypes.IsValidIndex(Kind) ? Mode->EnemyArchetypes[Kind] : IsCausewayKind(Kind)?RogueCausewayCombat::Archetype(Kind):FRogueEnemySpec();
     const float Progress=Mode ? Mode->RunTime/FMath::Max(5.f,Mode->RunDuration) : 0.f;
     const FRogueDifficultyEffects Challenge=Mode?Mode->RunDifficulty:FRogueDifficultyEffects();
     MaxHealth = FMath::Max(1.f, Spec.BaseHealth * DifficultyScale * RogueEncounterDirector::DurabilityForStage(Kind,Progress) * Challenge.HealthMultiplier);
@@ -99,6 +101,7 @@ void ARogueEnemy::Initialize(int32 InKind, float DifficultyScale)
     if (Kind == 5) { WardenPhase=1;bWardenPhasePatternComplete=false;BossPattern=0;AttackCountdown = 2.4f; WardenRecoveryRemaining = 2.4f; }
     if (Kind==MinibossKind) {AttackCountdown=2.4f;MinibossRecoveryRemaining=2.4f;MinibossOrigin=GetActorLocation();}
     InitializeDunes();
+    InitializeCauseway(DifficultyScale);
     if(Kind==WhirlBatKind&&Mode&&Mode->Hero)
     {
         const FVector Offset=GetActorLocation()-Mode->Hero->GetActorLocation();
@@ -123,6 +126,7 @@ float ARogueEnemy::GetResistance(ERogueDamageType Type) const
 void ARogueEnemy::TakeTypedHitFrom(const FVector& AttackOrigin,const FRogueDamageHit& Hit)
 {
     FRogueDamageHit Directed=Hit;
+    if(Hit.Type==ERogueDamageType::Physical)Directed.Amount*=GetCausewayArmorMultiplier(AttackOrigin);
     if(Hit.Type==ERogueDamageType::Physical&&IsShieldRaised()&&PointInCone(GetActorLocation(),EliteFacing,AttackOrigin,100000.f,EliteShieldHalfAngle))
         Directed.Amount*=.35f;
     TakeTypedHit(Directed);
@@ -254,6 +258,9 @@ void ARogueEnemy::ApplyHex(float Duration, float Vulnerability)
 void ARogueEnemy::Die(bool bSuppressGameplayKillEffects)
 {
     if (bDead) return;
+    const bool bRewards=HasCausewayRewards();
+    if(bRewards&&IsCausewayKind(Kind)&&!IsEliteKind(Kind)&&!IsMajorBossKind(Kind)&&Kind!=GraveCantorKind&&Kind!=EclipseHierophantKind)
+        RogueCausewayCorpses::Record(Mode,Kind,GetActorLocation());
     bDead = true;
     ReleaseFormation();UpdateShieldVisual();
     CancelSpecialAttack();
@@ -264,12 +271,12 @@ void ARogueEnemy::Die(bool bSuppressGameplayKillEffects)
     // Echoes receive ordinary defeat/loot credit, but remain damage-only:
     // their killing blows cannot heal, generate resources, spread statuses,
     // or start another gameplay proc through the on-kill hooks.
-    if (!bSuppressGameplayKillEffects)
+    if (!bSuppressGameplayKillEffects&&bRewards)
     {
         if (Mode && Mode->Hero) Mode->Hero->ReceiveKill(this);
         if (Mode && Mode->Divinity) Mode->Divinity->OnEnemyKilled(GetActorLocation(), IsBleeding(), IsHexed(), bLastHitFromSummon);
     }
-    if (Mode) Mode->EnemyDefeated(this);
+    if (Mode&&bRewards) Mode->EnemyDefeated(this);
 }
 
 void ARogueEnemy::ApplyWorldOffset(const FVector& InOffset, bool bWorldShift)
@@ -283,6 +290,10 @@ void ARogueEnemy::ApplyWorldOffset(const FVector& InOffset, bool bWorldShift)
     DunesPreviousVisualLocation+=InOffset;
     DunesOrigin+=InOffset;DunesEnd+=InOffset;
     for(auto& Footprint:DunesFootprints){Footprint.A+=InOffset;if(Footprint.Shape!=2)Footprint.B+=InOffset;}
+    CausewayOrigin+=InOffset;CausewayEnd+=InOffset;CausewayPreviousVisualLocation+=InOffset;
+    for(auto& Footprint:CausewayFootprints){Footprint.A+=InOffset;if(Footprint.Shape!=ERogueCausewayShape::Cone)Footprint.B+=InOffset;}
+    for(auto& Shot:CausewayShots)Shot.Origin+=InOffset;
+    for(auto& Point:CausewaySummonPoints)Point+=InOffset;
     WardenOrigin += InOffset;
     WardenPassagePoint += InOffset;
     for (FVector& Seal : WardenSeals) Seal += InOffset;
@@ -320,6 +331,7 @@ void ARogueEnemy::FireOrb(const FVector& Direction, float Speed, FName Appearanc
 
 void ARogueEnemy::TickSpecialAttack(float DeltaSeconds, const FVector& ToHero, FVector& MoveDirection)
 {
+    if(IsCausewayConstruct()){MoveDirection=FVector::ZeroVector;TickCausewayConstruct(DeltaSeconds);return;}
     const float Distance = ToHero.Size2D();
     const bool bVisible = Mode->Hero->IsPointInCombatView(GetActorLocation(), 25.f);
     AttackCountdown -= DeltaSeconds;
@@ -327,6 +339,7 @@ void ARogueEnemy::TickSpecialAttack(float DeltaSeconds, const FVector& ToHero, F
     // progressing even when an immediate nearby strike is eligible this frame.
     TickCloseMelee(DeltaSeconds,MoveDirection);
     if(Mode->Phase!=ERoguePhase::Playing||Mode->bVictoryPending)return;
+    if(IsCausewayKind(Kind)){TickCausewayAttack(DeltaSeconds,ToHero,MoveDirection);return;}
     if(IsFlyingKind(Kind)) return;
     if(IsDunesKind(Kind)){TickDunesAttack(DeltaSeconds,ToHero,MoveDirection);return;}
     if(Kind==ShieldSkeletonKind) {TickShieldMelee(DeltaSeconds,ToHero,MoveDirection);return;}
@@ -470,6 +483,7 @@ void ARogueEnemy::TickSpecialAttack(float DeltaSeconds, const FVector& ToHero, F
 
 FName ARogueEnemy::DamageSource(const TCHAR* Attack) const
 {
+    if(IsCausewayKind(Kind))return FName(*FString::Printf(TEXT("Enemy.%s.%s"),*RogueCausewayCombat::Name(Kind).ToString(),Attack));
     static const TCHAR* Names[] = {TEXT("Shade"),TEXT("Shield"),TEXT("Spirit"),TEXT("Beast"),TEXT("BronzeRevenant"),
         TEXT("Warden"),TEXT("Harpy"),TEXT("Archer"),TEXT("Gorgon"),TEXT("Hound"),TEXT("Minotaur"),TEXT("Oracle"),TEXT("Asterion"),TEXT("ShieldSkeleton"),TEXT("WhirlBat"),TEXT("DuneHoplite"),TEXT("SandScorpion"),TEXT("EmberLamia"),TEXT("BronzeSentinel"),TEXT("SandboundShade"),
         TEXT("SpearCommander"),TEXT("ScorpionKing"),TEXT("OracleLamia"),TEXT("BronzeGuardian"),TEXT("Talos")};
@@ -480,6 +494,7 @@ void ARogueEnemy::CancelSpecialAttack(bool bSuccessfulRelease)
 {
     ResetMinibossApproach();
     CancelDunesAttack();
+    CancelCausewayAttack();
     bCloseMeleeOwnsVisual=false;
     if(!bSuccessfulRelease&&Kind==9&&(HoundPhase==ERogueHoundPhase::Telegraph||HoundPhase==ERogueHoundPhase::Lunge))
     {HoundPhase=ERogueHoundPhase::Recovery;HoundRecoveryRemaining=1.15f;}
@@ -516,6 +531,7 @@ bool ARogueEnemy::DefeatByOdynLightning()
 bool ARogueEnemy::CanRelocateForPursuit() const
 {
     if (bDead || IsActorBeingDestroyed() || !Mode || Mode->Phase!=ERoguePhase::Playing || Mode->bVictoryPending) return false;
+    if(Kind==MourningIdolKind||IsCausewayConstruct())return false;
     if (HasCommittedAttack()||HasActiveFormation()||ShieldBreakStaggerRemaining>0.f||Kind==9&&HoundPhase!=ERogueHoundPhase::Approach) return false;
     return !Sprite || Sprite->GetAnimationState()!=ERogueAnimationState::Attack || Sprite->IsAnimationFinished();
 }
@@ -810,6 +826,7 @@ void ARogueEnemy::Tick(float DeltaSeconds)
     if (bDead)
     {
         UpdateDunesArt(DeltaSeconds);
+        UpdateCausewayArt(DeltaSeconds);
         if (!Mode || Mode->Phase == ERoguePhase::Playing || Mode->Phase == ERoguePhase::Defeat || Mode->Phase == ERoguePhase::Victory)
         {
             DeathRemaining -= DeltaSeconds;
@@ -850,8 +867,13 @@ void ARogueEnemy::Tick(float DeltaSeconds)
     const FLinearColor Status = Burning.Remaining>0.f?FLinearColor(1.3f,.65f,.22f):Decay.Remaining>0.f?FLinearColor(.55f,1.05f,.45f):Electrified.Remaining>0.f?FLinearColor(.75f,.95f,1.3f):Frost.Remaining>0.f?FLinearColor(.5f,.85f,1.2f):HexRemaining > 0.f ? FLinearColor(.85f,.5f,1.2f) :
         SlowRemaining > 0.f ? FLinearColor(.5f,.85f,1.2f) : IsRallied()?FLinearColor(.65f,1.1f,1.35f):BaseTint;
     const FLinearColor Feedback = HitFlashRemaining > 0.f ? FLinearColor(1.35f,1.25f,.9f) : Status;
-    Sprite->SetTint(TelegraphRemaining > 0.f ? FLinearColor(1.8f,.35f,.15f) :
+    Sprite->SetTint(TelegraphRemaining > 0.f && !IsCausewayKind(Kind) ? FLinearColor(1.8f,.35f,.15f) :
         FMath::Lerp(BaseTint, Feedback, ARogueHero::EffectsStrength(this)));
+    if(IsCausewayKind(Kind)&&TelegraphRemaining<=0.f&&HitFlashRemaining<=0.f)
+    {
+        if(GetCausewaySupportMultiplier()>1.f)Sprite->SetTint(FLinearColor(.7f,1.15f,.8f));
+        else if(HasCausewayCoordinatedGuard())Sprite->SetTint(FLinearColor(.7f,1.f,1.2f));
+    }
 
     FVector Position = GetActorLocation();
     const FVector ToHero = Mode->Hero->GetActorLocation() - Position;
@@ -882,6 +904,7 @@ void ARogueEnemy::Tick(float DeltaSeconds)
     }
     // Miniboss and desert movement stays owned by their main patterns. Their
     // separate immediate close strike has already run above without moving them.
+    if(IsCausewayKind(Kind)){UpdateCausewayArt(DeltaSeconds);return;}
     if(Kind==MinibossKind||IsDunesKind(Kind)) {UpdateDunesArt(DeltaSeconds);return;}
     if (TelegraphRemaining <= 0.f && ChargeRemaining <= 0.f)
     {

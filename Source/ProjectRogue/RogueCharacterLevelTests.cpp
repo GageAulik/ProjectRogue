@@ -308,7 +308,7 @@ bool FRogueRunCharacterExperienceTest::RunTest(const FString& Parameters)
         Mode->EndRun(Outcome==2);
         const int64 Expected=Outcome==2?276:26;
         TestEqual(TEXT("Defeat, retreat and victory award their earned permanent XP"),Mode->Progression->GetCharacterExperience()-Before,Expected);
-        TestEqual(TEXT("Permanent XP does not consume the run's XP remainder"),Mode->Experience,4);
+        TestEqual(TEXT("Permanent XP does not consume the run's XP remainder"),Mode->Experience,int64(4));
         TestEqual(TEXT("Permanent levels do not replace run levels"),Mode->Level,7);
         Mode->EndRun(Outcome==2);
         TestEqual(TEXT("Repeated run ending cannot award permanent XP again"),Mode->Progression->GetCharacterExperience()-Before,Expected);

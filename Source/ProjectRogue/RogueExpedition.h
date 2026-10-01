@@ -15,6 +15,14 @@ class ARogueEnemy;
 
 enum class ERogueEncounterState : uint8 { Active, Completed, Abandoned };
 
+/** Counters measure actual bounded consolidation/presentation work, not a wall-clock estimate. */
+struct FRogueExperienceDiagnostics
+{
+    int64 Merges=0,CandidateChecks=0,Searches=0,RejectedAmounts=0;
+    int32 MaxCandidateChecksPerSearch=0,MaxSeedsPerRefresh=0;
+    int32 ActorsCreated=0,ActorsReused=0,ActorsReleased=0;
+};
+
 /** Run-local logical records survive terrain unloading; actor presentation stays bounded. */
 UCLASS()
 class PROJECTROGUE_API URogueExpedition : public UObject
@@ -36,7 +44,7 @@ public:
     static constexpr float ScarcityMaxLife=20.f;
     static constexpr int64 ScarcityMarkerId=-1;
     void Tick(float DeltaSeconds);
-    int64 SpawnExperience(const FVector& Position, int32 Amount);
+    int64 SpawnExperience(const FVector& Position, int64 Amount,bool bProtectFromConsolidation=false);
     bool CollectExperience(int64 Id);
     bool AttractExperience(int64 Id);
     bool IsExperiencePending(int64 Id) const { return ExperienceRecords.Contains(Id); }
@@ -46,6 +54,15 @@ public:
     int32 GetActiveShardCount() const;
     int32 GetMagnetPendingCount() const;
     int64 GetCollectedShardCount() const { return CollectedShards; }
+    const FRogueExperienceDiagnostics& GetExperienceDiagnostics() const { return ExperienceDiagnostics; }
+#if WITH_DEV_AUTOMATION_TESTS
+    // Development-only comparison: the disabled case keeps this same ledger,
+    // renderer/pool and workload but skips compaction. Never a shipping option.
+    void SetExperienceConsolidationEnabledForAudit(bool bEnabled) { bExperienceConsolidationEnabledForAudit=bEnabled; }
+    void RefreshExperienceForAudit() { RefreshExperience(); }
+#endif
+    static constexpr int32 ExperienceMergeCandidateBudget=64;
+    static constexpr int32 ExperienceMergeSeedBudget=32;
     int32 GetUsedSiteCount() const { return UsedSites.Num(); }
     int32 GetCompletedEncounterCount() const;
     int32 GetActiveSiteCount() const { return Sites.Num(); }
@@ -73,7 +90,10 @@ public:
     void RefreshPresentation();
     static bool DescribeSite(FIntPoint Key, ERogueWorldSite& Kind, FVector& RelativePosition);
     bool DescribeCurrentSite(FIntPoint Key, ERogueWorldSite& Kind, FVector& RelativePosition) const;
-    static bool IsTrial(ERogueWorldSite Kind) { return (Kind >= ERogueWorldSite::TempleTrial && Kind <= ERogueWorldSite::RelicGuardian) || Kind==ERogueWorldSite::DuneTreasury || Kind==ERogueWorldSite::DuneVault; }
+    static bool IsTrial(ERogueWorldSite Kind) { return (Kind >= ERogueWorldSite::TempleTrial && Kind <= ERogueWorldSite::RelicGuardian) || Kind==ERogueWorldSite::DuneTreasury || Kind==ERogueWorldSite::DuneVault || Kind==ERogueWorldSite::CausewayGuardian; }
+    int32 GetCausewayBrazierCount() const;
+    int32 GetCausewayAlcoveCount() const;
+    bool IsCausewayGuardianComplete() const;
     int32 GetDunesObeliskCount() const { return DunesObelisks; }
     bool IsDunesVaultUnlocked() const { return DunesObelisks>=3; }
     FString GetObjectiveText() const;
@@ -102,11 +122,24 @@ private:
     struct FExperienceRecord
     {
         FVector LogicalPosition = FVector::ZeroVector;
-        int32 Amount = 1;
+        int64 Id=0,Amount=1,SourceShards=1;
+        int32 ScanIndex=INDEX_NONE;
         bool bMagnetClaimed = false;
+        bool bProtected=false,bNearby=false;
         TWeakObjectPtr<ARoguePickup> Actor;
     };
     TMap<int64, FExperienceRecord> ExperienceRecords;
+    TMap<FIntPoint,TSet<int64>> ExperienceCells;
+    TArray<int64> ExperienceScanIds;
+    TArray<TWeakObjectPtr<ARoguePickup>> ExperienceActorPool;
+    int32 ExperienceScanCursor=0,NearbyExperienceCount=0;
+    FVector ExperienceNeighborhoodCenter=FVector::ZeroVector;
+    bool bExperienceNeighborhoodKnown=false;
+    int64 OutstandingExperience=0;
+    FRogueExperienceDiagnostics ExperienceDiagnostics;
+#if WITH_DEV_AUTOMATION_TESTS
+    bool bExperienceConsolidationEnabledForAudit=true;
+#endif
     FRogueMinimapDensity ExperienceDensity;
     FRogueMinimapDensity EquipmentDensity;
     TMap<FIntPoint,TSet<TWeakObjectPtr<ARoguePickup>>> RarePickupCells;
@@ -160,10 +193,18 @@ private:
     FVector ScarcityToLogical(const FVector& Position) const;
     FVector ScarcityToLocal(const FVector& Position) const;
     TArray<FRogueWorldChoice> GetShrineChoices(FIntPoint Key) const;
+    TArray<FRogueWorldChoice> GetCausewayChoices(ERogueWorldSite Kind) const;
+    void ApplyCausewayChoice(FIntPoint Id,ERogueWorldSite Kind,FVector Position);
     void ApplyShrineChoice(int32 ChoiceId);
     FVector ToLogical(const FVector& Position) const;
     FVector ToLocal(const FVector& Position) const;
     void RefreshExperience();
+    bool TryConsolidateExperience(int64 SurvivorId);
+    bool CanConsolidateExperience(const FExperienceRecord& Record) const;
+    void RemoveExperienceCell(const FExperienceRecord& Record);
+    void RemoveExperienceIndex(const FExperienceRecord& Record);
+    void ReleaseExperienceActor(FExperienceRecord& Record);
+    ARoguePickup* AcquireExperienceActor();
     void RefreshSites();
     void UpdateFocus();
     bool CanFocusSite(const ARogueWorldInteractable* Site) const;

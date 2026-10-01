@@ -8,6 +8,13 @@
  * Global owner summon stats are applied once by ARogueSummon::EffectiveRequest. */
 namespace RogueSoulHarvest
 {
+// This source has a small recruitment reserve, not a shared army capacity.
+// Offensive cadence still governs every spirit's attacks; it cannot accelerate
+// recruitment enough for killing crowds to multiply the host without bound.
+inline constexpr int32 StoredSoulLimit=8;
+inline constexpr int32 SoulsPerGroup=4;
+inline constexpr float GroupRecruitmentInterval=2.f;
+
 inline FRogueSummonRequest Request(const URogueDivinity* Powers,const ARogueGameMode* Mode)
 {
     FRogueSummonRequest R;R.Kind=ERogueSummonKind::Ghost;R.SourceId=TEXT("SoulHarvest");

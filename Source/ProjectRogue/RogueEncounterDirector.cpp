@@ -144,13 +144,13 @@ int32 RogueEncounterDirector::WardenPhaseForHealth(float HealthFraction)
 
 float RogueEncounterDirector::DurabilityForStage(int32 EnemyKind,float RunProgress)
 {
-    const bool bElite=EnemyKind==4 || EnemyKind==10 || EnemyKind==11 || EnemyKind==20 || EnemyKind==22 || EnemyKind==23;
+    const bool bElite=EnemyKind==4 || EnemyKind==10 || EnemyKind==11 || EnemyKind==20 || EnemyKind==22 || EnemyKind==23 || (EnemyKind>=37&&EnemyKind<=40);
     const float Progress=FMath::Clamp(RunProgress,0.f,1.f);
-    return (EnemyKind==5||EnemyKind==24)?3.f:(EnemyKind==12||EnemyKind==21)?1.1f:bElite?1.7f+.85f*Progress:1.45f+.45f*Progress;
+    return (EnemyKind==5||EnemyKind==24||EnemyKind==41)?3.f:(EnemyKind==12||EnemyKind==21)?1.1f:bElite?1.7f+.85f*Progress:1.45f+.45f*Progress;
 }
 
 float RogueEncounterDirector::DamageForStage(int32 EnemyKind,float RunProgress)
 {
     const float Progress=FMath::Clamp(RunProgress,0.f,1.f);
-    return (EnemyKind==12||EnemyKind==21)?1.f:(EnemyKind==5||EnemyKind==24)?1.25f+.3f*Progress:(EnemyKind==4||EnemyKind==10||EnemyKind==11||EnemyKind==20||EnemyKind==22||EnemyKind==23)?1.3f+.2f*Progress:1.15f+.2f*Progress;
+    return (EnemyKind==12||EnemyKind==21)?1.f:(EnemyKind==5||EnemyKind==24||EnemyKind==41)?1.25f+.3f*Progress:(EnemyKind==4||EnemyKind==10||EnemyKind==11||EnemyKind==20||EnemyKind==22||EnemyKind==23||(EnemyKind>=37&&EnemyKind<=40))?1.3f+.2f*Progress:1.15f+.2f*Progress;
 }

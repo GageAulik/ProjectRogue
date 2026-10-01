@@ -33,7 +33,7 @@ const TCHAR* Name(int32 Scene)
     const TCHAR* Names[]={TEXT("01-Fresh"),TEXT("02-First-Completion"),TEXT("03-Partial-Progress"),TEXT("04-Complete"),
         TEXT("05-Hidden-Completion"),TEXT("06-Hecate-Branches"),TEXT("07-Keiana-Complete"),TEXT("08-Mastery-Branches"),TEXT("09-Dunes-Branches"),
         TEXT("10-Undiscovered-Detail"),TEXT("11-Keyboard-Focus"),TEXT("12-Expanded-Chapters-First"),
-        TEXT("13-Expanded-Chapter-III"),TEXT("14-Expanded-Chapter-VI"),TEXT("15-Characters-After-Overflow")};
+        TEXT("13-Expanded-Chapter-IV"),TEXT("14-Expanded-Chapter-VII"),TEXT("15-Characters-After-Overflow")};
     return Names[Scene];
 }
 FString Json(FString Value)
@@ -98,9 +98,9 @@ void URogueQuestBoardAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
     {
         // Metadata only: no invented quest, board, unlock or saved receipt is installed.
         HUD->QuestAuditCategories=RogueQuestNavigation::Categories();
-        const TCHAR* Numerals[]={TEXT("III"),TEXT("IV"),TEXT("V"),TEXT("VI")};
-        for(int32 I=0;I<4;++I)HUD->QuestAuditCategories.Add({FName(*FString::Printf(TEXT("Audit.Chapter%d"),I+3)),I+10,
-            ERogueQuestCategoryGroup::Chapter,I+3,FString::Printf(TEXT("Chapter %s"),Numerals[I]),FString::Printf(TEXT("Chapter %s"),Numerals[I]),NAME_None});
+        const TCHAR* Numerals[]={TEXT("IV"),TEXT("V"),TEXT("VI"),TEXT("VII")};
+        for(int32 I=0;I<4;++I)HUD->QuestAuditCategories.Add({FName(*FString::Printf(TEXT("Audit.Chapter%d"),I+4)),I+10,
+            ERogueQuestCategoryGroup::Chapter,I+4,FString::Printf(TEXT("Chapter %s"),Numerals[I]),FString::Printf(TEXT("Chapter %s"),Numerals[I]),NAME_None});
     }
     const int32 Category=Scene==12?10:Scene==13?13:Scene==14?1:Scene==5||Scene==10?2:Scene==6?4:Scene==7?5:Scene==8?6:0;
     const int32 BoardIndex=Scene==7?FMath::Min(1,RogueQuests::BoardCount(Category)-1):0;

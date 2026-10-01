@@ -197,7 +197,7 @@ void URogueDivinity::Pulse(FVector Center,float Radius,float Damage,FName PowerI
         // move targets across Crushing Pressure's boundary.
         const FVector HitPosition=E->GetActorLocation();
         const bool bOrdinary=!ARogueEnemy::IsEliteKind(E->Kind)&&!ARogueEnemy::IsMajorBossKind(E->Kind);
-        const bool bUndertowDisplacement=!bEvolutionEcho&&bUndertow&&bOrdinary&&!E->IsIntactShieldRingMember()&&!E->IsIntactShieldPincerMember();
+        const bool bUndertowDisplacement=!bEvolutionEcho&&bUndertow&&bOrdinary&&!E->IsCausewayRooted()&&!E->IsIntactShieldRingMember()&&!E->IsIntactShieldPincerMember();
         if(!bEvolutionEcho&&bDeepUndertow&&bOrdinary)MarkEvolutionTarget(URogueRunReport::PowerSource(PowerId),E,3.f,.15f);
         const float TargetSlow=bEvolutionEcho?0.f:(bPerimeter&&DistanceSquared>=FMath::Square(R*.5f)?.65f*(ARogueEnemy::IsEliteKind(E->Kind)&&!ARogueEnemy::IsMajorBossKind(E->Kind)?.6f:1.f):Slow);
         if(TargetSlow>0.f) E->ApplySlow(FMath::Min(.8f,TargetSlow),3.f);
@@ -236,7 +236,7 @@ void URogueDivinity::Pulse(FVector Center,float Radius,float Damage,FName PowerI
             const FVector Ground=ARogueArena::ResolveMovement(HitPosition,To,E->CollisionRadius,E);
             E->SetActorLocation(E->BlocksPlayerMovement()?RogueEnemyFormations::StopBeforeCircle(HitPosition,Ground,Mode->Hero->GetActorLocation(),E->CollisionRadius+24.f):Ground);
         }
-        if(bCrest&&!E->bDead&&!ARogueEnemy::IsEliteKind(E->Kind)&&!ARogueEnemy::IsMajorBossKind(E->Kind))
+        if(bCrest&&!E->bDead&&!E->IsCausewayRooted()&&!ARogueEnemy::IsEliteKind(E->Kind)&&!ARogueEnemy::IsMajorBossKind(E->Kind))
         {
             const FVector From=E->GetActorLocation(),To=From+(From-HitCenter).GetSafeNormal2D()*65.f;
             if(!E->IsIntactShieldRingMember()&&!E->IsIntactShieldPincerMember())
@@ -415,11 +415,18 @@ void URogueDivinity::Tick(float Dt)
     {
         float& SoulClock=Timers.FindOrAdd(TEXT("PassiveSoul"));
         const float SoulPeriod=10.f*GetPowerTempoMultiplier(TEXT("SoulHarvest"))/(1.f+.08f*V(TEXT("SoulHarvest")));
-        while(SoulClock<=0.f){++Souls;SoulClock+=SoulPeriod;}
-        while(Souls>=4 && Mode->Summons && Mode->Phase==ERoguePhase::Playing)
+        while(SoulClock<=0.f){Souls=FMath::Min(Souls+1,RogueSoulHarvest::StoredSoulLimit);SoulClock+=SoulPeriod;}
+        float& RecruitmentClock=Timers.FindOrAdd(TEXT("SoulHarvestRecruitment"));
+        if(Souls>=RogueSoulHarvest::SoulsPerGroup&&RecruitmentClock<=0.f&&Mode->Summons&&Mode->Phase==ERoguePhase::Playing)
         {
             const FRogueSummonRequest R=RogueSoulHarvest::Request(this,Mode);
-            const int Count=Mode->Summons->SummonBurst(R,GetRank(TEXT("SoulHarvest"))); if(Count>0)Souls-=4;else break;
+            if(Mode->Summons->SummonBurst(R,GetRank(TEXT("SoulHarvest")))>0)
+            {
+                Souls-=RogueSoulHarvest::SoulsPerGroup;
+                // No catch-up queue after a hitch or a long idle period. The
+                // stored reserve can fund another group after this full interval.
+                RecruitmentClock=RogueSoulHarvest::GroupRecruitmentInterval;
+            }
         }
     }
     TickMotionPowers(Dt);
@@ -584,10 +591,15 @@ void URogueDivinity::OnEnemyKilled(FVector P,bool Bleeding,bool Hexed,bool Summo
 {
     if(!Mode||!Mode->Hero||Mode->Phase!=ERoguePhase::Playing)return;
     OnGroundEvolutionKilled(P);
-    if(GetRank(TEXT("SoulHarvest")) && ++SoulKills>=6) {SoulKills=0;++Souls; ARogueVFXSystem::PlayPower(Mode,TEXT("SoulHarvest"),P,35.f);}
+    if(GetRank(TEXT("SoulHarvest"))&&++SoulKills>=6)
+    {
+        SoulKills=0;
+        if(Souls<RogueSoulHarvest::StoredSoulLimit)
+        {++Souls;ARogueVFXSystem::PlayPower(Mode,TEXT("SoulHarvest"),P,35.f);}
+    }
     if(Bleeding && GetRank(TEXT("CrimsonFeast")) && GetCooldownRemaining(TEXT("CrimsonFeast"))<=0.f)
     { Timers.Add(TEXT("CrimsonFeast"),8.f); if(Mode->Hero->TryRestoreLife(RogueHealingBalance::Discrete(.1f*GetValue(TEXT("CrimsonFeast"))),TEXT("Power.CrimsonFeast"),8.f)) ARogueVFXSystem::PlayPower(Mode,TEXT("CrimsonFeast"),Mode->Hero->GetActorLocation(),35.f,FVector::ForwardVector,Mode->Hero); }
-    if(bDispatching)return; // Damage procs do not recurse; every owned kill still earns souls/healing.
+    if(bDispatching)return; // Damage procs do not recurse; owned kills still feed available soul storage and healing.
     if(Bleeding && GetRank(TEXT("WrathOfAres")) && GetCooldownRemaining(TEXT("WrathOfAres"))<=0.f)
     { Timers.Add(TEXT("WrathOfAres"),.3f*GetPowerTempoMultiplier(TEXT("WrathOfAres"))); Pulse(P,180.f,35.f*DamageScale(),TEXT("WrathOfAres")); }
     if(Summon && GetRank(TEXT("FuneralRites")) && GetCooldownRemaining(TEXT("FuneralRites"))<=0.f)

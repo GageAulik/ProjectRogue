@@ -49,7 +49,7 @@ struct FRogueMinimapDensity
     TMap<FIntPoint,FCell> Cells;
     static FIntPoint Key(FVector Position)
     { return FIntPoint(FMath::FloorToInt(Position.X/CellSize),FMath::FloorToInt(Position.Y/CellSize)); }
-    void Adjust(FVector Position,int32 Amount,ERogueRarity Rarity,int32 Direction)
+    void Adjust(FVector Position,int64 Amount,ERogueRarity Rarity,int32 Direction)
     {
         const FIntPoint CellKey=Key(Position);
         FCell& Cell=Cells.FindOrAdd(CellKey);

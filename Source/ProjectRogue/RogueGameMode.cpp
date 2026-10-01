@@ -1,5 +1,8 @@
 #include "RogueGameMode.h"
 #include "RogueMaps.h"
+#include "RogueCausewaySchedule.h"
+#include "RogueCausewayCombat.h"
+#include "RogueCausewayWorld.h"
 #include "RogueQuestTracker.h"
 #include "RogueRotation.h"
 #include "RogueArtPreviewSubsystem.h"
@@ -95,6 +98,8 @@ ARogueGameMode::ARogueGameMode()
     AddEnemySpec(TEXT("OracleLamia"),780.f,108.f,20.f,38.f,156.f);
     AddEnemySpec(TEXT("BronzeGuardian"),1050.f,100.f,26.f,48.f,174.f,.16f);
     AddEnemySpec(TEXT("Talos"),33000.f,94.f,28.f,72.f,260.f,.08f);
+    for(int32 Kind=RogueCausewayCombat::FirstKind;Kind<=RogueCausewayCombat::LastKind;++Kind)
+        EnemyArchetypes.Add(RogueCausewayCombat::Archetype(Kind));
     // Modest elemental affinities reward varied builds without granting immunities.
     EnemyArchetypes[0].TypeResistances.Magic=.10f;
     EnemyArchetypes[1].TypeResistances.Earth=-.15f;
@@ -158,6 +163,7 @@ void ARogueGameMode::Tick(float DeltaSeconds)
         if(Enemies.RemoveAll([](const TObjectPtr<ARogueEnemy>& Enemy){return !IsValid(Enemy)||Enemy->bDead;}))InvalidateEnemySeparation();
         return;
     }
+    OfferNextLevel();if(Phase!=ERoguePhase::Playing)return;
     OdynLightningFlashRemaining=FMath::Max(0.f,OdynLightningFlashRemaining-DeltaSeconds);
     if (Expedition) Expedition->Tick(DeltaSeconds);
     if (Obols) Obols->Tick(DeltaSeconds);
@@ -196,12 +202,22 @@ void ARogueGameMode::Tick(float DeltaSeconds)
 
 FString ARogueGameMode::GetEncounterChapterName() const
 {
+    if(IsMourningCauseway())return RogueCausewaySchedule::ChapterName(RunTime);
     if(bBossSpawned)return IsAshenDunes()?TEXT("Talos, the Last Sentinel"):TEXT("The Stygian Warden");
     return RogueEncounterDirector::ChapterName(RogueEncounterDirector::Evaluate(RunTime,RunDuration,RunSeed).Chapter,IsAshenDunes());
 }
 
 FString ARogueGameMode::GetEncounterBeatText() const
 {
+    if(IsMourningCauseway())
+    {
+        if(bVictoryPending)return TEXT("AEACUS FALLS / Gather his final offering");
+        if(IsValid(Boss)&&!Boss->bDead)return Boss->GetCausewayAttackName();
+        if(RunTime>=RunDuration)return TEXT("AEACUS APPROACHES / Find open ground");
+        if(RunTime>=1500.f)return TEXT("THE LAST PASSAGE / Survive the final five minutes");
+        if(RunTime>=1200.f)return TEXT("THE CONDEMNED HOST / Break their ranks");
+        return TEXT("Explore both ends of the causeway / Seek two Chalices of Ascension");
+    }
     if (bVictoryPending) return IsAshenDunes()?TEXT("Talos falls / Gather its final offering"):TEXT("The Warden falls / Gather its final offering");
     if (IsValid(Boss) && !Boss->bDead) return IsAshenDunes()?Boss->GetDunesAttackName():Boss->GetWardenAttackName();
     if (HasActiveMiniboss()) return IsAshenDunes()?Miniboss->GetDunesAttackName():Miniboss->GetMinibossAttackName();
@@ -262,6 +278,7 @@ bool ARogueGameMode::TryBeginEnemyAttack(ARogueEnemy* Requester, float WarningDu
 void ARogueGameMode::TickEncounterDirector(float DeltaSeconds)
 {
     if (bVictoryPending || Phase!=ERoguePhase::Playing) return;
+    if(IsMourningCauseway()){TickCausewayDirector(DeltaSeconds);return;}
     const bool bTrialActive = Expedition && Expedition->HasActiveEncounter();
     if (bTrialWasActive && !bTrialActive) EncounterGraceUntil = RunTime + 8.f;
     bTrialWasActive = bTrialActive;
@@ -555,7 +572,7 @@ float ARogueGameMode::GetWardenArrivalMinimumDistance() const
 
 bool ARogueGameMode::FindWardenArrivalLocation(FVector& OutLocation) const
 {
-    return FindMajorArrivalLocation(IsAshenDunes()?24:5,OutLocation);
+    return FindMajorArrivalLocation(IsMourningCauseway()?ARogueEnemy::AeacusKind:IsAshenDunes()?24:5,OutLocation);
 }
 
 bool ARogueGameMode::FindMajorArrivalLocation(int32 Kind,FVector& OutLocation) const
@@ -628,20 +645,20 @@ void ARogueGameMode::BeginWardenEncounter()
     FVector Arrival;
     if(!FindWardenArrivalLocation(Arrival))
     {
-        if(AnnouncementRemaining<=0.f)Announce(IsAshenDunes()?TEXT("TALOS APPROACHES / Find open ground for its arrival"):TEXT("THE WARDEN APPROACHES / Find open ground for its arrival"),3.f);
+        if(AnnouncementRemaining<=0.f)Announce(IsMourningCauseway()?TEXT("AEACUS APPROACHES / Find open ground for his arrival"):IsAshenDunes()?TEXT("TALOS APPROACHES / Find open ground for its arrival"):TEXT("THE WARDEN APPROACHES / Find open ground for its arrival"),3.f);
         return;
     }
     // This allocation belongs to the Warden alone. Other scheduled enemies,
     // projectiles, pending events and earned rewards survive its arrival.
     TGuardValue<int32> Budget(ScheduledSpawnAllocation,1);
-    Boss=SpawnEnemy(IsAshenDunes()?24:5,&Arrival);
+    Boss=SpawnEnemy(IsMourningCauseway()?ARogueEnemy::AeacusKind:IsAshenDunes()?24:5,&Arrival);
     bBossSpawned=IsValid(Boss);
     if(!bBossSpawned)return;
     if(Expedition){Expedition->ActivateMagnet();Expedition->CollectEarnedEquipment();}
     else if(Obols)Obols->AttractAll();
     SpawnCountdown=5.f;
     NextMajorAttackTime=NextMinorAttackTime=RunTime+2.f;
-    Announce(IsAshenDunes()?TEXT("TALOS, THE LAST SENTINEL / The final battle begins"):TEXT("THE STYGIAN WARDEN / The final battle begins"),6.f);
+    Announce(IsMourningCauseway()?TEXT("AEACUS, JUDGE OF THE DEAD / The final judgment begins"):IsAshenDunes()?TEXT("TALOS, THE LAST SENTINEL / The final battle begins"):TEXT("THE STYGIAN WARDEN / The final battle begins"),6.f);
     FRogueAudio::Play(this,TEXT("WardenArrival"));
 }
 
@@ -668,6 +685,7 @@ bool ARogueGameMode::BeginMinibossEncounter(int32 PowerEncounterIndex)
 
 void ARogueGameMode::ClearRunActors()
 {
+    ResetCausewaySchedule();
     bVictoryPending=false; VictoryCollectionRemaining=0.f; VictoryExperienceId=0;
     bResolvingOdynLightning=false; bOdynLightningDropped=false;
     DeferredVictoryExperienceIds.Reset(); VictoryExtraExperienceIds.Reset();
@@ -715,7 +733,7 @@ void ARogueGameMode::StartRun()
     if (ARogueHero* ControlledHero = Cast<ARogueHero>(UGameplayStatics::GetPlayerPawn(this, 0))) Hero = ControlledHero;
     if (!Hero || !Progression) return;
     if(!IsExpeditionUnlocked(SelectedMapId))
-    {Announce(TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."),4.f);return;}
+    {Announce(RogueMaps::IsCauseway(SelectedMapId)?TEXT("Defeat Talos in the Ashen Dunes to unlock the Mourning Causeway."):TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."),4.f);return;}
     if (!Divinity) { Divinity=NewObject<URogueDivinity>(this); Divinity->Initialize(this); }
     if (!PowerScrolls) { PowerScrolls=NewObject<URoguePowerScrolls>(this); PowerScrolls->Initialize(this); }
     if (Progression->HasAnyPendingReroll())
@@ -778,7 +796,7 @@ void ARogueGameMode::StartRun()
     if (!RunReport) RunReport = NewObject<URogueRunReport>(this);
     RunReport->BeginRun(this);
     if (Expedition&&!bArtPreview) Expedition->RefreshPresentation();
-    Announce(IsAshenDunes()?TEXT("THE ASHEN DUNES  /  Survive until Talos awakens"):TEXT("SHORES OF STYX  •  Survive until the Warden appears"), 5.f);
+    Announce(IsMourningCauseway()?TEXT("THE MOURNING CAUSEWAY / Survive thirty minutes, then face Aeacus"):IsAshenDunes()?TEXT("THE ASHEN DUNES  /  Survive until Talos awakens"):TEXT("SHORES OF STYX  •  Survive until the Warden appears"), 5.f);
     UE_LOG(LogTemp, Display, TEXT("ROGUE RUN START id=%s seed=%d duration=%.1f map=%s"), *RunId.ToString(), RunSeed, RunDuration,*ActiveMapId.ToString());
 }
 
@@ -943,7 +961,7 @@ FString ARogueGameMode::GetRunInteractionPrompt() const { return Expedition ? Ex
 FString ARogueGameMode::GetRunInteractionTitle() const { return Expedition ? Expedition->GetInteractionTitle() : FString(); }
 TArray<FRogueWorldChoice> ARogueGameMode::GetRunInteractionChoices() const { return Expedition ? Expedition->GetChoices() : TArray<FRogueWorldChoice>(); }
 bool ARogueGameMode::HasRunInteractionChoice() const { return Expedition && Expedition->HasChoice(); }
-void ARogueGameMode::InteractWorld() { if(HasActiveMiniboss()){Announce(IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;} if (bVictoryPending || (IsValid(Boss) && !Boss->bDead)) { Announce(IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("The Warden's passage holds the seals."),2.f); return; } if (Expedition) Expedition->Interact(); }
+void ARogueGameMode::InteractWorld() { if(HasActiveMiniboss()){Announce(IsAshenDunes()?TEXT("Defeat the Scorpion King before invoking another seal."):TEXT("Defeat Asterion before invoking another seal."),2.f);return;} if (bVictoryPending || (IsValid(Boss) && !Boss->bDead)) { Announce(IsMourningCauseway()?TEXT("Defeat Aeacus before invoking another seal."):IsAshenDunes()?TEXT("Defeat Talos before invoking another seal."):TEXT("The Warden's passage holds the seals."),2.f); return; } if (Expedition) Expedition->Interact(); }
 void ARogueGameMode::ChooseWorldInteraction(int32 ChoiceId) { if (Expedition) Expedition->Choose(ChoiceId); }
 void ARogueGameMode::CancelWorldInteraction() { if (Expedition) Expedition->Cancel(); }
 void ARogueGameMode::ApplyWorldBonuses(FRogueStats& Stats) const { if (Expedition) Expedition->ApplyBonuses(Stats); if (Divinity) Divinity->ApplyStats(Stats); }
@@ -955,7 +973,7 @@ int32 ARogueGameMode::GetEnemyPopulationLimit() const
 {
     const float LatePressure=IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime<RunDuration?
         RogueMaps::DunesLateDensityMultiplier(RunTime):1.f;
-    const int32 MapLimit=IsAshenDunes()?FMath::RoundToInt(MaximumEnemies*RogueMaps::Density(RunTime)*LatePressure):MaximumEnemies;
+    const int32 MapLimit=IsMourningCauseway()?FMath::RoundToInt(MaximumEnemies*RogueCausewaySchedule::Density(RunTime)):IsAshenDunes()?FMath::RoundToInt(MaximumEnemies*RogueMaps::Density(RunTime)*LatePressure):MaximumEnemies;
     return RogueEncounterDirector::PopulationLimit(MapLimit,RunDifficulty.OrdinarySpawnRateMultiplier);
 }
 
@@ -995,6 +1013,7 @@ int32 ARogueGameMode::GetScheduledEncounterPopulationCount(bool bMajor) const
 
 int32 ARogueGameMode::GetTimedFormationPopulationLimit() const
 {
+    if(IsMourningCauseway())return RogueCausewaySchedule::TimedReservation;
     // The complete finite timetable is reserved, so earlier surviving waves
     // cannot consume a later event's allocation. Difficulty has at most 2x cadence.
     const float Frequency=FMath::Clamp(RunDifficulty.EliteFrequencyMultiplier,1.f,2.f);
@@ -1016,6 +1035,7 @@ int32 ARogueGameMode::GetTimedFormationPopulationLimit() const
 int32 ARogueGameMode::GetTotalEnemyPopulationLimit() const
 {
     int32 Ordinary=GetEnemyPopulationLimit();
+    if(IsMourningCauseway())return Ordinary>0?FMath::Max(Ordinary,GetOrdinaryEnemyPopulationCount())+32+RogueCausewaySchedule::TimedReservation:0;
     // Restoring the boss support limit cannot revoke reservations while late
     // survivors are still alive. They remain in place; no forced cleanup reward.
     if(Ordinary>0&&IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime>=RunDuration)
@@ -1091,6 +1111,22 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
         RunTime>=900.f&&RunTime<RunDuration&&!ARogueEnemy::IsEliteKind(Kind)&&!ARogueEnemy::IsMajorBossKind(Kind);
     FVector SpawnLocation = Hero->GetActorLocation() + FVector(SpawnDistance, 0.f, 0.f);
     if (Location) SpawnLocation = *Location;
+    else if(IsMourningCauseway())
+    {
+        ARogueArena* Arena=nullptr;for(TActorIterator<ARogueArena> It(GetWorld());It;++It){Arena=*It;break;}
+        if(!Arena)return nullptr;
+        const FVector H=Arena->ToLogicalPosition(Hero->GetActorLocation());bool Found=false;
+        const float FirstSide=RunRandom.RandRange(0,1)==0?-1.f:1.f;
+        for(int32 Attempt=0;Attempt<24;++Attempt)
+        {
+            const float Sign=(Attempt%2==0?1.f:-1.f)*FirstSide;
+            const FVector Logical=RogueCausewayWorld::ClampToWalkable(H+FVector(Sign*RunRandom.FRandRange(1400.f,1900.f),RunRandom.FRandRange(-750.f,750.f),0),SpawnRadius);
+            const FVector Candidate=Arena->ToLocalPosition(Logical);
+            if(!FRoguePursuit::IsOutsideView(Hero,Candidate,180.f)||!ARogueArena::IsPositionClear(Candidate,SpawnRadius,this))continue;
+            SpawnLocation=Candidate;Found=true;break;
+        }
+        if(!Found)return nullptr;
+    }
     else if(bLateAmbient&&Hero->Camera)
     {
         // Place the complete elevated sprite beyond the current screen, using
@@ -1151,8 +1187,9 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
     ARogueEnemy* Enemy = GetWorld()->SpawnActor<ARogueEnemy>(SpawnLocation, FRotator::ZeroRotator);
     if (Enemy)
     {
-        const float StageSeconds=IsAshenDunes()?RunTime/FMath::Max(5.f,RunDuration)*900.f:RunTime;
-        Enemy->Initialize(Kind, (1.f + StageSeconds / 650.f) * EnemyHealthMultiplier);
+        const float StageSeconds=IsAshenDunes()||IsMourningCauseway()?RunTime/FMath::Max(5.f,RunDuration)*900.f:RunTime;
+        Enemy->Initialize(Kind, (1.f + StageSeconds / 650.f) * EnemyHealthMultiplier*(IsMourningCauseway()?RogueCausewaySchedule::Health(RunTime):1.f));
+        if(IsMourningCauseway()&&!Location&&ScheduledSpawnAllocation==0)DunesLateRewardFactors.Add(Enemy,RogueCausewaySchedule::Density(RunTime));
         if(bLateAmbient)
         {
             DunesLateRewardFactors.Add(Enemy,GetDunesLateSpawnRewardFactor());
@@ -1235,6 +1272,7 @@ void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
 {
     if (Phase != ERoguePhase::Playing || bVictoryPending || !IsValid(Enemy)) return;
     if(bArtPreview){++Kills;return;}
+    if(!Enemy->HasCausewayRewards())return;
     const int32 PowerEncounterIndex=PowerEncounterEnemies.IndexOfByPredicate([Enemy](const TWeakObjectPtr<ARogueEnemy>& Bound){return Bound.Get()==Enemy;});
     const bool bDesignated=PowerEncounterIndex!=INDEX_NONE&&PowerScrolls;
     if(bDesignated)
@@ -1260,10 +1298,10 @@ void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
         FinalSurgeExperienceFraction=Reduced-ExperienceAmount;
     }
     int64 BossExperienceId=0;
-    if ((Enemy->Kind==5||Enemy->Kind==24) && Expedition) BossExperienceId=Expedition->SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
+    if ((Enemy->Kind==5||Enemy->Kind==24||Enemy->Kind==ARogueEnemy::AeacusKind) && Expedition) BossExperienceId=Expedition->SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount,true);
     else if(ExperienceAmount>0) SpawnExperience(Enemy->GetActorLocation(),ExperienceAmount);
     const int32 ItemLevel = FMath::Clamp(1 + FMath::FloorToInt(RunTime / 120.f), 1, 20);
-    const bool bBoss = Enemy->Kind == 5||Enemy->Kind==24;
+    const bool bBoss = Enemy->Kind==5||Enemy->Kind==24||Enemy->Kind==ARogueEnemy::AeacusKind;
     const float GearChance=RogueLootScarcity::DensityAdjusted(bMajor?EliteLootChance:LootChance,
         bMajor?RunDifficulty.EliteFrequencyMultiplier:OrdinaryRewardDensity);
     if (Progression && (bBoss || bMiniboss || RunRandom.FRand() < GearChance))
@@ -1317,7 +1355,7 @@ void ARogueGameMode::BeginVictoryCollection(int64 ExperienceId)
     for (TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It) It->Destroy();
     if (Expedition && ExperienceId) Expedition->AttractExperience(ExperienceId);
     if(Obols)Obols->AttractAll();
-    Announce(IsAshenDunes()?TEXT("TALOS FALLS / Its final offering is yours"):TEXT("THE WARDEN FALLS / Its final offering is yours"),4.f);
+    Announce(IsMourningCauseway()?TEXT("AEACUS FALLS / His final offering is yours"):IsAshenDunes()?TEXT("TALOS FALLS / Its final offering is yours"):TEXT("THE WARDEN FALLS / Its final offering is yours"),4.f);
 }
 
 void ARogueGameMode::CollectItem(const FRogueItem& Item)
@@ -1328,15 +1366,26 @@ void ARogueGameMode::CollectItem(const FRogueItem& Item)
     Announce(FString::Printf(TEXT("RECOVERED  •  %s"), *Item.Name), 2.5f);
 }
 
-void ARogueGameMode::AddExperience(int32 Amount)
+bool ARogueGameMode::CalculateExperienceCredit(int64 Amount,int64& Whole,double& Fraction) const
 {
-    if (Phase != ERoguePhase::Playing || Amount <= 0) return;
+    if(Phase!=ERoguePhase::Playing||Amount<=0)return false;
     const double AchievementMultiplier=1.0+(Progression?RogueQuests::GetExperienceBonus(Progression->GetQuestState()):0.0);
     // Reduce ordinary run XP once; fixed level grants and permanent participation XP use separate paths.
-    const double Scaled=Amount*.75*(Hero?Hero->Stats.ExperienceMultiplier:1.f)*AchievementMultiplier+ExperienceFraction;
-    const int32 Whole=FMath::FloorToInt(Scaled+1.e-7);
-    ExperienceFraction=Scaled-Whole;
-    Experience += Whole;
+    return RogueExperience::TryScaleCredit(Amount,.75*(Hero?Hero->Stats.ExperienceMultiplier:1.f)*AchievementMultiplier,
+        ExperienceFraction,Whole,Fraction)&&Whole<=MAX_int64-Experience;
+}
+
+bool ARogueGameMode::CanAddExperience(int64 Amount) const
+{
+    int64 Whole=0;double Fraction=0;
+    return CalculateExperienceCredit(Amount,Whole,Fraction);
+}
+
+void ARogueGameMode::AddExperience(int64 Amount)
+{
+    int64 Whole=0;double Fraction=0;
+    if(!CalculateExperienceCredit(Amount,Whole,Fraction))return;
+    ExperienceFraction=Fraction;Experience+=Whole;
     OfferNextLevel();
 }
 
@@ -1349,8 +1398,12 @@ void ARogueGameMode::GrantRunLevels(int32 Count)
 
 void ARogueGameMode::OfferNextLevel()
 {
-    while (Phase == ERoguePhase::Playing && (PendingGrantedLevels>0 || Experience >= ExperienceForNext))
+    // A large combined crystal can bank many levels. Empty-choice fallback is bounded per call,
+    // and the next playing tick resumes it; a level-choice pause preserves the entire remainder.
+    int32 Granted=0;
+    while (Phase == ERoguePhase::Playing && (PendingGrantedLevels>0 || Experience >= ExperienceForNext) && Granted++<16)
     {
+        if(Level>=(MAX_int32-6)/2||ExperienceForNext<=0)break;
         if(PendingGrantedLevels>0) --PendingGrantedLevels;
         else Experience -= ExperienceForNext;
         ++Level;
@@ -1419,7 +1472,7 @@ void ARogueGameMode::EndRun(bool bVictory)
     if(bVictory&&Progression)Progression->RecordExpeditionVictory(ActiveMapId);
     RunCharacterLevelAfter=Progression?Progression->GetCharacterLevel(RunCharacterId):RunCharacterLevelBefore;
     if (RunReport) RunReport->FinishRun(this, bVictory);
-    Announce(bVictory ? (IsAshenDunes()?TEXT("Talos falls. The desert road is yours."):TEXT("The Warden falls. Your passage is earned.")) : TEXT("The Styx claims you. Your recovered equipment endures."), 8.f);
+    Announce(bVictory ? (IsMourningCauseway()?TEXT("Aeacus falls. The causeway remembers your name."):IsAshenDunes()?TEXT("Talos falls. The desert road is yours."):TEXT("The Warden falls. Your passage is earned.")) : TEXT("The Styx claims you. Your recovered equipment endures."), 8.f);
     URogueQuestTracker::FinishRun(this,bVictory);
     UE_LOG(LogTemp, Display, TEXT("ROGUE RUN END victory=%d seconds=%.1f kills=%d obols=%d loot=%d awarded=%d"), bVictory, RunTime, Kills, RunObols, RunLoot.Num(), bAwarded);
 }

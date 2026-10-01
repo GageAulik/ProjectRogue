@@ -36,7 +36,7 @@ struct PROJECTROGUE_API FRogueShieldPincerPath
     int32 SideForSlot(int32 Slot) const {const int32 Row=RowForSlot(Slot);return Row==INDEX_NONE?INDEX_NONE:Row/RowsPerSide;}
 };
 
-enum class ERogueEnemyFormationRole : uint8 { None, ShieldWall, ShieldRing, WallArcher, BatSpiral, HoundPack, ShieldPincer };
+enum class ERogueEnemyFormationRole : uint8 { None, ShieldWall, ShieldRing, WallArcher, BatSpiral, HoundPack, ShieldPincer, FuneralProcession };
 enum class ERogueEnemyFormationPhase : uint8 { None, Arrival, Active, Departure, Released };
 enum class ERogueHoundPhase : uint8 { Approach, Orbit, Telegraph, Lunge, Recovery };
 

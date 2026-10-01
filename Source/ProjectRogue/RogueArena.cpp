@@ -14,6 +14,7 @@
 #include "RogueWorldProjection.h"
 #include "RogueWaterTerrain.h"
 #include "RogueDunesWorld.h"
+#include "RogueCausewayWorld.h"
 #include "Components/SceneComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
@@ -455,6 +456,7 @@ FIntPoint ARogueArena::GetLogicalChunk(const FVector& Position) const
 
 void ARogueArena::BuildChunk(FIntPoint Coordinate)
 {
+    if(IsCausewayMap()){BuildCausewayChunk(Coordinate);return;}
     if(IsAshenDunesMap()){BuildDunesChunk(Coordinate);return;}
     if(Chunks.Contains(Coordinate))return;
     FChunk& Chunk=Chunks.Add(Coordinate);BuildingChunk=&Chunk;
@@ -723,7 +725,24 @@ bool ARogueArena::IsWaterPathClear(const FVector& From,const FVector& To,float R
     const auto* Arena=Entry?Entry->Get():nullptr;
     if(!IsValid(Arena)||Arena->bSanctuary||Arena->IsAshenDunesMap())return true;
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
+    if(Arena->IsCausewayMap())return RogueCausewayWorld::IsSegmentClear(From+Origin,To+Origin,Radius);
     return RogueWaterTerrain::IsSegmentClear(From+Origin,To+Origin,Radius,Arena->DecorationSeed);
+}
+
+bool ARogueArena::IsExperienceMergePathClear(const FVector& From,const FVector& To) const
+{
+    // One short proof for the chosen pair, never a path search for every candidate.
+    // Unloaded props cannot be proven clear; leave those rewards in their logical ledger.
+    const double Distance=FVector::Dist2D(From,To);
+    if(Distance>600.01||!IsWaterPathClear(From,To,12.f,this))return false;
+    const int32 Steps=FMath::Max(1,FMath::CeilToInt32(Distance/20.0));
+    for(int32 Step=0;Step<=Steps;++Step)
+    {
+        const FVector Point=FMath::Lerp(From,To,double(Step)/Steps);
+        if(!bSanctuary&&!Chunks.Contains(GetLogicalChunk(Point)))return false;
+        if(!IsPositionClear(Point,12.f,this))return false;
+    }
+    return true;
 }
 
 FVector ARogueArena::FindGroundSteeringTarget(const FVector& From,const FVector& Goal,float Radius,const UObject* WorldContext)
@@ -733,6 +752,7 @@ FVector ARogueArena::FindGroundSteeringTarget(const FVector& From,const FVector&
     const auto* Arena=Entry?Entry->Get():nullptr;
     if(!IsValid(Arena)||Arena->bSanctuary||Arena->IsAshenDunesMap())return Goal;
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
+    if(Arena->IsCausewayMap())return RogueCausewayWorld::SteeringTarget(From+Origin,Goal+Origin,Radius)-Origin;
     return RogueWaterTerrain::SteeringTarget(From+Origin,Goal+Origin,Radius,Arena->DecorationSeed)-Origin;
 }
 
@@ -758,7 +778,9 @@ bool ARogueArena::IsPositionClear(const FVector& Position,float Radius,const UOb
         return FMath::Abs(Position.X)<=Limit&&FMath::Abs(Position.Y)<=Limit&&Clear(Arena->SanctuaryBlockers);
     }
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
-    if(!Arena->IsAshenDunesMap()&&!bFlying&&!bIgnoreWater&&RogueWaterTerrain::IsBlocked(Position+Origin,Radius,Arena->DecorationSeed))return false;
+    if(Arena->IsCausewayMap())
+    {if(!RogueCausewayWorld::IsWalkable(Position+Origin,Radius))return false;}
+    else if(!Arena->IsAshenDunesMap()&&!bFlying&&!bIgnoreWater&&RogueWaterTerrain::IsBlocked(Position+Origin,Radius,Arena->DecorationSeed))return false;
     const FIntPoint Key=Arena->GetLogicalChunk(Position);
     for(int32 Y=-1;Y<=1;++Y)for(int32 X=-1;X<=1;++X)
         if(const FChunk* Chunk=Arena->Chunks.Find(Key+FIntPoint(X,Y)))if(!Clear(Chunk->Blockers))return false;
@@ -796,7 +818,8 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
     for (int32 Index = 0; Index < Steps; ++Index)
     {
         const FVector Before=Out;
-        Out=(bFlying||Arena->IsAshenDunesMap())?Out+Step:RogueWaterTerrain::ResolveSegment(Out+Origin,Out+Step+Origin,Radius,Arena->DecorationSeed)-Origin;
+        Out=Arena->IsCausewayMap()?RogueCausewayWorld::ResolveSegment(Out+Origin,Out+Step+Origin,Radius)-Origin:
+            (bFlying||Arena->IsAshenDunesMap())?Out+Step:RogueWaterTerrain::ResolveSegment(Out+Origin,Out+Step+Origin,Radius,Arena->DecorationSeed)-Origin;
         const FIntPoint Key = Arena->GetLogicalChunk(Out);
         for (int32 Y = -1; Y <= 1; ++Y)
         {
@@ -817,7 +840,8 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
                 }
             }
         }
-        if(!bFlying&&!Arena->IsAshenDunesMap())Out=RogueWaterTerrain::ResolveSegment(Before+Origin,Out+Origin,Radius,Arena->DecorationSeed)-Origin;
+        if(Arena->IsCausewayMap())Out=RogueCausewayWorld::ResolveSegment(Before+Origin,Out+Origin,Radius)-Origin;
+        else if(!bFlying&&!Arena->IsAshenDunesMap())Out=RogueWaterTerrain::ResolveSegment(Before+Origin,Out+Origin,Radius,Arena->DecorationSeed)-Origin;
     }
     return Out;
 }

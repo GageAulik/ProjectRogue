@@ -24,7 +24,8 @@ private:
     int32 Stage=0,Failures=0,StationIndex=0,SeedIndex=0,ArchViewIndex=0;
     int32 OriginalSeed=0,OriginalRebases=0;
     float Elapsed=0,StageTime=0,InitialOpacity=0,OccludedOpacity=0,SavedRunTime=0,SavedReadingScale=1.f;
-    int32 SavedExperience=0,SavedExperienceForNext=0,SavedLevel=1;
+    int64 SavedExperience=0;
+    int32 SavedExperienceForNext=0,SavedLevel=1;
     double WallStarted=0;
     double LastTickWall=0,CombatAverageFPS=0,CombatP95Milliseconds=0;
     TArray<double> CombatFrameMilliseconds;

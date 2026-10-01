@@ -12,7 +12,8 @@ const TArray<FRogueQuestCategoryDefinition>& Categories()
         {TEXT("Story.StyxWolf"),4,G::Character,3,TEXT("Keiana"),TEXT("Keiana"),TEXT("StyxWolf")},
         {TEXT("Mastery"),5,G::Mastery,0,TEXT("Mastery"),TEXT("Mastery"),NAME_None},
         {TEXT("Chapter.ShoresOfStyx"),0,G::Chapter,1,TEXT("Chapter I"),TEXT("Chapter I: The Shores of Styx"),NAME_None},
-        {TEXT("Chapter.AshenDunes"),6,G::Chapter,2,TEXT("Chapter II"),TEXT("Chapter II: The Ashen Dunes"),NAME_None}
+        {TEXT("Chapter.AshenDunes"),6,G::Chapter,2,TEXT("Chapter II"),TEXT("Chapter II: The Ashen Dunes"),NAME_None},
+        {TEXT("Chapter.MourningCauseway"),7,G::Chapter,3,TEXT("Chapter III"),TEXT("Chapter III: The Mourning Causeway"),NAME_None}
     };
     return Definitions;
 }

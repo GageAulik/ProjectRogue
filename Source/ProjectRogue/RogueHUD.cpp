@@ -331,19 +331,28 @@ void ARogueHUD::DrawSanctuary(ARogueGameMode* Game)
 void ARogueHUD::DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression)
 {
     Panel(72,192,804,623,true);
-    const bool Desert=Game&&Game->SelectedMapId==TEXT("AshenDunes"),Unlocked=Progression->IsExpeditionUnlocked(TEXT("AshenDunes"));
-    Button(TEXT("Expedition_ShoresOfStyx"),TEXT("I  /  SHORES OF STYX"),104,213,355,38,true,!Desert);
-    Button(TEXT("Expedition_AshenDunes"),Unlocked?TEXT("II  /  ASHEN DUNES"):TEXT("II  /  ASHEN DUNES  [LOCKED]"),473,213,371,38,Unlocked,Desert);
-    Label(Desert?TEXT("THE ASHEN DUNES"):TEXT("THE SHORES OF STYX"),102,275,37,RogueUI::Ivory,740,false,65,true);
-    Meander(104,352,733,RogueUI::Bronze);
-    Label(Desert?TEXT("Buried temples. Bronze guardians. A harder passage beneath the burning sky."):TEXT("Broken temples. Restless dead. One passage through the Underworld."),104,385,23,RogueUI::Ivory,727,false,96);
-    Label(!Unlocked?TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."):Desert?TEXT("Chapter II  /  Stronger enemies and new discoveries"):TEXT("Chapter I  /  The first descent"),104,485,14,RogueUI::Gold,727,false,36);
-    const float Minutes=Desert?20.f:15.f;
-    Label(FString::Printf(TEXT("%.0f MINUTES"),Minutes),104,531,26,RogueUI::Gold,328,false,43,true);
-    Label(TEXT("Survive the rising horde"),104,579,16,RogueUI::Muted,340,false,54);
-    Label(TEXT("ONE GUARDIAN"),492,531,26,RogueUI::Gold,350,false,43,true);
-    Label(Desert?TEXT("Face Talos, the Last Sentinel"):TEXT("Defeat the Stygian Warden"),492,579,16,RogueUI::Muted,341,false,54);
-    Label(Desert?TEXT("Seek six Power Scrolls, guarded treasuries and broken obelisks. The final guardian arrives at twenty minutes."):TEXT("Collect experience, divine boons and rare equipment. Explore shrines and trials beyond the beaten path."),104,652,17,RogueUI::Ivory,727,false,66);
+    const FName Selected=Game?Game->SelectedMapId:FName(TEXT("ShoresOfStyx"));
+    const bool Desert=Selected==TEXT("AshenDunes"),Causeway=Selected==TEXT("MourningCauseway");
+    struct FMapTab {const TCHAR* Id;const TCHAR* Label;};
+    const FMapTab Maps[]={{TEXT("ShoresOfStyx"),TEXT("I  /  SHORES OF STYX")},{TEXT("AshenDunes"),TEXT("II  /  ASHEN DUNES")},{TEXT("MourningCauseway"),TEXT("III  /  MOURNING CAUSEWAY")}};
+    for(int32 Index=0;Index<UE_ARRAY_COUNT(Maps);++Index)
+    {
+        const auto& Map=Maps[Index];const bool Unlocked=Progression->IsExpeditionUnlocked(Map.Id);
+        Button(FName(*(FString(TEXT("Expedition_"))+Map.Id)),FString(Map.Label)+(Unlocked?TEXT(""):TEXT("  [LOCKED]")),104,207+Index*42,740,36,Unlocked,Selected==Map.Id);
+    }
+    Label(Causeway?TEXT("THE MOURNING CAUSEWAY"):Desert?TEXT("THE ASHEN DUNES"):TEXT("THE SHORES OF STYX"),102,345,32,RogueUI::Ivory,740,false,59,true);
+    Meander(104,409,733,RogueUI::Bronze);
+    Label(Causeway?TEXT("A road above the abyss. Oathbound dead. A final audience with the judge."):Desert?TEXT("Buried temples. Bronze guardians. A harder passage beneath the burning sky."):TEXT("Broken temples. Restless dead. One passage through the Underworld."),104,430,21,RogueUI::Ivory,727,false,78);
+    const FString Chapter=Causeway?TEXT("Chapter III  /  The road to judgment"):Desert?
+        (Progression->IsExpeditionUnlocked(TEXT("MourningCauseway"))?TEXT("Chapter II  /  Stronger enemies and new discoveries"):TEXT("Defeat Talos to unlock the Mourning Causeway.")):
+        (Progression->IsExpeditionUnlocked(TEXT("AshenDunes"))?TEXT("Chapter I  /  The first descent"):TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."));
+    Label(Chapter,104,513,14,RogueUI::Gold,727,false,36);
+    const float Minutes=Causeway?30.f:Desert?20.f:15.f;
+    Label(FString::Printf(TEXT("%.0f MINUTES"),Minutes),104,563,26,RogueUI::Gold,328,false,43,true);
+    Label(TEXT("Survive the rising horde"),104,606,16,RogueUI::Muted,340,false,48);
+    Label(TEXT("ONE GUARDIAN"),492,563,26,RogueUI::Gold,350,false,43,true);
+    Label(Causeway?TEXT("Face Aeacus at the final bell"):Desert?TEXT("Face Talos, the Last Sentinel"):TEXT("Defeat the Stygian Warden"),492,606,16,RogueUI::Muted,341,false,48);
+    Label(Causeway?TEXT("Seek six Power Scrolls, two Divine Sparks and memorial flames along the ancient road."):Desert?TEXT("Seek six Power Scrolls, guarded treasuries and broken obelisks. The final guardian arrives at twenty minutes."):TEXT("Collect experience, divine boons and rare equipment. Explore shrines and trials beyond the beaten path."),104,668,17,RogueUI::Ivory,727,false,62);
     Button(TEXT("Start"),Progression->HasAnyPendingReroll()?TEXT("RESOLVE YOUR FORGE CHOICE FIRST"):TEXT("BEGIN THE DESCENT  [ENTER]"),104,748,740,45,!Progression->HasAnyPendingReroll(),true);
     Panel(900,192,468,623);
     const URogueCharacterDefinition* Character=Progression->GetCharacterDefinition();

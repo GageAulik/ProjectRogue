@@ -52,11 +52,15 @@ public:
     static FVector ResolveFlyingMovement(const FVector& From,const FVector& To,float Radius,const UObject* WorldContext=nullptr);
     static bool IsPositionClear(const FVector& Position,float Radius,const UObject* WorldContext=nullptr,bool bFlying=false,bool bIgnoreWater=false);
     static bool IsWaterPathClear(const FVector& From,const FVector& To,float Radius,const UObject* WorldContext=nullptr);
+    bool IsExperienceMergePathClear(const FVector& From,const FVector& To) const;
     static FVector FindGroundSteeringTarget(const FVector& From,const FVector& Goal,float Radius,const UObject* WorldContext=nullptr);
     UFUNCTION(BlueprintCallable, CallInEditor, Category="Arena") void BuildArena();
     void SetSanctuary(bool bEnabled);
     void SetExpeditionMap(FName MapId);
     bool IsAshenDunesMap() const { return ExpeditionMapId==TEXT("AshenDunes"); }
+    bool IsCausewayMap() const { return ExpeditionMapId==TEXT("MourningCauseway"); }
+    FVector ToLogicalPosition(FVector Local) const { return Local+FVector(double(LogicalOrigin.X)*ChunkSize,double(LogicalOrigin.Y)*ChunkSize,0); }
+    FVector ToLocalPosition(FVector Logical) const { return Logical-FVector(double(LogicalOrigin.X)*ChunkSize,double(LogicalOrigin.Y)*ChunkSize,0); }
     int32 BreakDunesColumnsAlongLine(const FVector& From,const FVector& To,float HalfWidth);
     void RefreshStreaming(const FVector& Position, bool bImmediate = false);
     void RebaseIfNeeded();
@@ -85,6 +89,8 @@ private:
     friend class FRogueUndertowTest;
     friend class FRogueDunesTerrainTest;
     friend class FRogueEnemyCloseMeleeTest;
+    friend class FRogueCausewayRolesTest;
+    friend class FRogueExperienceTerrainTest;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Pieces;
     struct FScenery
     {
@@ -124,6 +130,7 @@ private:
     void BuildSanctuaryUpgrades();
     void BuildChunk(FIntPoint Coordinate);
     void BuildDunesChunk(FIntPoint Coordinate);
+    void BuildCausewayChunk(FIntPoint Coordinate);
     UStaticMeshComponent* DunesProp(FName Name,FVector Position,float Width,float Height);
     FName ExpeditionMapId=TEXT("ShoresOfStyx");
     TSet<FIntPoint> BrokenDunesColumns;

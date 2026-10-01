@@ -20,9 +20,9 @@ TStatId URogueQuestTracker::GetStatId() const {RETURN_QUICK_DECLARE_CYCLE_STAT(R
 FName URogueQuestTracker::ResolveMapId(const ARogueGameMode* Game)
 {
     if(!Game||Game->bInSanctuary||!Game->GetWorld())return NAME_None;
-    // Both expeditions share the streaming world; its package name is not the run identity.
+    // Expeditions share the streaming world; its package name is not the run identity.
     const FName Map=Game->GetActiveMapId();
-    return Map==TEXT("ShoresOfStyx")||Map==TEXT("AshenDunes")?Map:NAME_None;
+    return RogueQuests::IsKnownExpedition(Map)?Map:NAME_None;
 }
 void URogueQuestTracker::StartTracking(const ARogueGameMode* Game)
 {
@@ -89,8 +89,21 @@ FRogueQuestRunSnapshot URogueQuestTracker::Snapshot(const ARogueGameMode* Game) 
     Out.Set(M::FinishedRuns,bFinishing&&Game->RunTime>=600.f?1:0);
     Out.Set(M::WardenVictories,bFinishing&&bWon&&Out.MapId==TEXT("ShoresOfStyx")?1:0);
     Out.Set(M::TalosVictories,bFinishing&&bWon&&Out.MapId==TEXT("AshenDunes")?1:0);
+    Out.Set(M::AeacusVictories,bFinishing&&bWon&&Out.MapId==TEXT("MourningCauseway")?1:0);
     // Use durable scheduled-reward receipts, not arbitrary elite-kind kills.
     if(Out.MapId==TEXT("AshenDunes")&&Game->PowerScrolls)Out.Set(M::DesertChampions,Game->PowerScrolls->GetDefeatedEncounterCount());
+    if(Out.MapId==TEXT("MourningCauseway"))
+    {
+        if(Game->PowerScrolls)
+        {Out.Set(M::CausewayChampions,Game->PowerScrolls->GetDefeatedEncounterCount());Out.Set(M::CausewayScrolls,Game->PowerScrolls->GetCollectedCount());}
+        if(Game->Divinity)Out.Set(M::CausewaySparks,Game->Divinity->GetCollectedDivineSparkCount());
+        if(Game->Expedition)
+        {
+            Out.Set(M::CausewayBraziers,Game->Expedition->GetCausewayBrazierCount());
+            Out.Set(M::CausewayAlcoves,Game->Expedition->GetCausewayAlcoveCount());
+            Out.Set(M::CausewayGuardian,Game->Expedition->IsCausewayGuardianComplete()?1:0);
+        }
+    }
     Out.Set(M::DifficultyRanks,Game->RunDifficultyRanks);
     Out.Set(M::AcquiredPowers,FMath::Max(MaxAcquiredPowers,Game->Divinity?Game->Divinity->GetAcquiredPowerCount():0));
     Out.bHasMasteryTelemetry=Game->RunReport&&Game->Divinity;

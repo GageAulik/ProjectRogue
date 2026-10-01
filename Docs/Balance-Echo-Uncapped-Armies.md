@@ -48,7 +48,7 @@ and Pack Oath maintains another two Alpha wolves. Other wolves remain in play.
 - Pack Bond: +8% summon damage and +4% summon attack speed per effective value.
 - Grave Pact: +10% summon damage, +3% summon attack speed, and one Bound Shade per rank.
 - Procession of Styx: +15% damage to all ghosts.
-- Soul Harvest: one soul per six kills and at its new passive interval; four souls create rank-count ghosts for 10s; soul storage is uncapped.
+- Soul Harvest (historical rule): one soul per six kills and at its passive interval; four souls create rank-count ghosts for 10s; soul storage was uncapped. **Superseded October 1, 2026:** the reserve is now eight souls and a group can be recruited at most once every two seconds. Duration upgrades remain effective and there is still no shared army-size cap. See [the Evolution balance pass](EvolutionBalancePass.md).
 - Funeral Rites: +1.5% damage per run level; its summon vulnerability is +10%.
 - Final Surge ordinary enemies award 25% of their normal XP, with fractional XP preserved across kills.
 - The Warden's already-reduced health and the existing Final Surge population schedule remain in place.

@@ -6,6 +6,7 @@
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
 #include "RoguePowerAscension.h"
+#include "RoguePowerUpgrades.h"
 #include "RoguePowerScrolls.h"
 #include "RogueExpedition.h"
 #include "RogueSettings.h"
@@ -39,8 +40,13 @@
 
 namespace RogueAscensionReview
 {
-constexpr int32 FPS=12,Frames=61;
-constexpr float TargetLife=100000.f;
+int32 CaptureFPS()
+{
+    int32 Rate=4;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionCaptureFPS="),Rate);
+    return Rate==12?12:4;
+}
+int32 CaptureFrames(){return CaptureFPS()*5+1;}
+constexpr float TargetLife=10000000.f;
 FString AscensionJson(FString Value)
 {
     Value.ReplaceInline(TEXT("\\"),TEXT("\\\\"));Value.ReplaceInline(TEXT("\""),TEXT("\\\""));
@@ -48,6 +54,9 @@ FString AscensionJson(FString Value)
 }
 FString Array(const TArray<FString>& Values){return TEXT("[")+FString::Join(Values,TEXT(","))+TEXT("]");}
 FString ClipName(FName Id){return Id.ToString().Replace(TEXT("PowerAscension."),TEXT(""));}
+bool BossScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionBoss"));}
+bool InvestedScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionInvested"));}
+bool ReducedScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionReduced"));}
 bool UIOnly(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionUIOnly"));}
 }
 bool URogueAscensionAudit::ShouldCreateSubsystem(UObject* Outer) const
@@ -122,6 +131,18 @@ void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
     {Give(TEXT("PowerEvolution.MoonScythe.TwinMoons"),2);Give(TEXT("PowerEvolution.MoonScythe.ReturnFlight"));}
     if(Definition->ParentId==TEXT("Thornlash"))Give(TEXT("PowerEvolution.Thornlash.Branching"));
     if(Definition->ParentId==TEXT("Thunderbolt"))Give(TEXT("Stormchain"),2);
+    if(InvestedScene())
+    {
+        for(const auto& Upgrade:RoguePowerUpgrades::GetDefinitions())if(Upgrade.ParentId==Definition->ParentId)
+        {
+            for(int32 Rank=0;Rank<Upgrade.MaxRank;++Rank)
+            {
+                Game->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices();Game->BoonChoices={D->FindPower(Upgrade.Id)};
+                Game->BoonChoiceRarities={ERogueRarity::Rare};Check(D->AcquireChoice(0),TEXT("Actual invested purchase: ")+Upgrade.Id.ToString());
+            }
+        }
+        Game->Phase=ERoguePhase::Playing;D->EvolutionNotices.Reset();
+    }
     Hero->RefreshStats();Hero->Health=Hero->Stats.MaxHealth;
     Targets.Reset();ProjectileOrigins.Reset();FrameReports.Reset();Frame=0;SimulationTime=Damage=MaxTravel=0.f;
     MaxProjectiles=MaxSummonAttacks=VisualFrames=0;bTriggered=false;
@@ -132,13 +153,18 @@ void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
         Enemy->Initialize(Kind,1.f);Enemy->Health=Enemy->MaxHealth=TargetLife;Enemy->SetActorTickEnabled(false);
         Game->Enemies.Add(Enemy);Targets.Add(Enemy);
     };
+    if(BossScene())Add(Origin+Aim*130.f,5);
+    else
+    {
     for(int32 Ring=0;Ring<3;++Ring)for(int32 I=0;I<12;++I)
         Add(Origin+Aim.RotateAngleAxis(I*30.f,FVector::UpVector)*(100.f+Ring*75.f),0);
     for(int32 Row=-1;Row<=1;++Row)for(int32 I=0;I<4;++I)Add(Origin+Aim*(320.f+I*70.f)+Side*(Row*65.f),0);
     Add(Origin+Aim*300.f+Side*100.f,4);
-    Check(Targets.Num()>=24,TEXT("Dense target scene includes reachable enemies: ")+ClipName(Definition->Id));
+    }
+    Check(Targets.Num()>=(BossScene()?1:24),TEXT("Requested target scene has reachable enemies: ")+ClipName(Definition->Id));
+    TargetOrigins.Reset();for(auto E:Targets)TargetOrigins.Add(E->GetActorLocation());
     if(Definition->ParentId==TEXT("SoulHarvest"))D->Souls=12;
-    D->Tick(.001f);D->Timers.Add(Definition->ParentId,1000.f);
+    D->Tick(.001f);if(!InvestedScene())D->Timers.Add(Definition->ParentId,1000.f);
     if(Definition->ParentId==TEXT("IonSparks")||Definition->ParentId==TEXT("SearingBrand")||Definition->ParentId==TEXT("Retaliation")||Definition->ParentId==TEXT("FuneralRites"))D->Timers.Add(Definition->ParentId,0.f);
     ARogueVFXSystem::Get(this)->Tick(.001f);Sample(Game);FreezeActors();
     bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
@@ -147,11 +173,11 @@ void URogueAscensionAudit::Advance(ARogueGameMode* Game)
 {
     const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);if(!Definition)return;
     const FName Id=Definition->ParentId;auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
-    for(int32 Step=0;Step<5;++Step)
+    for(int32 Step=0;Step<60/RogueAscensionReview::CaptureFPS();++Step)
     {
         constexpr float Dt=1.f/60.f;SimulationTime+=Dt;
         if(Id==TEXT("CinderTrail")||Id==TEXT("MoonScythe"))
-            Hero->SetActorLocation(ARogueArena::ResolveMovement(Hero->GetActorLocation(),Origin+Side*(FMath::Sin(SimulationTime)*85.f),24.f,this));
+            Hero->SetActorLocation(ARogueArena::ResolveMovement(Hero->GetActorLocation(),Origin+(Id==TEXT("CinderTrail")?Aim*170.f:Side*85.f)*FMath::Sin(SimulationTime),24.f,this));
         if(!bTriggered&&SimulationTime>=(Id==TEXT("SearingBrand")?1.2f:.2f))
         {
             bTriggered=true;auto* Target=Targets.IsEmpty()?nullptr:Targets[0].Get();
@@ -160,6 +186,8 @@ void URogueAscensionAudit::Advance(ARogueGameMode* Game)
             else if(Id==TEXT("Retaliation"))D->OnHeroDamaged(1.f);
             else if(Id==TEXT("FuneralRites")&&Target)D->OnEnemyKilled(Target->GetActorLocation(),false,false,true);
         }
+        for(int32 I=0;I<Targets.Num();++I)if(auto* E=Targets[I].Get();IsValid(E)&&!E->bDead)
+            E->SetActorLocation(ARogueArena::ResolveMovement(E->GetActorLocation(),TargetOrigins[I]+Side*(FMath::Sin(SimulationTime*1.3f+I)*45.f),E->CollisionRadius,this));
         D->Tick(Dt);
         if(Game->Summons)Game->Summons->TickComponent(Dt,LEVELTICK_All,nullptr);
         TArray<TWeakObjectPtr<ARogueSummon>> Allies;
@@ -265,15 +293,15 @@ void URogueAscensionAudit::Finish()
 {
     using namespace RogueAscensionReview;if(bFinished)return;bFinished=true;
     Check(UIOnly()||ClipReports.Num()==Selected.Num(),TEXT("Every requested Evolution clip completed"));
-    Check(UIOnly()||Shots.Num()==Selected.Num()*Frames,TEXT("Every requested twelve-FPS frame was captured"));
+    Check(UIOnly()||Shots.Num()==Selected.Num()*CaptureFrames(),TEXT("Every requested sampled gameplay frame was captured"));
     Check(UIShots.Num()==12,TEXT("Spark, notice, overview and selection captured at both resolutions"));
     for(const auto& Pair:ProtectedFiles){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*Pair.Key)&&Bytes==Pair.Value,TEXT("Player file unchanged: ")+Pair.Key);}
     for(const auto& Path:AbsentFiles)Check(!IFileManager::Get().FileExists(*Path),TEXT("No absent preferences created: ")+Path);
     for(const auto& Root:ProtectedRoots)
     {TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/TEXT("SaveGames")),TEXT("*.sav"),true,false);for(const auto& File:Files)Check(ProtectedFiles.Contains(File),TEXT("No player save created: ")+File);}
     TArray<FString> QuotedChecks,QuotedUI;for(const auto& Entry:Checks)QuotedChecks.Add(AscensionJson(Entry));for(const auto& Entry:UIShots)QuotedUI.Add(AscensionJson(Entry));
-    const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"capture_fps\":12,\"simulation_hz\":60,\"camera_width\":%.4f,\"fixture\":\"Transient rank-one powers with seeded earned eligibility, real Evolution transaction, controlled high-Life stationary enemies including an elite, fixed-step production attacks. Triggered powers receive their real critical/volley/damage/kill callback. Moon Scythe owns two Lunar Volley upgrades and Return Flight. Not acquisition, balance or human-playtest evidence.\",\"checks\":%s,\"clips\":%s,\"ui_shots\":%s}"),
-        *AscensionJson(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,CameraWidth,*Array(QuotedChecks),*Array(ClipReports),*Array(QuotedUI));
+    const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"capture_fps\":%d,\"simulation_hz\":60,\"camera_width\":%.4f,\"fixture\":\"Transient rank-one powers with seeded earned eligibility, real Evolution transaction, controlled high-Life moving targets selected by command-line scene, fixed-step production attacks. Triggered powers receive their real critical/volley/damage/kill callback. Moon Scythe owns two Lunar Volley upgrades and Return Flight. Not acquisition, balance or human-playtest evidence.\",\"checks\":%s,\"clips\":%s,\"ui_shots\":%s}"),
+        *AscensionJson(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,CaptureFPS(),CameraWidth,*Array(QuotedChecks),*Array(ClipReports),*Array(QuotedUI));
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION AUDIT COMPLETE checks=%d failures=%d saved=%d"),Checks.Num(),Failures,Saved);
     FPlatformMisc::RequestExitWithStatus(false,Failures||!Saved?1:0);
@@ -300,7 +328,7 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         // Editor texture/material compilation must finish before an evidence shot.
         SparkCaptureTexture=RogueDivineSparkArt::Texture();
         SparkCaptureMaterial=RogueDivineSparkArt::MarkerMaterial();
-        Settings->SetCameraShakeScale(0);Settings->SetCombatEffectsScale(1.f);Settings->SetShowDamageNumbers(false);
+        Settings->SetCameraShakeScale(0);Settings->SetCombatEffectsScale(ReducedScene()?.2f:1.f);Settings->SetShowDamageNumbers(false);
         PC->ConsoleCommand(TEXT("r.SetRes 1920x1080w"),false);if(PC->GetHUD())PC->GetHUD()->bShowHUD=false;
         CameraWidth=Game->Hero->Camera->OrthoWidth;
         Check(FMath::IsNearlyEqual(CameraWidth,RogueWorldProjection::CameraWidthFromPreference(Settings->CameraWidth),.01f),TEXT("Normal gameplay zoom retained"));
@@ -308,7 +336,7 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         if(!Clear){Finish();return;}bUI=UIOnly();FreezeActors();return;
     }
     if(!bPrepared){if(bUI)PrepareUI(Game);else Prepare(Game);return;}
-    if(GFrameCounter<=PreparedFrame+2||Now-PreparedAt<(bUI||Frame==0?.4:.025))return;
+    if(GFrameCounter<=PreparedFrame+(bUI||Frame==0?2:0)||Now-PreparedAt<(bUI||Frame==0?.4:.025))return;
     if(bUI&&UIStage<=1&&!bShot)
     {
         bool bTextureCompiling=false;
@@ -346,7 +374,7 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         if(++UIStage>=6){UIStage=0;if(++Resolution>=2){Finish();return;}}
         bPrepared=false;return;
     }
-    if(++Frame>=Frames)
+    if(++Frame>=CaptureFrames())
     {
         FinishClip(Game);if(++Clip>=Selected.Num())bUI=true;bPrepared=false;return;
     }

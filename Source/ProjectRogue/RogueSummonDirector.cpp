@@ -4,6 +4,7 @@
 #include "RogueHero.h"
 #include "RogueArena.h"
 #include "RogueEnemy.h"
+#include "RogueSoulHarvest.h"
 
 URogueSummonDirector::URogueSummonDirector()
 {
@@ -228,7 +229,11 @@ void URogueSummonDirector::DrainBurstQueue(int32 SpawnBudget)
         FPendingBurst& Pending=PendingBursts[BurstSpawnCursor];
         if(Pending.Remaining<=0)
         {PendingBursts.RemoveAt(BurstSpawnCursor,1,EAllowShrinking::No);continue;}
-        if(SpawnOne(Pending.Request)){--Pending.Remaining;--SpawnBudget;}
+        FRogueSummonRequest Request=Pending.Request;
+        const auto* Mode=GetMode();
+        if(Request.SourceId==TEXT("SoulHarvest")&&Mode&&Mode->Divinity&&Mode->Divinity->GetRank(Request.SourceId)>0)
+            Request=RogueSoulHarvest::Request(Mode->Divinity,Mode);
+        if(SpawnOne(Request)){--Pending.Remaining;--SpawnBudget;}
         ++BurstSpawnCursor;
     }
     for(int32 Index=PendingBursts.Num()-1;Index>=0;--Index)
@@ -253,7 +258,14 @@ void URogueSummonDirector::TickComponent(float DeltaTime, ELevelTick TickType, F
     {
         ReplenishRemaining = .8f;
         for(ARogueSummon* Ally:Pool)
-            if(IsValid(Ally)&&Ally->IsActive()&&!IsFormationMember(Ally))Ally->RefreshStats(Ally->GetBaseRequest());
+            if(IsValid(Ally)&&Ally->IsActive()&&!IsFormationMember(Ally))
+            {
+                // Temporary harvested spirits are not maintained formations.
+                // Rebuild their source-owned values instead of retaining the
+                // purchase state baked into their original burst request.
+                const bool Harvest=Ally->GetSourceId()==TEXT("SoulHarvest")&&Mode->Divinity&&Mode->Divinity->GetRank(TEXT("SoulHarvest"))>0;
+                Ally->RefreshStats(Harvest?RogueSoulHarvest::Request(Mode->Divinity,Mode):Ally->GetBaseRequest());
+            }
         for(auto& Pair:Formations)
             for(const TWeakObjectPtr<ARogueSummon>& Member:Pair.Value.Members)
                 if(ARogueSummon* Ally=Member.Get();IsValid(Ally)&&Ally->IsActive())Ally->RefreshStats(Pair.Value.Request);

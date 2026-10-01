@@ -20,7 +20,7 @@ void ARogueSummon::ClearAscension()
 {
     ClearAscensionVisuals();AscensionVisualPrevious=GetActorLocation();
     AscensionAttackCount=AscensionPhase=AscensionBranch=0;AscensionAge=AscensionDuration=AscensionAnimationAge=0.f;
-    AscensionHits.Reset();AscensionTargets.Reset();AscensionEchoes.Reset();AscensionPrey.Reset();
+    AscensionHits.Reset();AscensionPieceHits.Reset();AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();AscensionEchoes.Reset();AscensionPrey.Reset();
     if(AscensionSprite)AscensionSprite->SetVisibility(false);
     if(Sprite)Sprite->SetVisibility(true);
 }
@@ -29,17 +29,24 @@ FName ARogueSummon::AscensionVisualKey(int32 Index) const
 {return FName(*FString::Printf(TEXT("EvolvedSummon.%u.%d"),GetUniqueID(),Index));}
 void ARogueSummon::ClearAscensionVisuals()
 {
-    for(int32 I=0;I<8;++I)ARogueVFXSystem::SetAscensionPersistent(this,AscensionVisualKey(I),RogueAscensionArt::EForm::SpectralGuardian,
+    for(int32 I=0;I<16;++I)ARogueVFXSystem::SetAscensionPersistent(this,AscensionVisualKey(I),RogueAscensionArt::EForm::SpectralGuardian,
         GetActorLocation(),FVector2D(1),FVector::ForwardVector,false,0);
+}
+
+float ARogueSummon::AscensionCoverage() const
+{
+    const float Reference=Spec.SourceId==TEXT("OssuaryArchers")?520.f:Spec.SourceId==TEXT("GraveCaptain")?135.f:
+        Spec.SourceId==TEXT("AlphaPack")?95.f:Spec.SourceId==TEXT("AsphodelLegion")?85.f:Spec.SourceId==TEXT("ShadesOfStyx")?100.f:85.f;
+    return FMath::Max(.1f,Spec.AttackRange/Reference);
 }
 
 float ARogueSummon::AscensionRange() const
 {
     const int32 Branch=GetAscensionBranch();if(!Branch)return Spec.AttackRange;
     if(Spec.SourceId==TEXT("OssuaryArchers"))return Spec.AttackRange;
-    if(Spec.SourceId==TEXT("AsphodelLegion"))return Spec.AttackRange*(Branch==1?1.8f:2.6f);
-    if(Spec.SourceId==TEXT("GraveCaptain"))return Spec.AttackRange*1.6f;
-    return Spec.AttackRange*2.8f;
+    if(Spec.SourceId==TEXT("AsphodelLegion"))return Spec.AttackRange*(Branch==1?2.4f:3.5f);
+    if(Spec.SourceId==TEXT("GraveCaptain"))return Spec.AttackRange*2.f;
+    return Spec.AttackRange*3.5f;
 }
 
 float ARogueSummon::AscensionDamage() const
@@ -100,19 +107,20 @@ void ARogueSummon::ApplyAscensionHit(ARogueEnemy* Enemy,FVector Origin,float Dam
     }
 }
 
-void ARogueSummon::SweepAscension(FVector Start,FVector End,float Radius,float Damage)
+void ARogueSummon::SweepAscension(FVector Start,FVector End,float Radius,float Damage,int32 Piece)
 {
     if(!Mode||Mode->Phase!=ERoguePhase::Playing)return;
     const auto Candidates=Mode->Enemies;
+    auto& Hits=AscensionPieceHits.FindOrAdd(Piece);
     for(ARogueEnemy* Enemy:Candidates)
     {
         if(Mode->Phase!=ERoguePhase::Playing)break;
-        if(!IsValid(Enemy)||Enemy->bDead||AscensionHits.Contains(Enemy))continue;
+        if(!IsValid(Enemy)||Enemy->bDead||Hits.Contains(Enemy))continue;
         float Fraction=0.f;if(!ARogueProjectile::SegmentHitsCircle(Start,End,Enemy->GetActorLocation(),Radius+Enemy->CollisionRadius,Fraction))continue;
         const FVector Contact=FMath::Lerp(Start,End,Fraction);
         if(Spec.Kind!=ERogueSummonKind::Ghost&&(!ARogueHero::HasClearMeleePath(this,Contact,Enemy->GetActorLocation(),3.f)||
             !ARogueHero::HasClearMeleePath(this,Start,Contact,3.f)))continue;
-        AscensionHits.Add(Enemy);ApplyAscensionHit(Enemy,Start,Damage);
+        Hits.Add(Enemy);AscensionHits.Add(Enemy);ApplyAscensionHit(Enemy,Start,Damage);
     }
 }
 
@@ -122,7 +130,8 @@ bool ARogueSummon::ReleaseAscensionAttack()
     // Two bites earn a mark; every third Moon Hunt attack spends its rush.
     if(Spec.SourceId==TEXT("AlphaPack")&&Branch==2&&(EvolutionAttackCount+1)%3!=0)return false;
     ++EvolutionAttackCount;++AscensionAttackCount;AscensionBranch=Branch;
-    AscensionCapturedDamage=AscensionDamage();AscensionAge=0.f;AscensionPhase=1;AscensionHits.Reset();AscensionTargets.Reset();
+    AscensionCapturedDamage=AscensionDamage();AscensionAge=0.f;AscensionPhase=1;AscensionHits.Reset();AscensionPieceHits.Reset();
+    AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();
     AscensionOrigin=AscensionPrevious=GetActorLocation();
     const FVector Aim=AttackAim.IsNearlyZero()?FVector::ForwardVector:AttackAim;
     ARogueEnemy* Enemy=Target.Get();
@@ -151,15 +160,24 @@ bool ARogueSummon::ReleaseAscensionAttack()
     else if(Spec.SourceId==TEXT("SoulHarvest")){AscensionDuration=Branch==1?.85f:.42f;}
     else if(Spec.SourceId==TEXT("AlphaPack")){AscensionDuration=Branch==1?.52f:.38f;}
     // Attack-rate investments shorten the complete committed motion as well.
-    AscensionDuration*=FMath::Clamp(Spec.AttackInterval, .15f,1.5f);
-    if((Spec.SourceId==TEXT("ShadesOfStyx")&&Branch==2)||(Spec.SourceId==TEXT("OssuaryArchers")&&Branch==2))
+    AscensionDuration=FMath::Min(AscensionDuration,.7f)*FMath::Max(.000001f,Spec.AttackInterval);
+    if(Spec.SourceId==TEXT("ShadesOfStyx")||Spec.SourceId==TEXT("OssuaryArchers"))
     {
-        if(IsValid(Enemy))AscensionTargets.Add(Enemy->GetActorLocation());
+        const int32 Count=Spec.SourceId==TEXT("ShadesOfStyx")?(Branch==1?3:5):(Branch==1?3:7);
+        TArray<ARogueEnemy*> Available;if(IsValid(Enemy)&&!Enemy->bDead)Available.Add(Enemy);
         for(ARogueEnemy* Other:Mode->Enemies)
         {
-            if(AscensionTargets.Num()>=3)break;
-            if(!IsValid(Other)||Other->bDead||Other==Enemy||FVector::DistSquared2D(Other->GetActorLocation(),AscensionDestination)>FMath::Square(200.f))continue;
-            AscensionTargets.Add(Other->GetActorLocation());
+            if(!IsValid(Other)||Other->bDead||Available.Contains(Other)||FVector::DistSquared2D(Other->GetActorLocation(),AscensionOrigin)>FMath::Square(AscensionRange()+80.f))continue;
+            if(Spec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,AscensionOrigin,Other->GetActorLocation(),3.f))continue;
+            Available.Add(Other);
+        }
+        for(int32 I=0;I<Count;++I)
+        {
+            ARogueEnemy* Pick=Available.IsEmpty()?nullptr:Available[I%Available.Num()];
+            const FVector Point=Pick?Pick->GetActorLocation():AscensionDestination;
+            AscensionTargets.Add(Point);AscensionTargetActors.Add(Pick);
+            const FVector Side=FVector::CrossProduct(FVector::UpVector,Aim);
+            AscensionPiecePositions.Add(AscensionOrigin+Side*((I-(Count-1)*.5f)*26.f*AscensionCoverage()));
         }
     }
     AttackRemaining=FMath::Max(AttackRemaining,AscensionDuration);
@@ -191,7 +209,7 @@ bool ARogueSummon::TickAscension(float Dt)
     }
     if(!AscensionPhase)return false;
     const float Before=AscensionAge;AscensionAge=FMath::Min(AscensionDuration,AscensionAge+FMath::Max(0.f,Dt));
-    const float T=AscensionAge/FMath::Max(.001f,AscensionDuration),OldT=Before/FMath::Max(.001f,AscensionDuration);
+    const float T=AscensionAge/FMath::Max(.000001f,AscensionDuration),OldT=Before/FMath::Max(.000001f,AscensionDuration);
     const FVector Aim=(AscensionDestination-AscensionOrigin).GetSafeNormal2D();
     const FVector Side=FVector::CrossProduct(FVector::UpVector,Aim);const float Damage=AscensionCapturedDamage;
     const FName Parent=Spec.SourceId;FVector Position=GetActorLocation();
@@ -199,81 +217,187 @@ bool ARogueSummon::TickAscension(float Dt)
     {ARogueVFXSystem::SetAscensionPersistent(this,AscensionVisualKey(Key),Art,At,Size,Aim,true,T);};
     const auto Effect=[&](int32 Key,FVector At,FVector2D Size,FVector Direction)
     {ARogueVFXSystem::SetPowerPersistent(this,AscensionVisualKey(Key),Parent,At,Size,Direction,true);};
+    const float Coverage=AscensionCoverage();
+    const auto Crossed=[&](float At){return T>=At&&OldT<At;};
+    const auto Track=[&](int32 I)
+    {
+        if(!AscensionTargets.IsValidIndex(I))return AscensionDestination;
+        auto* Enemy=AscensionTargetActors.IsValidIndex(I)?AscensionTargetActors[I].Get():nullptr;
+        if(!IsValid(Enemy)||Enemy->bDead)
+        {
+            TSet<ARogueEnemy*> Reserved;
+            for(int32 J=0;J<AscensionTargetActors.Num();++J)if(J!=I&&AscensionTargetActors[J].IsValid()&&!AscensionTargetActors[J]->bDead)Reserved.Add(AscensionTargetActors[J].Get());
+            float Best=MAX_flt;
+            for(ARogueEnemy* Candidate:Mode->Enemies)
+            {
+                if(!IsValid(Candidate)||Candidate->bDead||FVector::DistSquared2D(AscensionOrigin,Candidate->GetActorLocation())>FMath::Square(AscensionRange()+80.f))continue;
+                if(Spec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,AscensionOrigin,Candidate->GetActorLocation(),3.f))continue;
+                const float Score=FVector::DistSquared2D(AscensionTargets[I],Candidate->GetActorLocation())+(Reserved.Contains(Candidate)?10000000.f:0.f);
+                if(Score<Best){Best=Score;Enemy=Candidate;}
+            }
+            if(AscensionTargetActors.IsValidIndex(I))AscensionTargetActors[I]=Enemy;
+        }
+        if(IsValid(Enemy)&&!Enemy->bDead)AscensionTargets[I]=Enemy->GetActorLocation();
+        return AscensionTargets[I];
+    };
     if(Parent==TEXT("AsphodelLegion")&&AscensionBranch==1)
     {
-        const float Reach=AscensionRange();
-        if(T>=.35f){const float F=FMath::Clamp((T-.35f)/.65f,0.f,1.f);const FVector Tip=AscensionOrigin+Aim*Reach*F;
-            SweepAscension(AscensionPrevious,Tip,23.f,Damage*1.4f);AscensionPrevious=Tip;
-            Effect(0,(AscensionOrigin+Tip)*.5f,FVector2D(FVector::Dist2D(Tip,AscensionOrigin),30),Aim);}
+        // Three visible extension/recovery cycles, each with its own swept hit.
+        for(int32 I=0;I<3;++I)
+        {
+            const float Begin=.12f+I*.27f,End=Begin+.21f;
+            if(T<Begin||OldT>End)continue;
+            const float Now=FMath::Clamp((T-Begin)/(End-Begin),0.f,1.f),PreviousStroke=FMath::Clamp((OldT-Begin)/(End-Begin),0.f,1.f);
+            const FVector Offset=Side*((I-1)*18.f*Coverage);
+            const FVector Tip=AscensionOrigin+Offset+Aim*AscensionRange()*Now;
+            SweepAscension(AscensionOrigin+Offset+Aim*AscensionRange()*PreviousStroke,Tip,27.f*Coverage,Damage*1.2f,I);
+            Effect(I,(AscensionOrigin+Offset+Tip)*.5f,FVector2D(FVector::Dist2D(Tip,AscensionOrigin+Offset),36.f*Coverage),Aim);
+        }
     }
     else if(Parent==TEXT("ShadesOfStyx")&&AscensionBranch==1)
     {
-        const FVector Tip=AscensionOrigin+Aim*(AscensionRange()+100.f)*T;
-        SweepAscension(AscensionPrevious,Tip,55.f,Damage*1.35f);AscensionPrevious=Tip;
-        Effect(0,Tip,FVector2D(110,70),Aim);
+        for(int32 I=0;I<AscensionTargets.Num();++I)
+        {
+            const FVector Goal=Track(I),Last=AscensionPiecePositions[I];
+            const FVector Heading=(Goal-Last).GetSafeNormal2D();
+            const float Travel=(AscensionRange()+120.f*Coverage)*(AscensionAge-Before)/FMath::Max(.000001f,AscensionDuration);
+            const FVector Tip=Last+Heading*FMath::Min(Travel,float(FVector::Dist2D(Last,Goal)));
+            SweepAscension(Last,Tip,42.f*Coverage,Damage*1.35f,I);AscensionPiecePositions[I]=Tip;
+            ARogueVFXSystem::SetAscensionPersistent(this,AscensionVisualKey(I),RogueAscensionArt::EForm::LamentShade,Tip,FVector2D(110,95)*Coverage,Heading,true,T);
+        }
     }
     else if(Parent==TEXT("ShadesOfStyx")&&AscensionBranch==2)
     {
-        if(T<.65f)for(int32 I=0;I<AscensionTargets.Num();++I)
-            Effect(I,(AscensionOrigin+AscensionTargets[I])*.5f,FVector2D(FVector::Dist2D(AscensionOrigin,AscensionTargets[I]),14.f),AscensionTargets[I]-AscensionOrigin);
-        else ClearAscensionVisuals();
-        if(T>=.65f&&OldT<.65f)for(const FVector& P:AscensionTargets)SweepAscension(P,P,55.f,Damage*1.25f);
-        if(T>.65f)Position=FMath::Lerp(AscensionOrigin,AscensionDestination,FMath::Clamp((T-.65f)/.35f,0.f,1.f));
+        for(int32 I=0;I<AscensionTargets.Num();++I)
+        {
+            const FVector Goal=Track(I);
+            const FVector Root=AscensionOrigin+Side*((I-2)*14.f*Coverage);
+            Effect(I,(Root+Goal)*.5f,FVector2D(FVector::Dist2D(Root,Goal),16.f*Coverage),Goal-Root);
+            for(int32 Pulse=0;Pulse<3;++Pulse)if(Crossed(.2f+Pulse*.22f))
+                SweepAscension(Root,Goal,12.f*Coverage,Damage*.55f,I+Pulse*8);
+            if(Crossed(.88f)){SweepAscension(Goal,Goal,65.f*Coverage,Damage*.8f,32+I);ARogueVFXSystem::PlayPower(this,Parent,Goal,65.f*Coverage);}
+        }
+        if(T>.8f)Position=FMath::Lerp(AscensionOrigin,AscensionDestination,FMath::Clamp((T-.8f)/.2f,0.f,1.f));
     }
     else if(Parent==TEXT("OssuaryArchers")&&AscensionBranch==1)
     {
-        if(T>=.22f){const FVector Tip=AscensionOrigin+Aim*(Spec.AttackRange+150.f)*FMath::Clamp((T-.22f)/.78f,0.f,1.f);
-            SweepAscension(AscensionPrevious,Tip,18.f,Damage*1.5f);AscensionPrevious=Tip;
-            Effect(0,Tip,FVector2D(74,24),Aim);}
+        if(T>=.18f)for(int32 I=0;I<3;++I)
+        {
+            const FVector Root=AscensionOrigin+Side*((I-1)*32.f*Coverage);
+            const FVector Heading=Aim.RotateAngleAxis((I-1)*4.f,FVector::UpVector);
+            const float Reach=Spec.AttackRange+180.f*Coverage;
+            const FVector Last=Root+Heading*Reach*FMath::Clamp((OldT-.18f)/.72f,0.f,1.f);
+            const FVector Tip=Root+Heading*Reach*FMath::Clamp((T-.18f)/.72f,0.f,1.f);
+            SweepAscension(Last,Tip,24.f*Coverage,Damage*1.6f,I);
+            Effect(I,Tip,FVector2D(100,32)*Coverage,Heading);
+            if(Crossed(.9f)){SweepAscension(Tip,Tip,80.f*Coverage,Damage*.8f,8+I);ARogueVFXSystem::PlayPower(this,Parent,Tip,80.f*Coverage);}
+        }
     }
     else if(Parent==TEXT("OssuaryArchers")&&AscensionBranch==2)
     {
         for(int32 I=0;I<AscensionTargets.Num();++I)
         {
-            const float At=.55f+I*.15f;
+            const float At=.42f+I*.08f;
+            if(T<At*.55f)Track(I);
+            const FVector Landing=AscensionTargets[I]+Side*((I%3-1)*28.f*Coverage);
             if(T<At)
             {
                 const float Fly=FMath::Clamp(T/At,0.f,1.f);
-                const FVector Arrow=FMath::Lerp(AscensionOrigin,AscensionTargets[I],Fly)+FVector(0,0,FMath::Sin(Fly*PI)*165.f);
-                Effect(I,Arrow,FVector2D(62,24),Aim);
+                const FVector Arrow=FMath::Lerp(AscensionOrigin,Landing,Fly)+FVector(0,0,FMath::Sin(Fly*PI)*185.f);
+                Effect(I,Arrow,FVector2D(80,28)*Coverage,Aim);
             }
-            else ARogueVFXSystem::SetPowerPersistent(this,AscensionVisualKey(I),Parent,AscensionTargets[I],FVector2D(1),Aim,false);
-            if(T>=At&&OldT<At){SweepAscension(AscensionTargets[I],AscensionTargets[I],70.f,Damage*1.4f);ARogueVFXSystem::PlayPower(this,TEXT("OssuaryArchers"),AscensionTargets[I],70.f);}
+            else ARogueVFXSystem::SetPowerPersistent(this,AscensionVisualKey(I),Parent,Landing,FVector2D(1),Aim,false);
+            if(Crossed(At)){SweepAscension(Landing,Landing,72.f*Coverage,Damage*1.3f,I);ARogueVFXSystem::PlayPower(this,Parent,Landing,72.f*Coverage);}
         }
     }
     else if(Parent==TEXT("GraveCaptain")&&AscensionBranch==1)
     {
-        if(T>=.25f&&OldT<.25f)for(ARogueEnemy* Enemy:Mode->Enemies)
-            if(IsValid(Enemy)&&!Enemy->bDead&&ARogueHero::HasClearMeleePath(this,AscensionOrigin,Enemy->GetActorLocation(),3.f)&&ARogueEnemy::PointInCone(AscensionOrigin,Aim,Enemy->GetActorLocation(),AscensionRange()+Enemy->CollisionRadius,100.f))
-                SweepAscension(Enemy->GetActorLocation(),Enemy->GetActorLocation(),1.f,Damage*1.05f);
-        if(T>=.75f&&OldT<.75f){AscensionHits.Reset();const FVector P=AscensionOrigin+Aim*Spec.AttackRange;
-            SweepAscension(P,P,Spec.AttackRange,Damage*.6f);ARogueVFXSystem::PlayPower(this,TEXT("GraveCaptain"),P,Spec.AttackRange);}
+        if(Crossed(.2f))for(ARogueEnemy* Enemy:Mode->Enemies)
+            if(IsValid(Enemy)&&!Enemy->bDead&&ARogueHero::HasClearMeleePath(this,AscensionOrigin,Enemy->GetActorLocation(),3.f)&&ARogueEnemy::PointInCone(AscensionOrigin,Aim,Enemy->GetActorLocation(),AscensionRange()+Enemy->CollisionRadius,120.f))
+                SweepAscension(Enemy->GetActorLocation(),Enemy->GetActorLocation(),1.f,Damage*1.8f,0);
+        const FVector Center=AscensionOrigin+Aim*Spec.AttackRange*.65f;
+        if(Crossed(.5f)){SweepAscension(Center,Center,Spec.AttackRange*1.3f,Damage*1.5f,1);ARogueVFXSystem::PlayPower(this,Parent,Center,Spec.AttackRange*1.3f);}
+        if(T>=.58f)
+        {
+            const float Radius=Spec.AttackRange*(.5f+2.f*FMath::Clamp((T-.58f)/.42f,0.f,1.f));
+            const float LastRadius=Spec.AttackRange*(.5f+2.f*FMath::Clamp((OldT-.58f)/.42f,0.f,1.f));
+            for(int32 I=0;I<16;++I){const FVector Heading=FVector::ForwardVector.RotateAngleAxis(I*22.5f,FVector::UpVector);
+                SweepAscension(Center+Heading*LastRadius,Center+Heading*Radius,35.f*Coverage,Damage*1.2f,2);}
+            Effect(0,Center,FVector2D(Radius*2.f,Radius*2.f),Aim);
+        }
     }
     else if(Parent==TEXT("GraveCaptain")&&AscensionBranch==2)
     {
-        if(T>=.2f&&OldT<.2f)SweepAscension(AscensionOrigin,AscensionOrigin+Aim*Spec.AttackRange,50.f,Damage*.85f);
-        if(T>=.3f)
+        if(Crossed(.16f))SweepAscension(AscensionOrigin,AscensionOrigin+Aim*Spec.AttackRange,60.f*Coverage,Damage*1.2f,0);
+        if(T>=.25f)for(int32 I=0;I<5;++I)
         {
-            if(OldT<.3f)AscensionHits.Reset();
-            for(int32 I=-1;I<=1;++I){const FVector A=AscensionOrigin+Side*(I*65.f);const FVector P=A+Aim*280.f*FMath::Clamp((T-.3f)/.7f,0.f,1.f);
-                const FVector Last=A+Aim*280.f*FMath::Clamp((OldT-.3f)/.7f,0.f,1.f);SweepAscension(Last,P,35.f,Damage*.7f);Form(I+1,RogueAscensionArt::EForm::SpectralGuardian,P,FVector2D(80,105));}
+            const FVector Root=AscensionOrigin+Side*((I-2)*48.f*Coverage);const float Reach=AscensionRange()+140.f*Coverage;
+            const FVector P=Root+Aim*Reach*FMath::Clamp((T-.25f)/.75f,0.f,1.f);
+            const FVector Last=Root+Aim*Reach*FMath::Clamp((OldT-.25f)/.75f,0.f,1.f);
+            SweepAscension(Last,P,42.f*Coverage,Damage*1.2f,1+I);Form(I,RogueAscensionArt::EForm::SpectralGuardian,P,FVector2D(90,115)*Coverage);
+        }
+    }
+    else if(Parent==TEXT("SoulHarvest")&&AscensionBranch==2)
+    {
+        // Three scythe passes alternate through the same lane. Each pass is a
+        // committed damaging movement, with recovery held on the far side.
+        const float Reach=FVector::Dist2D(AscensionOrigin,AscensionDestination)+55.f*Coverage;
+        const FVector Far=AscensionOrigin+Aim*Reach;
+        for(int32 Pass=0;Pass<3;++Pass)
+        {
+            const float Begin=.06f+Pass*.3f,End=Begin+.25f;if(T<Begin||OldT>End)continue;
+            const FVector A=Pass%2?Far:AscensionOrigin,B=Pass%2?AscensionOrigin:Far;
+            const FVector Last=FMath::Lerp(A,B,FMath::Clamp((OldT-Begin)/(End-Begin),0.f,1.f));
+            Position=FMath::Lerp(A,B,FMath::Clamp((T-Begin)/(End-Begin),0.f,1.f));
+            SweepAscension(Last,Position,65.f*Coverage,Damage*1.6f,Pass);
+            Effect(Pass,Position,FVector2D(125,85)*Coverage,B-A);
         }
     }
     else
     {
-        // Committed hoplite charge, ferryman passage, reaper pass or wolf pounce.
-        const float Begin=Parent==TEXT("SoulHarvest")?.1f:.2f;
+        const bool Soul=Parent==TEXT("SoulHarvest"),Wolf=Parent==TEXT("AlphaPack");
+        const float Begin=Soul?.1f:.2f;
+        // Chase until the launch is committed; never teleport the landing to a
+        // dead target or extend the finite action indefinitely.
+        if(OldT<Begin&&Target.IsValid()&&!Target->bDead)
+            AscensionDestination=AscensionOrigin+(Target->GetActorLocation()-AscensionOrigin).GetClampedToMaxSize2D(AscensionRange()+80.f);
         const float Travel=FMath::Clamp((T-Begin)/(1.f-Begin),0.f,1.f);
-        Position=FMath::Lerp(AscensionOrigin,AscensionDestination+Aim*35.f,Travel);
+        Position=FMath::Lerp(AscensionOrigin,AscensionDestination+Aim*45.f*Coverage,Travel);
         if(Spec.Kind!=ERogueSummonKind::Ghost)Position=ARogueArena::ResolveMovement(GetActorLocation(),Position,20.f,this);
-        const float Width=Parent==TEXT("SoulHarvest")?(AscensionBranch==1?55.f:35.f):35.f;
-        if(T>=Begin)SweepAscension(AscensionPrevious,Position,Width,Damage*(Parent==TEXT("SoulHarvest")?1.5f:1.2f));
+        if(T>=Begin)SweepAscension(AscensionPrevious,Position,(Soul?65.f:42.f)*Coverage,Damage*(Soul?2.f:Wolf?1.5f:1.7f),0);
+        if(Soul)
+        {
+            for(int32 I=0;I<2;++I){const FVector Offset=Side*((I?1.f:-1.f)*65.f*Coverage);
+                SweepAscension(AscensionPrevious+Offset,Position+Offset,40.f*Coverage,Damage*.95f,1+I);
+                Form(I,RogueAscensionArt::EForm::SpectralReaper,Position+Offset,FVector2D(85,100)*Coverage);}
+        }
+        else if(Wolf&&AscensionBranch==1)
+        {
+            for(int32 Head=0;Head<3;++Head)if(Crossed(.48f+Head*.13f))
+            {
+                const FVector Bite=Position+Aim*Spec.AttackRange*.45f+Side*((Head-1)*22.f*Coverage);
+                SweepAscension(Position,Bite,Spec.AttackRange*.6f,Damage,1+Head);
+                ARogueVFXSystem::WolfBite(this,Bite,Aim,false);
+            }
+        }
+        else if(Wolf&&AscensionBranch==2)
+        {
+            for(int32 I=0;I<2;++I){const FVector Offset=Side*((I?1.f:-1.f)*60.f*Coverage);
+                SweepAscension(AscensionPrevious+Offset,Position+Offset,40.f*Coverage,Damage*1.1f,1+I);
+                Form(I,RogueAscensionArt::EForm::HadesWolf,Position+Offset,FVector2D(150,105)*Coverage);}
+        }
+        else if(!Soul&&!Wolf)
+        {
+            for(int32 I=0;I<2;++I){const FVector Offset=Side*((I?1.f:-1.f)*52.f*Coverage);
+                SweepAscension(AscensionPrevious+Offset,Position+Offset,38.f*Coverage,Damage,1+I);
+                Form(I,RogueAscensionArt::EForm::SpectralGuardian,Position+Offset,FVector2D(95,110)*Coverage);}
+        }
         AscensionPrevious=Position;
-        if(T>=.9f&&OldT<.9f&&Parent!=TEXT("SoulHarvest"))
-        {AscensionHits.Reset();SweepAscension(Position,Position,Spec.AttackRange*.9f,Damage*.4f);}
+        if(Crossed(.94f)&&!Soul)
+        {SweepAscension(Position,Position,Spec.AttackRange*1.2f,Damage*(Wolf?1.2f:1.6f),7);ARogueVFXSystem::PlayPower(this,Parent,Position,Spec.AttackRange*1.2f);}
     }
     SetActorLocation(Position);
-    if(T>=1.f){AscensionPhase=0;AscensionHits.Reset();AscensionTargets.Reset();ClearAscensionVisuals();}
+    if(T>=1.f){AscensionPhase=0;AscensionHits.Reset();AscensionPieceHits.Reset();AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();ClearAscensionVisuals();}
     return true;
 }
 
@@ -282,11 +406,11 @@ void ARogueSummon::UpdateAscensionPresentation(float Dt)
     AscensionAnimationAge+=FMath::Max(0.f,Dt);
     const int32 Branch=GetAscensionBranch();if(!Branch||!bActive)return;
     using namespace RogueAscensionArt;EForm Form=EForm::SpectralGuardian;
-    float Width=100.f,Height=105.f;
-    if(Spec.SourceId==TEXT("ShadesOfStyx")){Form=EForm::LamentShade;Height=110.f;}
-    else if(Spec.SourceId==TEXT("OssuaryArchers")){Form=EForm::BoneBallista;Width=110.f;Height=95.f;}
-    else if(Spec.SourceId==TEXT("GraveCaptain")){Form=EForm::GraveColossus;Width=Branch==1?140.f:115.f;Height=Branch==1?150.f:130.f;}
-    else if(Spec.SourceId==TEXT("SoulHarvest")){Form=Branch==1?EForm::SpectralSkiff:EForm::SpectralReaper;Width=Branch==1?150.f:100.f;Height=110.f;}
+    float Width=110.f,Height=115.f;
+    if(Spec.SourceId==TEXT("ShadesOfStyx")){Form=EForm::LamentShade;Height=125.f;}
+    else if(Spec.SourceId==TEXT("OssuaryArchers")){Form=EForm::BoneBallista;Width=145.f;Height=115.f;}
+    else if(Spec.SourceId==TEXT("GraveCaptain")){Form=EForm::GraveColossus;Width=Branch==1?165.f:135.f;Height=Branch==1?170.f:145.f;}
+    else if(Spec.SourceId==TEXT("SoulHarvest")){Form=Branch==1?EForm::SpectralSkiff:EForm::SpectralReaper;Width=Branch==1?150.f:100.f;Height=125.f;}
     else if(Spec.SourceId==TEXT("AlphaPack")){Form=EForm::HadesWolf;Width=135.f;Height=105.f;}
     const FVector Travel=GetActorLocation()-AscensionVisualPrevious;AscensionVisualPrevious=GetActorLocation();
     int32 Frame=AscensionPhase?FMath::Clamp(FMath::FloorToInt(4.f*AscensionAge/FMath::Max(.001f,AscensionDuration)),0,3):
@@ -294,9 +418,9 @@ void ARogueSummon::UpdateAscensionPresentation(float Dt)
     if(AscensionPhase)
     {
         const float T=AscensionAge/FMath::Max(.001f,AscensionDuration);
-        if(Spec.SourceId==TEXT("AsphodelLegion"))Frame=Branch==1?(T<.35f?1:2):(T<.2f?1:3);
+        if(Spec.SourceId==TEXT("AsphodelLegion"))Frame=Branch==1?(FMath::Fmod(FMath::Max(0.f,T-.12f),.27f)<.19f?2:1):(T<.2f?1:3);
         else if(Spec.SourceId==TEXT("AlphaPack"))Frame=T<.2f?2:3;
-        else if(Spec.SourceId==TEXT("GraveCaptain"))Frame=Branch==2?3:(T<.25f?1:T<.5f?2:T<.75f?1:2);
+        else if(Spec.SourceId==TEXT("GraveCaptain"))Frame=Branch==2?3:(T<.2f?1:T<.32f?2:T<.5f?1:2);
         else if(Spec.SourceId==TEXT("OssuaryArchers"))Frame=T<.22f?1:T<.65f?2:3;
     }
     // Preserve actor height when a later pose contains a long spear or wail.

@@ -1,5 +1,28 @@
 # Art direction
 
+## Unleashed Evolution readability — September 30, 2026
+
+The 0.24.0 pass reuses the approved 18 Evolution forms and established power
+atlases. Greater spectacle comes from real independently damaging attacks:
+targeted landings, outward bird flights, moving chains, pillar follow-ups,
+companion charges, separate arrows and returning crescents. Preserve the
+48-pixel canvas limit and the documented padded 32-pixel-body exceptions below.
+Increasing world-space size must not increase texture resolution or blur sampling.
+
+Keep each projectile, landing and chain visibly tied to its live attack path.
+Moon Scythes retain authored flat saw-blade rotation while following separate
+targets; target seeking is movement, not a replacement animation. Animated
+summon silhouettes and anchored poses remain the reference for companion art.
+Every visible attacking piece must have its own appropriate contact or phase;
+several pictures must not disguise one divided damage budget.
+
+Review all 58 branches at the normal camera width, against moving crowds and
+lone bosses, with full and reduced optional effects. Inspect silhouette,
+occupied pixel scale, pose pivots, clipping, alpha, travel, impact and whether
+friendly effects hide hostile warnings. Preserve clean filled/outlined warning
+geometry. Record actual capture coverage and unresolved defects in the versioned
+validation report; numerical tests alone are not visual acceptance.
+
 ## Power delivery retrofit — September 30, 2026
 
 The 0.22.0 pass reuses the approved power atlases and their existing pixel

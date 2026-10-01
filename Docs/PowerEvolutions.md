@@ -1,5 +1,13 @@
 # Power Evolutions
 
+Current 0.24.0 rules: [Unleashed cadence and scaling](UnleashedCadenceAndScaling.md),
+[all 58 Evolution branches](EvolutionUnleashedLedger.md), and the
+[upgrade compatibility matrix](PowerUpgradeCompatibility.md) supersede earlier
+offensive timing and Evolution damage-budget expectations. Independent source
+damage now includes a 1.5 multiplier, and the existing numerical tracks have
+the revised coefficients recorded there. Historical measurements and research
+values below remain labeled for their original version.
+
 See the [spell delivery ledger](PowerAscensionDeliveryLedger.md) and [Moon Scythe / companion ledger](EvolutionCompanionLedger.md) for branch geometry, timing, damage coefficients and ordinary-upgrade compatibility.
 
 September 30, 2026. This is the current progression, pickup and interface

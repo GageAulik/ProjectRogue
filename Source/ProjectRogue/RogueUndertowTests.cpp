@@ -59,11 +59,11 @@ bool FRogueUndertowTest::RunTest(const FString&)
     M->Enemies.Add(Inner); // A duplicate producer entry cannot knock or damage twice.
     D->Tick(.001f);
     TestTrue(TEXT("Ordinary enemies move radially away by the unchanged rank-one 30 units"),Inner->GetActorLocation().Equals(FVector(240,0,0),.01));
-    // Retained runtime baseline already includes the 0.85 factor; the existing
-    // Crushing Pressure choice contributes 25%, not its superseded 35% value.
-    TestTrue(TEXT("An enemy exactly at the center gets stable outward knockback and the inner-half hit"),Center->GetActorLocation().Equals(FVector(30,0,0),.01)&&FMath::IsNearlyEqual(10000-Center->Health,12.f*.85f*1.25f,.01f));
-    TestTrue(TEXT("Crushing Pressure uses the pre-knockback inner-half position"),FMath::IsNearlyEqual(10000-Inner->Health,12.f*.85f*1.25f,.01f));
-    TestTrue(TEXT("An outer-edge target retains its damage and slow after being pushed outside the pulse"),FMath::IsNearlyEqual(10000-Edge->Health,12.f*.85f,.01f)&&FMath::IsNearlyEqual(Edge->GetSlowFraction(),.35f,.001f)&&Edge->GetActorLocation().X>450);
+    // The retained 0.85 factor and new 1.5 power baseline apply once; the
+    // existing Crushing Pressure choice still contributes 25%.
+    TestTrue(TEXT("An enemy exactly at the center gets stable outward knockback and the inner-half hit"),Center->GetActorLocation().Equals(FVector(30,0,0),.01)&&FMath::IsNearlyEqual(10000-Center->Health,12.f*.85f*1.5f*1.25f,.01f));
+    TestTrue(TEXT("Crushing Pressure uses the pre-knockback inner-half position"),FMath::IsNearlyEqual(10000-Inner->Health,12.f*.85f*1.5f*1.25f,.01f));
+    TestTrue(TEXT("An outer-edge target retains its damage and slow after being pushed outside the pulse"),FMath::IsNearlyEqual(10000-Edge->Health,12.f*.85f*1.5f,.01f)&&FMath::IsNearlyEqual(Edge->GetSlowFraction(),.35f,.001f)&&Edge->GetActorLocation().X>450);
     TestTrue(TEXT("A target outside the original radius plus body radius is untouched"),Outside->Health==10000&&Outside->GetSlowRemaining()==0&&Outside->GetActorLocation().X==451);
     TestTrue(TEXT("Five-second base cooldown is preserved"),FMath::IsNearlyEqual(D->GetCooldownRemaining(TEXT("Undertow")),5.f,.001f));
     const FVector Once=Inner->GetActorLocation();D->Tick(.1f);TestTrue(TEXT("No displacement between ready pulses"),Inner->GetActorLocation().Equals(Once));
@@ -75,7 +75,7 @@ bool FRogueUndertowTest::RunTest(const FString&)
     TestTrue(TEXT("Damage, slow and knockback share expanded radius beyond the old fixed 440 range"),Expanded->Health<10000&&Expanded->GetSlowRemaining()>0&&FMath::IsNearlyEqual(float(Expanded->GetActorLocation().X),810.f,.01f));
     W.Give(TEXT("PowerEvolution.Undertow.RiptideWell"));Expanded->SetActorLocation(FVector(700,0,0));Expanded->Health=10000;D->Timers.Reset();D->Tick(.001f);
     TestTrue(TEXT("Deep Undertow retains the 150-unit cap"),FMath::IsNearlyEqual(float(Expanded->GetActorLocation().X),850.f,.01f));
-    const float Expected=12.f*3.f*2.1f*.85f*1.15f;
+    const float Expected=12.f*3.f*2.1f*.85f*1.5f*1.15f;
     TestTrue(TEXT("Deep Undertow vulnerability applies 15 percent to its real hit"),FMath::IsNearlyEqual(10000-Expanded->Health,Expected,.01f));
     TestTrue(TEXT("Own-power vulnerability is present for three seconds"),FMath::IsNearlyEqual(D->GetEvolutionTargetDamageMultiplier(TEXT("Power.Undertow"),Expanded),1.15f,.001f));
     D->TickEvolutionMarks(2.99f);TestTrue(TEXT("Vulnerability remains before expiry"),D->GetEvolutionTargetDamageMultiplier(TEXT("Power.Undertow"),Expanded)>1);

@@ -44,7 +44,8 @@ public:
     void InitializeWeapon(const FVector& Direction, float InDamage, int32 InPierce, ERogueWeapon Weapon,
         float AreaMultiplier, float TravelRange, float InBleedDamage = 0.f, bool bCritical = false,
         bool bMagical = false, FName EffectId = NAME_None, float PrimaryRangeMultiplier = 1.f);
-    void InitializeMoonScythe(const FVector& Direction,const FRogueMoonScytheProfile& Profile);
+    void InitializeMoonScythe(const FVector& Direction,const FRogueMoonScytheProfile& Profile,int32 VolleyIndex=0,int32 VolleyCount=1);
+    static void AssignMoonVolleyTargets(TArrayView<ARogueProjectile*> Volley,const FVector& Aim);
     float GetMaximumTravelDistance() const { return MaximumTravelDistance; }
     float GetHitRadius() const { return Radius; }
     float GetSplashRadius() const { return SplashRadius; }
@@ -98,6 +99,7 @@ private:
     friend class FRogueMoonScytheProjectileTest;
     friend class FRogueLunarVolleyProjectileTest;
     friend class FRogueAscensionCompanionTest;
+    friend class FRogueOverdriveCompanionTest;
     friend class URogueLightingValidationSubsystem;
     FVector Velocity = FVector::ZeroVector;
     float Damage = 18.f;
@@ -136,6 +138,13 @@ private:
     bool bMoonScythe = false;
     bool bMoonReturnEnabled = false, bMoonReturning = false, bMoonwake = false;
     TWeakObjectPtr<ARogueHero> MoonOwner;
+    TWeakObjectPtr<ARogueEnemy> MoonTarget;
+    TSharedPtr<TArray<TWeakObjectPtr<ARogueProjectile>>> MoonVolley;
+    int32 MoonVolleyIndex=0,MoonVolleyCount=1,MoonOrbitPass=0;
+    float MoonApproachLane=0.f,MoonSeekRemaining=0.f,MoonPhaseTempo=1.f;
+    void AcquireMoonTarget();
+    void UpdateMoonSeeking(float Dt);
+    FVector MoonTargetPoint() const;
     float MoonOutboundSpeed = 420.f;
     int32 MoonAscensionBranch=0,MoonAscensionPhase=0;
     float MoonAscensionAge=0.f,MoonRootDamage=0.f,MoonAltitude=0.f,MoonOrbitAngle=0.f;

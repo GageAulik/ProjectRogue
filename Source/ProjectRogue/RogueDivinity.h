@@ -118,6 +118,9 @@ public:
     /** Summon formations receive their own specialization, never independent-power talent damage. */
     float GetSummonPowerDamageMultiplier(FName Id) const;
     float GetPowerTempoMultiplier(FName Id) const;
+    // Run-local investment is separate from the three improvements needed for Evolution.
+    double GetPowerCadenceInvestment(FName Id,FName OverrideId=NAME_None,int32 OverrideRank=0,ERogueRarity OverrideRarity=ERogueRarity::Common) const;
+    int64 GetPowerCadenceImprovementCount(FName Id) const;
     float GetPowerTempoMultiplierAt(FName Id,FName OverrideId,int32 OverrideRank,ERogueRarity OverrideRarity) const;
     float GetPowerInterval(FName Id,float BasePeriod,FName OverrideId=NAME_None,int32 OverrideRank=0,ERogueRarity OverrideRarity=ERogueRarity::Common) const;
     float GetPowerCadenceSeconds(FName Id,FName OverrideId=NAME_None,int32 OverrideRank=0,ERogueRarity OverrideRarity=ERogueRarity::Common) const;
@@ -206,6 +209,12 @@ private:
     FVector SparkToLocal(const FVector& Position) const;
     FString DescribeChoiceEffect(int32 ChoiceSlot) const;
     TMap<FName,int32> EvolutionImprovements;
+    TMap<FName,double> PowerCadenceInvestment;
+    TMap<FName,int64> PowerCadenceImprovements;
+    TMap<FName,double> TriggerCadenceCredit;
+    FName ResolveCadenceParent(FName ChoiceId) const;
+    double GetCadencePurchaseGain(FName ChoiceId,int32 NextRank,ERogueRarity NextRarity) const;
+    void RecordPowerCadenceImprovement(FName ChoiceId,int32 NextRank,ERogueRarity NextRarity);
     TMap<FName,FName> ChosenAscensions;
     TArray<FString> EvolutionNotices;
     float EvolutionNoticeRemaining=0.f;
@@ -220,7 +229,9 @@ private:
     friend class FRoguePowerAscensionStateTest;
     friend class FRoguePowerAscensionWorldTest;
     friend class FRogueAscensionCompanionTest;
+    friend class FRogueOverdriveCompanionTest;
     friend class FRogueAscensionDeliveryTest;
+    friend class FRogueAscensionUnleashedTest;
     friend class FRogueAscensionBalanceTest;
     friend class URogueAscensionAudit;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
@@ -261,6 +272,8 @@ private:
     friend class FRoguePowerScrollChoicesTest;
     friend class FRogueLunarVolleyChoicesTest;
     friend class FRoguePowerCadenceChoicesTest;
+    friend class FRogueUncappedCadenceTest;
+    friend class FRoguePowerCadenceFrameRateTest;
     float PresentationTimer = 0.f;
     void SynchronizeRimeWard();
     void TickPresentation(float DeltaSeconds);

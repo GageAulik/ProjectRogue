@@ -1,5 +1,13 @@
 # Power delivery and ordinary upgrades — 0.22.0
 
+Current 0.24.0 rules: [Unleashed cadence and scaling](UnleashedCadenceAndScaling.md),
+[all 58 Evolution branches](EvolutionUnleashedLedger.md), and the
+[upgrade compatibility matrix](PowerUpgradeCompatibility.md) supersede earlier
+offensive timing and Evolution damage-budget expectations. Independent source
+damage now includes a 1.5 multiplier, and the existing numerical tracks have
+the revised coefficients recorded there. Historical measurements and research
+values below remain labeled for their original version.
+
 September 30 addition: major Evolutions now have a separate implementation
 contract in `PowerEvolutions.md`. The delivery table below describes the base
 forms; evolving one deliberately changes its delivery while preserving its

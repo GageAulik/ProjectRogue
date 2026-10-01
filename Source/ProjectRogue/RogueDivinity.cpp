@@ -1,4 +1,5 @@
 #include "RogueDivinity.h"
+#include "RogueSoulHarvest.h"
 #include "RogueHealingBalance.h"
 #include "RogueMovementBalance.h"
 #include "RogueWeaponBalance.h"
@@ -60,13 +61,15 @@ float URogueDivinity::GetCooldownRemaining(FName Id) const { return FMath::Max(0
 float URogueDivinity::DamageScale() const { return Mode && Mode->Hero ? FMath::Max(.5f,Mode->Hero->Stats.Damage/18.f) : 1.f; }
 bool URogueDivinity::Ready(FName Id,float Period,float DeltaSeconds)
 {
-    if(!GetRank(Id) || !Mode || !Mode->Hero) return false;
+    if(!GetRank(Id) || !Mode || !Mode->Hero || Mode->Phase!=ERoguePhase::Playing) return false;
     float& T=Timers.FindOrAdd(Id); if(T>0.f) return false;
-    T=GetPowerInterval(Id,Period); return true;
+    // Retain the elapsed remainder; callers drain every due cast, even at low frame rates.
+    T+=GetPowerInterval(Id,Period); return true;
 }
 void URogueDivinity::ApplyStats(FRogueStats& S) const
 {
     ApplyWeaponUpgrades(S);
+    if(Mode&&Mode->Hero)S.AttackInterval*=GetPowerTempoMultiplier(GetWeaponPowerId(Mode->Hero->GetActiveWeapon()));
     const bool bMelee=Mode && Mode->Hero && Mode->Hero->IsMeleeWeapon();
     S.PrimaryAttackRangeMultiplier=FMath::Clamp(S.PrimaryAttackRangeMultiplier+.20f*GetValue(TEXT("TitansReach"))+.05f*GetValue(TEXT("Farsight")),.25f,5.f);
     S.SummonDamageMultiplier+=.08f*GetValue(TEXT("PackBond"));
@@ -277,7 +280,7 @@ void URogueDivinity::MaintainArmies()
     {
         if(!GetRank(Id)) { Mode->Summons->RemoveFormation(Id); return; }
         FRogueSummonRequest R; R.Kind=Kind; R.SourceId=Id; R.Damage=Damage*GetSummonPowerDamageMultiplier(Id); R.MaxHealth=Health*GetPowerAreaMultiplier(Id);
-        R.Duration=Duration*GetPowerAreaMultiplier(Id); R.AttackInterval=Interval*GetPowerTempoMultiplier(Id); R.AttackRange=Range; R.MoveSpeed=Kind==ERogueSummonKind::Ghost?520.f:430.f;
+        R.Duration=Duration*GetPowerAreaMultiplier(Id); R.AttackInterval=Interval*GetPowerTempoMultiplier(Id); R.AttackRange=Range*GetPowerAreaMultiplier(Id); R.MoveSpeed=Kind==ERogueSummonKind::Ghost?520.f:430.f;
         R.bMagical=Kind==ERogueSummonKind::Ghost;
         if(R.bMagical && GetRank(TEXT("ProcessionOfStyx"))) R.Damage*=1.15f;
         Mode->Summons->Maintain(Id,R,Count);
@@ -293,7 +296,7 @@ void URogueDivinity::MaintainArmies()
         const float Value=GetValue(TEXT("AlphaPack"));
         FRogueSummonRequest R; R.Kind=ERogueSummonKind::AlphaWolf;R.SourceId=TEXT("AlphaPack");
         R.Damage=Base*(1.f+.20f*Value)*PanDamageMultiplier()*GetSummonPowerDamageMultiplier(R.SourceId);R.MaxHealth=(45.f+20.f*Value)*GetPowerAreaMultiplier(R.SourceId);
-        R.Duration=24.f*GetPowerAreaMultiplier(R.SourceId);R.AttackInterval=GetPowerTempoMultiplier(R.SourceId);R.AttackRange=95.f;R.MoveSpeed=470.f;
+        R.Duration=24.f*GetPowerAreaMultiplier(R.SourceId);R.AttackInterval=GetPowerTempoMultiplier(R.SourceId);R.AttackRange=95.f*GetPowerAreaMultiplier(R.SourceId);R.MoveSpeed=470.f;
         Mode->Summons->Maintain(R.SourceId,R,1+GetRank(R.SourceId)+(GetRank(TEXT("WildConcord"))?1:0));
     }
     else Mode->Summons->RemoveFormation(TEXT("AlphaPack"));
@@ -333,7 +336,8 @@ void URogueDivinity::Tick(float Dt)
     if(!Mode->bInSanctuary&&Mode->Hero->Health>0.f&&Mode->Hero->GetActiveWeapon()==ERogueWeapon::Sword)
         Mode->Hero->RestoreLife(GetMoonlitRenewalRegeneration(GetRank(TEXT("Sword.MoonDance")),GetRarity(TEXT("Sword.MoonDance")))*FMath::Max(0.f,Dt),
             URogueRunReport::PowerSource(TEXT("Sword.MoonDance")));
-    for(auto& T:Timers) T.Value=FMath::Max(0.f,T.Value-Dt);
+    // Preserve this frame's overshoot without accumulating debt while a conditional trigger is idle.
+    for(auto& T:Timers) T.Value=FMath::Max(-Dt,T.Value-Dt);
     EvolutionGuardRemaining=FMath::Max(0.f,EvolutionGuardRemaining-Dt);
     const bool HadBorrowed=BorrowedMomentRemaining>0.f;BorrowedMomentRemaining=FMath::Max(0.f,BorrowedMomentRemaining-Dt);
     if(HadBorrowed&&BorrowedMomentRemaining<=0.f)Mode->Hero->RefreshStats();
@@ -346,10 +350,10 @@ void URogueDivinity::Tick(float Dt)
     const FVector P=Mode->Hero->GetActorLocation(); const float S=DamageScale();
     auto V=[&](const TCHAR* Id){return GetValue(Id);};
     auto Heal=[&](float Amount,FName Id,float Cooldown){return Mode->Hero->TryRestoreLife(Amount,URogueRunReport::PowerSource(Id),Cooldown);};
-    if(Ready(TEXT("Thunderbolt"),3.f,Dt))
+    while(Ready(TEXT("Thunderbolt"),3.f,Dt))
     {
-        TArray<ARogueEnemy*> Hit; FVector From=P; float D=GetPowerBaseDamage(TEXT("Thunderbolt"),(30.f+20.f*GetRank(TEXT("Thunderbolt")))/50.f)*S*(1.f+.2f*V(TEXT("HighVoltage")));bool Discharged=false;
-        for(int I=0;I<1+GetRank(TEXT("Stormchain"));++I)
+        TArray<ARogueEnemy*> Hit; FVector From=P; float D=GetPowerBaseDamage(TEXT("Thunderbolt"),(30.f+20.f*GetRank(TEXT("Thunderbolt")))/50.f)*S*(1.f+.2f*V(TEXT("HighVoltage")))*(1.f+.15f*V(TEXT("Stormchain")));bool Discharged=false;
+        for(int I=0;I<1+2*GetRank(TEXT("Stormchain"));++I)
         {
             ARogueEnemy* E=Mode->FindNearestEnemy(From,(I?380.f+30.f*V(TEXT("HighVoltage")):1000.f)*GetPowerAreaMultiplier(TEXT("Thunderbolt"))*(1.f+GetPowerUpgradeValue(TEXT("Thunderbolt"),TEXT("Range"))),Hit); if(!E)break;
             Hit.Add(E); const FVector Target=E->GetActorLocation();const bool Charged=E->GetStatusRemaining(ERogueStatusEffect::Electrified)>0.f;
@@ -363,13 +367,13 @@ void URogueDivinity::Tick(float Dt)
                 Discharged=true;TArray<ARogueEnemy*> Excluded={E};
                 for(int J=0;J<3;++J){auto* Other=Mode->FindNearestEnemy(Target,140.f,Excluded);if(!Other)break;Excluded.Add(Other);Strike(Other,D*.4f,TEXT("Thunderbolt"),false);}
             }
-            if(GetRank(TEXT("HighVoltage"))) ARogueVFXSystem::PlayPower(Mode,TEXT("HighVoltage"),Target,30.f); D*=FMath::Min(.95f,.8f+.05f*QualityMultiplier(GetRarity(TEXT("Stormchain"))));
+            if(GetRank(TEXT("HighVoltage"))) ARogueVFXSystem::PlayPower(Mode,TEXT("HighVoltage"),Target,30.f);
         }
         if(Hit.Num()) FRogueAudio::Play(Mode,TEXT("Staff"));
     }
-    if(Ready(TEXT("StaticField"),4.f,Dt))
+    while(Ready(TEXT("StaticField"),4.f,Dt))
         BeginMotionPower(TEXT("StaticField"),P,P+Mode->Hero->GetAimDirection()*600.f,210.f,GetPowerBaseDamage(TEXT("StaticField"),(14.f+12.f*GetRank(TEXT("StaticField")))/26.f)*S,.25f);
-    if(Ready(TEXT("OlympianTempest"),6.f,Dt))
+    while(Ready(TEXT("OlympianTempest"),6.f,Dt))
     {
         TArray<ARogueEnemy*> Hit;
         for(int I=0;I<8;++I)
@@ -379,39 +383,43 @@ void URogueDivinity::Tick(float Dt)
             MotionPowers.Last().Target=E;MotionPowers.Last().Duration=.08f+I*.12f;
         }
     }
-    if(Ready(TEXT("BloodNova"),5.f,Dt)) BeginMotionPower(TEXT("BloodNova"),P,P,240.f,(18.f+18.f*V(TEXT("BloodNova")))*S,0.f,4.f*V(TEXT("BloodNova"))*S);
-    if(Ready(TEXT("WarCry"),9.f,Dt)) { WarCryRemaining=4.f; Mode->Hero->RefreshStats(); Pulse(P,100.f,0.f,TEXT("WarCry")); }
-    if(Ready(TEXT("FrostNova"),4.5f,Dt)) Pulse(P,260.f+30.f*V(TEXT("DeepFreeze")),(18.f+13.f*V(TEXT("FrostNova")))*S*.85f,TEXT("FrostNova"),.3f+.05f*V(TEXT("DeepFreeze")));
-    if(Ready(TEXT("EternalWinter"),7.f,Dt)) BeginMotionPower(TEXT("EternalWinter"),P,P,260.f,GetPowerBaseDamage(TEXT("EternalWinter"))*S,.75f);
-    if(Ready(TEXT("TidalWave"),4.f,Dt)) if(auto* E=Mode->FindNearestEnemy(P,950.f))
+    while(Ready(TEXT("BloodNova"),5.f,Dt)) BeginMotionPower(TEXT("BloodNova"),P,P,240.f,(18.f+18.f*V(TEXT("BloodNova")))*S,0.f,4.f*V(TEXT("BloodNova"))*S);
+    while(Ready(TEXT("WarCry"),9.f,Dt)) { WarCryRemaining=4.f; Mode->Hero->RefreshStats(); Pulse(P,100.f,0.f,TEXT("WarCry")); }
+    while(Ready(TEXT("FrostNova"),4.5f,Dt)) Pulse(P,260.f+30.f*V(TEXT("DeepFreeze")),(18.f+13.f*V(TEXT("FrostNova")))*S*.85f,TEXT("FrostNova"),.3f+.05f*V(TEXT("DeepFreeze")));
+    while(Ready(TEXT("EternalWinter"),7.f,Dt)) BeginMotionPower(TEXT("EternalWinter"),P,P,260.f,GetPowerBaseDamage(TEXT("EternalWinter"))*S,.75f);
+    while(Ready(TEXT("TidalWave"),4.f,Dt)) if(auto* E=Mode->FindNearestEnemy(P,950.f))
         BeginMotionPower(TEXT("TidalWave"),P,E->GetActorLocation(),170.f,GetPowerBaseDamage(TEXT("TidalWave"),(18.f+18.f*GetRank(TEXT("TidalWave")))/36.f)*S,.25f);
-    if(Ready(TEXT("Undertow"),5.f,Dt))
+    while(Ready(TEXT("Undertow"),5.f,Dt))
     {
         Pulse(P,440.f,12.f*V(TEXT("Undertow"))*S*.85f,TEXT("Undertow"),.35f);
     }
     if(GetRank(TEXT("Seafoam"))&&Heal(RogueHealingBalance::Discrete(.1f*V(TEXT("Seafoam"))),TEXT("Seafoam"),20.f)) { ARogueVFXSystem::PlayPower(Mode,TEXT("Seafoam"),P,42.f,FVector::ForwardVector,Mode->Hero); FRogueAudio::Play(Mode,TEXT("Health")); }
-    if(Ready(TEXT("Deluge"),8.f,Dt))
+    while(Ready(TEXT("Deluge"),8.f,Dt))
     {
         const auto* Target=Mode->FindNearestEnemy(P,850.f);
         BeginMotionPower(TEXT("Deluge"),P,Target?Target->GetActorLocation():P+Mode->Hero->GetAimDirection()*250.f,125.f,GetPowerBaseDamage(TEXT("Deluge"))*S,.6f);
         Heal(.3f,TEXT("Deluge"),12.f);
     }
-    if(Ready(TEXT("SacredGround"),6.f,Dt))
+    while(Ready(TEXT("SacredGround"),6.f,Dt))
     { BeginMotionPower(TEXT("SacredGround"),P,P,190.f,GetPowerBaseDamage(TEXT("SacredGround"),GetRank(TEXT("SacredGround")))*S);Heal(RogueHealingBalance::Discrete(.1f*V(TEXT("SacredGround")),.3f),TEXT("SacredGround"),12.f); }
     if(GetRank(TEXT("UnbrokenOath")) && Mode->Hero->Health<Mode->Hero->Stats.MaxHealth*(HasEvolution(TEXT("UnbrokenOath"),TEXT("EarlyOath"))?.45f:.35f) && Ready(TEXT("UnbrokenOath"),30.f,Dt))
         { Heal(.5f,TEXT("UnbrokenOath"),40.f); GuardRemaining=2.f; Pulse(P,350.f,80.f*S,TEXT("UnbrokenOath"),.4f); }
-    if(Ready(TEXT("StolenTime"),6.f,Dt))
+    while(Ready(TEXT("StolenTime"),6.f,Dt))
         BeginMotionPower(TEXT("StolenTime"),P,ARogueArena::ResolveMovement(P,P+Mode->Hero->GetAimDirection()*180.f,24.f,Mode),450.f,GetPowerBaseDamage(TEXT("StolenTime"))*S,.7f);
     EconomyTimer-=Dt;
     if(EconomyTimer<=0.f)
     {
         EconomyTimer=.8f; MaintainArmies();
-        if(GetRank(TEXT("SoulHarvest")) && GetCooldownRemaining(TEXT("PassiveSoul"))<=0.f)
-        { ++Souls; Timers.Add(TEXT("PassiveSoul"),10.f/(1.f+.08f*V(TEXT("SoulHarvest")))); }
-        if(Souls>=4 && Mode->Summons && GetRank(TEXT("SoulHarvest")))
+    }
+    if(GetRank(TEXT("SoulHarvest")))
+    {
+        float& SoulClock=Timers.FindOrAdd(TEXT("PassiveSoul"));
+        const float SoulPeriod=10.f*GetPowerTempoMultiplier(TEXT("SoulHarvest"))/(1.f+.08f*V(TEXT("SoulHarvest")));
+        while(SoulClock<=0.f){++Souls;SoulClock+=SoulPeriod;}
+        while(Souls>=4 && Mode->Summons && Mode->Phase==ERoguePhase::Playing)
         {
-            FRogueSummonRequest R;R.Kind=ERogueSummonKind::Ghost;R.SourceId=TEXT("SoulHarvest");R.Damage=(10.f+Mode->Level*.45f)*(1.f+.1f*V(TEXT("SoulHarvest")))*(GetRank(TEXT("ProcessionOfStyx"))?1.15f:1.f)*GetSummonPowerDamageMultiplier(R.SourceId);R.Duration=10.f*GetPowerAreaMultiplier(R.SourceId);R.MaxHealth=35.f*GetPowerAreaMultiplier(R.SourceId);R.AttackInterval*=GetPowerTempoMultiplier(R.SourceId);R.bMagical=true;R.MoveSpeed=500.f;
-            const int Count=Mode->Summons->SummonBurst(R,GetRank(TEXT("SoulHarvest"))); if(Count>0)Souls-=4;
+            const FRogueSummonRequest R=RogueSoulHarvest::Request(this,Mode);
+            const int Count=Mode->Summons->SummonBurst(R,GetRank(TEXT("SoulHarvest"))); if(Count>0)Souls-=4;else break;
         }
     }
     TickMotionPowers(Dt);
@@ -430,14 +438,23 @@ void URogueDivinity::OnPrimaryVolley(FVector Direction,int32 Volley)
     }
     else if(GetRank(TEXT("Farsight"))) ARogueVFXSystem::Trail(Mode,ERogueVFXSchool::Artemis,P,Direction,45.f);
     if(GetRank(TEXT("QuickHands")) && Volley%4==0) ARogueVFXSystem::PlayPower(Mode,TEXT("QuickHands"),P,28.f,Direction);
-    if(GetRank(TEXT("Riptide")) && Volley%5==0)
+    const auto TriggerCount=[&](FName Id,double Threshold)
+    {
+        if(!GetRank(Id))return 0;
+        double& Credit=TriggerCadenceCredit.FindOrAdd(Id,double(FMath::Max(0,Volley-1)%int32(Threshold)));
+        Credit+=1./FMath::Max(double(UE_SMALL_NUMBER),double(GetPowerTempoMultiplier(Id)));
+        const int32 Count=FMath::FloorToInt(Credit/Threshold);Credit-=Count*Threshold;
+        return Count;
+    };
+    for(int32 Remaining=TriggerCount(TEXT("Riptide"),5.);Remaining>0&&Mode->Phase==ERoguePhase::Playing;--Remaining)
         BeginMotionPower(TEXT("Riptide"),P,P+Direction*600.f*(1.f+GetPowerUpgradeValue(TEXT("Riptide"),TEXT("Range"))),32.f,GetPowerBaseDamage(TEXT("Riptide"),GetRank(TEXT("Riptide")))*DamageScale(),.2f);
-    if(GetRank(TEXT("DivineReprisal")) && Volley%4==0 && !AscensionRuntime.Begin(this,TEXT("DivineReprisal"),P,P+Direction*450.f,
+    for(int32 Remaining=TriggerCount(TEXT("DivineReprisal"),4.);Remaining>0&&Mode->Phase==ERoguePhase::Playing;--Remaining)
+    if(!AscensionRuntime.Begin(this,TEXT("DivineReprisal"),P,P+Direction*450.f,
         24.f,GetPowerBaseDamage(TEXT("DivineReprisal"),GetRank(TEXT("DivineReprisal")))*DamageScale()))
     {
         const FVector Side(-Direction.Y,Direction.X,0.f);
         TArray<ARogueEnemy*> AimedTargets;
-        for(int Sign:{-1,1}) if(auto* Shot=ARogueProjectile::SpawnBounded(Mode->GetWorld(),P+Side*Sign*45.f))
+        for(int Sign:{-1,1}) if(auto* Shot=Mode->GetWorld()->SpawnActor<ARogueProjectile>(P+Side*Sign*45.f,FRotator::ZeroRotator))
         {
             FVector Aim=Direction;
             if(HasEvolution(TEXT("DivineReprisal"),TEXT("Crossfire")))
@@ -450,13 +467,12 @@ void URogueDivinity::OnPrimaryVolley(FVector Direction,int32 Volley)
             Shot->SetPowerLinger(.45f);
         }
     }
-    if(GetRank(TEXT("WildHunt")) && Volley%3==0)
+    for(int32 Remaining=TriggerCount(TEXT("WildHunt"),3.);Remaining>0&&Mode->Phase==ERoguePhase::Playing;--Remaining)
     {
-        int Count=0;for(TActorIterator<ARogueProjectile> It(Mode->GetWorld());It;++It)++Count;
         TArray<ARogueEnemy*> AimedTargets;
-        for(int I=-2;I<=2 && Count<384;++I,++Count)
+        for(int I=-2;I<=2;++I)
         {
-            auto* A=ARogueProjectile::SpawnBounded(Mode->GetWorld(),P);if(!A)continue;
+            auto* A=Mode->GetWorld()->SpawnActor<ARogueProjectile>(P,FRotator::ZeroRotator);if(!A)continue;
             FVector Aim=Direction.RotateAngleAxis(I*14.f,FVector::UpVector);
             if(auto* Target=Mode->FindNearestEnemy(P,1200.f*GetPowerAreaMultiplier(TEXT("WildHunt")),AimedTargets))
             {AimedTargets.Add(Target);Aim=(Target->GetActorLocation()-P).GetSafeNormal2D();}
@@ -483,7 +499,9 @@ void URogueDivinity::OnPrimaryHit(ARogueEnemy* E,float Damage,bool bCritical)
     if(bCritical && GetRank(TEXT("IonSparks")) && GetCooldownRemaining(TEXT("IonSparks"))<=0.f)
     {
         Timers.Add(TEXT("IonSparks"),.6f*GetPowerTempoMultiplier(TEXT("IonSparks"))); TArray<ARogueEnemy*> Excluded={E};
-        if(auto* Other=Mode->FindNearestEnemy(E->GetActorLocation(),450.f*GetPowerAreaMultiplier(TEXT("IonSparks")),Excluded))
+        auto* Other=Mode->FindNearestEnemy(E->GetActorLocation(),450.f*GetPowerAreaMultiplier(TEXT("IonSparks")),Excluded);
+        if(!Other&&!E->bDead&&GetAscensionBranch(TEXT("IonSparks")))Other=E;
+        if(Other)
         {
             const FVector Origin=E->GetActorLocation();const float SparkDamage=Damage*.25f*GetValue(TEXT("IonSparks"));
             BeginMotionPower(TEXT("IonSparks"),Origin,Other->GetActorLocation(),24.f,SparkDamage);

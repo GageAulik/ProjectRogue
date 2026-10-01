@@ -226,18 +226,18 @@ bool FRoguePowerSpecializationBalanceTest::RunTest(const FString& Parameters)
     M->Level=8;M->BoonRanks[Parent]=1;TestFalse(TEXT("Parent rank one remains too early"),D->IsEligible(Pot));
     M->BoonRanks[Parent]=2;M->BoonRanks[Pot]=1;
     TestFalse(TEXT("Potency still excludes Breadth"),D->IsEligible(Bread));
-    TestTrue(TEXT("Common Potency strengthens the actual parent by fifty percent"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.5f));
+    TestTrue(TEXT("Common Potency strengthens the actual parent by fifty percent"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.5f*1.5f));
     M->BoonRarities[Pot]=ERogueRarity::Legendary;
-    TestTrue(TEXT("Potency rarity damage and area penalty have explicit caps"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.9f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),.88f));
+    TestTrue(TEXT("Potency rarity damage and area penalty have explicit caps"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.5f*1.9f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),.88f));
     M->BoonRanks[Pot]=0;M->BoonRanks[Bread]=1;
-    TestTrue(TEXT("Common Breadth trades five percent damage for thirty percent area and ten percent cooldown duration"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),.95f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),1.3f)&&FMath::IsNearlyEqual(D->GetPowerTempoMultiplier(TEXT("EmberFan")),.9f));
+    TestTrue(TEXT("Common Breadth trades five percent damage for thirty percent area and ten percent cooldown duration"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.5f*.95f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),1.3f)&&FMath::IsNearlyEqual(D->GetPowerTempoMultiplier(TEXT("EmberFan")),.9f));
     M->BoonRarities[Bread]=ERogueRarity::Legendary;
-    TestTrue(TEXT("Breadth rarity stops at fifty percent area, twenty percent cooldown and ten percent damage loss"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),.9f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),1.5f)&&FMath::IsNearlyEqual(D->GetPowerTempoMultiplier(TEXT("EmberFan")),.8f));
+    TestTrue(TEXT("Breadth rarity stops at fifty percent area, twenty percent cooldown and ten percent damage loss"),FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("EmberFan")),1.5f*.9f)&&FMath::IsNearlyEqual(D->GetPowerAreaMultiplier(TEXT("EmberFan")),1.5f)&&FMath::IsNearlyEqual(D->GetPowerTempoMultiplier(TEXT("EmberFan")),.8f));
     M->Hero->Stats.IndependentPowerDamageBonus=.2f;
     TestTrue(TEXT("Independent talent damage benefits autonomous powers but never summon formations"),
-        FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("Thunderbolt")),1.2f)&&
-        FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("AsphodelLegion")),1.f)&&
-        FMath::IsNearlyEqual(D->GetSummonPowerDamageMultiplier(TEXT("AsphodelLegion")),1.f)&&
+        FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("Thunderbolt")),1.5f*1.2f)&&
+        FMath::IsNearlyEqual(D->GetPowerDamageMultiplier(TEXT("AsphodelLegion")),1.5f)&&
+        FMath::IsNearlyEqual(D->GetSummonPowerDamageMultiplier(TEXT("AsphodelLegion")),1.5f)&&
         D->GetPowerDamageMultiplier(TEXT("Rend"))==1.f&&D->GetPowerDamageMultiplier(TEXT("Weapon.Spear"))==1.f);
     for(FName Id:{FName(TEXT("IonSparks")),FName(TEXT("Riptide")),FName(TEXT("DivineReprisal")),FName(TEXT("WildHunt")),FName(TEXT("SearingBrand"))})
     {

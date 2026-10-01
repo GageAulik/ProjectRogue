@@ -23,26 +23,26 @@ const TArray<FDefinition>& GetDefinitions()
         };
         const auto Damage=[&](const TCHAR* Parent)
         {
-            // Untraded +20% is verified on Phantom Needles' Sharpness and many
-            // ordinary source traits. This is a declared Styx adaptation, not
+            // The source Sharpness family supplies the effect shape; this pass uses
+            // a stronger +30% Styx coefficient for ordinary investment. This is not
             // Lightning Intensity/Capacity with their drawbacks discarded.
-            Add(Parent,TEXT("Strength"),TEXT("Strength"),TEXT("Increase this power's damage."),TEXT("DamagePercent"),.20f,TEXT("Power damage"),TEXT("https://hot.fandom.com/wiki/Phantom_Needles"));
+            Add(Parent,TEXT("Strength"),TEXT("Strength"),TEXT("Increase this power's damage."),TEXT("DamagePercent"),.30f,TEXT("Power damage"),TEXT("https://hot.fandom.com/wiki/Phantom_Needles"));
         };
         const auto Flat=[&](const TCHAR* Parent,float Increment,const TCHAR* Source)
         {Add(Parent,TEXT("Force"),TEXT("Force"),TEXT("Add damage to this power's direct hits."),TEXT("DamageFlat"),Increment,TEXT("Direct hit damage"),Source,false);};
         const auto Delivery=[&](const TCHAR* Parent,const TCHAR* Stat,float Increment,const TCHAR* Name,const TCHAR* Label,const TCHAR* Description)
         {Add(Parent,Stat,Name,Description,Stat,Increment,Label,TEXT("Styx delivery adaptation; no source rank doubling"));};
         const auto Cadence=[&](const TCHAR* Parent,bool Summon=false)
-        {Delivery(Parent,TEXT("Cadence"),.10f,TEXT("Swiftness"),Summon?TEXT("Summon attack speed"):TEXT("Power attack speed"),Summon?TEXT("This power's summons attack more often."):TEXT("This power attacks more often."));};
-        const auto Area=[&](const TCHAR* Parent,float Increment=.15f)
+        {Delivery(Parent,TEXT("Cadence"),.15f,TEXT("Swiftness"),Summon?TEXT("Summon attack speed"):TEXT("Power attack speed"),Summon?TEXT("This power's summons attack more often."):TEXT("This power attacks more often."));};
+        const auto Area=[&](const TCHAR* Parent,float Increment=.20f)
         {Delivery(Parent,TEXT("Area"),Increment,TEXT("Reach"),TEXT("Power size and reach"),TEXT("Increase this power's size and reach."));};
         const auto Speed=[&](const TCHAR* Parent)
-        {Delivery(Parent,TEXT("Speed"),.15f,TEXT("Momentum"),TEXT("Travel speed"),TEXT("This power reaches its destination sooner."));};
-        Delivery(TEXT("Thunderbolt"),TEXT("Range"),.15f,TEXT("Far Thunder"),TEXT("Strike targeting range"),TEXT("Thunderbolt can choose more distant enemies."));Cadence(TEXT("Thunderbolt"));
+        {Delivery(Parent,TEXT("Speed"),.25f,TEXT("Momentum"),TEXT("Travel speed"),TEXT("This power reaches its destination sooner."));};
+        Delivery(TEXT("Thunderbolt"),TEXT("Range"),.20f,TEXT("Far Thunder"),TEXT("Strike targeting range"),TEXT("Thunderbolt can choose more distant enemies."));Cadence(TEXT("Thunderbolt"));
         Flat(TEXT("StaticField"),10.f,TEXT("https://hot.fandom.com/wiki/Kugelblitz"));Speed(TEXT("StaticField"));
         Result[Result.Num()-2].Description=TEXT("Add damage to each storm-core pulse.");Result[Result.Num()-2].Effects[0].Label=TEXT("Pulse damage");
         Damage(TEXT("IonSparks"));Speed(TEXT("IonSparks"));
-        Delivery(TEXT("OlympianTempest"),TEXT("Range"),.15f,TEXT("Storm Reach"),TEXT("Storm targeting range"),TEXT("Storm strikes can choose more distant enemies."));Cadence(TEXT("OlympianTempest"));
+        Delivery(TEXT("OlympianTempest"),TEXT("Range"),.20f,TEXT("Storm Reach"),TEXT("Storm targeting range"),TEXT("Storm strikes can choose more distant enemies."));Cadence(TEXT("OlympianTempest"));
         Damage(TEXT("BloodNova"));Area(TEXT("BloodNova"),.10f);
         Damage(TEXT("WrathOfAres"));Area(TEXT("WrathOfAres"));
         Damage(TEXT("FrostNova"));Cadence(TEXT("FrostNova"));
@@ -70,20 +70,20 @@ const TArray<FDefinition>& GetDefinitions()
             Result.Last().Source=TEXT("https://hot.fandom.com/wiki/Spirit_Warrior");Cadence(Parent,true);
         }
         Damage(TEXT("FuneralRites"));Area(TEXT("FuneralRites"));
-        Add(TEXT("StolenTime"),TEXT("Blast"),TEXT("Rift Force"),TEXT("Increase rift detonation damage."),TEXT("DamagePercent"),.10f,TEXT("Rift damage"),TEXT("https://hot.fandom.com/wiki/Arcane_Rift"));Area(TEXT("StolenTime"));
-        Damage(TEXT("Thornlash"));Delivery(TEXT("Thornlash"),TEXT("Speed"),.20f,TEXT("Quickening Vines"),TEXT("Vine growth speed"),TEXT("Vines reach their targets sooner."));
+        Add(TEXT("StolenTime"),TEXT("Blast"),TEXT("Rift Force"),TEXT("Increase rift detonation damage."),TEXT("DamagePercent"),.30f,TEXT("Rift damage"),TEXT("https://hot.fandom.com/wiki/Arcane_Rift"));Area(TEXT("StolenTime"));
+        Damage(TEXT("Thornlash"));Delivery(TEXT("Thornlash"),TEXT("Speed"),.30f,TEXT("Quickening Vines"),TEXT("Vine growth speed"),TEXT("Vines reach their targets sooner."));
         Damage(TEXT("BirdSwarm"));Cadence(TEXT("BirdSwarm"));
         Flat(TEXT("StoneWard"),5.f,TEXT("https://hot.fandom.com/wiki/Astronomer%27s_Orbs"));
-        Delivery(TEXT("StoneWard"),TEXT("Speed"),.15f,TEXT("Stone Orbit"),TEXT("Orbit speed"),TEXT("Your stones orbit more quickly."));
+        Delivery(TEXT("StoneWard"),TEXT("Speed"),.25f,TEXT("Stone Orbit"),TEXT("Orbit speed"),TEXT("Your stones orbit more quickly."));
         Agony(TEXT("EmberFan"));Speed(TEXT("EmberFan"));
         Damage(TEXT("CinderTrail"));Delivery(TEXT("CinderTrail"),TEXT("Duration"),.20f,TEXT("Lasting Embers"),TEXT("Patch lifetime"),TEXT("Trail patches burn longer. Overlapping patches share one damage interval."));
         Damage(TEXT("FaultLine"));Speed(TEXT("FaultLine"));
         Damage(TEXT("GraniteRing"));Speed(TEXT("GraniteRing"));
-        Add(TEXT("MoonScythe"),TEXT("Big"),TEXT("Full Moon"),TEXT("Larger crescents deal more damage."),TEXT("DamagePercent"),.15f,TEXT("Crescent damage"),TEXT("https://hot.fandom.com/wiki/Ring_Blades"));
-        Result.Last().Effects.Add({TEXT("Area"),.10f,TEXT("Blade size and reach"),true});Speed(TEXT("MoonScythe"));
-        Damage(TEXT("PestilentBloom"));Delivery(TEXT("PestilentBloom"),TEXT("GrowthSpeed"),.25f,TEXT("Early Blossom"),TEXT("Bloom growth speed"),TEXT("Planted blooms grow to their mature radius sooner."));
-        Damage(TEXT("FrozenSpikes"));Delivery(TEXT("FrozenSpikes"),TEXT("Range"),.15f,TEXT("Ice Advance"),TEXT("Eruption reach"),TEXT("The sequence of ice eruptions reaches farther."));
-        Damage(TEXT("SearingBrand"));Delivery(TEXT("SearingBrand"),TEXT("HeatGrowth"),.20f,TEXT("Gathering Heat"),TEXT("Heat growth speed"),TEXT("After Searing Brand is ready, its stored heat builds more quickly. Maximum stored heat stays the same."));
+        Add(TEXT("MoonScythe"),TEXT("Big"),TEXT("Full Moon"),TEXT("Larger crescents deal more damage."),TEXT("DamagePercent"),.25f,TEXT("Crescent damage"),TEXT("https://hot.fandom.com/wiki/Ring_Blades"));
+        Result.Last().Effects.Add({TEXT("Area"),.15f,TEXT("Blade size and reach"),true});Speed(TEXT("MoonScythe"));
+        Damage(TEXT("PestilentBloom"));Delivery(TEXT("PestilentBloom"),TEXT("GrowthSpeed"),.35f,TEXT("Early Blossom"),TEXT("Bloom growth speed"),TEXT("Planted blooms grow to their mature radius sooner."));
+        Damage(TEXT("FrozenSpikes"));Delivery(TEXT("FrozenSpikes"),TEXT("Range"),.20f,TEXT("Ice Advance"),TEXT("Eruption reach"),TEXT("The sequence of ice eruptions reaches farther."));
+        Damage(TEXT("SearingBrand"));Delivery(TEXT("SearingBrand"),TEXT("HeatGrowth"),.30f,TEXT("Gathering Heat"),TEXT("Heat growth speed"),TEXT("After Searing Brand is ready, its stored heat builds more quickly. Maximum stored heat stays the same."));
         return Result;
     }();
     return Definitions;

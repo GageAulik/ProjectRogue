@@ -9,6 +9,7 @@
 #include "RogueArena.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
@@ -52,29 +53,29 @@ bool FRoguePowerMotionTest::RunTest(const FString& Parameters)
     D->TickMotionPowers(.6f);TestTrue(TEXT("Crest hits along its committed lane"),Near->Health<100000.f);
     const float NearAfter=Near->Health;D->TickMotionPowers(.8f);
     TestEqual(TEXT("Terminal footprint cannot duplicate a travel hit"),Near->Health,NearAfter);
-    TestTrue(TEXT("Terminal target receives one base hit"),FMath::IsNearlyEqual(Far->Health,99900.f,.1f));
+    TestTrue(TEXT("Terminal target receives one base hit"),FMath::IsNearlyEqual(Far->Health,99850.f,.1f));
     auto* Late=W.Enemy(FVector(650,0,0));D->TickEvolutionEvents(.8f);
     TestEqual(TEXT("Ebb cannot select an enemy absent from the committed original hits"),Late->Health,100000.f);
-    TestTrue(TEXT("Ebb repeats each captured hit once"),FMath::IsNearlyEqual(Far->Health,99850.f,.1f));
+    TestTrue(TEXT("Ebb repeats each captured hit once"),FMath::IsNearlyEqual(Far->Health,99775.f,.1f));
 
     W.Reset();W.Give(TEXT("SacredGround"));float Before=0;
     for(int32 I=0;I<20;++I)Before+=W.Enemy(FVector(I*3,0,0))->Health;
     D->BeginMotionPower(TEXT("SacredGround"),FVector::ZeroVector,FVector::ZeroVector,190,3000);
     D->TickMotionPowers(.2f);float After=0;for(ARogueEnemy* E:M->Enemies)After+=E->Health;
-    TestTrue(TEXT("Sanctuary divides one 3000 budget among twenty targets"),FMath::IsNearlyEqual(Before-After,3000.f,.5f));
+    TestTrue(TEXT("Sanctuary divides one 4500 damage budget among twenty targets"),FMath::IsNearlyEqual(Before-After,4500.f,.5f));
 
     W.Reset();W.Give(TEXT("StolenTime"));auto* RiftVictim=W.Enemy(FVector(180,0,0));
     D->BeginMotionPower(TEXT("StolenTime"),FVector::ZeroVector,FVector(180,0,0),220,100,.7f);
     D->TickMotionPowers(.2f);TestEqual(TEXT("Unarmed rift cannot damage"),RiftVictim->Health,100000.f);
     M->Hero->SetActorLocation(FVector(180,0,0));D->TickMotionPowers(.3f);
-    TestTrue(TEXT("Deliberate armed contact discharges200 rather than100plus200"),FMath::IsNearlyEqual(RiftVictim->Health,99800.f,.1f));
-    D->TickMotionPowers(4.f);TestEqual(TEXT("Consumed rift cannot expire a second time"),RiftVictim->Health,99800.f);
+    TestTrue(TEXT("Deliberate armed contact discharges 300 damage without an extra expiry hit"),FMath::IsNearlyEqual(RiftVictim->Health,99700.f,.1f));
+    D->TickMotionPowers(4.f);TestEqual(TEXT("Consumed rift cannot expire a second time"),RiftVictim->Health,99700.f);
 
     W.Reset();W.Give(TEXT("EternalWinter"));auto* HailVictim=W.Enemy(FVector(350,0,0));
     D->BeginMotionPower(TEXT("EternalWinter"),FVector::ZeroVector,FVector::ZeroVector,180,500,.75f);
     D->TickMotionPowers(.59f);TestEqual(TEXT("Minimum ice charge prevents instant release"),HailVictim->Health,100000.f);
     D->TickMotionPowers(.6f);TestTrue(TEXT("Stationary player releases without movement jitter"),D->MotionPowers.Num()==1&&D->MotionPowers[0].bReleased);
-    D->TickMotionPowers(.5f);TestTrue(TEXT("Three visual ice masses share one500impact"),FMath::IsNearlyEqual(HailVictim->Health,99500.f,.1f));
+    D->TickMotionPowers(.5f);TestTrue(TEXT("Three visual ice masses share one 750 damage impact"),FMath::IsNearlyEqual(HailVictim->Health,99250.f,.1f));
     D->BeginMotionPower(TEXT("EternalWinter"),FVector::ZeroVector,FVector::ZeroVector,180,500,.75f);
     for(int32 I=0;I<25;++I){M->Hero->SetActorLocation(FVector(I*10.f,0,0));D->TickMotionPowers(.1f);}
     TestTrue(TEXT("Continuously moving player releases on timeout"),D->MotionPowers.Num()==1&&D->MotionPowers[0].bReleased);
@@ -92,6 +93,19 @@ bool FRoguePowerMotionTest::RunTest(const FString& Parameters)
     D->TickMotionPowers(1.f);TestTrue(TEXT("Rebased lane still hits its original world targets"),LanceVictim->Health<100000.f);
     D->BeginMotionPower(TEXT("Riptide"),Shift,Shift+FVector(600,0,0),32,100);D->Reset();
     TestEqual(TEXT("Run reset removes all committed deliveries"),D->MotionPowers.Num(),0);
+
+    W.Reset();TArray<ARogueProjectile*> OrdinaryShots;
+    for(int32 I=0;I<384;++I)OrdinaryShots.Add(W.World->SpawnActor<ARogueProjectile>());
+    TestNull(TEXT("Ordinary shots retain their existing allocation ceiling"),ARogueProjectile::SpawnBounded(W.World,FVector::ZeroVector));
+    W.Give(TEXT("WildHunt"));W.Give(TEXT("DivineReprisal"));D->OnPrimaryVolley(FVector::ForwardVector,12);
+    int32 HuntShots=0,ReprisalShots=0;
+    for(TActorIterator<ARogueProjectile> It(W.World);It;++It)
+    {HuntShots+=It->GetDamageSource()==TEXT("Power.WildHunt");ReprisalShots+=It->GetDamageSource()==TEXT("Power.DivineReprisal");}
+    TestEqual(TEXT("Earned Wild Hunt releases all five shots even when ordinary allocation is full"),HuntShots,5);
+    TestEqual(TEXT("Earned Divine Reprisal releases both shots even when ordinary allocation is full"),ReprisalShots,2);
+    for(auto* Shot:OrdinaryShots)Shot->Destroy();
+    TestNotNull(TEXT("Independent power shots do not occupy the ordinary weapon/enemy allowance"),ARogueProjectile::SpawnBounded(W.World,FVector::ZeroVector));
+    for(TActorIterator<ARogueProjectile> It(W.World);It;++It)It->Destroy();
 
     W.Reset();auto* Arena=W.World->SpawnActor<ARogueArena>();Arena->SetSanctuary(true);
     const FVector LaneStart(0,-35,0),LaneEnd(450,-35,0);

@@ -103,7 +103,14 @@ void ARogueSummon::RefreshStats(const FRogueSummonRequest& Request)
     Health = FMath::Max(0.f, Health / FMath::Max(1.f,MaxHealth) * Next.MaxHealth);
     MaxHealth = FMath::Max(1.f, Next.MaxHealth);
     Remaining *= Next.Duration / FMath::Max(.001f, Spec.Duration);
-    AttackRemaining *= Next.AttackInterval / FMath::Max(.001f, Spec.AttackInterval);
+    AttackRemaining *= Next.AttackInterval / FMath::Max(.000001f, Spec.AttackInterval);
+    WindupRemaining *= Next.AttackInterval / FMath::Max(.000001f, Spec.AttackInterval);
+    if(AscensionPhase)
+    {
+        const float Ratio=Next.AttackInterval/FMath::Max(.000001f,Spec.AttackInterval);
+        AscensionAge*=Ratio;AscensionDuration*=Ratio;
+        AscensionCapturedDamage*=Next.Damage/FMath::Max(.000001f,Spec.Damage);
+    }
     Spec = Next; BaseSpec = Request;
     RefreshWolfPresentation();
 }
@@ -217,6 +224,8 @@ void ARogueSummon::ApplyWorldOffset(const FVector& Offset,bool bWorldShift)
     if(bWorldShift&&EvolutionEchoRemaining>0.f)EvolutionEchoOrigin+=Offset;
     AscensionOrigin+=Offset;AscensionDestination+=Offset;AscensionPrevious+=Offset;
     for(FVector& P:AscensionTargets)P+=Offset;
+    for(FVector& P:AscensionPiecePositions)P+=Offset;
+    AscensionVisualPrevious+=Offset;
     for(auto& Echo:AscensionEchoes)Echo.Origin+=Offset;
 }
 
@@ -365,6 +374,21 @@ void ARogueSummon::ReleaseAttack()
 void ARogueSummon::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(!Mode||Mode->Phase!=ERoguePhase::Playing)return;
+    // Resolve fast attacks in cadence-sized pieces. Windups and the final
+    // delivery phase consume their actual time instead of losing a frame for
+    // every handoff. No attacking piece is skipped in a low-frame-rate frame.
+    float Left=FMath::Max(0.f,DeltaSeconds);
+    while(Left>0.f&&Mode->Phase==ERoguePhase::Playing&&(bActive||bDying))
+    {
+        const float Step=FMath::Min(Left,FMath::Min(1.f/30.f,FMath::Max(.000001f,Spec.AttackInterval*.1f)));
+        Left=FMath::Max(0.f,Left-Step);TickCombatStep(Step);
+    }
+    if(bActive)UpdateAscensionPresentation(DeltaSeconds);
+}
+
+void ARogueSummon::TickCombatStep(float DeltaSeconds)
+{
     if (!Mode || Mode->Phase != ERoguePhase::Playing) return;
     if (bDying) { DeathRemaining-=DeltaSeconds; if(DeathRemaining<=0.f) Deactivate(); return; }
     if (!bActive || !Mode->Hero) return;
@@ -372,8 +396,7 @@ void ARogueSummon::Tick(float DeltaSeconds)
     if (Remaining <= 0.f) { BeginDeath(); return; }
     TickEvolutionEcho(DeltaSeconds);
     if(Mode->Phase!=ERoguePhase::Playing)return;
-    AttackRemaining -= DeltaSeconds;
-    UpdateAscensionPresentation(DeltaSeconds);
+    AttackRemaining=FMath::Max(-DeltaSeconds,AttackRemaining-DeltaSeconds);
     if(TickAscension(DeltaSeconds))return;
     TargetRemaining-=DeltaSeconds;RouteRemaining-=DeltaSeconds;RegroupRemaining-=DeltaSeconds;RejectRemaining-=DeltaSeconds;
     if (WindupRemaining > 0.f)
@@ -408,7 +431,7 @@ void ARogueSummon::Tick(float DeltaSeconds)
             Goal = GetActorLocation();
             if (AttackRemaining <= 0.f && WindupRemaining <= 0.f)
             {
-                AttackRemaining = FMath::Max(.001f,Spec.AttackInterval);
+                AttackRemaining += FMath::Max(.000001f,Spec.AttackInterval);
                 const float Duration = FMath::Min(.44f,AttackRemaining*.8f);
                 WindupRemaining=Sprite->GetAttackReleaseTime(Duration);
                 AttackAim=(Target->GetActorLocation()-GetActorLocation()).GetSafeNormal2D();

@@ -62,12 +62,12 @@ bool FRogueMasteryMotionTest::RunTest(const FString& Parameters)
     for(int32 Rarity=0;Rarity<5;++Rarity)for(int32 Rank=1;Rank<=3;++Rank)
     {
         W.Reset();W.Give(TEXT("MoonScythe"),Rank,ERogueRarity(Rarity));
-        TestTrue(TEXT("Moon's actual profile uses the 100 anchor and one parent quality factor"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Damage,100.f*(22.f+17.f*Rank)/39.f*D->QualityMultiplier(ERogueRarity(Rarity)),.001f));
+        TestTrue(TEXT("Moon's actual profile uses the 150 damage baseline and one parent quality factor"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Damage,150.f*(22.f+17.f*Rank)/39.f*D->QualityMultiplier(ERogueRarity(Rarity)),.001f));
     }
     W.Reset();W.Give(TEXT("MoonScythe"));W.Give(RoguePowerUpgrades::MakeId(TEXT("MoonScythe"),TEXT("Big")),3,ERogueRarity::Rare);
-    TestTrue(TEXT("Ordinary Full Moon applies its own rarity to damage and size once"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Damage,100.f*(1.f+.15f*3.f*1.45f),.001f)&&FMath::IsNearlyEqual(D->GetMoonScytheProfile().Radius,55.f*(1.f+.10f*3.f*1.45f),.001f));
+    TestTrue(TEXT("Ordinary Full Moon applies its own rarity to damage and size once"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Damage,150.f*(1.f+.25f*3.f*1.45f),.001f)&&FMath::IsNearlyEqual(D->GetMoonScytheProfile().Radius,55.f*(1.f+.15f*3.f*1.45f),.001f));
     W.Give(RoguePowerUpgrades::MakeId(TEXT("MoonScythe"),TEXT("Speed")),3,ERogueRarity::Legendary);
-    TestTrue(TEXT("Purchased speed affects actual blade flight"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Speed,420.f*(1.f+.15f*3.f*2.1f),.001f));
+    TestTrue(TEXT("Purchased speed affects actual blade flight"),FMath::IsNearlyEqual(D->GetMoonScytheProfile().Speed,420.f*(1.f+.25f*3.f*2.1f),.001f));
     for(int32 Rarity=0;Rarity<5;++Rarity)for(int32 Rank=1;Rank<=2;++Rank)
     {
         W.Reset();W.Give(TEXT("EmberFan"));W.Give(RoguePowerUpgrades::MakeId(TEXT("EmberFan"),TEXT("Agony")),Rank,ERogueRarity(Rarity));D->TickMasteryPowers(0.f);
@@ -80,14 +80,14 @@ bool FRogueMasteryMotionTest::RunTest(const FString& Parameters)
         {
             W.Reset();W.Give(Parent);W.Give(RoguePowerUpgrades::MakeId(Parent,TEXT("Speed")),Rank,ERogueRarity(Rarity));D->TickMasteryPowers(0.f);
             const auto& G=D->GroundPowers[0];const float BaseTime=Parent==TEXT("EmberFan")?G.Radius/520.f:Parent==TEXT("FaultLine")?.65f:1.f;
-            TestTrue(TEXT("First and maximum delivery upgrades shorten the real propagation time at every rarity"),FMath::IsNearlyEqual(G.Duration,BaseTime/(1.f+.15f*Value),.001f));
+            TestTrue(TEXT("First and maximum delivery upgrades shorten the real propagation time at every rarity"),FMath::IsNearlyEqual(G.Duration,BaseTime/(1.f+.25f*Value),.001f));
         }
         W.Reset();W.Give(TEXT("CinderTrail"));W.Give(RoguePowerUpgrades::MakeId(TEXT("CinderTrail"),TEXT("Duration")),Rank,ERogueRarity(Rarity));
         TestTrue(TEXT("Cinder lifetime uses the upgrade rank and quality"),FMath::IsNearlyEqual(D->GetCinderTrailProfile().Lifetime,3.5f*(1.f+.2f*Value),.001f));
         W.Reset();W.Give(TEXT("PestilentBloom"));W.Give(RoguePowerUpgrades::MakeId(TEXT("PestilentBloom"),TEXT("GrowthSpeed")),Rank,ERogueRarity(Rarity));D->TickMasteryPowers(0.f);
-        TestTrue(TEXT("Bloom growth upgrade changes its real lifetime geometry at first and max ranks"),FMath::IsNearlyEqual(D->GroundPowers[0].GrowthDuration,1.f/(1.f+.25f*Value),.001f));
+        TestTrue(TEXT("Bloom growth upgrade changes its real lifetime geometry at first and max ranks"),FMath::IsNearlyEqual(D->GroundPowers[0].GrowthDuration,1.f/(1.f+.35f*Value),.001f));
         W.Reset();W.Give(TEXT("SearingBrand"));W.Give(RoguePowerUpgrades::MakeId(TEXT("SearingBrand"),TEXT("HeatGrowth")),Rank,ERogueRarity(Rarity));D->TickBankedFire(1.f);
-        TestTrue(TEXT("Heat growth upgrade changes the actual ready clock without raising its cap"),FMath::IsNearlyEqual(D->SearingReadyHeat,FMath::Min(1.f,.25f*(1.f+.2f*Value)),.001f));
+        TestTrue(TEXT("Heat growth upgrade changes the actual ready clock without raising its cap"),FMath::IsNearlyEqual(D->SearingReadyHeat,FMath::Min(1.f,.25f*(1.f+.3f*Value)),.001f));
     }
 
     W.Reset();W.Give(TEXT("EmberFan"));auto* Near=W.Enemy(FVector(120,0,0));auto* Far=W.Enemy(FVector(235,0,0));auto* Side=W.Enemy(FVector(120,180,0));
@@ -115,12 +115,12 @@ bool FRogueMasteryMotionTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Growth reaches a previously untouched enemy without following the hero"),Near->Health<10000.f&&D->GroundPowers[0].Origin==Planted);
     D->TickMasteryPowers(3.f);TestTrue(TEXT("Withered blooms leave no active ground entry"),D->GroundPowers.IsEmpty());
     W.Reset();W.Give(TEXT("PestilentBloom"));W.Give(RoguePowerUpgrades::MakeId(TEXT("PestilentBloom"),TEXT("GrowthSpeed")),3,ERogueRarity::Legendary);D->TickMasteryPowers(0.f);
-    TestTrue(TEXT("Early Blossom shortens real growth while preserving the pulse cadence"),FMath::IsNearlyEqual(D->GroundPowers[0].GrowthDuration,1.f/(1.f+.25f*3.f*2.1f),.001f)&&D->GroundPowers[0].NextTick==BloomSeedTime);
+    TestTrue(TEXT("Early Blossom shortens real growth while preserving seed travel before the first pulse"),FMath::IsNearlyEqual(D->GroundPowers[0].GrowthDuration,1.f/(1.f+.35f*3.f*2.1f),.001f)&&D->GroundPowers[0].NextTick==BloomSeedTime);
 
     W.Reset();W.Give(TEXT("SearingBrand"));Near=W.Enemy(FVector(150,0,0));D->OnWeaponUpgradeHit(Near,false);
     TestTrue(TEXT("Noncritical weapon hits cannot release banked fire"),D->BankedFireStrikes.IsEmpty());
     D->TickBankedFire(100.f);D->OnWeaponUpgradeHit(Near,true);
-    TestTrue(TEXT("Critical hit releases one capped traveling strike without instant damage"),D->BankedFireStrikes.Num()==1&&Near->Health==10000.f&&FMath::IsNearlyEqual(D->BankedFireStrikes[0].Damage,300.f)&&D->SearingReadyHeat==0.f);
+    TestTrue(TEXT("Critical hit releases one capped traveling strike without instant damage"),D->BankedFireStrikes.Num()==1&&Near->Health==10000.f&&FMath::IsNearlyEqual(D->BankedFireStrikes[0].Damage,450.f)&&D->SearingReadyHeat==0.f);
     D->OnWeaponUpgradeHit(Near,true);TestEqual(TEXT("Independent recovery blocks another release"),D->BankedFireStrikes.Num(),1);
     D->TickBankedFire(.3f);TestTrue(TEXT("Fire and its attributed Burn arrive together"),Near->Health<10000.f&&Near->GetStatusRemaining(ERogueStatusEffect::Burning)>0.f&&D->BankedFireStrikes.IsEmpty());
     W.Reset();W.Give(TEXT("SearingBrand"));Near=W.Enemy(FVector(150,0,0));D->OnWeaponUpgradeHit(Near,true);Near->Destroy();Far=W.Enemy(FVector(150,0,0));D->TickBankedFire(1.f);
@@ -135,7 +135,7 @@ bool FRogueMasteryMotionTest::RunTest(const FString& Parameters)
     W.Reset();W.Give(TEXT("SearingBrand"));W.Give(RoguePowerEvolution::MakeId(TEXT("SearingBrand"),TEXT("Flashover")));W.Give(RoguePowerEvolution::MakeId(TEXT("SearingBrand"),TEXT("LingeringBrand")));
     Near=W.Enemy(FVector(150,0,0));Far=W.Enemy(FVector(190,0,0));FRogueStatusPayload Burn;Burn.Effect=ERogueStatusEffect::Burning;Burn.DPS=1.f;Burn.Duration=3.f;Near->ApplyStatus(Burn,TEXT("Power.SearingBrand"));
     D->OnWeaponUpgradeHit(Near,true);D->TickBankedFire(.3f);
-    TestTrue(TEXT("Kindled Burst preserves the captured thirty-five-percent hit and Lingering Brand's duration"),FMath::IsNearlyEqual(10000.f-Far->Health,70.f*(1.f-Far->GetResistance(ERogueDamageType::Fire)),.02f)&&Near->GetStatusRemaining(ERogueStatusEffect::Burning)==5.f);
+    TestTrue(TEXT("Kindled Burst preserves the captured thirty-five-percent hit and Lingering Brand's duration"),FMath::IsNearlyEqual(10000.f-Far->Health,105.f*(1.f-Far->GetResistance(ERogueDamageType::Fire)),.02f)&&Near->GetStatusRemaining(ERogueStatusEffect::Burning)==5.f);
 
     W.Reset();W.Give(TEXT("SearingBrand"));W.Give(TEXT("PestilentBloom"));Near=W.Enemy(FVector(150,0,0));D->OnWeaponUpgradeHit(Near,true);D->TickMasteryPowers(0.f);
     const float Age=D->BankedFireStrikes[0].Age;W.Mode->Phase=ERoguePhase::Paused;D->TickMasteryPowers(1.f);

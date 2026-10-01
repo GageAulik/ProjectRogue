@@ -71,7 +71,7 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     };
 
     Reset();auto* Near=EnemyAt(FlightOrigin+FVector(0,100,0));auto* Far=EnemyAt(FlightOrigin+FVector(0,480,0));
-    auto* Side=EnemyAt(FlightOrigin+FVector(130,120,0));Mode->Enemies.Add(Near);
+    auto* Side=EnemyAt(FlightOrigin+FVector(650,120,0));Mode->Enemies.Add(Near);
     Hero->Stats.DamageTypeBonuses.Magic=.25f;
     Divinity->Tick(0.f);
     if(!TestEqual(TEXT("An actual power cast creates exactly one blade"),Shots().Num(),1))return false;
@@ -114,7 +114,7 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
         Blade->GetSpellFrameIndex()==PausedFrame&&Blade->SpellSprite->GetUVMin()==PausedUV&&!Blade->IsActorBeingDestroyed());
     Mode->Phase=ERoguePhase::Playing;Hero->SetActorLocation(FVector(-150,0,0));Hero->SetManualAim(true,FVector(-1000,0,0));
     Blade->Tick(.85f);
-    TestTrue(TEXT("Moving or aiming after launch never bends the blade"),FMath::IsNearlyEqual(Blade->GetActorLocation().X,FlightOrigin.X)&&Blade->GetActorLocation().Y>450);
+    TestTrue(TEXT("Changing player aim does not replace the reserved flight target"),FMath::IsNearlyEqual(Blade->GetActorLocation().X,FlightOrigin.X,.001)&&Blade->GetActorLocation().Y>450);
     TestTrue(TEXT("The same cast reaches and pierces the distant victim"),Far->Health<10000&&!Blade->IsActorBeingDestroyed());
     TestEqual(TEXT("An enemy outside the traveled lane is unaffected"),Side->Health,10000.f);
     const auto* Report=Mode->RunReport->GetSummary().Damage.FindByPredicate([](const FRogueDamageEntry& E){return E.SourceId==TEXT("Power.MoonScythe");});
@@ -140,7 +140,7 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     Reset();TArray<ARogueEnemy*> Crowd;
     for(int32 I=0;I<18;++I)Crowd.Add(EnemyAt(FlightOrigin+FVector(0,95+I*20,0)));
     Mode->Enemies.Add(Crowd[7]);Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(2.f);
-    for(auto* Enemy:Crowd)TestTrue(TEXT("One long frame sweeps all pierced enemies once, beyond the ordinary weapon cap"),FMath::IsNearlyEqual(Enemy->Health,10000.f-100.f*(1.f-Enemy->GetResistance(ERogueDamageType::Magic)),.002f));
+    for(auto* Enemy:Crowd)TestTrue(TEXT("One long frame sweeps all pierced enemies once, beyond the ordinary weapon cap"),FMath::IsNearlyEqual(Enemy->Health,10000.f-Divinity->GetMoonScytheProfile().Damage*(1.f-Enemy->GetResistance(ERogueDamageType::Magic)),.002f));
     TestTrue(TEXT("A long frame still stops exactly at range"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,520.f,.01));
 
     Reset();Hero->SetActorLocation(FVector(0,-35,0));Hero->SetManualAim(true,FVector(1000,-35,0));

@@ -98,7 +98,7 @@ public:
     static void StoneShatter(const UObject* Context,FVector Position,float Diameter);
     static void SetPanPersistent(const UObject* Context,FName Key,int32 Row,FVector Position,FVector2D Size,bool bVisible,int32 FixedFrame=INDEX_NONE,float Opacity=.75f);
     static void SetPowerPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,FVector2D Size,FVector Direction,bool bVisible,int32 Row=0,float Opacity=.8f);
-    static void SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge);
+    static void SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge,float Opacity=.85f);
     static UTexture2D* MasteryEffectTexture();
     static void SetMasteryPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,float Radius,FVector Direction,bool bVisible,float Progress=1.f);
     void Reset();

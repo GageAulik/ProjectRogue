@@ -1,5 +1,38 @@
 # Player-facing naming and wording
 
+## Every invested power attacks more often — September 30, 2026
+
+Every successful ordinary upgrade belonging to an owned attacking power also
+improves that power's offensive cadence. This includes parent ranks, damage,
+area, travel, count and behavioral upgrades, repeated Lunar Volley purchases,
+and meaningful rarity increases. It continues after Evolution. Initial
+acquisition, opening choices, rerolling, banishing, cancelling and rejected
+selections grant no cadence improvement. Show the actual current and next
+interval, even on a card whose main benefit is damage or another property.
+
+Use **Time between casts**, **Time between damage pulses**, **Time between
+summon attacks**, **Time per stone orbit**, or **Trigger cooldown** for the
+affected clock. For powers fueled by basic attacks, use **Average time between
+triggers at current weapon speed**: the weapon releases them in discrete
+attacks, and their investment never speeds up the weapon itself. Attached
+weapon upgrades improve their own Weapon Power and show **Time between basic
+attacks**. War Cry improves its own repeat interval. Shared passives do not
+gain ownership of another power or advance its Evolution progress.
+This weapon rule includes **Moonlit Renewal**: purchasing it improves Sword
+Slash cadence, while its listed Life regeneration still follows its existing
+rank-and-rarity amount. Offensive cadence does not multiply regeneration or
+change a healing cooldown.
+
+Retain sufficient interval precision to make each actual change visible.
+Keep healing cooldowns, regeneration, status duration, summon reformation and
+movement speed distinct from offensive cadence. A faster attack never promises
+more frequent protected healing. Preserve every stable ID, six acquired-power
+slots, and the separate three-improvement Evolution requirement.
+When a specialization has a base recovery penalty that purchase cadence offsets,
+label that base modifier and state that the final recovery becomes shorter;
+do not present the penalty as the final interval. Summon lifetime descriptions
+include both their source specialization and the owner's duration bonus.
+
 ## Power Evolution eligibility — September 30, 2026
 
 Say **Upgrade a power three times to evolve it.** Count three successful
@@ -36,12 +69,11 @@ current and next crescent counts, without a maximum-rank label or `/1` suffix.
 Each crescent deals 70% of the usual damage after learning this upgrade;
 Return Flight still returns to the moving player at 50% of that blade's damage.
 
-Attack-frequency upgrade previews must show the actual time between attacks
-before and after the purchase. Retain sufficient decimal precision to show a
-meaningful interval change; whole-number damage and percentage formatting is
-unchanged. Damage-only upgrades may retain their attack interval: identify
-their actual benefit without promising faster attacks. Distinguish attack
-frequency, summon attack speed, travel/growth speed and healing cooldowns.
+Every owned-power upgrade preview must show the actual time between attacks
+before and after the purchase, including damage and count upgrades. Retain
+sufficient decimal precision to show a meaningful interval change; whole-number
+damage and percentage formatting is unchanged. Distinguish attack frequency,
+summon attack speed, travel/growth speed and healing cooldowns.
 
 ## Upgrades and Evolutions — September 29, 2026 design convention
 

@@ -29,6 +29,7 @@ private:
     TArray<FName> Selected;
     TArray<FString> Checks,Shots,UIShots,ClipReports,FrameReports,ProtectedRoots;
     TArray<TWeakObjectPtr<ARogueEnemy>> Targets;
+    TArray<FVector> TargetOrigins;
     TMap<TWeakObjectPtr<ARogueProjectile>,FVector> ProjectileOrigins;
     TMap<FString,TArray<uint8>> ProtectedFiles;
     TSet<FString> AbsentFiles;

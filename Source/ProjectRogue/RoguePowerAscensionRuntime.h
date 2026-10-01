@@ -21,6 +21,8 @@ struct FRoguePowerAscensionRuntime
         float Slow=0.f,float Bleed=0.f,bool bHex=false,ARogueEnemy* Target=nullptr,bool bAlreadyScaled=false);
     void Tick(URogueDivinity* Owner,float DeltaSeconds);
     void Reset(URogueDivinity* Owner);
+    void RescaleCadence(FName Id,float Ratio)
+    {if(float* Clock=PersistentClocks.Find(Id);Clock&&*Clock>0.f)*Clock*=Ratio;}
     void ApplyWorldOffset(const FVector& Offset);
     bool ContainsFootprint(FName Id,FVector Position) const;
     TArray<FRogueAscensionCastSnapshot> GetSnapshots() const;
@@ -35,10 +37,13 @@ private:
         FName Key,Form;
         FVector From=FVector::ZeroVector,To=FVector::ZeroVector,Position=FVector::ZeroVector,Anchor=FVector::ZeroVector;
         float Start=0.f,Duration=.4f,Radius=30.f,DamageScale=1.f,Height=0.f,Arc=0.f,Angle=0.f;
-        float SharedBudgetRemaining=1.f;
-        int32 Group=0;
+        // Group preserves named-upgrade phases; HitGroup identifies a real
+        // attack. Separate attacking bodies never divide one damage budget.
+        int32 Group=0,HitGroup=0,RequiredHitGroup=INDEX_NONE;
         EPath Path=EPath::Point;
-        bool bFollowHero=false,bLink=false,bHarmless=false,bDelivered=false,bSharedBudget=false,bReturn=false,bSecondary=false,bCanEcho=true;
+        bool bFollowHero=false,bLink=false,bHarmless=false,bDelivered=false,bReturn=false,bSecondary=false,bCanEcho=true;
+        bool bSeek=false,bEndpointOnly=false,bLockOnRelease=false,bReleased=false;
+        float SeekRange=600.f;
         TWeakObjectPtr<ARogueEnemy> Target;
         TWeakObjectPtr<ARogueEnemy> SourceTarget;
         TWeakObjectPtr<ARogueEnemy> ExcludedTarget;

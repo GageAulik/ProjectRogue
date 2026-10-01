@@ -1,7 +1,16 @@
 # Power numerical baselines and rarity scaling
 
-Decision recorded September 30, 2026. Status: implementation specification;
-these values have not been applied to gameplay or validated in simulations.
+Current 0.24.0 rules: [Unleashed cadence and scaling](UnleashedCadenceAndScaling.md),
+[all 58 Evolution branches](EvolutionUnleashedLedger.md), and the
+[upgrade compatibility matrix](PowerUpgradeCompatibility.md) supersede earlier
+offensive timing and Evolution damage-budget expectations. Independent source
+damage now includes a 1.5 multiplier, and the existing numerical tracks have
+the revised coefficients recorded there. Historical measurements and research
+values below remain labeled for their original version.
+
+Decision recorded September 30, 2026. This is the original numerical
+specification used by the power retrofit; it is retained as source research.
+Current runtime multipliers and validation are linked above.
 
 The user approved using Halls of Torment damage numbers as the base and Styx's
 existing rarity scaling. This supersedes the earlier provisional 10–15% damage

@@ -4,11 +4,13 @@
 #include "RogueProjectile.h"
 #include "RogueSummon.h"
 #include "RogueSummonDirector.h"
+#include "RogueSoulHarvest.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
 #include "RogueEnemy.h"
 #include "RogueArena.h"
 #include "RogueProgression.h"
+#include "RogueQuests.h"
 #include "RogueRunReport.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -127,6 +129,137 @@ bool FRogueAscensionCompanionTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Learned Return Flight completes at the moving player"),Returned&&Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(W.Hero->GetActorLocation(),1.f));
     }
     W.Reset();TestEqual(TEXT("Evolution state does not survive a new run"),D->GetAscensionBranch(TEXT("MoonScythe")),0);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueOverdriveCompanionTest,"ProjectRogue.Evolutions.SeekingMoonAndCompanionInheritance",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueOverdriveCompanionTest::RunTest(const FString& Parameters)
+{
+    if(!GEngine)return false;RogueAscensionCompanionTests::FWorld W;auto* D=W.Mode->Divinity.Get();
+    const auto Give=[&](FName Id,int32 Rank=1){const int32 Index=D->FindPower(Id);if(Index!=INDEX_NONE)W.Mode->BoonRanks[Index]=Rank;};
+    const auto Evolve=[&](FName Parent,int32 Branch)
+    {
+        Give(Parent);if(!Branch)return true;
+        D->EvolutionImprovements.Add(Parent,3);D->DivineSparkCount=1;W.Mode->Phase=ERoguePhase::Paused;W.Mode->bRunOverviewOpen=true;
+        const auto Choices=RoguePowerAscension::ForParent(Parent);const bool Ok=D->TryAscend(Choices[Branch-1]->Id);
+        W.Mode->Phase=ERoguePhase::Playing;W.Mode->bRunOverviewOpen=false;return Ok;
+    };
+    for(int32 Branch=0;Branch<=2;++Branch)
+    {
+        W.Reset();TestTrue(TEXT("Seeking fixture evolves through the actual route"),Evolve(TEXT("MoonScythe"),Branch));
+        auto Profile=D->GetMoonScytheProfile();Profile.bReturnToPlayer=true;Profile.TravelRange=600.f;Profile.Radius=34.f;
+        TArray<ARogueEnemy*> Enemies;
+        for(int32 I=0;I<3;++I)Enemies.Add(W.Enemy(W.Hero->GetActorLocation()+FVector((I-1)*65.f,300.f,0)));
+        TArray<ARogueProjectile*> Volley;
+        for(int32 I=0;I<3;++I){auto* B=ARogueProjectile::SpawnMoonScythe(W.World,W.Hero->GetActorLocation());B->InitializeMoonScythe(FVector(0,1,0),Profile,I,3);Volley.Add(B);}
+        ARogueProjectile::AssignMoonVolleyTargets(MakeArrayView(Volley),FVector(0,1,0));
+        TSet<ARogueEnemy*> Assigned;for(auto* B:Volley)Assigned.Add(B->MoonTarget.Get());
+        TestEqual(TEXT("Three living targets receive three independent reservations"),Assigned.Num(),3);
+        auto* Lost=Volley[0]->MoonTarget.Get();Lost->bDead=true;
+        auto* Replacement=W.Enemy(Lost->GetActorLocation()+FVector(20,35,0));
+        Volley[0]->Tick(1.f/60.f);
+        TestTrue(TEXT("Dead target immediately reacquires a living unreserved enemy"),Volley[0]->MoonTarget.IsValid()&&Volley[0]->MoonTarget.Get()!=Lost&&!Volley[0]->MoonTarget->bDead);
+        bool Returned=false;
+        for(int32 Frame=0;Frame<600;++Frame)
+        {
+            // Moving targets and a moving owner exercise both independent paths.
+            if(Frame<35)for(auto* Enemy:Enemies)if(!Enemy->bDead)Enemy->SetActorLocation(Enemy->GetActorLocation()+FVector(.6f,0,0));
+            W.Hero->SetActorLocation(W.Hero->GetActorLocation()+FVector(.12f,0,0));
+            for(auto* B:Volley)if(!B->IsActorBeingDestroyed())
+            {B->Tick(1.f/60.f);Returned|=B->bMoonReturning;}
+        }
+        for(auto* B:Volley)TestTrue(TEXT("Homing cannot strand a crescent or prolong its finite return"),B->IsActorBeingDestroyed());
+        TestTrue(TEXT("All branches preserve learned Return Flight"),Returned);
+        TestTrue(TEXT("The moving-target volley deals real damage"),Replacement->Health<Replacement->MaxHealth||Enemies[0]->Health<Enemies[0]->MaxHealth||Enemies[2]->Health<Enemies[2]->MaxHealth);
+    }
+    for(int32 Branch=0;Branch<=2;++Branch)
+    {
+        W.Reset();Evolve(TEXT("MoonScythe"),Branch);auto* Enemy=W.Enemy(W.Hero->GetActorLocation()+FVector(0,320,0));
+        auto Profile=D->GetMoonScytheProfile();TArray<ARogueProjectile*> Volley;
+        for(int32 I=0;I<6;++I){auto* B=ARogueProjectile::SpawnMoonScythe(W.World,W.Hero->GetActorLocation());B->InitializeMoonScythe(FVector(0,1,0),Profile,I,6);Volley.Add(B);}
+        ARogueProjectile::AssignMoonVolleyTargets(MakeArrayView(Volley),FVector(0,1,0));TSet<int32> Lanes;TSet<int32> Locations;
+        for(auto* B:Volley){TestTrue(TEXT("Scarce targets keep every learned blade"),B->MoonTarget.Get()==Enemy);Lanes.Add(FMath::RoundToInt(B->MoonApproachLane*2));B->Tick(.15f);Locations.Add(FMath::RoundToInt(B->GetActorLocation().X*10));}
+        TestEqual(TEXT("Shared target receives six distinct approach lanes"),Lanes.Num(),6);
+        TestTrue(TEXT("Approach lanes produce visibly different actual trajectories"),Locations.Num()>=4);
+    }
+    const FName Parents[]={TEXT("AsphodelLegion"),TEXT("ShadesOfStyx"),TEXT("OssuaryArchers"),TEXT("GraveCaptain"),TEXT("SoulHarvest"),TEXT("AlphaPack")};
+    const ERogueSummonKind Kinds[]={ERogueSummonKind::SkeletonWarrior,ERogueSummonKind::Ghost,ERogueSummonKind::SkeletonArcher,ERogueSummonKind::GraveCaptain,ERogueSummonKind::Ghost,ERogueSummonKind::AlphaWolf};
+    for(int32 P=0;P<6;++P)for(int32 Branch=1;Branch<=2;++Branch)
+    {
+        W.Reset();Evolve(Parents[P],Branch);auto* Enemy=W.Enemy(FVector(150,100,0));Enemy->CollisionRadius=55.f;
+        FRogueSummonRequest Request;Request.SourceId=Parents[P];Request.Kind=Kinds[P];Request.Damage=100;Request.Duration=60;
+        Request.AttackRange=P==2?520:P==3?135:P==5?95:P==1?100:85;Request.AttackInterval=1.f;Request.bMagical=Kinds[P]==ERogueSummonKind::Ghost;
+        auto* S=W.World->SpawnActor<ARogueSummon>(FVector(150,0,0),FRotator::ZeroRotator);S->Activate(Request,W.Mode,0);
+        const auto Attack=[&]()
+        {
+            S->SetActorLocation(FVector(150,0,0));S->Target=Enemy;S->AttackAim=FVector(0,1,0);if(P==5&&Branch==2){S->EvolutionAttackCount=2;S->AscensionPrey=Enemy;}
+            S->ReleaseAscensionAttack();
+        };
+        Attack();const float OldDuration=S->AscensionDuration;S->TickAscension(OldDuration*.25f);
+        const float Fraction=S->AscensionAge/S->AscensionDuration,OldDamage=S->AscensionCapturedDamage,OldCoverage=S->AscensionCoverage();
+        auto Improved=Request;Improved.Damage*=2;Improved.AttackInterval*=.4f;Improved.AttackRange*=1.4f;Improved.Duration*=1.5f;
+        S->WindupRemaining=.2f;
+        S->RefreshStats(Improved);
+        TestTrue(TEXT("A pending authored release keeps its phase fraction when cadence improves"),FMath::IsNearlyEqual(S->WindupRemaining,.2f*Improved.AttackInterval/Request.AttackInterval,.00001f));
+        TestTrue(TEXT("A live upgrade preserves phase progress while accelerating the action"),FMath::IsNearlyEqual(S->AscensionAge/S->AscensionDuration,Fraction)&&S->AscensionDuration<OldDuration*.5f);
+        TestTrue(TEXT("Live transformed attacks inherit damage and reach improvements"),S->AscensionCapturedDamage>OldDamage*1.9f&&S->AscensionCoverage()>OldCoverage*1.3f);
+        TestTrue(TEXT("Duration improvements retain the summon for longer"),S->Remaining>Request.Duration*1.4f);
+        for(int32 Frame=0;Frame<120&&S->AscensionPhase;++Frame)S->TickAscension(1.f/120.f);
+        const float ActualDamage=Enemy->MaxHealth-Enemy->Health;
+        TestTrue(FString::Printf(TEXT("%s branch %d delivers multiple real evolved attacks (%.1f)"),*Parents[P].ToString(),Branch,ActualDamage),ActualDamage>Request.Damage*1.6f);
+        S->Deactivate();TestTrue(TEXT("Pool reset clears all individual piece hit ledgers"),S->AscensionPieceHits.IsEmpty()&&S->AscensionTargetActors.IsEmpty()&&S->AscensionPiecePositions.IsEmpty());
+        // The same stats supplied before activation produce the same final profile.
+        S->Activate(Improved,W.Mode,0);TestTrue(TEXT("Upgrades acquired before Evolution have the same final attack stats"),FMath::IsNearlyEqual(S->Spec.Damage,Improved.Damage)&&FMath::IsNearlyEqual(S->Spec.AttackInterval,Improved.AttackInterval)&&FMath::IsNearlyEqual(S->Spec.AttackRange,Improved.AttackRange));
+    }
+    // Production burst inheritance: create a spirit through the actual soul
+    // clock/spend path, buy upgrades, then let the director refresh that same
+    // actor. No manually improved request can conceal a broken source refresh.
+    // Breadth is a mastery specialization, so earn its real prior-run receipt
+    // instead of bypassing the ownership, run-level or mastery purchase gates.
+    FRogueQuestRunSnapshot MasteryRun;MasteryRun.RunId=FGuid::NewGuid();
+    MasteryRun.MapId=TEXT("ShoresOfStyx");MasteryRun.CharacterId=RogueQuests::CategoryCharacter(1);
+    MasteryRun.bFinished=true;MasteryRun.bHasMasteryTelemetry=true;
+    MasteryRun.Set(ERogueQuestMetric::SurvivalSeconds,300);MasteryRun.Set(ERogueQuestMetric::DifficultyRanks,5);
+    MasteryRun.Set(ERogueQuestMetric::Damage,250000);
+    MasteryRun.SourceDamage.Add({URogueRunReport::SummonSource(TEXT("SoulHarvest")),250000});
+    TestTrue(TEXT("A qualified prior run earns the Soul Harvest mastery prerequisite"),W.Mode->Progression->RecordQuestProgress(MasteryRun));
+    TestTrue(TEXT("Soul Harvest Mastery II is actually completed"),RogueQuests::IsCompleted(W.Mode->Progression->GetQuestState(),RogueQuests::MasteryQuestId(TEXT("SoulHarvest"),2)));
+    for(int32 Branch=0;Branch<=2;++Branch)
+    {
+        W.Reset();Evolve(TEXT("SoulHarvest"),Branch);Give(TEXT("SoulHarvest"),2);W.Mode->Level=8;D->Souls=4;D->Tick(0.f);
+        ARogueSummon* Spirit=nullptr;
+        for(ARogueSummon* Ally:W.Mode->Summons->GetPool())if(IsValid(Ally)&&Ally->IsActive()&&Ally->GetSourceId()==TEXT("SoulHarvest")){Spirit=Ally;break;}
+        if(!TestNotNull(TEXT("Actual soul expenditure creates the temporary spirit"),Spirit))return false;
+        const float OldDamage=Spirit->Spec.Damage,OldInterval=Spirit->Spec.AttackInterval;
+        const float OldDuration=Spirit->Spec.Duration,OldRange=Spirit->Spec.AttackRange;
+        FRogueSummonRequest Passive;Passive.SourceId=TEXT("PassiveBoundShades");Passive.Kind=ERogueSummonKind::Ghost;Passive.Damage=11.f;Passive.Duration=60.f;
+        W.Mode->Summons->SummonBurst(Passive,1);
+        const auto Buy=[&](FName Id)
+        {
+            D->GenerateChoices(ERogueChoiceSource::LevelUp);W.Mode->Phase=ERoguePhase::ChoosingBoon;
+            W.Mode->BoonChoices={D->FindPower(Id)};W.Mode->BoonChoiceRarities={ERogueRarity::Common};
+            const bool Acquired=D->AcquireChoice(0);W.Mode->Phase=ERoguePhase::Playing;return Acquired;
+        };
+        TestTrue(TEXT("Purchase Soul Harvest Strength through the real choice path"),Buy(TEXT("PowerUpgrade.SoulHarvest.Strength")));
+        TestTrue(TEXT("Purchase Soul Harvest Breadth through the real choice path"),Buy(TEXT("PowerReach.SoulHarvest")));
+        W.Mode->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);
+        const auto Current=RogueSoulHarvest::Request(D,W.Mode);
+        TestTrue(TEXT("The same pre-purchase spirit inherits new power damage"),Spirit->IsActive()&&Spirit->Spec.Damage>OldDamage&&FMath::IsNearlyEqual(Spirit->Spec.Damage,Current.Damage*W.Hero->Stats.SummonDamageMultiplier,.001f));
+        TestTrue(TEXT("The same pre-purchase spirit inherits faster cadence"),Spirit->Spec.AttackInterval<OldInterval&&FMath::IsNearlyEqual(Spirit->Spec.AttackInterval,Current.AttackInterval/W.Hero->Stats.SummonAttackSpeedMultiplier,.0001f));
+        TestTrue(TEXT("The same spirit inherits breadth lifetime and reach"),Spirit->Spec.Duration>OldDuration&&Spirit->Spec.AttackRange>OldRange);
+        const float Once=Spirit->Spec.Damage,OnceRate=Spirit->Spec.AttackInterval;
+        W.Mode->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);
+        TestTrue(TEXT("Repeated source refresh never applies power scaling twice"),FMath::IsNearlyEqual(Spirit->Spec.Damage,Once,.001f)&&FMath::IsNearlyEqual(Spirit->Spec.AttackInterval,OnceRate,.0001f));
+        for(ARogueSummon* Ally:W.Mode->Summons->GetPool())if(IsValid(Ally)&&Ally->IsActive()&&Ally->GetSourceId()==TEXT("PassiveBoundShades"))
+        {TestTrue(TEXT("Unrelated burst retains its own unscaled source request"),FMath::IsNearlyEqual(Ally->GetBaseRequest().Damage,Passive.Damage)&&FMath::IsNearlyEqual(Ally->GetBaseRequest().AttackInterval,Passive.AttackInterval));TestEqual(TEXT("Same-kind passive spirit never receives Soul Harvest Evolution"),Ally->GetAscensionBranch(),0);}
+    }
+    W.Reset();Give(TEXT("MoonScythe"));D->StartRunChoices();
+    const auto Before=D->GetMoonScytheProfile();D->GenerateChoices(ERogueChoiceSource::LevelUp);
+    W.Mode->Phase=ERoguePhase::ChoosingBoon;W.Mode->BoonChoices={D->FindPower(TEXT("PowerEvolution.MoonScythe.TwinMoons"))};W.Mode->BoonChoiceRarities={ERogueRarity::Common};
+    TestTrue(TEXT("Actual Lunar Volley purchase succeeds"),D->AcquireChoice(0));const auto After=D->GetMoonScytheProfile();
+    TestTrue(TEXT("A repeatable count purchase also accelerates the actual interval"),After.ProjectileCount==Before.ProjectileCount+1&&After.Cooldown<Before.Cooldown);
+    TestTrue(TEXT("Lunar Volley keeps its explicit per-blade damage tradeoff"),FMath::IsNearlyEqual(After.Damage,Before.Damage*.7f));
     return true;
 }
 #endif

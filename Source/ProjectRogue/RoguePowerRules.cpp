@@ -128,11 +128,11 @@ bool URogueDivinity::IsUpgradeEligible(FName Id) const
 float URogueDivinity::GetPowerDamageMultiplier(FName Id) const
 {
     const float TalentBonus=Mode&&Mode->Hero&&GetCategory(Id)==ERoguePowerCategory::Power&&!IsSummonFormationPower(Id)?Mode->Hero->Stats.IndependentPowerDamageBonus:0.f;
-    return RoguePowerEvolution::Specialization(Id,GetValue(ChildId(TEXT("PowerMight."),Id)),GetValue(ChildId(TEXT("PowerReach."),Id))).Damage*(1.f+GetPowerUpgradeValue(Id,TEXT("DamagePercent")))*(1.f+FMath::Max(0.f,TalentBonus));
+    return (GetCategory(Id)==ERoguePowerCategory::Power?1.5f:1.f)*RoguePowerEvolution::Specialization(Id,GetValue(ChildId(TEXT("PowerMight."),Id)),GetValue(ChildId(TEXT("PowerReach."),Id))).Damage*(1.f+GetPowerUpgradeValue(Id,TEXT("DamagePercent")))*(1.f+FMath::Max(0.f,TalentBonus));
 }
 float URogueDivinity::GetSummonPowerDamageMultiplier(FName Id) const
 {
-    return RoguePowerEvolution::Specialization(Id,GetValue(ChildId(TEXT("PowerMight."),Id)),GetValue(ChildId(TEXT("PowerReach."),Id))).Damage*(1.f+GetPowerUpgradeValue(Id,TEXT("DamagePercent")));
+    return (GetCategory(Id)==ERoguePowerCategory::Power?1.5f:1.f)*RoguePowerEvolution::Specialization(Id,GetValue(ChildId(TEXT("PowerMight."),Id)),GetValue(ChildId(TEXT("PowerReach."),Id))).Damage*(1.f+GetPowerUpgradeValue(Id,TEXT("DamagePercent")));
 }
 float URogueDivinity::GetPowerAreaMultiplier(FName Id) const
 {

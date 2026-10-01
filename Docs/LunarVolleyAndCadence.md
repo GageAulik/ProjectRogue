@@ -1,4 +1,4 @@
-# Lunar Volley and meaningful upgrade previews — 0.22.1
+# Lunar Volley and meaningful upgrade previews — 0.24.0
 
 This pass makes the existing Moon Scythe multishot repeatable and audits the
 relationship between upgrade previews and real attack timing. It does not add
@@ -31,18 +31,29 @@ cards in one draft. Parent-first offer weighting is retained.
 
 ## Timing audit
 
-Parent rank does not generally control cast frequency in the current game.
-Many parent upgrades increase damage while their attacks retain the same
-interval. Those are valid improvements and do not receive an automatic speed
-buff. Offensive cadence, travel speed, summon replenishment, damaging pulses
-and protected healing intervals remain separate concepts.
+The 0.24.0 cadence overhaul supersedes the earlier 0.22.1 damage-only exception.
+Every committed improvement belonging to an owned power adds uncapped,
+rarity-aware offensive cadence investment. This includes parent ranks, all
+attached upgrades, repeated Lunar Volley ranks, and meaningful rarity gains,
+both before and after Evolution. Initial acquisition is excluded. Its total
+purchase count and accumulated weight are separate from the three-step
+Evolution eligibility counter. See `UnleashedCadenceAndScaling.md`.
 
-Actual cadence upgrades require previews evaluated at the proposed rank and
+Offensive cadence, travel speed, summon replenishment, damaging pulses and
+protected healing intervals remain separate concepts. All 38 independent
+powers report their actual cast, pulse, summon-attack, trigger or orbit clock.
+Weapon-triggered powers spend their own accumulated release credit without
+changing the basic weapon's rate. War Cry and attached weapon upgrades have
+their own cadence source; shared passives stay outside acquired-power and
+Evolution ownership.
+
+All owned-power upgrades require previews evaluated at the proposed rank and
 rarity, with the same cooldown factors, specialization modifiers and minimum
 intervals used by combat. Offers that cannot improve the effective result must
 be excluded consistently, including restored locks and authoritative selection.
 An upgrade with a separate meaningful effect or an explicit damage tradeoff
 must be evaluated using all of its effects.
 
-Focused implementation results, timing measurements, screenshots and release
-checks are recorded in `Validation-LunarVolley-0.22.1.md` after verification.
+The old `Validation-LunarVolley-0.22.1.md` records the earlier release only.
+The 0.24.0 source changes and new tests are documented in
+`UnleashedCadenceAndScaling.md`; do not treat authored tests as executed proof.

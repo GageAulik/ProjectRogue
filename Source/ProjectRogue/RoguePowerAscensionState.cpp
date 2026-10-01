@@ -94,6 +94,7 @@ void URogueDivinity::ResetAscensionState()
 {
     if(auto* Actor=DivineSparkActor.Get())Actor->Destroy();
     DivineSparkActor.Reset();SparkArena.Reset();EvolutionImprovements.Reset();ChosenAscensions.Reset();
+    PowerCadenceInvestment.Reset();PowerCadenceImprovements.Reset();TriggerCadenceCredit.Reset();
     EvolutionNotices.Reset();EvolutionNoticeRemaining=0.f;DivineSparkCount=0;DivineSparkRewardId=0;
     bDivineSparkStarted=bDivineSparkPlaced=bDivineSparkCollected=false;SparkRefreshCountdown=0.f;
     SparkLogicalRoute.Reset();SparkLogicalPosition=SparkSpawnLogical=SparkEngineOffset=FVector::ZeroVector;

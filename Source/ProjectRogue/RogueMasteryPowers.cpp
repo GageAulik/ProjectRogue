@@ -59,7 +59,7 @@ FRogueMoonScytheProfile URogueDivinity::GetMoonScytheProfile(int32 Rank,ERogueRa
     const int32 VolleyRank=FMath::Clamp(GetRank(TEXT("PowerEvolution.MoonScythe.TwinMoons")),0,MAX_int32-1);
     if(VolleyRank>0)
     {Profile.ProjectileCount=1+VolleyRank;Profile.SpreadDegrees=16.f;Profile.Damage*=.7f;}
-    Profile.Cooldown=GetPowerInterval(TEXT("MoonScythe"),Profile.BaseCooldown);
+    Profile.Cooldown=GetPowerInterval(TEXT("MoonScythe"),Profile.BaseCooldown,TEXT("MoonScythe"),Rank,Rarity);
     return Profile;
 }
 
@@ -147,7 +147,7 @@ void URogueDivinity::TickCinderTrail(float Dt)
         {return FVector::DistSquared2D(Patch.Origin,It.Key()->GetActorLocation())<=FMath::Square(Patch.Radius+It.Key()->CollisionRadius)&&ARogueHero::HasClearMeleePath(Mode,Patch.Origin,It.Key()->GetActorLocation(),3.f);}))It.RemoveCurrent();
     // Shared cadence across all patches: overlapping fire never multiplies a
     // target's damage, and duplicate registry entries cannot create extra hits.
-    for(int32 Step=0;Step<4&&CinderTickRemaining<=0.f;++Step)
+    while(CinderTickRemaining<=0.f&&Mode->Phase==ERoguePhase::Playing)
     {
         CinderTickRemaining+=Profile.TickInterval;TSet<TWeakObjectPtr<ARogueEnemy>> HitThisTick;
         const auto Targets=Mode->Enemies;
@@ -161,7 +161,7 @@ void URogueDivinity::TickCinderTrail(float Dt)
             });
             if(!Contact)continue;
             HitThisTick.Add(Enemy);FRogueDamageHit Hit;Hit.SourceId=URogueRunReport::PowerSource(TEXT("CinderTrail"));
-            Hit.Type=ERogueDamageType::Fire;Hit.Delivery=ERogueDamageDelivery::Area;Hit.Amount=Profile.DamagePerTick*(GetAscensionBranch(TEXT("CinderTrail"))?.5f:1.f);
+            Hit.Type=ERogueDamageType::Fire;Hit.Delivery=ERogueDamageDelivery::Area;Hit.Amount=Profile.DamagePerTick;
             if(HasEvolution(TEXT("CinderTrail"),TEXT("BankedHeat")))
             {
                 float& Exposure=CinderExposure.FindOrAdd(Enemy);Hit.Amount*=1.f+FMath::Min(.5f,Exposure*.1f);Exposure=FMath::Min(5.f,Exposure+1.f);
@@ -176,7 +176,6 @@ void URogueDivinity::TickCinderTrail(float Dt)
             if(Mode->Phase!=ERoguePhase::Playing)return;
         }
     }
-    CinderTickRemaining=FMath::Max(0.f,CinderTickRemaining);
 }
 
 void URogueDivinity::OnGroundEvolutionKilled(const FVector& Location)
@@ -244,7 +243,7 @@ void URogueDivinity::TickMasteryPowers(float Dt)
         }
         TGuardValue<bool> Guard(bDispatching,true);Enemy->TakeTypedHitFrom(From,Hit);
     };
-    if(Ready(TEXT("MoonScythe"),FRogueMoonScytheProfile::BaseCooldown,Dt))
+    while(Ready(TEXT("MoonScythe"),FRogueMoonScytheProfile::BaseCooldown,Dt))
     {
         const auto Profile=GetMoonScytheProfile();
         TArray<ARogueProjectile*,TInlineAllocator<2>> Volley;
@@ -260,34 +259,38 @@ void URogueDivinity::TickMasteryPowers(float Dt)
             for(auto* Blade:Volley)Blade->Destroy();
             Timers.FindOrAdd(TEXT("MoonScythe"))=.15f;
         }
-        else for(int32 Index=0;Index<Volley.Num();++Index)
+        else
+        {
+        for(int32 Index=0;Index<Volley.Num();++Index)
         {
             const float Angle=Volley.Num()>1?Profile.SpreadDegrees*(float(Index)/(Volley.Num()-1)-.5f):0.f;
-            Volley[Index]->InitializeMoonScythe(Aim.RotateAngleAxis(Angle,FVector::UpVector),Profile);
+            Volley[Index]->InitializeMoonScythe(Aim.RotateAngleAxis(Angle,FVector::UpVector),Profile,Index,Volley.Num());
+        }
+        ARogueProjectile::AssignMoonVolleyTargets(MakeArrayView(Volley.GetData(),Volley.Num()),Aim);
         }
     }
     auto AddGround=[&](FName Id,float Period,float Duration,float Radius,float Damage)->FGroundPower*
     {
-        if(GroundPowers.Num()>=32||!Ready(Id,Period,Dt))return nullptr;
+        if(!Ready(Id,Period,Dt))return nullptr;
         FGroundPower& Ground=GroundPowers.AddDefaulted_GetRef();Ground.Id=Id;Ground.Origin=Ground.ReleaseOrigin=Origin;Ground.Direction=Aim;
         Ground.VisualKey=FName(*FString::Printf(TEXT("GroundPower%u"),++GroundVisualSequence));
         Ground.Duration=Duration;Ground.Radius=Radius*Area*GetPowerAreaMultiplier(Id);Ground.Damage=Damage*Scale;
         return &Ground;
     };
-    if(auto* G=AddGround(TEXT("EmberFan"),3.8f,1.f,260.f,GetPowerBaseDamage(TEXT("EmberFan"),(18.f+14.f*GetRank(TEXT("EmberFan")))/32.f)))
+    while(auto* G=AddGround(TEXT("EmberFan"),3.8f,1.f,260.f,GetPowerBaseDamage(TEXT("EmberFan"),(18.f+14.f*GetRank(TEXT("EmberFan")))/32.f)))
     {
         const FVector End=ReachableGround(Mode,Origin,Origin+Aim*G->Radius);
         G->Radius=FVector::Dist2D(Origin,End);G->Width=45.f;
         G->Duration=FMath::Max(.05f,G->Radius/(520.f*(1.f+GetPowerUpgradeValue(G->Id,TEXT("Speed")))));
     }
-    if(auto* G=AddGround(TEXT("PestilentBloom"),5.f,RogueMasteryMotion::BloomSeedTime+RogueMasteryMotion::BloomLifetime,
+    while(auto* G=AddGround(TEXT("PestilentBloom"),5.f,RogueMasteryMotion::BloomSeedTime+RogueMasteryMotion::BloomLifetime,
         145.f+12.f*GetValue(TEXT("PestilentBloom")),5.f+4.f*GetValue(TEXT("PestilentBloom"))))
     {
         G->Origin=BloomPlantingPosition(Mode,Origin,Aim,G->Radius);
         G->TravelDuration=RogueMasteryMotion::BloomSeedTime;G->NextTick=G->TravelDuration;
         G->GrowthDuration=1.f/(1.f+GetPowerUpgradeValue(G->Id,TEXT("GrowthSpeed")));
     }
-    if(auto* G=AddGround(TEXT("FrozenSpikes"),4.2f,RogueMasteryMotion::IceReleaseTime(RogueMasteryMotion::IceClusters-1)+.14f,
+    while(auto* G=AddGround(TEXT("FrozenSpikes"),4.2f,RogueMasteryMotion::IceReleaseTime(RogueMasteryMotion::IceClusters-1)+.14f,
         (320.f+20.f*GetValue(TEXT("FrozenSpikes")))*(1.f+GetPowerUpgradeValue(TEXT("FrozenSpikes"),TEXT("Range"))),
         GetPowerBaseDamage(TEXT("FrozenSpikes"),(22.f+18.f*GetRank(TEXT("FrozenSpikes")))/40.f)))
     {
@@ -296,8 +299,8 @@ void URogueDivinity::TickMasteryPowers(float Dt)
         G->ClusterCount=RogueMasteryMotion::IceClusters;G->Width=70.f*Area*GetPowerAreaMultiplier(G->Id);
         G->Radius=FVector::Dist2D(Origin,ReachableGround(Mode,Origin,Origin+G->Direction*G->Radius));
     }
-    AddGround(TEXT("FaultLine"),4.5f,.65f/(1.f+GetPowerUpgradeValue(TEXT("FaultLine"),TEXT("Speed"))),420.f+20.f*GetValue(TEXT("FaultLine")),24.f+18.f*GetValue(TEXT("FaultLine")));
-    AddGround(TEXT("GraniteRing"),5.f,1.f/(1.f+GetPowerUpgradeValue(TEXT("GraniteRing"),TEXT("Speed"))),340.f+20.f*GetValue(TEXT("GraniteRing")),24.f+16.f*GetValue(TEXT("GraniteRing")));
+    while(AddGround(TEXT("FaultLine"),4.5f,.65f/(1.f+GetPowerUpgradeValue(TEXT("FaultLine"),TEXT("Speed"))),420.f+20.f*GetValue(TEXT("FaultLine")),24.f+18.f*GetValue(TEXT("FaultLine")))){}
+    while(AddGround(TEXT("GraniteRing"),5.f,1.f/(1.f+GetPowerUpgradeValue(TEXT("GraniteRing"),TEXT("Speed"))),340.f+20.f*GetValue(TEXT("GraniteRing")),24.f+16.f*GetValue(TEXT("GraniteRing")))){}
     TArray<FGroundPower,TInlineAllocator<8>> Followups;
     for(int32 Index=GroundPowers.Num()-1;Index>=0;--Index)
     {
@@ -352,10 +355,11 @@ void URogueDivinity::TickMasteryPowers(float Dt)
             while(Ground.NextTick<=Ground.Age+KINDA_SMALL_NUMBER&&Ground.NextTick<Ground.Duration-KINDA_SMALL_NUMBER)
             {
                 const float TickRadius=Ground.Radius*RogueMasteryMotion::BloomRadiusScale(Ground.NextTick-Ground.TravelDuration,Lifetime,Ground.GrowthDuration);
-                Ground.NextTick+=RogueMasteryMotion::BloomTickInterval;
+                const float PulseTime=Ground.NextTick;
+                Ground.NextTick+=GetPowerInterval(Ground.Id,RogueMasteryMotion::BloomTickInterval);
                 // Death-triggered Contagion observes the footprint of this
                 // pulse, including catch-up pulses after a long frame.
-                TGuardValue<float> PulseClock(Ground.Age,Ground.NextTick-RogueMasteryMotion::BloomTickInterval);
+                TGuardValue<float> PulseClock(Ground.Age,PulseTime);
                 TSet<TWeakObjectPtr<ARogueEnemy>> HitThisTick;const auto Targets=Mode->Enemies;
                 for(ARogueEnemy* Enemy:Targets)
                 {

@@ -157,7 +157,8 @@ void ARogueProjectile::Initialize(const FVector& Direction, float InDamage, int3
     bCasterProjectileVisual=false;
     bBasicWeaponVisual=false;
     bMoonScythe=false;bMoonAnimationAtlas=false;
-    bMoonReturnEnabled=bMoonReturning=bMoonwake=false;MoonOwner.Reset();MoonOutboundSpeed=420.f;
+    bMoonReturnEnabled=bMoonReturning=bMoonwake=false;MoonOwner.Reset();MoonTarget.Reset();MoonVolley.Reset();MoonOutboundSpeed=420.f;
+    MoonVolleyIndex=MoonOrbitPass=0;MoonVolleyCount=1;MoonApproachLane=MoonSeekRemaining=0.f;MoonPhaseTempo=1.f;
     MoonAscensionBranch=MoonAscensionPhase=0;MoonAscensionAge=MoonAltitude=0.f;
     bWardenSoulVisual=false;SpellSprite->SetTranslucentSortPriority(0);
     SpellPowerId=NAME_None; SpellAge=0.f; SpellFrame=-1; bReplacePhysicalSprite=false;
@@ -191,7 +192,7 @@ void ARogueProjectile::Initialize(const FVector& Direction, float InDamage, int3
     }
 }
 
-void ARogueProjectile::InitializeMoonScythe(const FVector& Direction,const FRogueMoonScytheProfile& Profile)
+void ARogueProjectile::InitializeMoonScythe(const FVector& Direction,const FRogueMoonScytheProfile& Profile,int32 VolleyIndex,int32 VolleyCount)
 {
     Initialize(Direction,Profile.Damage,0,false,Profile.Speed);
     bMoonScythe=true;bReplacePhysicalSprite=true;SpellPowerId=TEXT("MoonScythe");SpellFrame=0;
@@ -205,28 +206,13 @@ void ARogueProjectile::InitializeMoonScythe(const FVector& Direction,const FRogu
     MoonOutboundSpeed=FMath::Max(1.f,Profile.Speed);
     MoonAscensionBranch=Mode&&Mode->Divinity?Mode->Divinity->GetAscensionBranch(TEXT("MoonScythe")):0;
     MoonRootDamage=Damage;MoonAscensionOrigin=GetActorLocation();MoonAscensionDirection=Direction.GetSafeNormal2D();
-    if(MoonAscensionBranch&&Mode)
-    {
-        // Commit the new phase at an enemy in this crescent's lane. A distant
-        // range endpoint made close targets miss the entire orbit/descent.
-        float Nearest=MaximumTravelDistance;
-        for(ARogueEnemy* Enemy:Mode->Enemies)
-        {
-            if(!IsValid(Enemy)||Enemy->bDead)continue;
-            const FVector Delta=Enemy->GetActorLocation()-MoonAscensionOrigin;
-            const float Along=FVector::DotProduct(Delta,MoonAscensionDirection);
-            const float SideDistance=(Delta-MoonAscensionDirection*Along).Size2D();
-            if(Along<=0.f||Along>Nearest||SideDistance>Radius*1.5f+Enemy->CollisionRadius)continue;
-            if(!ARogueHero::HasClearMeleePath(this,MoonAscensionOrigin,Enemy->GetActorLocation(),3.f))continue;
-            Nearest=Along;
-            MaximumTravelDistance=FMath::Clamp(Along+Enemy->CollisionRadius*.5f,FMath::Min(Radius*1.2f,MaximumTravelDistance),MaximumTravelDistance);
-        }
-    }
+    MoonVolleyIndex=VolleyIndex;MoonVolleyCount=FMath::Max(1,VolleyCount);
+    MoonPhaseTempo=Mode&&Mode->Divinity?Mode->Divinity->GetPowerTempoMultiplier(TEXT("MoonScythe")):1.f;
+    AcquireMoonTarget();
     if(MoonAscensionBranch==2)
     {
-        const float Reach=RogueMoonScytheArt::ClearTravel(this,MoonAscensionOrigin,MoonAscensionDirection,MaximumTravelDistance,Radius,0.f);
-        MoonAscensionDestination=MoonAscensionOrigin+MoonAscensionDirection*Reach;
-        MoonAscensionPhase=2;MoonAscensionAge=0.f;Damage*=1.6f;
+        MoonAscensionDestination=MoonTargetPoint();
+        MoonAscensionPhase=2;MoonAscensionAge=0.f;Damage*=2.2f;
     }
     bMoonwake=Mode&&Mode->Divinity&&Mode->Divinity->HasEvolution(TEXT("MoonScythe"),TEXT("Moonwake"));
     RemainingLife=MaximumTravelDistance/MoonOutboundSpeed+.1f;MoonAnimationRate=Profile.AnimationFramesPerSecond;
@@ -284,7 +270,7 @@ void ARogueProjectile::UpdateMoonReturnVelocity()
 void ARogueProjectile::BeginMoonReturn()
 {
     if(bMoonReturning)return;
-    bMoonReturning=true;Damage*=.5f;
+    bMoonReturning=true;Damage*=.5f;MoonTarget.Reset();MoonVolley.Reset();
     HitEnemies.Reset();SplashHitEnemies.Reset();if(LineageHits)LineageHits->Reset();
     UpdateMoonReturnVelocity();
 }
@@ -537,7 +523,8 @@ ARogueProjectile* ARogueProjectile::SpawnBounded(UWorld* World, FVector Position
     if (!World) return nullptr;
     int32 Count = 0;
     for (TActorIterator<ARogueProjectile> It(World); It; ++It)
-        if (!It->IsActorBeingDestroyed() && !It->bMoonScythe && ++Count >= 384) return nullptr;
+        if (!It->IsActorBeingDestroyed() && !It->bMoonScythe && It->DamageSourceId!=TEXT("Power.DivineReprisal") &&
+            It->DamageSourceId!=TEXT("Power.WildHunt") && ++Count >= 384) return nullptr;
     return World->SpawnActor<ARogueProjectile>(Position, FRotator::ZeroRotator);
 }
 
@@ -718,7 +705,15 @@ void ARogueProjectile::Tick(float DeltaSeconds)
         UpdateSpellVisual(0.f);
         return;
     }
+    if(bMoonScythe&&DeltaSeconds>1.f/60.f)
+    {
+        float Left=DeltaSeconds;
+        while(Left>0.f&&!IsActorBeingDestroyed()&&Mode->Phase==ERoguePhase::Playing)
+        {const float Step=FMath::Min(Left,1.f/60.f);Left=FMath::Max(0.f,Left-Step);Tick(Step);}
+        return;
+    }
     if(TickMoonAscension(DeltaSeconds))return;
+    if(bMoonScythe&&!bMoonReturning)UpdateMoonSeeking(DeltaSeconds);
     const FVector Start = GetActorLocation();
     if(bMoonReturning)
     {
@@ -726,8 +721,11 @@ void ARogueProjectile::Tick(float DeltaSeconds)
         {SetActorLocation(MoonOwner->GetActorLocation());Destroy();return;}
         UpdateMoonReturnVelocity();
     }
+    float MoonApproachBudget=FMath::Max(0.f,MaximumTravelDistance-DistanceTraveled);
+    if(bMoonScythe&&MoonAscensionBranch==1&&!bMoonReturning&&MoonTarget.IsValid()&&!MoonTarget->bDead)
+        MoonApproachBudget=FMath::Min(MoonApproachBudget,float(FVector::Dist2D(Start,MoonTarget->GetActorLocation())));
     const float AvailableTravel=bMoonReturning?FVector::Dist2D(Start,MoonOwner->GetActorLocation()):
-        FMath::Max(0.f,MaximumTravelDistance-DistanceTraveled);
+        MoonApproachBudget;
     const float Speed=FMath::Max(1.f,float(Velocity.Size2D()));
     float SimulationDt=bMoonScythe?FMath::Min(FMath::Max(0.f,DeltaSeconds),AvailableTravel/Speed):DeltaSeconds;
     if(bMoonScythe&&!bMoonReturning)SimulationDt=FMath::Min(SimulationDt,FMath::Max(0.f,RemainingLife));
@@ -860,7 +858,8 @@ void ARogueProjectile::Tick(float DeltaSeconds)
     SetActorLocation(End);
     if(bMoonScythe)UpdateMoonScytheVisual(0.f);
     if(bMoonScythe&&MoonAscensionBranch==1&&MoonAscensionPhase==0&&!bMoonReturning&&!bTerrainHit&&
-        (DistanceTraveled>=MaximumTravelDistance-KINDA_SMALL_NUMBER||RemainingLife<=0.f))
+        ((MoonTarget.IsValid()&&FVector::DistSquared2D(End,MoonTarget->GetActorLocation())<=FMath::Square(Radius+MoonTarget->CollisionRadius))||
+         DistanceTraveled>=MaximumTravelDistance-KINDA_SMALL_NUMBER||RemainingLife<=0.f))
     {
         BeginMoonOrbit();
         const float Leftover=FMath::Max(0.f,DeltaSeconds-SimulationDt);if(Leftover>KINDA_SMALL_NUMBER)TickMoonAscension(Leftover);

@@ -54,6 +54,7 @@ private:
     friend class FRogueSummonReleaseLifecycleTest;
     friend class FRogueGroundEvolutionTest;
     friend class FRogueAscensionCompanionTest;
+    friend class FRogueOverdriveCompanionTest;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     FRogueSummonRequest Spec;
     FRogueSummonRequest BaseSpec;
@@ -76,6 +77,7 @@ private:
     FVector EvolutionEchoAim=FVector::ForwardVector;
     bool HasEvolution(const TCHAR* Key) const;
     void TickEvolutionEcho(float DeltaSeconds);
+    void TickCombatStep(float DeltaSeconds);
     void RefreshWolfPresentation();
     TArray<FVector> Route;
     FVector RouteGoal = FVector::ZeroVector;
@@ -95,7 +97,8 @@ private:
     void ClearAscensionVisuals();
     FName AscensionVisualKey(int32 Index) const;
     void ApplyAscensionHit(ARogueEnemy* Enemy,FVector Origin,float Damage,bool bSecondary=false);
-    void SweepAscension(FVector Start,FVector End,float Radius,float Damage);
+    void SweepAscension(FVector Start,FVector End,float Radius,float Damage,int32 Piece=0);
+    float AscensionCoverage() const;
     float AscensionDamage() const;
     float AscensionRange() const;
     int32 AscensionAttackCount=0,AscensionPhase=0,AscensionBranch=0;
@@ -103,7 +106,10 @@ private:
     FVector AscensionOrigin=FVector::ZeroVector,AscensionDestination=FVector::ZeroVector,AscensionPrevious=FVector::ZeroVector;
     FVector AscensionVisualPrevious=FVector::ZeroVector;
     TSet<TWeakObjectPtr<ARogueEnemy>> AscensionHits;
+    TMap<int32,TSet<TWeakObjectPtr<ARogueEnemy>>> AscensionPieceHits;
     TArray<FVector> AscensionTargets;
+    TArray<FVector> AscensionPiecePositions;
+    TArray<TWeakObjectPtr<ARogueEnemy>> AscensionTargetActors;
     TWeakObjectPtr<ARogueEnemy> AscensionPrey;
     struct FAscensionEcho { TWeakObjectPtr<ARogueEnemy> Target; FVector Origin; float Damage=0.f,Remaining=.2f; };
     TArray<FAscensionEcho> AscensionEchoes;

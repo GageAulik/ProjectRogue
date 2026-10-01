@@ -26,7 +26,7 @@ float URogueDivinity::PanDamageMultiplier() const { return GetRank(TEXT("WildCon
 float URogueDivinity::GetBirdSwarmRadius() const
 { return GetRank(TEXT("BirdSwarm"))?(120.f+35.f*GetValue(TEXT("BirdSwarm")))*GetPanRadiusMultiplier()*GetPowerAreaMultiplier(TEXT("BirdSwarm")):0.f; }
 float URogueDivinity::GetStoneWardOrbitSpeed() const
-{ return 112.5f*(1.f+.20f*GetValue(TEXT("LivingStone")))*(1.f+GetPowerUpgradeValue(TEXT("StoneWard"),TEXT("Speed")))/FMath::Max(.1f,GetPowerTempoMultiplier(TEXT("StoneWard"))); }
+{ return 112.5f*(1.f+.20f*GetValue(TEXT("LivingStone")))*(1.f+GetPowerUpgradeValue(TEXT("StoneWard"),TEXT("Speed")))/FMath::Max(UE_SMALL_NUMBER,GetPowerTempoMultiplier(TEXT("StoneWard"))); }
 void URogueDivinity::ResetStoneContactHistoryForEnemy(ARogueEnemy* Enemy)
 {
     if(!Enemy)return;
@@ -90,7 +90,7 @@ void URogueDivinity::TickPan(float Dt)
     const FVector Center=Mode->Hero->GetActorLocation();
     const float Scale=GetPanRadiusMultiplier(),Power=DamageScale()*PanDamageMultiplier();
     const auto Targets=Mode->Enemies;
-    if(Ready(TEXT("Thornlash"),4.f,Dt)&&VineCasts.Num()<3)
+    while(Ready(TEXT("Thornlash"),4.f,Dt))
     {
         TArray<ARogueEnemy*> Candidates;
         const float Reach=GetThornlashReach();
@@ -230,9 +230,8 @@ void URogueDivinity::TickPan(float Dt)
     {
         const float BirdInterval=GetPowerCadenceSeconds(TEXT("BirdSwarm"));
         BirdAccumulator+=Dt;
-        // Fixed game-time ticks, not one hit per bird/frame. The live hostile cap
-        // bounds the scan; a hitch cannot bank an unbounded damage burst.
-        for(int32 Step=0;Step<4&&BirdAccumulator>=BirdInterval;++Step)
+        // Consume every elapsed attack period; frame rate never discards earned pulses.
+        while(BirdAccumulator>=BirdInterval&&Mode->Phase==ERoguePhase::Playing)
         {
             BirdAccumulator-=BirdInterval;++BirdPulseCount;
             const float AscensionPulseBonus=HasEvolution(TEXT("BirdSwarm"),TEXT("Harrier"))&&BirdPulseCount%3==0?1.9f:1.f;
@@ -256,7 +255,6 @@ void URogueDivinity::TickPan(float Dt)
                 if(Mode->Phase!=ERoguePhase::Playing) return;
             }
         }
-        BirdAccumulator=FMath::Min(BirdAccumulator,BirdInterval);
     }
     else BirdAccumulator=0.f;
 

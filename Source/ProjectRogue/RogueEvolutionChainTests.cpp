@@ -54,19 +54,19 @@ bool FRogueEvolutionChainsTest::RunTest(const FString& Parameters)
     FRogueStatusPayload Shock;Shock.Effect=ERogueStatusEffect::Electrified;Shock.Magnitude=.15f;Shock.Duration=3.f;Main->ApplyStatus(Shock,TEXT("Power.StaticField"));
     D->Tick(.01f);int32 Discharged=0;for(auto* Other:Others)if(Other->Health<10000.f)++Discharged;
     TestEqual(TEXT("Conduction strikes at most three distinct secondary targets"),Discharged,3);
-    TestTrue(TEXT("Main lightning strike still respects existing electrified vulnerability"),FMath::IsNearlyEqual(10000.f-Main->Health,300.f*1.15f,.02f));
+    TestTrue(TEXT("Main lightning strike still respects existing electrified vulnerability"),FMath::IsNearlyEqual(10000.f-Main->Health,450.f*1.15f,.02f));
     const float FirstHealth=Main->Health;D->Tick(.46f);
-    TestTrue(TEXT("Storm Memory repeats against the original surviving enemy at fifty percent"),FMath::IsNearlyEqual(FirstHealth-Main->Health,300.f*.5f*1.15f,.02f));
+    TestTrue(TEXT("Storm Memory repeats against the original surviving enemy at fifty percent"),FMath::IsNearlyEqual(FirstHealth-Main->Health,450.f*.5f*1.15f,.02f));
     const float After=Main->Health;D->Tick(.6f);TestEqual(TEXT("A remembered strike does not remember itself"),Main->Health,After);
 
     W.Reset();W.Upgrade(TEXT("OlympianTempest"),TEXT("StormFocus"));Others.Reset();
     for(int32 I=0;I<8;++I)Others.Add(W.Enemy(FVector(100+I*35,20,0)));
     D->Tick(.01f);for(auto* Other:Others)TestEqual(TEXT("Tempest targets wait for their staged strikes"),Other->Health,10000.f);
     D->Tick(.08f);
-    TestTrue(TEXT("The first Tempest target receives its strike before the next target"),FMath::IsNearlyEqual(10000.f-Others[0]->Health,300.f,.02f)&&Others[1]->Health==10000.f);
+    TestTrue(TEXT("The first Tempest target receives its strike before the next target"),FMath::IsNearlyEqual(10000.f-Others[0]->Health,450.f,.02f)&&Others[1]->Health==10000.f);
     for(int32 Step=0;Step<15;++Step)D->Tick(.1f);
     for(int32 I=0;I<Others.Num();++I)
-        TestTrue(TEXT("Storm Focus gives each of eight original targets one strike and a fifty-percent repeat"),FMath::IsNearlyEqual(10000.f-Others[I]->Health,450.f,.02f));
+        TestTrue(TEXT("Storm Focus gives each of eight original targets one strike and a fifty-percent repeat"),FMath::IsNearlyEqual(10000.f-Others[I]->Health,675.f,.02f));
     TArray<float> AfterStorm;for(auto* Other:Others)AfterStorm.Add(Other->Health);D->Tick(.5f);
     for(int32 I=0;I<Others.Num();++I)TestEqual(TEXT("Late storm echoes cannot recursively strike again"),Others[I]->Health,AfterStorm[I]);
 
@@ -75,11 +75,11 @@ bool FRogueEvolutionChainsTest::RunTest(const FString& Parameters)
     D->OnPrimaryHit(Main,100.f,true);
     TestEqual(TEXT("The first spark travels before dealing damage"),First->Health,10000.f);
     D->Tick(.07f);
-    TestTrue(TEXT("The first spark arrives before its fork"),FMath::IsNearlyEqual(10000.f-First->Health,25.f,.02f)&&Second->Health==10000.f);
+    TestTrue(TEXT("The first spark arrives before its fork"),FMath::IsNearlyEqual(10000.f-First->Health,37.5f,.02f)&&Second->Health==10000.f);
     D->Tick(.07f);
-    TestTrue(TEXT("Ion Sparks forks to one additional distinct target at half spark damage"),FMath::IsNearlyEqual(10000.f-First->Health,25.f,.02f)&&FMath::IsNearlyEqual(10000.f-Second->Health,12.5f,.02f)&&Third->Health==10000.f);
+    TestTrue(TEXT("Ion Sparks forks to one additional distinct target at half spark damage"),FMath::IsNearlyEqual(10000.f-First->Health,37.5f,.02f)&&FMath::IsNearlyEqual(10000.f-Second->Health,18.75f,.02f)&&Third->Health==10000.f);
     TestTrue(TEXT("Grounding electrifies the original enemy after a successful jump"),Main->GetStatusRemaining(ERogueStatusEffect::Electrified)>0.f);
-    D->OnPrimaryHit(Main,100.f,true);D->Tick(.14f);TestTrue(TEXT("The existing spark cooldown bounds simultaneous critical hits"),FMath::IsNearlyEqual(10000.f-First->Health,25.f,.02f)&&FMath::IsNearlyEqual(10000.f-Second->Health,12.5f,.02f));
+    D->OnPrimaryHit(Main,100.f,true);D->Tick(.14f);TestTrue(TEXT("The existing spark cooldown bounds simultaneous critical hits"),FMath::IsNearlyEqual(10000.f-First->Health,37.5f,.02f)&&FMath::IsNearlyEqual(10000.f-Second->Health,18.75f,.02f));
 
     for(int32 Kind:{0,4,5})
     {

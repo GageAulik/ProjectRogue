@@ -385,22 +385,22 @@ bool FRogueUncappedAreaTest::RunTest(const FString& Parameters)
     Reset();W.Give(TEXT("StaticField"));D->Tick(.01f);
     for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("The traveling core waits for its first timed pulse"),Enemy->Health,1000.f);
     D->Tick(.35f);
-    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("The first storm pulse hits every unique enemy beyond 384 once"),Enemy->Health,980.f);
+    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("The first storm pulse hits every unique enemy beyond 384 once"),Enemy->Health,970.f);
     Reset();W.Give(TEXT("Thornlash"));D->Tick(.3f);
     const auto Vines=D->GetPanSnapshot().Vines;int32 VineVictims=0;
     for(ARogueEnemy* Enemy:Crowd)
     {
         bool Crossed=false;
         for(const auto& Vine:Vines){float Fraction=0.f;Crossed|=ARogueProjectile::SegmentHitsCircle(Vine.Start,Vine.End,Enemy->GetActorLocation(),24.f+Enemy->CollisionRadius,Fraction);}
-        TestEqual(TEXT("Growing targeted vines pierce every physically crossed enemy once"),Enemy->Health,Crossed?970.f:1000.f);VineVictims+=Crossed?1:0;
+        TestEqual(TEXT("Growing targeted vines pierce every physically crossed enemy once"),Enemy->Health,Crossed?955.f:1000.f);VineVictims+=Crossed?1:0;
     }
     TestTrue(TEXT("Vines preserve collateral without granting a global fan hit"),VineVictims>Vines.Num()&&VineVictims<Crowd.Num());
     TArray<float> BeforeVineTick;for(auto* Enemy:Crowd)BeforeVineTick.Add(Enemy->Health);
     D->Tick(.05f);for(int32 I=0;I<Crowd.Num();++I)TestEqual(TEXT("Continuing targeted paths cannot strike an earlier victim twice"),Crowd[I]->Health,BeforeVineTick[I]);
     Reset();W.Give(TEXT("BirdSwarm"));D->Tick(1.f);
-    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("A fixed aura pulse includes every unique enemy beyond 384"),Enemy->Health,992.f);
+    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("A fixed aura pulse includes every unique enemy beyond 384"),Enemy->Health,988.f);
     M->Phase=ERoguePhase::Paused;D->Tick(5.f);
-    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("Uncapped aura coverage still respects pause"),Enemy->Health,992.f);
+    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("Uncapped aura coverage still respects pause"),Enemy->Health,988.f);
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoguePowerSlotCapTest,"ProjectRogue.Divinity.SixPowerCapAndUnlimitedPassives",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

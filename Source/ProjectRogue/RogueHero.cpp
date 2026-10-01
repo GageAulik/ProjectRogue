@@ -167,6 +167,7 @@ bool ARogueHero::TryRestoreLife(float Amount,FName SourceId,float Cooldown)
 
 void ARogueHero::RefreshStats()
 {
+    const float PreviousAttackInterval=GetCombatStats().AttackInterval;
     NamedItemState.Refresh(Mode);
     if (Mode && Mode->Progression)
     {
@@ -195,6 +196,9 @@ void ARogueHero::RefreshStats()
         if(FParse::Value(FCommandLine::Get(),TEXT("RogueBalanceDiagnosticLife="),DiagnosticLife)&&FMath::IsFinite(DiagnosticLife))
             Stats.MaxHealth=FMath::Max(Stats.MaxHealth,FMath::Clamp(DiagnosticLife,0.f,1000000.f));
     }
+    const float AttackRatio=GetCombatStats().AttackInterval/FMath::Max(UE_SMALL_NUMBER,PreviousAttackInterval);
+    if(AttackCountdown>0.f)AttackCountdown*=AttackRatio;
+    if(bAttackPending&&AttackWindupRemaining>0.f)AttackWindupRemaining*=AttackRatio;
     // Capacity is not recovery. Level choices, gear and temporary Life bonuses
     // must never refill missing Life when their stats are rebuilt.
     Health = FMath::Clamp(Health, 0.f, Stats.MaxHealth);

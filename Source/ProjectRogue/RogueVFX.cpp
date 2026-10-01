@@ -492,7 +492,7 @@ void ARogueVFXSystem::SetPowerPersistent(const UObject* Context,FName Key,FName 
     auto& E=V->Effects[Index];E.PersistentId=Key;E.VisualId=PowerId;E.Origin=Position;E.Size=Size;E.AscensionForm=INDEX_NONE;E.bThornVine=E.bWorldVine=false;E.VineTarget.Reset();
     E.Follow.Reset();E.Rotation=Heading(Direction);E.Opacity=Opacity;
 }
-void ARogueVFXSystem::SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge)
+void ARogueVFXSystem::SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge,float Opacity)
 {
     if(Key.IsNone())return;
     auto* V=Get(Context,bActive);if(!V)return;
@@ -507,13 +507,13 @@ void ARogueVFXSystem::SetAscensionPersistent(const UObject* Context,FName Key,Ro
     {V->Release(Index);Index=INDEX_NONE;}
     if(Index==INDEX_NONE)
     {
-        Index=V->Emit(ERogueVFXSchool::Hades,0,Position,Size,100000.f,false,0,1,1,0,FVector::ZeroVector,0,nullptr,.85f,true,INDEX_NONE,RogueAscensionArt::Material(Form));
+        Index=V->Emit(ERogueVFXSchool::Hades,0,Position,Size,100000.f,false,0,1,1,0,FVector::ZeroVector,0,nullptr,FMath::Clamp(Opacity,0.f,1.f),true,INDEX_NONE,RogueAscensionArt::Material(Form));
         if(Index==INDEX_NONE)return;
     }
     auto& E=V->Effects[Index];E.PersistentId=Key;E.VisualId=RogueAscensionArt::Name(Form);E.AscensionForm=int32(Form);
     E.bThornVine=E.bWorldVine=false;E.MasteryCell=E.CustomCell=INDEX_NONE;E.VineTarget.Reset();
     E.AscensionProgress=FMath::Clamp(NormalizedAge,0.f,1.f);E.bAscensionMirror=ProjectDirection(Direction).X<0.f;
-    E.Origin=Position;E.Size=Size;E.Follow.Reset();E.Facing=ERogueVFXFacing::Upright;E.bGround=false;E.Spin=0.f;
+    E.Origin=Position;E.Size=Size;E.Opacity=FMath::Clamp(Opacity,0.f,1.f);E.Follow.Reset();E.Facing=ERogueVFXFacing::Upright;E.bGround=false;E.Spin=0.f;
     V->Textures.AddUnique(RogueAscensionArt::Texture(Form));V->UpdateAscension(Index,Strength);
 }
 void ARogueVFXSystem::UpdateAscension(int32 Index,float Strength)

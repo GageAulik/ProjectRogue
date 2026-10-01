@@ -2,7 +2,11 @@ param([string]$Label='Native01',[string]$Filters='ProjectRogue.Divinity+ProjectR
 $ErrorActionPreference='Stop'
 $project='B:/Rogue/ProjectRogue'
 if($Label -notmatch '^[A-Za-z0-9_-]+$' -or $Filters -notmatch '^[A-Za-z0-9_.+]+$'){throw 'Invalid test label or filters.'}
-if(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(UnrealEditor|ProjectRogue).*\.exe$' -and $_.CommandLine -match 'ProjectRogue'}){throw 'Another ProjectRogue game/editor is running.'}
+$workingBinaries=(Join-Path $project 'Binaries')+[IO.Path]::DirectorySeparatorChar
+if(Get-CimInstance Win32_Process | Where-Object {
+    ($_.Name -match '^UnrealEditor.*\.exe$' -and $_.CommandLine -match 'ProjectRogue') -or
+    ($_.ExecutablePath -and $_.ExecutablePath.StartsWith($workingBinaries,[StringComparison]::OrdinalIgnoreCase))
+}){throw 'Another ProjectRogue editor or working build is running.'}
 $root=$project+'/Saved/Validation/PowerRetrofit/'+$Label
 if(Test-Path -LiteralPath $root){throw 'Preserve prior results; choose a new label.'}
 New-Item -ItemType Directory -Force -Path $root | Out-Null

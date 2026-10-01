@@ -149,7 +149,7 @@ bool FRogueOrdinaryRuntimeTest::RunTest(const FString& Parameters)
     W.Give(TEXT("StoneWard"),1,ERogueRarity::Legendary);
     TestTrue(TEXT("Flat amount is not multiplied by parent rarity"),FMath::IsNearlyEqual(D->GetPowerBaseDamage(TEXT("StoneWard")),67.f));
     const float OrbitBefore=D->GetStoneWardOrbitSpeed();W.Give(TEXT("PowerUpgrade.StoneWard.Speed"),3,ERogueRarity::Rare);
-    TestTrue(TEXT("Orbit consumer uses ordinary speed"),FMath::IsNearlyEqual(D->GetStoneWardOrbitSpeed()/OrbitBefore,1.6525f));
+    TestTrue(TEXT("Orbit consumer uses ordinary speed"),FMath::IsNearlyEqual(D->GetStoneWardOrbitSpeed()/OrbitBefore,2.0875f));
     TestEqual(TEXT("Orbit upgrade never exceeds rank-one count"),D->GetStoneWardCount(),2);
     W.Clear();W.Give(TEXT("BirdSwarm"));D->Tick(.51f);TestEqual(TEXT("Unupgraded bird cadence remains one second"),D->GetPanSnapshot().BirdPulseCount,0);
     W.Give(TEXT("PowerUpgrade.BirdSwarm.Cadence"),3,ERogueRarity::Legendary);D->Tick(.11f);
@@ -161,8 +161,8 @@ bool FRogueOrdinaryRuntimeTest::RunTest(const FString& Parameters)
     {
         const auto Before=Warrior->GetBaseRequest();W.Give(TEXT("PowerUpgrade.AsphodelLegion.Strength"),2,ERogueRarity::Rare);W.Give(TEXT("PowerUpgrade.AsphodelLegion.Cadence"),2,ERogueRarity::Rare);
         D->Tick(.81f);W.Mode->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);const auto After=Warrior->GetBaseRequest();
-        TestTrue(TEXT("Live summon damage receives its own upgrade once"),FMath::IsNearlyEqual(After.Damage/Before.Damage,1.58f,.001f));
-        TestTrue(TEXT("Live summon cadence receives its own upgrade once"),FMath::IsNearlyEqual(After.AttackInterval/Before.AttackInterval,1.f/1.29f,.001f));
+        TestTrue(TEXT("Live summon damage receives its own upgrade once"),FMath::IsNearlyEqual(After.Damage/Before.Damage,1.87f,.001f));
+        TestTrue(TEXT("Live summon cadence receives its own upgrade once"),FMath::IsNearlyEqual(After.AttackInterval/Before.AttackInterval,1.f/1.435f,.001f));
     }
     const FString Folder=FPaths::ProjectSavedDir()/TEXT("Diagnostics");IFileManager::Get().MakeDirectory(*Folder,true);
     const FString Path=Folder/TEXT("PowerNumericalLedger.csv");TestTrue(TEXT("Export the complete shared numerical matrix"),FFileHelper::SaveStringToFile(Ledger,*Path));AddInfo(Path);

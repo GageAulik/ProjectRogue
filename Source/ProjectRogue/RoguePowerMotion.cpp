@@ -101,14 +101,16 @@ void URogueDivinity::TickMotionPowers(float Dt)
             const FVector Wanted=C.Position+Direction*C.Speed*FMath::Min(Dt,FMath::Max(0.f,C.Duration-PreviousAge));
             C.Position=StraightGround(Mode,C.Position,Wanted,12.f);
             Visual(0,C.Position,FVector2D(60.f),Direction,0);
-            while(C.NextPulse<=FMath::Min(C.Age,C.Duration)+KINDA_SMALL_NUMBER)
+            while(Mode->Phase==ERoguePhase::Playing&&C.NextPulse<=FMath::Min(C.Age,C.Duration)+KINDA_SMALL_NUMBER)
             {
                 // Pulse center belongs to its emission time, including long frames.
                 const FVector PulseCenter=StraightGround(Mode,C.Origin,C.Origin+Direction*C.Speed*C.NextPulse,12.f);
                 FPulseDelivery D;Pulse(PulseCenter,C.Radius,C.Damage,C.Id,C.Slow,0.f,false,true,&D);
-                C.NextPulse+=1.f;
+                C.NextPulse+=GetPowerInterval(C.Id,1.f);
             }
-            Done=C.Age>=C.Duration;
+            // A menu can interrupt catch-up after an emitted pulse. Retain the
+            // core until every pulse due within its lifetime has been delivered.
+            Done=C.Age>=C.Duration&&C.NextPulse>C.Duration+KINDA_SMALL_NUMBER;
         }
         else if(C.Id==TEXT("BloodNova"))
         {

@@ -4,6 +4,7 @@
 #include "RogueHero.h"
 #include "RogueProgression.h"
 #include "RoguePowerUpgrades.h"
+#include "RoguePowerAscension.h"
 #include "RogueNumberFormatting.h"
 #include "RogueSummon.h"
 #include "RogueSummonDirector.h"
@@ -32,6 +33,16 @@ struct FWorld
         Mode->BoonRanks.Init(0,URogueDivinity::GetDefinitions().Num());Mode->BoonRarities.Init(ERogueRarity::Common,URogueDivinity::GetDefinitions().Num());
         Mode->Divinity->Reset();Mode->Divinity->StartRunChoices();Mode->Hero->Stats=FRogueStats();Mode->Phase=ERoguePhase::Playing;
     }
+    void Clear()
+    {
+        Mode->BoonRanks.Init(0,URogueDivinity::GetDefinitions().Num());Mode->BoonRarities.Init(ERogueRarity::Common,URogueDivinity::GetDefinitions().Num());
+        Mode->Divinity->Reset();Mode->Divinity->StartRunChoices();Mode->Hero->Stats=FRogueStats();Mode->Phase=ERoguePhase::Playing;Mode->bRunOverviewOpen=false;
+    }
+    bool Buy(FName Id,ERogueRarity Quality=ERogueRarity::Common)
+    {
+        Mode->Phase=ERoguePhase::ChoosingBoon;Mode->BoonChoices={URogueDivinity::FindPower(Id)};Mode->BoonChoiceRarities={Quality};
+        return Mode->Divinity->AcquireChoice(0);
+    }
     void Give(FName Id,int32 Rank=1,ERogueRarity Quality=ERogueRarity::Common)
     {const int32 I=URogueDivinity::FindPower(Id);Mode->BoonRanks[I]=Rank;Mode->BoonRarities[I]=Quality;}
     ~FWorld(){World->EndPlay(EEndPlayReason::Quit);World->DestroyWorld(false);GEngine->DestroyWorldContext(World);}
@@ -44,48 +55,45 @@ bool FRoguePowerCadencePreviewTest::RunTest(const FString& Parameters)
     RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();
     const FName Thunder=TEXT("Thunderbolt"),Swift=TEXT("PowerUpgrade.Thunderbolt.Cadence");
     W.Give(Thunder);M->Hero->Stats.CooldownMultiplier=.7f;
-    M->BoonChoices={D->FindPower(Swift)};M->BoonChoiceRarities={ERogueRarity::Rare};
+    M->BoonChoices={D->FindPower(Thunder)};M->BoonChoiceRarities={ERogueRarity::Rare};
     const auto Ranks=M->BoonRanks;const auto Rarities=M->BoonRarities;const int32 Seed=M->RunRandom.GetCurrentSeed();
-    const float Next=D->GetPowerCadenceSeconds(Thunder,Swift,1,ERogueRarity::Rare);
+    const float Before=D->GetPowerCadenceSeconds(Thunder),Next=D->GetPowerCadenceSeconds(Thunder,Thunder,2,ERogueRarity::Rare);
     const FString Preview=D->DescribeChoice(0);
-    TestTrue(TEXT("Preview exposes the actual frequency improvement with useful precision"),Preview.Contains(TEXT("Time between casts: 2.1s → 1.834s")));
-    TestTrue(TEXT("Preview never mutates owned ranks, rarities or draft randomness"),Ranks==M->BoonRanks&&Rarities==M->BoonRarities&&Seed==M->RunRandom.GetCurrentSeed());
-    TestEqual(TEXT("Preview leaves live cadence unchanged"),D->GetPowerCadenceSeconds(Thunder),2.1f);
-    M->Phase=ERoguePhase::ChoosingBoon;TestTrue(TEXT("Previewed offer is actually acquired"),D->AcquireChoice(0));
+    TestTrue(TEXT("Parent damage and rarity purchase visibly shortens its actual interval"),Next<Before&&Preview.Contains(RogueNumberFormatting::SecondsComparison(Before,Next)));
+    TestTrue(TEXT("Preview is pure, including cadence investment and random draft state"),Ranks==M->BoonRanks&&Rarities==M->BoonRarities&&Seed==M->RunRandom.GetCurrentSeed()&&D->GetPowerCadenceInvestment(Thunder)==0.);
+    TestTrue(TEXT("The previewed parent purchase commits"),W.Buy(Thunder,ERogueRarity::Rare));
+    TestTrue(TEXT("Committed cadence equals preview"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Thunder),Next,.00001f));
     M->Phase=ERoguePhase::Playing;D->Tick(.01f);
-    TestTrue(TEXT("Actual automatic-cast timer matches the preview"),FMath::IsNearlyEqual(D->GetCooldownRemaining(Thunder),Next,.0001f));
-    W.Give(Thunder,3,ERogueRarity::Legendary);
-    TestTrue(TEXT("Damage ranks and rarity do not secretly accelerate the parent"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Thunder),Next,.0001f));
-    for(int32 Rank=1;Rank<=3;++Rank)for(int32 Q=0;Q<5;++Q)
-    {
-        const auto Quality=static_cast<ERogueRarity>(Q);
-        const float Hypothetical=D->GetPowerCadenceSeconds(Thunder,Swift,Rank,Quality);
-        W.Give(Swift,Rank,Quality);
-        TestTrue(TEXT("Every numerical speed rank/rarity preview equals its live timing"),FMath::IsNearlyEqual(Hypothetical,D->GetPowerCadenceSeconds(Thunder),.00001f));
-    }
-    W.Give(TEXT("CinderTrail"));
-    const float Cinder=D->GetPowerCadenceSeconds(TEXT("CinderTrail"),TEXT("CinderTrail"),3,ERogueRarity::Rare);
-    TestTrue(TEXT("Rank-aware periodic-damage profile uses the same preview"),FMath::IsNearlyEqual(Cinder,D->GetCinderTrailProfile(3,ERogueRarity::Rare).TickInterval,.00001f));
-    W.Give(TEXT("BirdSwarm"));W.Give(TEXT("PowerUpgrade.BirdSwarm.Cadence"),2,ERogueRarity::Rare);
-    TestTrue(TEXT("Bird pulses retain their separate interval"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(TEXT("BirdSwarm")),1.f/1.29f,.00001f));
-    W.Give(TEXT("AsphodelLegion"));M->Hero->Stats.SummonAttackSpeedMultiplier=1.5f;D->Tick(.81f);M->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);
+    TestTrue(TEXT("Actual automatic cast schedules the previewed interval"),FMath::IsNearlyEqual(D->GetCooldownRemaining(Thunder),Next,.0001f));
+    const float SpeedNext=D->GetPowerCadenceSeconds(Thunder,Swift,1,ERogueRarity::Rare);
+    TestTrue(TEXT("Dedicated speed upgrade commits as well as general investment"),W.Buy(Swift,ERogueRarity::Rare));
+    TestTrue(TEXT("Dedicated speed plus investment is applied exactly once"),SpeedNext<Next&&FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Thunder),SpeedNext,.00001f));
+    W.Clear();W.Give(TEXT("BirdSwarm"));
+    const FName BirdDamage=TEXT("PowerUpgrade.BirdSwarm.Strength");
+    const float BirdNext=D->GetPowerCadenceSeconds(TEXT("BirdSwarm"),BirdDamage,1,ERogueRarity::Common);
+    TestTrue(TEXT("Bird damage investment commits"),W.Buy(BirdDamage));M->Phase=ERoguePhase::Playing;
+    D->Tick(BirdNext-.002f);TestEqual(TEXT("Flock waits until its improved period"),D->GetPanSnapshot().BirdPulseCount,0);
+    D->Tick(.003f);TestEqual(TEXT("Flock actually pulses at the damage upgrade's faster cadence"),D->GetPanSnapshot().BirdPulseCount,1);
+    W.Clear();W.Give(TEXT("AsphodelLegion"));
+    const FName SummonDamage=TEXT("PowerUpgrade.AsphodelLegion.Strength");M->Hero->Stats.SummonAttackSpeedMultiplier=1.5f;
+    const float SummonNext=D->GetPowerCadenceSeconds(TEXT("AsphodelLegion"),SummonDamage,1,ERogueRarity::Rare);
+    TestTrue(TEXT("Summon damage investment commits"),W.Buy(SummonDamage,ERogueRarity::Rare));M->Phase=ERoguePhase::Playing;
+    D->Tick(.81f);M->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);
     ARogueSummon* Warrior=nullptr;
     for(TActorIterator<ARogueSummon> It(W.World);It;++It)if(It->IsActive()&&It->GetSourceId()==TEXT("AsphodelLegion")){Warrior=*It;break;}
-    if(TestNotNull(TEXT("Live maintained summon exists"),Warrior))
-    {
-        const FName Upgrade=TEXT("PowerUpgrade.AsphodelLegion.Cadence");
-        const float Expected=D->GetPowerCadenceSeconds(TEXT("AsphodelLegion"),Upgrade,2,ERogueRarity::Rare);
-        W.Give(Upgrade,2,ERogueRarity::Rare);D->Tick(.81f);M->Summons->TickComponent(.81f,LEVELTICK_All,nullptr);
-        TestTrue(TEXT("Summon preview applies its real live upgrade and global attack speed exactly once"),FMath::IsNearlyEqual(Warrior->GetBaseRequest().AttackInterval/1.5f,Expected,.0001f));
-    }
-    TestTrue(TEXT("Small cadence improvements cannot disappear through one-decimal rounding"),RogueNumberFormatting::SecondsComparison(.301f,.299f).Contains(TEXT("0.301s → 0.299s")));
-    W.Give(TEXT("FleetFoot"));W.Give(TEXT("QuickHands"));M->Hero->RefreshStats();
+    if(TestNotNull(TEXT("The invested power has a live summon"),Warrior))
+        TestTrue(TEXT("Live summon attack rate inherits damage purchase once"),FMath::IsNearlyEqual(Warrior->GetBaseRequest().AttackInterval/1.5f,SummonNext,.0001f));
+    TestTrue(TEXT("Useful interval precision survives close timings"),RogueNumberFormatting::SecondsComparison(.301f,.299f).Contains(TEXT("0.301s → 0.299s")));
+    W.Clear();W.Give(TEXT("FleetFoot"));W.Give(TEXT("QuickHands"));M->Hero->RefreshStats();
     const FName Stolen=TEXT("StolenTime");const float StolenNext=D->GetPowerCadenceSeconds(Stolen,Stolen,1,ERogueRarity::Legendary);
-    M->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices(ERogueChoiceSource::PowerScroll);M->BoonChoices={D->FindPower(Stolen)};M->BoonChoiceRarities={ERogueRarity::Legendary};
-    TestTrue(TEXT("Stolen Time's acquisition preview includes its own new global cooldown grant"),D->DescribeChoice(0).Contains(TEXT("rift every ")+RogueNumberFormatting::Seconds(StolenNext)));
-    TestTrue(TEXT("Stolen Time is acquired through its real offer"),D->AcquireChoice(0));M->Hero->RefreshStats();
-    TestTrue(TEXT("Global cooldown acquisition preview matches the refreshed hero without double application"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Stolen),StolenNext,.00001f)&&
-        FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Stolen,Stolen,1,ERogueRarity::Legendary),StolenNext,.00001f));
+    M->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices(ERogueChoiceSource::PowerScroll);
+    TestTrue(TEXT("Stolen Time still acquires through its real source"),W.Buy(Stolen,ERogueRarity::Legendary));M->Hero->RefreshStats();
+    TestTrue(TEXT("Acquisition preview applies Stolen Time global cooldown once"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Stolen),StolenNext,.00001f));
+    TestEqual(TEXT("Legendary acquisition grants no investment"),D->GetPowerCadenceImprovementCount(Stolen),int64(0));
+    W.Clear();W.Give(TEXT("SoulHarvest"));W.Give(TEXT("PowerReach.SoulHarvest"),1,ERogueRarity::Legendary);
+    M->Hero->Stats.SummonDurationMultiplier=2.f;
+    TestTrue(TEXT("Harvest lifetime preview includes both source specialization and owner duration"),
+        D->DescribePower(D->FindPower(TEXT("SoulHarvest"))).Contains(TEXT("for 30s")));
     return true;
 }
 
@@ -94,32 +102,143 @@ bool FRoguePowerCadenceChoicesTest::RunTest(const FString& Parameters)
 {
     RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();
     const FName Parent=TEXT("Thunderbolt"),Upgrade=TEXT("PowerUpgrade.Thunderbolt.Cadence");const int32 I=D->FindPower(Upgrade);
-    W.Give(Parent);M->Phase=ERoguePhase::ChoosingBoon;D->ChoiceCharges.Add(TEXT("BlessingLock"),4);D->ChoiceCharges.Add(TEXT("BlessingReroll"),4);
-    M->BoonChoices={I};M->BoonChoiceRarities={ERogueRarity::Common};TestTrue(TEXT("Meaningful speed offer can be locked"),D->LockChoice(0));
-    M->Hero->Stats.CooldownMultiplier=.01f;
-    TestFalse(TEXT("An unchanged real interval is no longer an eligible speed upgrade"),D->IsEligible(I));
-    TestFalse(TEXT("A stale locked speed card cannot be acquired at the floor"),D->AcquireChoice(0));
-    TestFalse(TEXT("A stale lock is no longer considered valid"),D->IsChoiceLocked(0));
-    D->GenerateChoices();TestFalse(TEXT("Choice regeneration discards the stale locked offer"),M->BoonChoices.Contains(I));
-    W.Give(TEXT("FrostNova"));
-    TestTrue(TEXT("Damage-only upgrade remains legal when attack timing cannot improve"),D->HasMeaningfulUpgrade(D->FindPower(TEXT("PowerUpgrade.FrostNova.Strength")),ERogueRarity::Common));
-    W.Give(TEXT("TidalWave"));const int32 Trade=D->FindPower(TEXT("PowerUpgrade.TidalWave.Agony"));
-    TestFalse(TEXT("Losing damage alone cannot count as an upgrade at the timing floor"),D->HasMeaningfulUpgrade(Trade,ERogueRarity::Common));
-    M->Hero->Stats.CooldownMultiplier=1.f;M->BoonChoices={Trade};M->BoonChoiceRarities={ERogueRarity::Rare};
-    TestTrue(TEXT("Frequency tradeoff remains useful away from the floor"),D->HasMeaningfulUpgrade(Trade,ERogueRarity::Rare));
-    const FString TradeText=D->DescribeChoice(0);
-    TestTrue(TEXT("Frequency preview preserves its signed damage drawback"),TradeText.Contains(TEXT("Direct hit damage -29"))&&TradeText.Contains(TEXT("Time between casts:")));
-    M->Hero->Stats.CooldownMultiplier=.01f;
-    // Isolate the fallback and reroll pools, leaving one damage offer and one
-    // apparent speed offer whose runtime value is already at the floor.
-    const int32 Damage=D->FindPower(TEXT("PowerUpgrade.FrostNova.Strength"));
-    for(const auto& Def:D->GetDefinitions())if(Def.Id!=Upgrade&&D->FindPower(Def.Id)!=Damage)D->BanishedPowers.Add(Def.Id);
-    D->GenerateChoices();TestEqual(TEXT("Exhausted fallback never fabricates an ineffective speed card"),M->BoonChoices.Num(),1);
-    if(M->BoonChoices.Num()==1)TestEqual(TEXT("Useful damage choice survives the timing floor"),M->BoonChoices[0],Damage);
-    if(D->RerollChoices())for(int32 Slot=0;Slot<M->BoonChoices.Num();++Slot)
-        TestTrue(TEXT("Reroll alternatives pass the same offered-rarity predicate"),D->HasMeaningfulUpgrade(M->BoonChoices[Slot],M->BoonChoiceRarities[Slot]));
-    W.Give(TEXT("PowerUpgrade.FrostNova.Strength"),3,ERogueRarity::Legendary);
-    D->GenerateChoices();TestTrue(TEXT("An exhausted draft remains empty when only no-op speed choices remain"),M->BoonChoices.IsEmpty());
+    TestFalse(TEXT("Meaningful predicate cannot bypass parent ownership"),D->HasMeaningfulUpgrade(I,ERogueRarity::Legendary));
+    M->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices(ERogueChoiceSource::PowerScroll);
+    TestTrue(TEXT("Initial acquisition succeeds through Scroll source"),W.Buy(Parent));
+    TestEqual(TEXT("Acquisition is not cadence investment"),D->GetPowerCadenceImprovementCount(Parent),int64(0));
+    TestEqual(TEXT("Acquisition is not Evolution progress"),D->GetEvolutionImprovementCount(Parent),0);
+    D->ChoiceCharges.Add(TEXT("BlessingLock"),4);D->ChoiceCharges.Add(TEXT("BlessingReroll"),4);
+    M->BoonChoices={I};M->BoonChoiceRarities={ERogueRarity::Common};TestTrue(TEXT("Offer can be locked"),D->LockChoice(0));
+    D->GenerateChoices();D->RerollChoices();
+    TestEqual(TEXT("Locking and rerolling grant no investment"),D->GetPowerCadenceImprovementCount(Parent),int64(0));
+    TestTrue(TEXT("Committed locked upgrade counts exactly once"),W.Buy(Upgrade));
+    TestEqual(TEXT("Exactly one purchase was recorded"),D->GetPowerCadenceImprovementCount(Parent),int64(1));
+    TestFalse(TEXT("Double confirmation cannot buy a cleared draft"),D->AcquireChoice(0));
+    W.Give(Parent,0);TestFalse(TEXT("Stale owned child cannot bypass missing parent"),W.Buy(Upgrade));W.Give(Parent);
+    TestEqual(TEXT("Rejected actions do not change investment"),D->GetPowerCadenceImprovementCount(Parent),int64(1));
+    TestTrue(TEXT("A small but real offensive interval improvement remains eligible"),D->HasMeaningfulUpgrade(I,ERogueRarity::Common));
+    W.Give(Upgrade,3,ERogueRarity::Legendary);TestFalse(TEXT("A max-rank max-rarity card remains a no-op"),D->HasMeaningfulUpgrade(I,ERogueRarity::Legendary));
+    const float Period=D->GetPowerCadenceSeconds(Parent);
+    TestTrue(TEXT("Shared passive remains available"),W.Buy(TEXT("QuickHands")));
+    TestEqual(TEXT("Shared passive does not invest in an unrelated power"),D->GetPowerCadenceSeconds(Parent),Period);
+    TestEqual(TEXT("Shared passive remains outside Evolution"),D->GetEvolutionImprovementCount(TEXT("QuickHands")),0);
+    W.Clear();W.Give(Parent);
+    const float PendingNext=D->GetPowerCadenceSeconds(Parent,Upgrade,1,ERogueRarity::Common);
+    D->Timers.Add(Parent,D->GetPowerCadenceSeconds(Parent)*.75f);
+    D->Timers.Add(TEXT("RespiteHealing"),21.f);D->Timers.Add(TEXT("FrostNova"),2.f);
+    TestTrue(TEXT("Upgrade during a pending cast commits"),W.Buy(Upgrade));
+    TestTrue(TEXT("Pending cast retains exactly its earned progress at the new interval"),FMath::IsNearlyEqual(D->GetCooldownRemaining(Parent),PendingNext*.75f,.00001f));
+    TestEqual(TEXT("Purchase does not advance another power's clock"),D->GetCooldownRemaining(TEXT("FrostNova")),2.f);
+    TestEqual(TEXT("Purchase does not accelerate protected healing"),D->GetCooldownRemaining(TEXT("RespiteHealing")),21.f);
+    W.Clear();W.Give(TEXT("BirdSwarm"));D->BirdAccumulator=.4f;
+    const FName BirdDamage=TEXT("PowerUpgrade.BirdSwarm.Strength");
+    const float BirdNext=D->GetPowerCadenceSeconds(TEXT("BirdSwarm"),BirdDamage,1,ERogueRarity::Common);
+    TestTrue(TEXT("Pending flock upgrade commits"),W.Buy(BirdDamage));
+    TestTrue(TEXT("Pending flock pulse preserves its completed fraction"),FMath::IsNearlyEqual(D->GetPanSnapshot().BirdTickRemaining,.6f*BirdNext,.00001f));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueAllPowerCadenceTest,"ProjectRogue.Divinity.AllPowerCadenceInvestmentsAndRarity",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueAllPowerCadenceTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();int32 Parents=0;
+    for(const auto& Definition:D->GetDefinitions())
+    {
+        if(D->GetCategory(Definition.Id)!=ERoguePowerCategory::Power)continue;
+        ++Parents;W.Clear();W.Give(Definition.Id);
+        // All 38 sources have a real period: cast, pulse, summon attack, weapon
+        // trigger average, or orbit. Each attached family's purchase must shorten it.
+        for(const auto& Upgrade:RoguePowerUpgrades::GetDefinitions())
+        {
+            if(Upgrade.ParentId!=Definition.Id)continue;
+            const float Before=D->GetPowerCadenceSeconds(Definition.Id);
+            const float Expected=D->GetPowerCadenceSeconds(Definition.Id,Upgrade.Id,1,ERogueRarity::Rare);
+            M->BoonChoices={D->FindPower(Upgrade.Id)};M->BoonChoiceRarities={ERogueRarity::Rare};
+            const FString Preview=D->DescribeChoice(0);
+            TestTrue(*FString::Printf(TEXT("%s has a visible faster attached-upgrade interval"),*Upgrade.Id.ToString()),Before>0.f&&Expected<Before&&Preview.Contains(RogueNumberFormatting::SecondsComparison(Before,Expected)));
+            TestTrue(*FString::Printf(TEXT("%s commits"),*Upgrade.Id.ToString()),W.Buy(Upgrade.Id,ERogueRarity::Rare));
+            TestTrue(TEXT("Every committed family exactly matches its pure preview"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Definition.Id),Expected,.00001f));
+            W.Give(Upgrade.Id,Upgrade.MaxRank,ERogueRarity::Rare);
+            const float BeforeRarity=D->GetPowerCadenceSeconds(Definition.Id);
+            const float RarityNext=D->GetPowerCadenceSeconds(Definition.Id,Upgrade.Id,Upgrade.MaxRank,ERogueRarity::Legendary);
+            TestTrue(TEXT("A rarity-only promotion shortens timing"),RarityNext<BeforeRarity&&W.Buy(Upgrade.Id,ERogueRarity::Legendary));
+            TestTrue(TEXT("Rarity-only commit matches its preview"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(Definition.Id),RarityNext,.00001f));
+        }
+        TestEqual(TEXT("All child investment keeps one acquired slot"),D->GetAcquiredPowerCount(),1);
+    }
+    TestEqual(TEXT("Complete independent power coverage"),Parents,38);
+    W.Clear();W.Give(TEXT("WarCry"));const float WarBefore=D->GetPowerCadenceSeconds(TEXT("WarCry"));
+    TestTrue(TEXT("Timed passive improves its own repeat period"),W.Buy(TEXT("WarCry"))&&D->GetPowerCadenceSeconds(TEXT("WarCry"))<WarBefore);
+    TestEqual(TEXT("Timed passive never becomes Evolution-eligible"),D->GetEvolutionImprovementCount(TEXT("WarCry")),0);
+    W.Clear();M->Hero->RefreshStats();const FName Weapon=D->GetWeaponPowerId(M->Hero->GetActiveWeapon());
+    const FName WeaponDamage=TEXT("Spear.TemperedPoint");
+    const float WeaponNext=D->GetPowerCadenceSeconds(Weapon,WeaponDamage,1,ERogueRarity::Rare);
+    TestTrue(TEXT("Weapon damage attachment also invests in its own attack interval"),W.Buy(WeaponDamage,ERogueRarity::Rare));M->Hero->RefreshStats();
+    TestTrue(TEXT("Weapon preview matches refreshed combat timing"),FMath::IsNearlyEqual(M->Hero->GetCombatStats().AttackInterval,WeaponNext,.00001f));
+    TestEqual(TEXT("Weapon upgrade grants no acquired slot"),D->GetAcquiredPowerCount(),0);
+    TestEqual(TEXT("Weapon upgrade grants no Evolution progress"),D->GetEvolutionImprovementCount(WeaponDamage),0);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueUncappedCadenceTest,"ProjectRogue.Divinity.UncappedCadenceAcrossEvolutionAndRunReset",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueUncappedCadenceTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();
+    const FName Moon=TEXT("MoonScythe"),Volley=TEXT("PowerEvolution.MoonScythe.TwinMoons");W.Give(Moon);
+    for(int32 Purchase=1;Purchase<=24;++Purchase)
+    {
+        const float Before=D->GetPowerCadenceSeconds(Moon),Expected=D->GetPowerCadenceSeconds(Moon,Volley,Purchase,ERogueRarity::Common);
+        M->BoonChoices={D->FindPower(Volley)};M->BoonChoiceRarities={ERogueRarity::Common};
+        TestTrue(TEXT("Repeated count card shows a new real interval"),D->DescribeChoice(0).Contains(RogueNumberFormatting::SecondsComparison(Before,Expected)));
+        TestTrue(TEXT("Repeated upgrade remains purchasable beyond three"),W.Buy(Volley));
+        TestTrue(TEXT("Each repeat stays faster before and after Evolution"),Expected<Before&&FMath::IsNearlyEqual(D->GetMoonScytheProfile().Cooldown,Expected,.00001f));
+        TestEqual(TEXT("Uncapped purchase count retains every commit"),D->GetPowerCadenceImprovementCount(Moon),int64(Purchase));
+        TestEqual(TEXT("Evolution threshold remains three"),D->GetEvolutionImprovementCount(Moon),FMath::Min(3,Purchase));
+        if(Purchase==3)
+        {
+            const auto Options=RoguePowerAscension::ForParent(Moon);D->DivineSparkCount=1;M->bInSanctuary=false;M->bRunOverviewOpen=true;M->Phase=ERoguePhase::Paused;
+            TestTrue(TEXT("Three ordinary improvements still permit real Evolution"),Options.Num()>0&&D->TryAscend(Options[0]->Id));
+            TestEqual(TEXT("Evolution spends exactly one Spark"),D->GetDivineSparkCount(),0);
+            M->bRunOverviewOpen=false;
+        }
+    }
+    const float OldMoon=D->GetPowerCadenceSeconds(Moon);W.Give(TEXT("FrostNova"));
+    TestTrue(TEXT("Another owned power upgrades independently"),W.Buy(TEXT("FrostNova")));
+    TestEqual(TEXT("Other-parent investment never accelerates Moon Scythe"),D->GetPowerCadenceSeconds(Moon),OldMoon);
+    D->Reset();
+    TestEqual(TEXT("Run reset clears cadence investment"),D->GetPowerCadenceImprovementCount(Moon),int64(0));
+    TestEqual(TEXT("Run reset clears cadence weight"),D->GetPowerCadenceInvestment(Moon),0.);
+    TestEqual(TEXT("Run reset clears Evolution separately"),D->GetEvolutionImprovementCount(Moon),0);
+    W.Clear();W.Give(TEXT("SearingBrand"));D->PowerCadenceInvestment.Add(TEXT("SearingBrand"),8.);
+    const FName Potency=TEXT("PowerMight.SearingBrand");
+    const float BrandBefore=D->GetPowerCadenceSeconds(TEXT("SearingBrand"));
+    const float BrandNext=D->GetPowerCadenceSeconds(TEXT("SearingBrand"),Potency,1,ERogueRarity::Legendary);
+    TestTrue(TEXT("Even a late slower-recovery specialization nets a real cadence improvement"),BrandNext<BrandBefore);
+    const FString BrandDescription=D->DescribeMasteryAt(Potency,1,ERogueRarity::Legendary);
+    TestTrue(TEXT("Potency preview distinguishes its base penalty from faster final recovery"),
+        BrandDescription.Contains(TEXT("base recovery time +42%"))&&BrandDescription.Contains(TEXT("shortens the final recovery")));
+    D->RecordPowerCadenceImprovement(Potency,1,ERogueRarity::Legendary);W.Give(Potency,1,ERogueRarity::Legendary);
+    TestTrue(TEXT("Specialization drawback compensation preview matches commit"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(TEXT("SearingBrand")),BrandNext,.00001f));
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoguePowerCadenceFrameRateTest,"ProjectRogue.Divinity.CadenceFrameRateAndPauseInvariance",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRoguePowerCadenceFrameRateTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();TArray<int32> Counts;
+    for(int32 Rate:{15,60,120})
+    {
+        W.Clear();W.Give(TEXT("BirdSwarm"));
+        // Stress accumulated progression well beyond one pulse per frame. Real
+        // purchase accounting is exercised separately by the complete catalog
+        // and repeatable-track tests; this fixture isolates the delivery clock.
+        D->PowerCadenceInvestment.Add(TEXT("BirdSwarm"),99.);
+        for(int32 Frame=0;Frame<Rate*10;++Frame)D->Tick(1.f/float(Rate));
+        const int32 Count=D->GetPanSnapshot().BirdPulseCount;Counts.Add(Count);
+        TestTrue(*FString::Printf(TEXT("%d Hz delivers every earned pulse"),Rate),FMath::Abs(Count-1000)<=1);
+        M->Phase=ERoguePhase::Paused;D->Tick(4.f);
+        TestEqual(TEXT("Pause never earns or releases combat pulses"),D->GetPanSnapshot().BirdPulseCount,Count);
+    }
+    TestTrue(TEXT("Low and high frame rates agree to endpoint rounding"),FMath::Abs(Counts[0]-Counts[1])<=1&&FMath::Abs(Counts[1]-Counts[2])<=1);
     return true;
 }
 #endif

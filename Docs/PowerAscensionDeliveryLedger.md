@@ -1,122 +1,168 @@
 # Evolution delivery ledger
 
-This ledger describes the committed combat geometry in
-`RoguePowerAscensionRuntime.cpp`. It covers the 44 non-companion/non-Moon
-branches. The six summon families and Moon Scythe retain their own physical
-actor implementations in `RogueSummonAscension.cpp` and
-`RogueMoonAscension.cpp`.
+September 30, 2026 — 0.24.0 Unleashed implementation.
 
-These are **Styx-authored coefficients**, not damage values taken from Halls
-of Torment. `D` means the current parent's existing root hit or pulse damage,
-including its rank, rarity, attached damage upgrades, specialization tradeoff
-and source-side character scaling exactly once. The existing parent cooldown
-or weapon-hit trigger starts each transformed cast. Area and travel-speed
-investments continue to affect the relevant geometry and travel clocks.
+This ledger records the 44 general branches implemented in
+`RoguePowerAscensionRuntime.cpp`. Moon Scythe and the six summon families own
+physical actor implementations and are recorded in `EvolutionCompanionLedger.md`.
+The complete branch index is `EvolutionUnleashedLedger.md`.
 
-Targets receive each declared phase once, regardless of frame rate or the
-number of overlapping visual parts. Different phases intentionally can hit
-again. Damage remains independent of the VFX pool and effects setting. An
-individual branch's total crowd damage depends on coverage; the table is not
-a promise of single-target DPS or a claim of finished human balance testing.
+## Damage ownership
 
-| Parent | Branch A delivery | Branch B delivery |
+`D` is the current parent hit or pulse damage after its rank, rarity, attached
+flat and percentage damage upgrades, specialization tradeoff and source-side
+character scaling have been applied exactly once. It includes the current base
+power strength pass. These are authored Styx coefficients, not borrowed source
+game damage values or results of human balance testing.
+
+Every separate attacking body or emission now owns its declared damage against
+each enemy it actually touches. Twelve pillars do not divide a small sanctuary
+budget; four overlapping flowers really deliver four attacks. A ring's twelve
+rendered pieces still represent one swept ring, and a continuous beam still
+hits an enemy once per emission. Independent later emissions can strike again.
+Damage is never divided by target count or by the number of rendered particles.
+
+Pillars of Judgment render as tall, ground-anchored gold-cracked monoliths,
+reusing the existing measured 48-cell art. A holy ground seal marks each actual
+impact footprint. The column appears when that phase damages enemies and then
+settles through its authored cracked poses; linked follow-up impacts use a
+smaller fragmented pose. Separate opacity limits keep the victim visible.
+These presentation changes do not move damage earlier or later, add contacts,
+or alter the judgment links. The former guardian-body placeholder is removed
+from this branch; Athena's Procession retains its moving guardian silhouettes.
+Spear Tribunal and Sentinels of Light similarly use the existing directional
+Athena spear artwork for their independent thrusts, guarding blades and
+launches. Their larger, narrow rendered canvases follow the existing attack
+paths; neither their collision widths nor their damage amounts change.
+
+Each committed cast stores its source damage, source identity, finite emission
+list and per-emission hit sets. Lightning additionally reserves a finite
+breadth-first frontier and one visited set per explicit wave. A child arc can
+only deal damage after its departure enemy was hit by that wave. Later waves
+are explicit authored attacks, not recursively triggered Echoes or item procs.
+
+## General branch delivery
+
+| Parent | Branch A | Branch B |
 | --- | --- | --- |
-| Thunderbolt | Up to 12 distinct linked enemies, plus Stormchain ranks; first `D`, subsequent `.65D` adjusted by existing chain retention rarity. Connections release 0.075s apart. | Six walking storm bolts plus Stormchain ranks, `.35D` each at 0.25s spacing, then `.65D` local discharge. Each bolt starts at the preceding captured endpoint and excludes that departure enemy. |
-| Static Field | Three moving triangular cages; three links share each phase's target set. Each phase hits a target once for `1.15D`, starting 0 / 0.9 / 1.8s. | Three pursuing core paths at `.65D`; each emits three `.2D` satellite paths. Final `.6D` discharge. Core speed changes travel. |
-| Ion Sparks | Eight distinct links: first `D`, remaining `.65D`; Fork adds one further enemy at `.5D`. | Six target connections, a `.6D` linked strike and `.8D` traveling surge. Fork adds a seventh connection at half those amounts. |
-| Blood Nova | Six expanding spirals share one `1.25D` hit per target over 0.95s. | Eight blood spears prioritize bleeding enemies, share one `1.35D` hit per target. |
-| Frost Nova | Eight traveling lances share one `D` phase; their crystal impacts share one `.45D` phase. | Expanding `.7D` frost front, followed by `.75D` coordinated crystal impacts. |
-| Tidal Wave | Three parallel sea-horse paths share one `D` phase, followed by `.4D` ending surf. | Traveling `.75D` breaker, followed by an arcing `.75D` collapse beyond its first endpoint. |
-| Undertow | Three outward traveling fronts, `.45D` per front, following the moving player. | Six geysers share a `.75D` phase, followed by a `.6D` outward front. |
-| Riptide | Three diverging and reconverging paths share `D`, then a `.4D` endpoint impact. | Curved water-serpent passage `.8D`, followed by `.7D` breach. |
-| Retaliation | Guardian sweep `.65D`, followed by forward `.85D` strike. | Seven staggered spear paths share one `1.4D` phase. |
-| Sacred Ground | Three beats of four moving guardians. Each emission owns `.125D` **shared among its actual targets**: total budget `1.5D`. | Three beats of four pillars with the same twelve `.125D` shared budgets. |
-| Divine Reprisal | Two harmless orbiting guard blades, then two independently aimed `1.25D` launches. | Two `.65D` bolts establish separate `.75D` crossing lanes at captured enemy impact positions. |
-| Funeral Rites | Three outward spectral waves at `.55D` each. | Traveling procession `.65D`, then `.9D` funeral impact. |
-| Thornlash | One Hydra head per existing primary vine; `1.2D` primary paths. | Connected vine paths `.75D`, then contracting paths `.65D`. |
-| Bird Swarm | Eight piercing flights continue beyond their captured targets by 85% of the current range and share one `1.2D` phase; visible harmless return flights re-form around the moving player. | Three curved flock sweeps share one `1.4D` phase, followed by visible harmless return flights. |
-| Stone Ward | Existing intact orbit and contacts remain. Every `2.8s / orbit-speed ratio`, each earned stone launches a separate rolling `.6D` boulder. | Existing stones become monoliths with 60% wider contact radius and visible contact impacts. A `.35D` outward stone front occurs on the same 2.8s orbit-scaled clock. |
-| Ember Fan | Six sweeping dragon streams, `.25D` each over a finite attack window. | Phoenix passage `.6D`, then `.85D` landing on captured ground within the forward enemy group. |
-| Cinder Trail | Native shared trail tick retains `.5D`; a traveling flame surge along connected patches supplies another `.5D` per target. A stationary single patch retains both halves. | Native shared tick retains `.5D`; up to four distinct ember pursuers share one additional `.5D` phase. |
-| Fault Line | Six advancing uplifts share `D`; final large uplift `.6D`. | Four timed fissure pulses at `.35D` each, then `.4D` closing rupture. |
-| Granite Ring | Ten outward rolling slabs share `1.25D`. | Expanding `.5D` perimeter, contracting `.8D` perimeter, central `.5D` impact. |
-| Pestilent Bloom | Eight half-second moving-grove phases at `1.15D`, preserving early growth. The rooted grove advances at most 55 units between each phase. | Four connected flower positions share each of eight `1.1D` phases. Overlapping flowers never multiply a target's damage within that phase. |
-| Frozen Spikes | Six pillars share `D`, with forward shards sharing an additional `.35D` phase. | Three independently aimed eruption paths share `.9D`; endpoint clusters share `.55D`. |
-| Searing Brand | Six finite dragon streams at `.25D`, using the captured banked-heat damage. | `.25D` initial seal shares its first hit set with a `.6D` phoenix passage; separate `.85D` final detonation. |
+| Thunderbolt | **Storm Sovereign:** `2 + Stormchain rank` branching waves; each opening hit is `2.2D`. Every generation retains that full damage. Each wave has fanout `2 + rank`, depth `3 + rank`, and up to `16 + 16×rank` reserved endpoints. Then `3 + 2×rank` seeking overloads at `1.6D` each. | **Thunderhead:** `6 + 2×rank` branching waves at `1.5D` per opening hit, each allowing `5 + 8×rank` endpoints with the same fanout/depth rules. Each wave adds a separately seeking `1.8D` discharge. Both branches keep useful repeated damage against a lone target. |
+| Static Field | **Storm Cage:** three cages, each with three independently damaging `1.8D` rotating edges and three inward seeking `1.25D` node attacks. | **Ball Lightning:** three seeking `1.5D` cores, each with three independently damaging `.9D` satellites, then a seeking `2D` discharge. |
+| Ion Sparks | **Living Lightning:** two branching networks; `1.5D` opening hits, `.88` retention per generation, fanout 2, depth 3 and 10 endpoints per network. Fork adds one fanout/depth and six endpoints. | **Storm Loom:** three such networks, plus an independent `1.25D` traveling surge to every reserved endpoint. The original critical-hit victim remains excluded when another enemy is available. With no alternate enemy, either branch concentrates its finite attacks on that original victim; this fallback cannot trigger Grounding. |
+| Blood Nova | **Crimson Maelstrom:** three staggered crowns of six outward spirals at `1.6D` each, followed by a contracting `1.5D` ring. Crowns follow the player. | **Sanguine Spears:** eight seeking `1.8D` spears, prioritizing bleeding enemies and converging on remaining living enemies when fewer than eight are present. |
+| Frost Nova | **Winter's Crown:** eight seeking `1.4D` lances, each followed by an independently aimed `1D` crystal impact. | **Glacial Rupture:** a larger `1.5D` frost front, followed by ten seeking `1.6D` crystal impacts. |
+| Tidal Wave | **Poseidon's Charge:** three independent `1.8D` sea-horse paths, followed by a `1.6D` surf impact. | **Breaker of Shores:** advancing `2.2D` breaker and a separate wide `2.2D` collapse. |
+| Undertow | **Sovereign Current:** five widening outward fronts at `1.1D` each, following the player. | **Abyssal Geysers:** eight seeking `1.4D` geysers, followed by a `1.8D` outward front. |
+| Riptide | **Poseidon's Trident:** three independently damaging `1.8D` prongs and a `1.6D` convergence impact. | **Serpent Wake:** curved piercing passage `2.2D`, breach `2D`, then a seeking return pursuit at `1.8D`. |
+| Retaliation | **Bronze Avenger:** enlarged `2D` guardian sweep, followed by a `2.5D` advancing strike. | **Spear Tribunal:** seven independently damaging, target-seeking `1.7D` spears. |
+| Sacred Ground | **Athena's Procession:** twelve seeking guardian charges at `1.1D`, each followed by its own `.65D` sweep. | **Pillars of Judgment:** twelve target-seeking `1.25D` pillars, twelve linked `.8D` strikes and twelve seeking `.75D` follow-up impacts. A stationary isolated target can receive `33.6D`, instead of the old roughly `.375D` reachable share. Damage is never split among targets; protected healing is unchanged. |
+| Divine Reprisal | **Sentinels of Light:** two harmless guarding blades followed by two independently seeking `2.5D` piercing launches. | **Prismatic Judgment:** two separate `1.8D` sacred bolts followed by two independent `2D` crossing barrages. |
+| Funeral Rites | **Funeral Pyre:** three expanding soul waves at `1.8D` each. | **Dirge of the Fallen:** seeking `2D` procession, followed by a seeking `3D` impact. |
+| Thornlash | **Hydra Vines:** every earned primary vine delivers an initial `2.4D` strike and two seeking `1.5D` bites. Earned heads converge against sparse targets instead of disappearing. | **Labyrinth of Thorns:** each earned vine delivers a `1.8D` linked strike and `1.8D` contraction. Extra vines remain useful against one enemy. |
+| Bird Swarm | **Stymphalian Flight:** twelve independent piercing flights at `1.5D`, each continuing beyond its captured target and returning with a separate `.75D` attack. | **Murder of the Storm:** five curved `1.8D` flock sweeps, each followed by a damaging `.75D` return. |
+| Stone Ward | **Titan's Boulder:** every earned stone periodically launches a seeking `2D` boulder and a seeking `1.2D` impact. | **Mountain's Embrace:** wider monolith contacts remain; each periodic eruption adds three outward `1.6D` fronts and a seeking `1.2D` impact per earned stone. |
+| Ember Fan | **Breath of Typhon:** six seeking dragon streams at `1.1D` each; streams converge against a lone enemy. | **Phoenix Descent:** seeking `1.8D` flight, `2.5D` landing and three independent `.75D` fire eruptions. |
+| Cinder Trail | **Road of Phlegethon:** full native trail damage remains. Each connected segment adds a `1.25D` traveling surge; a stationary single patch still adds its `1.25D` burst. | **Ashen Pursuers:** full native trail damage remains. Each emission releases four pursuers plus one per surviving patch up to four additional pursuers. Each deals `1.5D` independently and seeks a living enemy. |
+| Fault Line | **Titan's Uprising:** six independent advancing `1.5D` uplifts, then a `2.2D` final uplift. | **Molten Divide:** four wide `1.4D` fissure pulses followed by a `2D` closing rupture. |
+| Granite Ring | **Crown of the Mountain:** ten independently damaging `1.6D` rolling slabs, each followed by a seeking `1.2D` shard. | **Seismic Crucible:** expanding `1.8D` perimeter, contracting `2.2D` perimeter, then a large central `2D` eruption. |
+| Pestilent Bloom | **Wandering Plague:** a moving `2D` grove pulse plus one seeking `1D` spore attack per phase. Movement advances at most 130 units between authored grove positions. | **Garden of Persephone:** four persistent connected flowers, each delivering `1.5D` independently per phase. Overlap adds real damage. Both branches retain a four-second attack lifetime; the normal half-second interval passes through the power's cadence calculation, adding phases as cadence improves. |
+| Frozen Spikes | **Glacial Colonnade:** six independent `1.6D` pillars, each releasing an additional `1D` forward shard. | **Winter's Pursuit:** three advancing paths, each with six independent `1.25D` eruptions and a `2D` terminal cluster. The last eruption and terminal cluster reacquire living targets. |
+| Searing Brand | **Typhon's Brand:** six seeking `1.1D` dragon streams using the already captured banked heat damage. | **Phoenix Seal:** `1.25D` initial seal, `1.8D` seeking flight, `2.5D` landing and three `.75D` fire eruptions. All attacks use captured heat. |
 
-## Upgrade compatibility
+## Ordinary upgrade compatibility
 
-Every existing ordinary upgrade retains its identity. New `PowerAscension.*`
-records do not replace or rename saved `PowerEvolution.*` records.
+Stable `PowerEvolution.*`, `PowerUpgrade.*`, `PowerMight.*`, `PowerReach.*` and
+parent identities remain unchanged. Existing and later purchases flow through
+these same calculations. Evolving preserves the six-power limit, acquired
+upgrades, three-improvement eligibility and Divine Spark payment; the nine
+Legendary-only parent deferrals remain unchanged.
 
-- Damage, area, reach, cast cadence and delivery speed flow from the existing
-  parent's calculation. Triggered Ion Sparks, Riptide, Divine Reprisal and
-  Searing Brand keep their existing critical-hit or attack-count triggers.
-- **Stormchain / High Voltage** retain their source formulas; Stormchain extends
-  the network or the number of walking bolts. Conduction remains one `.4D`
-  discharge to at most three additional enemies within 140 units of an
-  electrified initial target. Its secondary paths cannot Echo.
-- **Resonant Pulse** reserves every third core phase, not every third complete
-  transformed cast. Charged Perimeter applies at cage edges or satellite
-  discharges; it does not become an unconditional bonus to the core.
-- **Grounding** electrifies the original struck enemy when a committed spark
-  reaches another target. The original departure enemy is excluded from network damage and other endpoints are not electrified by Grounding. Fork adds one weaker connection.
-- **Blood Price / Open Wounds** retain their already-bleeding conditions and
-  the original shared healing cooldown and cap.
-- **Brittle / Brittle Ice / Flashover** still inspect the target's status before
-  applying the new hit. They are not unconditional Evolution multipliers.
-- **Crest / Deep Undertow / Crushing Pressure** retain outward movement,
-  source-only vulnerability and pre-displacement range checks. Major enemies
-  and intact shield formations resist displacement; terrain still clips it.
-- **Twin Wake** remains its two `.3D` secondary side waves. Return Wave remains
-  a distinct `.5D` return pass for either Granite Ring branch. Outer-half Stone
-  Resonance remains conditional.
-- **Counterblast / Resolve / Consecration / Mercy / Mourning / Communion** keep
-  their original source identity, defensive duration or healing cooldown.
-  Multi-part art never multiplies the once-per-cast healing callback.
-- **Binding Light / Crossfire** apply to evolved sacred bolts and their
-  coordinated follow-up. Binding retains its source-only vulnerability; Crossfire keeps its fixed 700 targeting range.
-- **Branching Vines** adds at most two weaker `.4D` branches per existing primary
-  endpoint, with no recursive branches. Primary targets are reserved first.
-  Hooked Barbs uses the actual hit's damage, so weaker branches retain weaker
-  bleeding. Those branches do not Echo. Actor-bound vine art uses actual
-  player/chain-source and enemy endpoints.
-- **Harrier Flight** still enhances every third Bird Swarm pulse. Clipping Wings
-  keeps its one-second slow, resistance and source-only vulnerability.
-- **Living Stone / Stone Orbit / Charged Impact / Stone Shards** retain the
-  original clockwise contact simulation. Evolutions add no contact cooldown,
-  target cap, shared summon cap, or lost earned stone. The normal 2/4/6 stones
-  and Wild Concord's extra stone remain.
-- **Banked Heat / Clinging Ash / Lasting Embers** retain shared patch exposure,
-  duration and cadence. Clinging Ash keeps its one-second slow. Half of a Cinder Trail tick moves to the transformed
-  emission; overlapping native patches still do not multiply damage.
-- **Contagion / Wither / Early Blossom** inspect the living transformed
-  footprints. Decay spreading retains the single shared one-second cooldown,
-  three-target limit and strongest-status refresh rule. Rootgarden flower footprints persist between damage ticks, and Wither keeps its one-second slow.
-- **Gathering Heat / Lingering Brand / Kindled Burst** use Searing Brand's
-  already-captured heat damage and original Burn duration. An already-burning
-  initial target still adds the secondary `.35D` burst; the burst cannot
-  reapply statuses, Echo or trigger another Brand.
+- **Damage, rarity and specialization** affect the captured parent component
+  once. Extra attacking bodies multiply delivery through actual new hit events,
+  never by applying source bonuses repeatedly.
+- **Cast cadence** enters the parent trigger/period and staged additional attack releases. Captured travel/pose durations retain their authored speed; Momentum remains a travel upgrade. Static's internal release
+  spacing and Bloom's persistent pulse count also consume the current interval.
+  Stone's secondary clock uses `2.8 / (orbit speed / 112.5)`; orbit speed already
+  includes power tempo, so it is not applied a second time. Cinder emissions use
+  the existing trail profile's damage interval. Both recurring clocks consume
+  every earned interval, including multiple emissions in one frame, without
+  discarding debt. Pending clocks preserve progress when cadence changes.
+  Healing clocks stay separate.
+- **Area/reach** affects collision widths, radii, target acquisition, ring reach
+  and relevant travel destinations. Far Thunder also increases chain search
+  distance; High Voltage still affects the captured Thunderbolt damage and
+  chain search range. Crossfire retains its explicit 700-unit second-target
+  search. Ice Advance enters the parent's committed eruption reach.
+- **Momentum / growth speed** accelerates the relevant travel or growth clock.
+  Early Blossom grows the actual grove and flower radius earlier. Lasting Embers
+  retains patches, sustaining surges and additional pursuers; overlapping native
+  patches still share their ordinary native damage interval.
+- **Stormchain** grows branching fanout, generation depth, endpoint allowance,
+  repeated waves and focused strikes. Conduction remains a conditional `.4D`
+  discharge to at most three additional nearby enemies from an already
+  electrified initial target. These secondary arcs cannot Echo.
+- **Resonant Pulse** reserves every third core phase. Charged Perimeter remains
+  conditional on cage edges or satellite attacks. **Grounding** still electrifies
+  the original critical-hit victim only after a spark reaches another enemy;
+  Fork extends actual network delivery. An evolved spark can instead concentrate
+  on a lone critical-hit victim, without pretending Grounding reached another
+  enemy. Ordinary unevolved sparks still require a different enemy.
+- **Blood Price / Open Wounds** preserve their already-bleeding tests and the
+  original capped healing callback. **Brittle / Brittle Ice / Flashover** inspect
+  status before the new hit. **Crest / Deep Undertow / Crushing Pressure** retain
+  source-specific vulnerability, pre-displacement range checks and protected
+  enemies' displacement resistance; terrain still clips movement.
+- **Twin Wake** remains two `.3D` secondary side waves. **Return Wave** adds a
+  separate `.5D` return for every rolling slab or a `.5D` return perimeter.
+  **Stone Resonance** keeps its outer-half condition.
+- **Counterblast / Resolve / Consecration / Mercy / Mourning / Communion** retain
+  defensive duration and protected healing behavior. Independent offensive
+  emissions do not multiply once-per-cast healing callbacks or their caps.
+- **Binding Light** retains its source-only vulnerability. **Branching Vines**
+  adds at most two nonrecursive branches per primary endpoint at 40% of the
+  branch's opening strike damage. Primary victims are reserved first; branch
+  attacks cannot Echo. **Hooked Barbs** uses actual hit damage.
+- **Harrier Flight / Clipping Wings** keep their original parent pulse condition,
+  one-second slow, resistance and source-only vulnerability. **Living Stone /
+  Stone Orbit / Charged Impact / Stone Shards** retain intact clockwise contact
+  simulation, every earned stone and no per-target contact cooldown.
+- **Banked Heat / Clinging Ash / Lasting Embers** retain shared native trail
+  exposure and one-second slow. **Contagion / Wither / Early Blossom** inspect
+  living transformed footprints. Decay spreading keeps its shared one-second
+  cooldown, three-target limit and strongest-status refresh behavior.
+- **Gathering Heat / Lingering Brand / Kindled Burst** retain captured heat,
+  original Burn duration and the conditional secondary `.35D` burst. Secondary
+  Brand bursts cannot apply status, Echo or trigger another Brand.
 
-Named Echo upgrades capture each transformed root hit at its impact time and
-retain the existing delay: Storm Memory 0.45s, Resonant Pulse 0.6s, Cold Snap
-0.65s, Ebb 0.7s, Receding Water 0.6s, Counterblast 0.5s, Consecration 0.8s,
-Mourning 0.7s, Backdraft 0.35s, Aftershock 0.5s and Second Eruption 0.4s.
-Captured damage is grouped per source/time to avoid one event per particle.
-Echoes remain damage-only, hit the captured surviving enemies, and never
-recast the Evolution. Universal Power Echo yields to a named repeat.
+Named Echoes capture eligible transformed root hits at impact, with existing
+named delays. Universal Power Echo yields to a named repeat. All Echoes remain
+one generation, damage-only and nonrecursive; neither Echoes nor item procs
+construct new Evolution networks. Pause, reset, world offset and VFX cleanup
+remain owned by gameplay clocks and committed cast state.
 
-## Verification boundary
+## Presentation and verification boundary
 
-`ProjectRogue.Evolution.CommittedTransformations` exercises all 44 branches
-against the same 36-enemy fixture using a captured 100-damage component. Its
-machine-readable output is `Saved/AscensionDeliveryMetrics.csv`. It also checks
-source attribution, no free healing, paused clocks, world rebasing, reset,
-sanctuary's shared budget and a named Echo's non-recursion. Focused compatibility cases cover slow durations, Grounding target identity, Crossfire range and continuous Rootgarden footprints. A representative parity fixture compares both branches of Thunderbolt, Thornlash, Pestilent Bloom and Stone Ward at effects strength 0 / 0.2 / 1 without changing player settings.
+General transformed effect canvases now reach 280 world units where appropriate,
+with larger widths tied to real collision footprints and independent authored
+pose clocks. Coarse source sampling and atlas content are unchanged. Pillar and
+other grounded impacts stay on the ground after damage; traveling forms retain
+real paths and flight height. This is a reuse and combat-motion pass, not approval
+or completion of the planned illustrated art overhaul.
 
-Those metrics establish that the distinct paths deal real damage without a
-renderer driving the simulation. They are not a substitute for normal-zoom
-clips, representative upgrade combinations, boss resistance checks, production
-performance measurements or human balance testing. Record completed runs and
-their outcomes in the release validation record rather than treating the
-existence of this test as a passing result.
+`ProjectRogue.Evolution.CommittedTransformations` still covers all 44 branches,
+source attribution, pause/rebase/reset, named Echo non-recursion and reduced
+VFX parity. Its obsolete shared-budget assertions have been replaced with
+independent-attack assertions.
+
+`ProjectRogue.Evolution.UnleashedAttackOwnershipAndScaling` adds all 44 branches
+against a lone enemy, moving boss and crowd; writes
+`Saved/AscensionUnleashedMetrics.csv`; checks Pillars' exact `33.6D` isolated
+accounting and crowd-density parity; checks both Thunderbolt branches with
+Stormchain ranks 0–3 against isolated and crowded targets; and checks finite
+termination, Mercy's healing protection, and both Ion branches through the
+real critical-hit trigger with and without another enemy.
+
+These fixtures have been authored, not declared passed merely because they
+exist. Record actual engine results and normal-zoom captures in the release
+validation record. Direct cast fixtures do not establish normal trigger rates,
+end-to-end DPS, human balance, or production performance with six heavily
+upgraded simultaneous powers. Effects-strength parity remains mandatory.

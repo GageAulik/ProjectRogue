@@ -62,7 +62,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
 
     W.Reset();W.Power(TEXT("EmberFan"));W.Evolution(TEXT("EmberFan"),TEXT("Flashover"));W.Evolution(TEXT("EmberFan"),TEXT("Backdraft"));
     auto* Target=W.Enemy(FVector(120,0,0));FRogueStatusPayload Burning;Burning.Effect=ERogueStatusEffect::Burning;Burning.Duration=3;Burning.DPS=1;Target->ApplyStatus(Burning,TEXT("Power.EmberFan"));
-    const float FanDamage=100.f*D->DamageScale();D->TickMasteryPowers(.25f);
+    const float FanDamage=150.f*D->DamageScale();D->TickMasteryPowers(.25f);
     TestTrue(TEXT("Flashover boosts a pre-existing burn hit by thirty-five percent"),FMath::IsNearlyEqual(10000.f-Target->Health,FanDamage*1.35f,.01f));
     W.Hero->SetActorLocation(FVector(-300,0,0));D->TickMasteryPowers(.36f);
     TestTrue(TEXT("Backdraft stays at its cast origin and Echoes fifty percent of the Flashover-boosted hit once"),FMath::IsNearlyEqual(10000.f-Target->Health,FanDamage*1.35f*1.5f,.01f));
@@ -83,22 +83,22 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
 
     W.Reset();W.Power(TEXT("FaultLine"));W.Evolution(TEXT("FaultLine"),TEXT("Aftershock"));W.Evolution(TEXT("FaultLine"),TEXT("Fracture"));
     Target=W.Enemy(FVector(100,0,0));for(int32 I=0;I<20;++I)D->TickMasteryPowers(.1f);
-    const float FaultDamage=42.f*D->DamageScale();
+    const float FaultDamage=63.f*D->DamageScale();
     TestTrue(TEXT("Fault Line strikes once per fissure and only one fifty-percent delayed Echo"),FMath::IsNearlyEqual(10000.f-Target->Health,FaultDamage*1.15f*(1.f+.5f),.02f));
     TestTrue(TEXT("Fracture marks its own damage source"),Target->IsHexed());
     TestTrue(TEXT("Aftershock damage is attributed to Fault Line"),FMath::IsNearlyEqual(W.Damage(TEXT("Power.FaultLine")),double(10000.f-Target->Health),.02));
 
     W.Reset();W.Power(TEXT("GraniteRing"));W.Evolution(TEXT("GraniteRing"),TEXT("ReturnWave"));W.Evolution(TEXT("GraniteRing"),TEXT("Resonance"));
     Target=W.Enemy(FVector(240,0,0));for(int32 I=0;I<23;++I)D->TickMasteryPowers(.1f);
-    TestTrue(TEXT("A ring deals one outward and one half-damage inward hit"),FMath::IsNearlyEqual(10000.f-Target->Health,40.f*D->DamageScale()*1.5f*1.15f,.02f));
+    TestTrue(TEXT("A ring deals one outward and one half-damage inward hit"),FMath::IsNearlyEqual(10000.f-Target->Health,60.f*D->DamageScale()*1.5f*1.15f,.02f));
     TestTrue(TEXT("Resonance slows targets in the outer half"),Target->GetSlowFraction()>=.25f);
 
     W.Reset();W.Power(TEXT("FrozenSpikes"));W.Evolution(TEXT("FrozenSpikes"),TEXT("SecondEruption"));W.Evolution(TEXT("FrozenSpikes"),TEXT("Brittle"));
     Target=W.Enemy(FVector(100,0,0));FRogueStatusPayload Frost;Frost.Effect=ERogueStatusEffect::Frost;Frost.Duration=3;Frost.Magnitude=.2f;Target->ApplyStatus(Frost,TEXT("Power.FrozenSpikes"));
     for(int32 I=0;I<12;++I)D->TickMasteryPowers(.1f);
-    TestTrue(TEXT("Brittle Ice boosts the originating hit by twenty-five percent and Second Eruption Echoes half of that hit"),FMath::IsNearlyEqual(10000.f-Target->Health,100.f*D->DamageScale()*1.25f*1.5f,.02f));
+    TestTrue(TEXT("Brittle Ice boosts the originating hit by twenty-five percent and Second Eruption Echoes half of that hit"),FMath::IsNearlyEqual(10000.f-Target->Health,150.f*D->DamageScale()*1.25f*1.5f,.02f));
     W.Reset();W.Power(TEXT("FrozenSpikes"));W.Evolution(TEXT("FrozenSpikes"),TEXT("Brittle"));Target=W.Enemy(FVector(100,0,0));Target->ApplySlow(.2f,2.f);D->TickMasteryPowers(.5f);
-    TestTrue(TEXT("A compatible ordinary slow enables Brittle Ice's twenty-five-percent bonus"),FMath::IsNearlyEqual(10000.f-Target->Health,100.f*D->DamageScale()*1.25f,.02f));
+    TestTrue(TEXT("A compatible ordinary slow enables Brittle Ice's twenty-five-percent bonus"),FMath::IsNearlyEqual(10000.f-Target->Health,150.f*D->DamageScale()*1.25f,.02f));
 
     for(const FName Id:{FName(TEXT("EmberFan")),FName(TEXT("FrozenSpikes"))})
     {
@@ -113,7 +113,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
         Boosted->ApplyStatus(Existing,URogueRunReport::PowerSource(Id));
         // A duplicated registry entry must not create another originating hit.
         W.Mode->Enemies.Add(Boosted);
-        const float RootDamage=100.f*D->DamageScale()*1.25f*(Fire?.75f:.8f),ConditionalBonus=Fire?1.35f:1.25f;
+        const float RootDamage=150.f*D->DamageScale()*1.25f*(Fire?.75f:.8f),ConditionalBonus=Fire?1.35f:1.25f;
         D->TickMasteryPowers(Fire?.25f:.5f);
         TestTrue(TEXT("Mixed ground targets capture their own original conditional bonus and apply power scaling and resistance once"),
             FMath::IsNearlyEqual(10000.f-Boosted->Health,RootDamage*ConditionalBonus,.02f)&&FMath::IsNearlyEqual(10000.f-Unboosted->Health,RootDamage,.02f));
@@ -146,7 +146,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
 
     W.Reset();W.Power(TEXT("BirdSwarm"));W.Evolution(TEXT("BirdSwarm"),TEXT("Harrier"));W.Evolution(TEXT("BirdSwarm"),TEXT("Hamstring"));Target=W.Enemy(FVector(120,0,0));
     for(int32 I=0;I<3;++I)D->TickPan(1.f);
-    TestTrue(TEXT("Every third bird pulse changes damage without extra per-bird hits"),FMath::IsNearlyEqual(10000.f-Target->Health,8.f*D->DamageScale()*3.9f*1.15f,.02f)&&Target->GetSlowFraction()>=.2f);
+    TestTrue(TEXT("Every third bird pulse changes damage without extra per-bird hits"),FMath::IsNearlyEqual(10000.f-Target->Health,12.f*D->DamageScale()*3.9f*1.15f,.02f)&&Target->GetSlowFraction()>=.2f);
 
     W.Reset();W.Power(TEXT("Thornlash"));W.Evolution(TEXT("Thornlash"),TEXT("Branching"));W.Evolution(TEXT("Thornlash"),TEXT("Barbs"));Target=W.Enemy(FVector(180,0,0));
     W.Enemy(FVector(-140,0,0));W.Enemy(FVector(0,-140,0));
@@ -157,7 +157,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
     W.Reset();W.Power(TEXT("StoneWard"));W.Evolution(TEXT("StoneWard"),TEXT("ChargedImpact"));W.Evolution(TEXT("StoneWard"),TEXT("Shards"));D->TickPan(0.f);
     Target=W.Enemy(D->OrbitStones[0].Position);auto* Shard=W.Enemy(Target->GetActorLocation()+FVector(60,0,0));
     D->OrbitStones[0].EvolutionHitCount=2;D->TickPan(0.f);
-    TestTrue(TEXT("Charged rock hits have increased damage and real slow"),FMath::IsNearlyEqual(10000.f-Target->Health,25.f*D->DamageScale()*1.9f,.02f)&&Target->GetSlowFraction()>=.3f);
+    TestTrue(TEXT("Charged rock hits have increased damage and real slow"),FMath::IsNearlyEqual(10000.f-Target->Health,37.5f*D->DamageScale()*1.9f,.02f)&&Target->GetSlowFraction()>=.3f);
     TestTrue(TEXT("A rock sends one bounded shard to a nearby target"),Shard->Health<10000.f);
 
     // Summon effects execute on the actual ally attack/receive-damage paths.

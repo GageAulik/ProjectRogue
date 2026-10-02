@@ -86,7 +86,9 @@ void ARogueHUD::DrawBlessingActions(ARogueGameMode* Game)
     }
     FString Message;
     if(!GiftActionStatus.IsEmpty()&&GetWorld()&&GetWorld()->GetRealTimeSeconds()<GiftActionStatusUntil) Message=GiftActionStatus;
-    else if(ArmedGiftAction==TEXT("BlessingLock")) Message=TEXT("Choose a blessing to keep for the next level. [Esc] cancel");
+    else if(ArmedGiftAction==TEXT("BlessingLock")) Message=Game->Divinity->GetChoiceSource()==ERogueChoiceSource::PowerScroll?
+        TEXT("Choose a Power to keep for the next Power Scroll. [Esc] cancel"):
+        TEXT("Choose a blessing to keep for the next level-up. [Esc] cancel");
     else if(ArmedGiftAction==TEXT("BlessingBanish")) Message=TEXT("Choose a blessing to banish for this run. [Esc] cancel");
     if(!Message.IsEmpty()) Label(Message,640,139,12,FLinearColor(.82f,.76f,.59f,1),1160,true,22);
 }
@@ -137,7 +139,9 @@ bool ARogueHUD::HandleBlessingCard(int32 Choice)
     {
         LastGiftAcceptedFrame=GFrameCounter;ArmedGiftAction=NAME_None;
         if(!Locking) { PresentedGiftChoices.Reset();PresentedGiftRarities.Reset(); }
-        GiftActionStatus=Locking?TEXT("Blessing locked for the next level. Choose your blessing."):TEXT("Power banished for this run.");
+        GiftActionStatus=Locking?(Game->Divinity->GetChoiceSource()==ERogueChoiceSource::PowerScroll?
+            TEXT("Power locked for the next Power Scroll. Choose your Power."):
+            TEXT("Blessing locked for the next level-up. Choose your blessing.")):TEXT("Power banished for this run.");
         GiftActionStatusUntil=GetWorld()->GetRealTimeSeconds()+4.;FRogueAudio::Play(this,TEXT("Menu"));
     }
     return Changed;

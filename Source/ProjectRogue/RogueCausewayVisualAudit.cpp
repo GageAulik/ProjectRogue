@@ -24,6 +24,8 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/GameInstance.h"
+#include "Engine/StaticMesh.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
@@ -44,6 +46,46 @@
 #include "Serialization/JsonSerializer.h"
 #include "UnrealClient.h"
 
+namespace
+{
+// The original 25 scenes remain in their original order. These views extend
+// the same production-camera fixture; they never widen or rotate the camera.
+struct FCausewayDetailScene {const TCHAR* Name;FVector Hero;int32 Crowd=0;};
+const FCausewayDetailScene CausewayDetails[]={
+    {TEXT("North-Core-Edge"),{-15360,770,0}},
+    {TEXT("South-Core-Edge"),{-15360,-770,0}},
+    {TEXT("North-Court-Transition"),{900,1280,0}},
+    {TEXT("South-Court-Transition"),{900,-1280,0}},
+    {TEXT("West-End-Cap"),{-23800,520,0}},
+    {TEXT("East-End-Cap"),{23800,-520,0}},
+    {TEXT("West-North-Broken-Gap"),{-16512,630,0}},
+    {TEXT("West-South-Broken-Gap"),{-10496,-630,0}},
+    {TEXT("Central-North-Broken-Gap"),{2304,630,0}},
+    {TEXT("East-South-Broken-Gap"),{15616,-630,0}},
+    {TEXT("East-North-Broken-Gap"),{21184,630,0}},
+    {TEXT("North-Streamed-Join"),{5376,1310,0}},
+    {TEXT("South-Streamed-Join"),{5376,-1310,0}},
+    {TEXT("North-Wall-Damaged-Crowd"),{-15360,600,0},1},
+    {TEXT("South-Wall-Damaged-Crowd"),{-15360,-770,0},-1},
+    {TEXT("North-Court-Damaged-Crowd"),{0,1120,0},1},
+    {TEXT("West-End-Damaged-Crowd"),{-23660,0,0},2},
+    {TEXT("North-Join-After-Revisit"),{5376,1310,0}},
+    {TEXT("North-Wall-Crowd-Moving-Quarter-Second"),{-15360,600,0},1},
+    {TEXT("North-Wall-Crowd-Moving-Three-Quarter-Second"),{-15360,600,0},1},
+    {TEXT("North-Join-After-Rebase"),{5376,1310,0}},
+    {TEXT("North-Flush-Boundary-Actors-And-Warning"),{-15360,876,0}}
+};
+constexpr int32 BaselineSceneCount=25;
+constexpr int32 TotalSceneCount=BaselineSceneCount+UE_ARRAY_COUNT(CausewayDetails);
+FString CausewaySceneName(int32 Scene)
+{
+    return Scene>=BaselineSceneCount?CausewayDetails[Scene-BaselineSceneCount].Name:
+        Scene<18?TEXT("Roster-Attack"):Scene==18?TEXT("West-Chalice"):Scene==19?TEXT("East-Chalice"):
+        Scene==20?TEXT("Funeral-Procession"):Scene==21?TEXT("XP-Crystals"):Scene==22?TEXT("Memorial-Brazier"):
+        Scene==23?TEXT("Causeway-End"):TEXT("Final-Host");
+}
+}
+
 bool URogueCausewayVisualAudit::ShouldCreateSubsystem(UObject* Outer) const
 {return Super::ShouldCreateSubsystem(Outer)&&FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueCausewayVisualAudit"));}
 void URogueCausewayVisualAudit::Check(bool Passed,const FString& Text)
@@ -51,6 +93,7 @@ void URogueCausewayVisualAudit::Check(bool Passed,const FString& Text)
 
 void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
 {
+    FrameMilliseconds.Reset();
     ARogueVFXSystem::ResetWorld(this);
     for(TActorIterator<ARogueEnemy> It(GetWorld());It;++It){It->CancelSpecialAttack();It->Destroy();}
     for(TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It)It->Destroy();
@@ -125,7 +168,7 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
     {
         G->Hero->SetActorLocation(Arena->ToLocalPosition(FVector(23700,0,0)));G->RunTime=1500.f;
     }
-    else
+    else if(Scene==24)
     {
         G->RunTime=1600.f;FRandomStream R(81623);
         for(int32 I=0;I<120;++I)
@@ -133,6 +176,97 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
             FVector P=Arena->ToLocalPosition(FVector(R.FRandRange(-750,750),R.FRandRange(-700,700),0));
             if(FVector::DistSquared2D(P,G->Hero->GetActorLocation())<FMath::Square(190.f))continue;
             G->SpawnEnemy(RogueCausewaySchedule::AmbientKind(1600.f,R),&P);
+        }
+    }
+    else
+    {
+        const FCausewayDetailScene& Detail=CausewayDetails[Scene-BaselineSceneCount];
+        G->RunTime=1800.f;
+        G->Hero->SetActorLocation(Arena->ToLocalPosition(Detail.Hero));
+        Check(RogueCausewayWorld::IsWalkable(Detail.Hero,Scene==46?24.:32.),TEXT("Detail camera remains on the real traversable deck: ")+CausewaySceneName(Scene));
+        if(Scene==42||Scene==45)
+        {
+            const FIntPoint JoinKey=RogueCausewayWorld::ChunkFor(Detail.Hero);
+            Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);
+            const uint32 Before=Arena->GetChunkLayoutSignature(JoinKey);
+            Arena->RefreshStreaming(Arena->ToLocalPosition(FVector(-20000,0,0)),true);
+            Check(Arena->GetChunkRenderedPieceCount(JoinKey)==0,TEXT("Join chunk genuinely unloads before the revisit"));
+            Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);
+            Check(Before!=0&&Before==Arena->GetChunkLayoutSignature(JoinKey),TEXT("Revisited streamed join reconstructs the same layout"));
+            if(Scene==45)
+            {
+                // Exercise the production manual rebase outside the finite
+                // capture scene, then restore the same logical camera point.
+                const int32 BeforeRebase=Arena->RebaseCount;
+                G->Hero->SetActorLocation(FVector(25000,0,0));Arena->RebaseIfNeeded();
+                G->Hero->SetActorLocation(Arena->ToLocalPosition(Detail.Hero));
+                Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);
+                Check(Arena->RebaseCount>BeforeRebase&&Before==Arena->GetChunkLayoutSignature(JoinKey),
+                    TEXT("Manual rebase preserves the logical join layout"));
+            }
+        }
+        if(Detail.Crowd)
+        {
+            // Deliberately damaged ordinary/champion/boss actors at 60-80 world
+            // units from the parapet. Rows use world axes to expose real wall
+            // overlap, without moving scenery or changing collision geometry.
+            const int32 Kinds[]={ARogueEnemy::SepulchralArbalistKind,ARogueEnemy::OathbreakerCaptainKind,ARogueEnemy::AeacusKind,
+                ARogueEnemy::OathboundHopliteKind,ARogueEnemy::WingedKeresKind,ARogueEnemy::ChainBearerKind,
+                ARogueEnemy::MourningIdolKind,ARogueEnemy::GorgonSeerKind,ARogueEnemy::GraveCantorKind,
+                ARogueEnemy::FuneraryColossusKind,ARogueEnemy::ErinysExecutionerKind,ARogueEnemy::GatebreakerTitanKind};
+            const double Edge=Detail.Crowd==2?RogueCausewayWorld::Start:RogueCausewayWorld::HalfWidthAt(Detail.Hero.X);
+            for(int32 I=0;I<UE_ARRAY_COUNT(Kinds);++I)
+            {
+                const int32 Row=I/3,Column=I%3;
+                const FVector Logical=Detail.Crowd==2?
+                    FVector(Edge+80.+Row*112.,(Column-1)*200.,0):
+                    FVector(Detail.Hero.X+(Column-1)*200.*(Detail.Crowd<0?-1.:1.),Detail.Crowd*(Edge-80.-Row*112.),0);
+                const FVector P=Arena->ToLocalPosition(Logical);
+                ARogueEnemy* Enemy=G->SpawnEnemy(Kinds[I],&P);
+                Check(Enemy!=nullptr,FString::Printf(TEXT("Near-wall damaged kind %d spawned"),Kinds[I]));
+                if(!Enemy)continue;
+                Enemy->TakeHit(Enemy->MaxHealth*(.24f+.10f*(I%3)),false);
+                Check(!Enemy->bDead&&Enemy->Health>0.f&&Enemy->Health<Enemy->MaxHealth,
+                    FString::Printf(TEXT("Near-wall kind %d has real partial Life"),Kinds[I]));
+                Check(RogueCausewayWorld::IsWalkable(Logical,Enemy->CollisionRadius),
+                    FString::Printf(TEXT("Near-wall kind %d keeps its collision on the deck"),Kinds[I]));
+                if(Kinds[I]==ARogueEnemy::AeacusKind)G->Boss=Enemy;
+            }
+            if(Scene==43||Scene==44)
+            {
+                const int32 Steps=Scene==43?15:45;
+                for(int32 Step=0;Step<Steps;++Step)
+                {
+                    const auto MovingEnemies=G->Enemies;
+                    for(const auto& Enemy:MovingEnemies)if(IsValid(Enemy)&&!Enemy->bDead)Enemy->Tick(1.f/60.f);
+                }
+                Check(G->Hero->Health>0.f,TEXT("Player survives the sampled production crowd movement"));
+            }
+        }
+        if(Scene==46)
+        {
+            // The hero's real terrain radius is 24; the adjacent Hoplite has
+            // radius 29. Probe the legal boundary instead of stopping at the
+            // more comfortable 80-unit spacing used by the crowded views.
+            const FVector CasterPosition=Arena->ToLocalPosition(FVector(-15540,870,0));
+            auto* Caster=G->SpawnEnemy(ARogueEnemy::OathboundHopliteKind,&CasterPosition);
+            Check(Caster!=nullptr,TEXT("Flush-boundary Hoplite spawned"));
+            if(Caster)
+            {
+                Caster->TakeHit(Caster->MaxHealth*.35f,false);
+                Check(RogueCausewayWorld::IsWalkable(Arena->ToLogicalPosition(CasterPosition),Caster->CollisionRadius),TEXT("Flush-boundary Hoplite retains its legal collision clearance"));
+#if WITH_DEV_AUTOMATION_TESTS
+                Check(Caster->DebugBeginCausewayAttack(0),TEXT("Flush-boundary warning belongs to a real Hoplite attack"));
+                Caster->Tick(.35f);
+#endif
+                int32 BoundWarnings=0;
+                for(TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It)if(It->GetCaster()==Caster){It->Tick(0.f);++BoundWarnings;}
+                Check(BoundWarnings>0,TEXT("Actual hostile lane warning grazes the foreground parapet"));
+            }
+            const FVector ArcherPosition=Arena->ToLocalPosition(FVector(-15180,870,0));
+            auto* Archer=G->SpawnEnemy(ARogueEnemy::SepulchralArbalistKind,&ArcherPosition);
+            Check(Archer!=nullptr,TEXT("Flush-boundary small ranged enemy spawned"));
+            if(Archer)Archer->TakeHit(Archer->MaxHealth*.4f,false);
         }
     }
     Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);G->Expedition->RefreshPresentation();G->Divinity->Tick(.3f);G->PowerScrolls->Tick(.3f);
@@ -147,6 +281,102 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
     if(auto* PC=UGameplayStatics::GetPlayerController(this,0)){PC->SetMouseLocation(4,4);if(PC->PlayerCameraManager)PC->PlayerCameraManager->UpdateCamera(0);}
 }
 
+void URogueCausewayVisualAudit::RecordSceneMetrics(ARogueGameMode* G,const FString& Shot)
+{
+    auto Data=MakeShared<FJsonObject>();Data->SetStringField(TEXT("name"),CausewaySceneName(Scene));
+    Data->SetStringField(TEXT("screenshot"),Shot);Data->SetNumberField(TEXT("index"),Scene+1);
+    const FVector Hero=Arena->ToLogicalPosition(G->Hero->GetActorLocation());
+    Data->SetNumberField(TEXT("heroLogicalX"),Hero.X);Data->SetNumberField(TEXT("heroLogicalY"),Hero.Y);
+    Data->SetNumberField(TEXT("cameraWidth"),G->Hero->Camera->OrthoWidth);
+    Data->SetNumberField(TEXT("activeChunks"),Arena->GetActiveChunkCount());
+    Data->SetNumberField(TEXT("activePieces"),Arena->GetActivePieceCount());
+    Data->SetNumberField(TEXT("rebaseCount"),Arena->RebaseCount);
+    TArray<double> RefreshMilliseconds;
+    for(int32 I=0;I<16;++I){const double Before=FPlatformTime::Seconds();Arena->Tick(1.f/60.f);RefreshMilliseconds.Add((FPlatformTime::Seconds()-Before)*1000.);}
+    RefreshMilliseconds.Sort();const FRogueSceneryUpdateStats Refresh=Arena->GetSceneryUpdateStats();
+    auto Timing=MakeShared<FJsonObject>();Timing->SetNumberField(TEXT("samples"),RefreshMilliseconds.Num());
+    Timing->SetNumberField(TEXT("arenaRefreshMedianMs"),RefreshMilliseconds[8]);
+    Timing->SetNumberField(TEXT("arenaRefreshP95Ms"),RefreshMilliseconds[15]);
+    Timing->SetNumberField(TEXT("sceneryLastMs"),Refresh.LastMilliseconds);
+    Timing->SetNumberField(TEXT("sceneryEvaluatedProps"),Refresh.EvaluatedProps);
+    Timing->SetNumberField(TEXT("sceneryProjectedProps"),Refresh.ProjectedProps);
+    if(!FrameMilliseconds.IsEmpty())
+    {
+        FrameMilliseconds.Sort();Timing->SetNumberField(TEXT("frameIntervalSamples"),FrameMilliseconds.Num());
+        Timing->SetNumberField(TEXT("frameIntervalMedianMs"),FrameMilliseconds[FrameMilliseconds.Num()/2]);
+        Timing->SetNumberField(TEXT("frameIntervalP95Ms"),FrameMilliseconds[FMath::Clamp(FMath::CeilToInt(FrameMilliseconds.Num()*.95)-1,0,FrameMilliseconds.Num()-1)]);
+    }
+    Timing->SetStringField(TEXT("limitations"),TEXT("Uncontrolled desktop, frozen actors, one viewport. Sixteen synchronous arena refresh calls measure CPU scenery/streaming refresh only. Frame intervals include renderer/pacing; neither metric proves live crowd FPS or GPU cost."));
+    Data->SetObjectField(TEXT("timing"),Timing);
+    auto Scenery=MakeShared<FJsonObject>();TArray<UStaticMeshComponent*> Meshes;Arena->GetComponents(Meshes);
+    for(const TCHAR* Tag:{TEXT("CausewayDeck"),TEXT("CausewayDepths"),TEXT("CausewayDepthMist"),TEXT("CausewayParapet"),TEXT("CausewayCoping"),TEXT("CausewayFoundation"),TEXT("CausewaySupports")})
+    {
+        int32 Count=0;for(auto* Mesh:Meshes)if(IsValid(Mesh)&&Mesh->IsRegistered()&&Mesh->IsVisible()&&Mesh->ComponentHasTag(Tag))
+            Count+=Cast<UInstancedStaticMeshComponent>(Mesh)?Cast<UInstancedStaticMeshComponent>(Mesh)->GetInstanceCount():1;
+        Scenery->SetNumberField(Tag,Count);
+    }
+    Data->SetObjectField(TEXT("sceneryInstances"),Scenery);
+    TArray<TSharedPtr<FJsonValue>> Batches;
+    int32 ArchitectureBatches=0;bool bAllArchitectureMaterials=true,bAllArchitectureMeshes=true,bAllArchitectureWithoutCollision=true;
+    for(auto* Mesh:Meshes)if(auto* Instances=Cast<UInstancedStaticMeshComponent>(Mesh))
+    {
+        if(!Instances->IsRegistered()||!Instances->IsVisible()||!Instances->GetInstanceCount())continue;
+        auto Batch=MakeShared<FJsonObject>();Batch->SetStringField(TEXT("name"),Instances->GetName());
+        Batch->SetNumberField(TEXT("instances"),Instances->GetInstanceCount());
+        Batch->SetBoolField(TEXT("noCollision"),Instances->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+        Batch->SetNumberField(TEXT("boundsRadius"),Instances->Bounds.SphereRadius);
+        Batch->SetNumberField(TEXT("boundsX"),Instances->Bounds.BoxExtent.X);
+        Batch->SetNumberField(TEXT("boundsY"),Instances->Bounds.BoxExtent.Y);
+        Batch->SetNumberField(TEXT("boundsZ"),Instances->Bounds.BoxExtent.Z);
+        const UStaticMesh* StaticMesh=Instances->GetStaticMesh();
+        UMaterialInterface* Material=Instances->GetMaterial(0);
+        UMaterial* BaseMaterial=Material?Material->GetMaterial():nullptr;
+        Batch->SetStringField(TEXT("mesh"),StaticMesh?StaticMesh->GetPathName():TEXT("None"));
+        Batch->SetStringField(TEXT("material"),BaseMaterial?BaseMaterial->GetPathName():TEXT("None"));
+        const bool bInstancedMaterial=BaseMaterial&&BaseMaterial->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes);
+        Batch->SetBoolField(TEXT("supportsInstancing"),bInstancedMaterial);
+        if(Instances->ComponentHasTag(TEXT("CausewayArchitecture")))
+        {
+            ++ArchitectureBatches;
+            bAllArchitectureMaterials&=bInstancedMaterial&&BaseMaterial->GetPathName()==TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayMasonry.M_CausewayMasonry");
+            bAllArchitectureMeshes&=StaticMesh&&StaticMesh->GetPathName()==TEXT("/Game/Art/MourningCauseway/Environment/SM_CausewayBlock.SM_CausewayBlock");
+            bAllArchitectureWithoutCollision&=Instances->GetCollisionEnabled()==ECollisionEnabled::NoCollision;
+        }
+        Batches.Add(MakeShared<FJsonValueObject>(Batch));
+    }
+    Check(ArchitectureBatches>0&&bAllArchitectureMaterials,TEXT("Architecture uses the imported instancing-enabled masonry material: ")+CausewaySceneName(Scene));
+    Check(ArchitectureBatches>0&&bAllArchitectureMeshes,TEXT("Architecture uses the cooked Causeway block mesh: ")+CausewaySceneName(Scene));
+    Check(bAllArchitectureWithoutCollision,TEXT("Architecture remains visual only without hidden collision: ")+CausewaySceneName(Scene));
+    Data->SetArrayField(TEXT("sceneryBatches"),Batches);
+    TArray<TSharedPtr<FJsonValue>> Bars;auto* PC=UGameplayStatics::GetPlayerController(this,0);
+    const float Scale=FMath::Clamp(FMath::Min(Width/1440.f,Height/900.f),.65f,2.5f);
+    const float Edge=FMath::Max(1.f,FMath::RoundToFloat(Scale));
+    const float BarHeight=FMath::Max(3.f,FMath::RoundToFloat(4.f*Scale));
+    for(const auto& Enemy:G->Enemies)
+    {
+        if(!IsValid(Enemy)||Enemy->bDead||Enemy->Health<=0.f)continue;
+        const UMeshComponent* Body=Enemy->GetVisibleBodyComponent();if(!Body||!PC)continue;
+        FVector Top;if(!Enemy->GetVisibleBodyOverheadAnchor(Top))continue;
+        FVector2D Screen;if(!PC->ProjectWorldLocationToScreen(Top,Screen,false))continue;
+        const float W=FMath::RoundToFloat((Enemy==G->Boss?54.f:36.f)*Scale),H=BarHeight+Edge*2.f;
+        const float X=FMath::RoundToFloat(Screen.X-W*.5f-Edge),Y=FMath::RoundToFloat(Screen.Y-FMath::RoundToFloat(5.f*Scale)-H);
+        if(X<0||Y<0||X+W+2*Edge>Width||Y+H>Height)continue;
+        auto Bar=MakeShared<FJsonObject>();Bar->SetNumberField(TEXT("kind"),Enemy->Kind);
+        Bar->SetNumberField(TEXT("healthRatio"),Enemy->Health/Enemy->MaxHealth);
+        Bar->SetNumberField(TEXT("x"),X);Bar->SetNumberField(TEXT("y"),Y);
+        Bar->SetNumberField(TEXT("width"),W+Edge*2);Bar->SetNumberField(TEXT("height"),H);
+        Bar->SetNumberField(TEXT("fillWidth"),FMath::Max(1.f,FMath::RoundToFloat(W*Enemy->Health/Enemy->MaxHealth)));
+        Bar->SetNumberField(TEXT("edge"),Edge);Bar->SetStringField(TEXT("body"),Body->GetName());
+        Bars.Add(MakeShared<FJsonValueObject>(Bar));
+    }
+    Data->SetArrayField(TEXT("expectedEnemyBars"),Bars);
+    // Expected bounds are metadata for screenshot pixel checks, not evidence
+    // that Canvas emitted a bar. The external capture check verifies its pixels.
+    if(Scene>=BaselineSceneCount&&CausewayDetails[Scene-BaselineSceneCount].Crowd)
+        Check(Bars.Num()==12,TEXT("All twelve damaged crowd actors have onscreen bar bounds: ")+CausewaySceneName(Scene));
+    SceneMetrics.Add(Data);
+}
+
 void URogueCausewayVisualAudit::Finish()
 {
     if(bFinished)return;bFinished=true;
@@ -156,6 +386,7 @@ void URogueCausewayVisualAudit::Finish()
     R->SetStringField(TEXT("fixture"),TEXT("Transient profile; production map, actors, art, attack warnings and release states at unchanged gameplay camera. Frozen capture fixture, not a balance simulation."));
     TArray<TSharedPtr<FJsonValue>> A;for(const FString& C:Checks)A.Add(MakeShared<FJsonValueString>(C));R->SetArrayField(TEXT("results"),A);
     A.Reset();for(const FString& S:Shots)A.Add(MakeShared<FJsonValueString>(S));R->SetArrayField(TEXT("screenshots"),A);
+    A.Reset();for(const auto& S:SceneMetrics)A.Add(MakeShared<FJsonValueObject>(S));R->SetArrayField(TEXT("scenes"),A);
     FString Json;FJsonSerializer::Serialize(R,TJsonWriterFactory<>::Create(&Json));
     const bool Saved=FFileHelper::SaveStringToFile(Json,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     FRogueAudio::Shutdown(this);FPlatformMisc::RequestExitWithStatus(false,Failures||!Saved?1:0);
@@ -189,12 +420,16 @@ void URogueCausewayVisualAudit::Tick(float DeltaSeconds)
             Check(T!=nullptr,FString(TEXT("Imported asset: "))+S.Name);if(T){Assets.Add(T);Warm.Add(T);}
         }
         for(const TCHAR* Path:{TEXT("/Game/Art/MourningCauseway/Animation/M_CausewayAnimation.M_CausewayAnimation"),TEXT("/Game/Art/AshenDunes/M_DunesWarning.M_DunesWarning"),
-            TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayWarning.M_CausewayWarning"),TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayRibbonWarning.M_CausewayRibbonWarning")})
+            TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayWarning.M_CausewayWarning"),TEXT("/Game/Art/MourningCauseway/Warnings/M_CausewayRibbonWarning.M_CausewayRibbonWarning"),
+            TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayStone.M_CausewayStone"),TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayMasonry.M_CausewayMasonry"),
+            TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayWater.M_CausewayWater"),TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayMist.M_CausewayMist")})
         {
             auto* M=LoadObject<UMaterialInterface>(nullptr,Path);
             Check(M!=nullptr,FString(TEXT("Imported material: "))+Path);
             if(M){Materials.Add(M);Assets.Add(M);Warm.Add(M);}
         }
+        auto* Block=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Art/MourningCauseway/Environment/SM_CausewayBlock.SM_CausewayBlock"));
+        Check(Block!=nullptr,TEXT("Imported native Causeway block mesh"));if(Block){Assets.Add(Block);Warm.Add(Block);}
         FAssetCompilingManager::Get().FinishCompilationForObjects(Warm);
         for(auto* M:Materials){M->GetMaterial()->CacheShaders(EMaterialShaderPrecompileMode::Synchronous);M->EnsureIsComplete();}
         FlushRenderingCommands();
@@ -203,11 +438,13 @@ void URogueCausewayVisualAudit::Tick(float DeltaSeconds)
         Check(G->RunDuration==1800.f&&G->Divinity->GetDivineSparkRewardCount()==2&&G->PowerScrolls->GetRecordCount()==6,TEXT("Normal run starts with 30 minutes, two chalices and six acquisition records"));
         PC->GetViewportSize(Width,Height);bReady=true;return;
     }
-    if(Scene>=25){Finish();return;}
+    if(Scene>=TotalSceneCount){Finish();return;}
     if(!bPrepared){Prepare(G);bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();return;}
+    if(!bShot&&DeltaSeconds>0.f)FrameMilliseconds.Add(double(DeltaSeconds)*1000.);
     if(!bShot&&Now-PreparedAt>1.2)
     {
-        const FString Name=FString::Printf(TEXT("%02d-%s.png"),Scene+1,Scene<18?TEXT("Roster-Attack"):Scene==18?TEXT("West-Chalice"):Scene==19?TEXT("East-Chalice"):Scene==20?TEXT("Funeral-Procession"):Scene==21?TEXT("XP-Crystals"):Scene==22?TEXT("Memorial-Brazier"):Scene==23?TEXT("Causeway-End"):TEXT("Final-Host"));
+        const FString Name=FString::Printf(TEXT("%02d-%s.png"),Scene+1,*CausewaySceneName(Scene));
+        RecordSceneMetrics(G,Name);
         Shots.Add(Name);FScreenshotRequest::RequestScreenshot(Folder/Name,false,false,false,FIntRect(),true);bShot=true;return;
     }
     if(bShot&&Now-PreparedAt>1.8){++Scene;bPrepared=false;}

@@ -180,6 +180,7 @@ public:
     FRogueDifficultyEffects RunDifficulty;
     int32 RunDifficultyRanks=0;
 private:
+    friend class FRogueFullAuditRootedPopulationTest;
     friend class FRogueCausewayScheduleTest;
     friend class URogueCausewayVisualAudit;
     void TickCausewayDirector(float DeltaSeconds);

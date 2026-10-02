@@ -175,7 +175,7 @@ bool URogueDivinity::LockChoice(int32 Slot)
     if(!GetLockChoiceReason(Slot).IsEmpty()) return false;
     FLockedBlessingOffer Offer;
     Offer.PowerId=GetDefinitions()[Mode->BoonChoices[Slot]].Id; Offer.Rank=GetOfferedRank(Slot);
-    Offer.Rarity=Mode->BoonChoiceRarities[Slot]; Offer.LastGeneration=ChoiceGeneration+1;
+    Offer.Rarity=Mode->BoonChoiceRarities[Slot]; Offer.LastGeneration=SourceGenerations[int32(ChoiceSource)]+1;
     Offer.Source=ChoiceSource;
     if(auto* Existing=LockedOffers.FindByPredicate([&](const FLockedBlessingOffer& Previous){return Previous.Source==ChoiceSource&&Previous.PowerId==Offer.PowerId;})) *Existing=Offer;
     else LockedOffers.Add(Offer);

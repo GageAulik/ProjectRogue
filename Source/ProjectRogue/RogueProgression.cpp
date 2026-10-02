@@ -1776,7 +1776,7 @@ const TArray<FRogueNamedWeaponDefinition>& URogueProgression::GetNamedEquipment(
         Add(TEXT("AegisOfDawn"), TEXT("Aegis of Dawn"), TEXT("HopliteSpear"), ERogueRarity::Legendary, TEXT("DawnNova"),
             TEXT("Every sixth basic attack releases a 180-radius burst for 100% basic attack damage."));
         Add(TEXT("ArtemisLastLight"), TEXT("Artemis' Last Light"), TEXT("CretanBow"), ERogueRarity::Legendary, TEXT("ArtemisVolley"),
-            TEXT("Every fourth basic attack fires 2 extra arrows (11-arrow limit)."));
+            TEXT("Every fourth basic attack Echoes once after 0.2s. That Echo gains +20 percentage points of damage (70% before other Echo bonuses). Echoes cannot trigger other effects."));
         Add(TEXT("HecatesJudgment"), TEXT("Hecate's Judgment"), TEXT("OracleStaff"), ERogueRarity::Legendary, TEXT("HecateHex"),
             TEXT("Hits curse enemies for 4s, making them take 20% more damage. Curses do not stack."));
         Add(TEXT("FerrymansFang"), TEXT("Ferryman's Fang"), TEXT("RiversteelSword"), ERogueRarity::Unique, TEXT("StyxBleed"),

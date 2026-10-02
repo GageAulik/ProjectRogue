@@ -23,9 +23,14 @@ FVector ClearEndpoint(const UObject* Context,const FVector& From,const FVector& 
 TArray<ARogueEnemy*> OrderedTargets(ARogueGameMode* Mode,FVector Center,float Range)
 {
     TArray<ARogueEnemy*> Result;
+    TSet<ARogueEnemy*> Seen;
     for(ARogueEnemy* E:Mode->Enemies)
-        if(IsValid(E)&&!E->bDead&&FVector::DistSquared2D(Center,E->GetActorLocation())<=FMath::Square(Range+E->CollisionRadius)&&
-            ARogueHero::HasClearMeleePath(Mode,Center,E->GetActorLocation(),4.f))Result.AddUnique(E);
+        if(IsValid(E)&&!E->bDead&&!Seen.Contains(E))
+        {
+            Seen.Add(E);
+            if(FVector::DistSquared2D(Center,E->GetActorLocation())<=FMath::Square(Range+E->CollisionRadius)&&
+                ARogueHero::HasClearMeleePath(Mode,Center,E->GetActorLocation(),4.f))Result.Add(E);
+        }
     Result.StableSort([&](const ARogueEnemy& A,const ARogueEnemy& B){return FVector::DistSquared2D(Center,A.GetActorLocation())<FVector::DistSquared2D(Center,B.GetActorLocation());});
     return Result;
 }
@@ -147,6 +152,10 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
         const int32 Generations=Ion?3+Investment:3+Investment;
         const int32 Fanout=2+Investment;
         const int32 PerWave=Ion?10+6*Investment:(A?16+16*Investment:5+8*Investment);
+        // Building a cast does not move or damage enemies. Reuse each node's
+        // stable nearest-first neighborhood across waves of this commitment;
+        // later casts still query the live population and terrain afresh.
+        TMap<ARogueEnemy*,TArray<ARogueEnemy*>> Neighborhoods;
         // Each wave has a finite frontier and one visited set. Nodes reserve
         // their target before branching; a chain never loops back into itself.
         // Explicit later storm waves are new attacks, not recursive procs.
@@ -161,8 +170,10 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
             for(int32 Node=0;Node<Frontier.Num()&&Frontier.Num()<PerWave;++Node)
             {
                 if(Depths[Node]>=Generations)continue;
-                auto Neighbors=OrderedTargets(M,Frontier[Node]->GetActorLocation(),ChainRange);int32 Children=0;
-                for(auto* Next:Neighbors)
+                auto* Neighbors=Neighborhoods.Find(Frontier[Node]);
+                if(!Neighbors)Neighbors=&Neighborhoods.Add(Frontier[Node],OrderedTargets(M,Frontier[Node]->GetActorLocation(),ChainRange));
+                int32 Children=0;
+                for(auto* Next:*Neighbors)
                 {
                     if(Next==C.SourceTarget.Get()||Visited.Contains(Next))continue;
                     Visited.Add(Next);Frontier.Add(Next);Depths.Add(Depths[Node]+1);
@@ -436,9 +447,9 @@ void FRoguePowerAscensionRuntime::Deliver(URogueDivinity* D,FCast& C,FPart& P,FV
         if(!PreviousHits||!PreviousHits->Contains(P.SourceTarget))return;
     }
     auto* M=D->Mode.Get();auto& Seen=C.Hits.FindOrAdd(P.HitGroup);TArray<ARogueEnemy*> Targets;
-    for(ARogueEnemy* E:M->Enemies)
+    auto Consider=[&](ARogueEnemy* E)
     {
-        if(!IsValid(E)||E->bDead||P.ExcludedTarget==E||Seen.Contains(E)||Targets.Contains(E)||(P.bEndpointOnly&&P.Target!=E))continue;
+        if(!IsValid(E)||E->bDead||P.ExcludedTarget==E||Seen.Contains(E)||Targets.Contains(E))return;
         const FVector At=E->GetActorLocation();bool Touch=false;float Fraction=0.f;
         if(P.bEndpointOnly||P.Path==EPath::Point)Touch=FVector::DistSquared2D(Position,At)<=FMath::Square(P.Radius+E->CollisionRadius);
         else if(P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)
@@ -446,7 +457,15 @@ void FRoguePowerAscensionRuntime::Deliver(URogueDivinity* D,FCast& C,FPart& P,FV
         else Touch=ARogueProjectile::SegmentHitsCircle(Before,Position,At,P.Radius+E->CollisionRadius,Fraction);
         const FVector Contact=(P.Path==EPath::Point||P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)?P.From:FMath::Lerp(Before,Position,Fraction);
         if(Touch&&ARogueHero::HasClearMeleePath(M,Contact,At,4.f))Targets.Add(E);
+    };
+    if(P.bEndpointOnly)
+    {
+        // A reserved arc can only hit its own endpoint. Once hit, it remains
+        // visible but needs no further crowd search during its animation.
+        ARogueEnemy* E=P.Target.Get();
+        if(IsValid(E)&&!E->bDead&&!Seen.Contains(E)&&M->Enemies.Contains(E))Consider(E);
     }
+    else for(ARogueEnemy* E:M->Enemies)Consider(E);
     // One contact per target per real emission, independent of crowd density.
     // Multiple graphics for one ring/beam still share this same hit identity.
     for(ARogueEnemy* E:Targets)

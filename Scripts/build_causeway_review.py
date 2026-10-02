@@ -10,10 +10,13 @@ from urllib.parse import quote
 parser = argparse.ArgumentParser()
 parser.add_argument('--native', action='append', required=True)
 parser.add_argument('--visual', action='append', required=True)
+parser.add_argument('--output', default='Final', help='Review folder beneath Saved/Validation/MourningCauseway')
 args = parser.parse_args()
 project = Path(__file__).resolve().parents[1]
 base = project / 'Saved/Validation/MourningCauseway'
-out = base / 'Final'
+out = (base / args.output).resolve()
+if not out.is_relative_to(base.resolve()):
+    raise SystemExit('Review output must remain beneath the Causeway validation folder')
 out.mkdir(parents=True, exist_ok=True)
 
 def read(path):
@@ -50,8 +53,10 @@ visual = []
 for label in args.visual:
     folder = base / 'Runs' / label / 'User/Saved/Validation/MourningCauseway/Visual' / label
     data = read(folder / 'Report.json')
-    if data['failures'] or len(data['screenshots']) != len(scenes):
+    if data['failures'] or len(data['screenshots']) < len(scenes):
         raise SystemExit(f'Incomplete or failed visual fixture: {label}')
+    if len(data['screenshots']) > len(scenes) and len(data.get('scenes', [])) != len(data['screenshots']):
+        raise SystemExit(f'Missing extended scene metadata: {label}')
     for shot in data['screenshots']:
         if not (folder / shot).is_file():
             raise SystemExit(f'Missing screenshot: {shot}')
@@ -86,7 +91,8 @@ for c in xp['cases']:
 parts.append(f'</table><p class="meta">{html.escape(xp["limitations"])} <a href="{link(xp_path)}">Raw comparison data</a></p>')
 for index, (label, folder, data) in enumerate(visual):
     parts.append(f'<details {"open" if not index else ""}><summary>{data["width"]} × {data["height"]} — {data["checks"]} fixture checks passed</summary><p><a href="{link(folder / "Report.json")}">Capture checks</a></p><div class="gallery">')
-    for title, shot in zip(scenes, data['screenshots']):
+    titles = scenes + [entry['name'].replace('-', ' ') for entry in data.get('scenes', [])[len(scenes):]]
+    for title, shot in zip(titles, data['screenshots']):
         src = link(folder / shot)
         parts.append(f'<figure><a href="{src}"><img loading="lazy" src="{src}" alt="{html.escape(title)}"></a><figcaption>{html.escape(title)}</figcaption></figure>')
     parts.append('</div></details>')

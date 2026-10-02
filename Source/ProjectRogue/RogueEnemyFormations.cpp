@@ -275,7 +275,12 @@ bool ARogueEnemy::TickFormationMovement(float Dt,FVector& Direction)
         Formation.Phase=ERogueEnemyFormationPhase::Active;
         Formation.Target=RogueEnemyFormations::TargetAt(Formation,Formation.Age,CollisionRadius);
         Formation.Radius=FVector::Dist2D(Formation.Anchor,Formation.Target);
-        const FVector From=GetActorLocation(),Delta=Formation.Target-From;
+        const FVector From=GetActorLocation();
+        // Route toward the permanent slot before applying this frame's travel
+        // budget. A sub-unit step alone cannot see (or turn around) a coping
+        // gap, and a lateral escape can temporarily lead away from the slot.
+        const FVector Steering=ARogueArena::FindGroundSteeringTarget(From,Formation.Target,CollisionRadius,this);
+        const FVector Delta=Steering-From;
         const float Speed=FMath::Max(0.f,Formation.InitialRadius-500.f)/FMath::Max(1.f,1500.f-Formation.PhaseOffset);
         const FVector Step=Delta.GetClampedToMaxSize(Speed*FMath::Max(0.f,Dt)*(1.f-GetMovementSlow()));
         SetActorLocation(ResolveEnemyMovement(From,From+Step));
@@ -418,7 +423,11 @@ FVector ARogueEnemy::ResolveEnemyMovement(FVector From,FVector To) const
     FVector Result=Resolve(To);
     const FVector Desired=To-From;
     // Follow a short local side-step around a blocker, retaining the assigned slot target.
-    if(Formation.bActive&&Desired.SizeSquared2D()>1.f&&FVector::DotProduct(Result-From,Desired)<Desired.SizeSquared2D()*.35f)
+    // Only the slow Causeway procession needs sub-unit detours. Other escorts
+    // retain their existing settling behavior beside atomic shield rings.
+    const bool bCanDetour=Formation.Role==ERogueEnemyFormationRole::FuneralProcession?
+        !Desired.IsNearlyZero(.0001f):Desired.SizeSquared2D()>1.f;
+    if(Formation.bActive&&bCanDetour&&FVector::DotProduct(Result-From,Desired)<Desired.SizeSquared2D()*.35f)
     {
         const float Turn=Formation.Slot%2?55.f:-55.f;
         for(float Sign:{1.f,-1.f})

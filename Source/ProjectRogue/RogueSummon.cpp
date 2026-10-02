@@ -35,7 +35,7 @@ void ARogueSummon::Activate(const FRogueSummonRequest& Request, ARogueGameMode* 
     Health = MaxHealth = FMath::Max(1.f, Spec.MaxHealth);
     Remaining = FMath::Max(.5f, Spec.Duration);
     AttackRemaining = .25f + (SlotIndex % 5) * .08f; WindupRemaining = 0.f;
-    EvolutionAttackCount=0;EvolutionEchoRemaining=EvolutionEchoDamage=0.f;EvolutionEchoTarget.Reset();
+    EvolutionAttackCount=0;AttackEchoes.Reset();
     bActive = true; bDying = false; bPackLeader=bPackwardenBound=bVisualLeader=false; Target.Reset();
     BondMark->SetVisibility(false);
     Route.Reset();UnreachableTarget.Reset();TargetRemaining=RouteRemaining=StuckRemaining=RegroupRemaining=RejectRemaining=0.f;RegroupCount=0;
@@ -120,7 +120,7 @@ void ARogueSummon::Deactivate()
     ClearAscension();
     bActive = bDying = bPackLeader = bPackwardenBound = bVisualLeader = false; Target.Reset(); Route.Reset(); WindupRemaining = 0.f;
     BondMark->SetVisibility(false);
-    EvolutionEchoRemaining=0.f;EvolutionEchoTarget.Reset();
+    AttackEchoes.Reset();
     SetActorHiddenInGame(true); SetActorTickEnabled(false); Sprite->SetComponentTickEnabled(false);
 }
 
@@ -129,7 +129,7 @@ void ARogueSummon::BeginDeath()
     if (!bActive) return;
     ClearAscension();Sprite->SetVisibility(true);
     bActive = false; bDying = true; Target.Reset(); WindupRemaining = 0.f;
-    EvolutionEchoRemaining=0.f;EvolutionEchoTarget.Reset();
+    AttackEchoes.Reset();
     BondMark->SetVisibility(false);
     Sprite->PlayAnimation(ERogueAnimationState::Death, true);
     DeathRemaining = Sprite->GetAnimationDuration(ERogueAnimationState::Death) + .15f;
@@ -152,22 +152,42 @@ bool ARogueSummon::HasEvolution(const TCHAR* Key) const
     return Mode&&Mode->Divinity&&Mode->Divinity->HasEvolution(Spec.SourceId,Key);
 }
 
+void ARogueSummon::QueueAttackEcho(ARogueEnemy* Enemy,const FVector& Aim,float Damage)
+{
+    // Capture each root independently; later attacks and stat refreshes cannot
+    // replace or change a repeat that has already been earned.
+    FAttackEcho& Echo=AttackEchoes.AddDefaulted_GetRef();
+    Echo.Target=Enemy;Echo.Origin=GetActorLocation();Echo.Aim=Aim;
+    Echo.Damage=Damage;Echo.AttackSpec=Spec;
+}
+
 void ARogueSummon::TickEvolutionEcho(float DeltaSeconds)
 {
-    if(EvolutionEchoRemaining<=0.f)return;
-    EvolutionEchoRemaining-=DeltaSeconds;if(EvolutionEchoRemaining>0.f)return;
-    ARogueEnemy* Enemy=EvolutionEchoTarget.Get();EvolutionEchoTarget.Reset();
-    const float Damage=EvolutionEchoDamage;EvolutionEchoDamage=0.f;
-    if(Spec.Kind==ERogueSummonKind::SkeletonArcher)
+    for(auto& Echo:AttackEchoes)Echo.Remaining-=FMath::Max(0.f,DeltaSeconds);
+    while(!AttackEchoes.IsEmpty()&&AttackEchoes[0].Remaining<=0.f)
     {
-        if(!IsValid(Enemy)||Enemy->bDead||FVector::DistSquared2D(EvolutionEchoOrigin,Enemy->GetActorLocation())>FMath::Square(Spec.AttackRange+Enemy->CollisionRadius+80.f)||
-            !RogueSummonNavigation::ClearSegment(EvolutionEchoOrigin,Enemy->GetActorLocation(),3.f,this,false))return;
-        if(auto* Shot=ARogueProjectile::SpawnBounded(GetWorld(),EvolutionEchoOrigin))
+        const FAttackEcho Echo=AttackEchoes[0];
+        AttackEchoes.RemoveAt(0);
+        ReleaseAttackEcho(Echo);
+        if(!bActive||!Mode||Mode->Phase!=ERoguePhase::Playing)return;
+    }
+}
+
+void ARogueSummon::ReleaseAttackEcho(const FAttackEcho& Echo)
+{
+    if(!bActive||!Mode||Mode->Phase!=ERoguePhase::Playing)return;
+    ARogueEnemy* Enemy=Echo.Target.Get();
+    const float Damage=Echo.Damage;
+    if(Echo.AttackSpec.Kind==ERogueSummonKind::SkeletonArcher)
+    {
+        if(!IsValid(Enemy)||Enemy->bDead||FVector::DistSquared2D(Echo.Origin,Enemy->GetActorLocation())>FMath::Square(Echo.AttackSpec.AttackRange+Enemy->CollisionRadius+80.f)||
+            !RogueSummonNavigation::ClearSegment(Echo.Origin,Enemy->GetActorLocation(),3.f,this,false))return;
+        if(auto* Shot=ARogueProjectile::SpawnBounded(GetWorld(),Echo.Origin))
         {
-            Shot->InitializeWeapon((Enemy->GetActorLocation()-EvolutionEchoOrigin).GetSafeNormal2D(),Damage,0,ERogueWeapon::Bow,1.f,Spec.AttackRange+80.f,0.f,false,Spec.bMagical);
+            Shot->InitializeWeapon((Enemy->GetActorLocation()-Echo.Origin).GetSafeNormal2D(),Damage,0,ERogueWeapon::Bow,1.f,Echo.AttackSpec.AttackRange+80.f,0.f,false,Echo.AttackSpec.bMagical);
             FRogueProjectileOptions Options;Options.bPrimary=false;Options.bAllowProcs=false;Options.bSummon=true;Options.bIsEcho=true;Options.bSecondaryWeaponHit=true;Shot->ConfigureOptions(Options);
-            Shot->SetDamageSource(URogueRunReport::SummonSource(Spec.SourceId));
-            Shot->SetDamageType(Spec.bOverrideDamageType?Spec.DamageType:(Spec.bMagical?ERogueDamageType::Magic:ERogueDamageType::Physical));
+            Shot->SetDamageSource(URogueRunReport::SummonSource(Echo.AttackSpec.SourceId));
+            Shot->SetDamageType(Echo.AttackSpec.bOverrideDamageType?Echo.AttackSpec.DamageType:(Echo.AttackSpec.bMagical?ERogueDamageType::Magic:ERogueDamageType::Physical));
             Shot->SetSpellVisual(TEXT("OssuaryArchers"),false);
         }
     }
@@ -178,14 +198,15 @@ void ARogueSummon::TickEvolutionEcho(float DeltaSeconds)
         const auto Candidates=Mode->Enemies;TSet<TWeakObjectPtr<ARogueEnemy>> HitTargets;
         for(ARogueEnemy* Other:Candidates)
         {
+            if(!bActive||Mode->Phase!=ERoguePhase::Playing)break;
             if(!IsValid(Other)||Other->bDead||HitTargets.Contains(Other)||
-                !ARogueEnemy::PointInCone(EvolutionEchoOrigin,EvolutionEchoAim,Other->GetActorLocation(),Spec.AttackRange+Other->CollisionRadius+25.f,Spec.Kind==ERogueSummonKind::GraveCaptain?65.f:45.f))continue;
-            if(Spec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,EvolutionEchoOrigin,Other->GetActorLocation(),3.f))continue;
-            HitTargets.Add(Other);auto Hit=RogueDamage::LegacyHit(Damage,!Spec.bMagical,URogueRunReport::SummonSource(Spec.SourceId),true);
-            Hit.Delivery|=ERogueDamageDelivery::Melee;if(Spec.Kind==ERogueSummonKind::GraveCaptain)Hit.Delivery|=ERogueDamageDelivery::Area;
-            Hit.bAllowStatus=false;Hit.bAllowEquipmentProcs=false;Hit.bIsEcho=true;
-            if(Spec.bOverrideDamageType)Hit.Type=Spec.DamageType;
-            Other->TakeTypedHitFrom(EvolutionEchoOrigin,Hit);
+                !ARogueEnemy::PointInCone(Echo.Origin,Echo.Aim,Other->GetActorLocation(),Echo.AttackSpec.AttackRange+Other->CollisionRadius+25.f,Echo.AttackSpec.Kind==ERogueSummonKind::GraveCaptain?65.f:45.f))continue;
+            if(Echo.AttackSpec.Kind!=ERogueSummonKind::Ghost&&!ARogueHero::HasClearMeleePath(this,Echo.Origin,Other->GetActorLocation(),3.f))continue;
+            HitTargets.Add(Other);auto Hit=RogueDamage::LegacyHit(Damage,!Echo.AttackSpec.bMagical,URogueRunReport::SummonSource(Echo.AttackSpec.SourceId),true);
+            Hit.Delivery|=ERogueDamageDelivery::Melee;if(Echo.AttackSpec.Kind==ERogueSummonKind::GraveCaptain)Hit.Delivery|=ERogueDamageDelivery::Area;
+            Hit.bAllowStatus=false;Hit.bAllowEquipmentProcs=false;Hit.bAllowEcho=false;Hit.bIsEcho=true;
+            if(Echo.AttackSpec.bOverrideDamageType)Hit.Type=Echo.AttackSpec.DamageType;
+            Other->TakeTypedHitFrom(Echo.Origin,Hit);
         }
     }
 }
@@ -221,7 +242,7 @@ ARogueEnemy* ARogueSummon::AcquireTarget() const
 void ARogueSummon::ApplyWorldOffset(const FVector& Offset,bool bWorldShift)
 {
     Super::ApplyWorldOffset(Offset,bWorldShift);RouteGoal+=Offset;for(FVector& P:Route) P+=Offset;
-    if(bWorldShift&&EvolutionEchoRemaining>0.f)EvolutionEchoOrigin+=Offset;
+    if(bWorldShift)for(auto& Echo:AttackEchoes)Echo.Origin+=Offset;
     AscensionOrigin+=Offset;AscensionDestination+=Offset;AscensionPrevious+=Offset;
     for(FVector& P:AscensionTargets)P+=Offset;
     for(FVector& P:AscensionPiecePositions)P+=Offset;
@@ -284,8 +305,7 @@ void ARogueSummon::ReleaseAttack()
             Shot->Sprite->SetTint(FLinearColor(.75f,1.f,.78f));
             if(bAttackEcho)
             {
-                EvolutionEchoTarget=Enemy;EvolutionEchoOrigin=GetActorLocation();EvolutionEchoAim=Delta.GetSafeNormal2D();
-                EvolutionEchoRemaining=.2f;EvolutionEchoDamage=Spec.Damage*Mode->Hero->Stats.GetEchoDamageMultiplier();
+                QueueAttackEcho(Enemy,Delta.GetSafeNormal2D(),Spec.Damage*Mode->Hero->Stats.GetEchoDamageMultiplier());
             }
         }
     }
@@ -348,8 +368,7 @@ void ARogueSummon::ReleaseAttack()
         {
             if(bAttackEcho)
             {
-                EvolutionEchoTarget=FirstHit;EvolutionEchoOrigin=GetActorLocation();EvolutionEchoAim=Aim;
-                EvolutionEchoRemaining=.2f;EvolutionEchoDamage=AttackDamage*Mode->Hero->Stats.GetEchoDamageMultiplier();
+                QueueAttackEcho(FirstHit,Aim,AttackDamage*Mode->Hero->Stats.GetEchoDamageMultiplier());
             }
             if(Third&&(HasEvolution(TEXT("Cleave"))||HasEvolution(TEXT("VeteranCleave"))))
             {

@@ -403,6 +403,46 @@ bool FRogueAscensionUnleashedTest::RunTest(const FString& Parameters)
     for(int32 Cast=0;Cast<3;++Cast)
     {D->AscensionRuntime.Begin(D,TEXT("SacredGround"),FVector::ZeroVector,FVector(150,0,0),190.f,100.f,0,0,false,nullptr,true);for(int32 Frame=0;Frame<130;++Frame)D->AscensionRuntime.Tick(D,.02f);}
     TestTrue(TEXT("Hundreds of pillar hits retain Mercy's shared twelve-second healing cooldown and cap"),W.Mode->RunReport->GetSummary().TotalHealing<=.2001);
+
+    // Target-registry coverage for the cached lightning network and endpoint delivery.
+    for(int32 Branch=0;Branch<2;++Branch)
+    {
+        TArray<float> ReferenceDamage;int32 ReferenceHits=0;
+        for(int32 Duplicate=0;Duplicate<2;++Duplicate)
+        {
+            W.Reset();W.Give(TEXT("Thunderbolt"));W.Give(TEXT("Stormchain"),3);
+            D->ChosenAscensions.Add(TEXT("Thunderbolt"),RoguePowerAscension::ForParent(TEXT("Thunderbolt"))[Branch]->Id);
+            TArray<ARogueEnemy*> Victims;
+            for(int32 Ring=1;Ring<=4;++Ring)for(int32 I=0;I<12;++I)
+                Victims.Add(W.Enemy(FVector(90.f*Ring,0,0).RotateAngleAxis(I*30.f,FVector::UpVector)));
+            // Keep nearest-distance ties and registry order identical while
+            // testing deduplication in both neighborhood planning and delivery.
+            if(Duplicate)for(auto* E:Victims)W.Mode->Enemies.Add(E);
+            TestTrue(TEXT("Crowded lightning fixture commits"),D->AscensionRuntime.Begin(D,TEXT("Thunderbolt"),FVector::ZeroVector,Victims[0]->GetActorLocation(),40.f,100.f,0,0,false,Victims[0],true));
+            for(int32 Frame=0;Frame<360;++Frame)D->AscensionRuntime.Tick(D,1.f/60.f);
+            TestTrue(TEXT("Crowded lightning finishes its finite cast"),D->AscensionRuntime.GetSnapshots().IsEmpty());
+            TestTrue(TEXT("Lightning network deals real damage"),D->AscensionRuntime.GetDeliveredHitCount()>Victims.Num());
+            for(int32 I=0;I<Victims.Num();++I)
+            {
+                const float Damage=Victims[I]->MaxHealth-Victims[I]->Health;
+                if(!Duplicate)ReferenceDamage.Add(Damage);
+                else TestEqual(TEXT("Duplicate registry entries preserve exact per-victim lightning damage"),Damage,ReferenceDamage[I]);
+            }
+            if(!Duplicate)ReferenceHits=D->AscensionRuntime.GetDeliveredHitCount();
+            else TestEqual(TEXT("Duplicate registry entries preserve lightning contact count"),D->AscensionRuntime.GetDeliveredHitCount(),ReferenceHits);
+        }
+    }
+    // An actor can remain alive after leaving the combat registry. An assigned
+    // endpoint must not make it eligible for damage again (or retarget a beam).
+    W.Reset();W.Give(TEXT("IonSparks"));
+    D->ChosenAscensions.Add(TEXT("IonSparks"),RoguePowerAscension::ForParent(TEXT("IonSparks"))[0]->Id);
+    auto* Departed=W.Enemy(FVector(100,0,0));
+    TestTrue(TEXT("Endpoint fixture commits before removal"),D->AscensionRuntime.Begin(D,TEXT("IonSparks"),FVector::ZeroVector,Departed->GetActorLocation(),30.f,100.f,0,0,false,Departed,true));
+    W.Mode->Enemies.Remove(Departed);
+    for(int32 Frame=0;Frame<180;++Frame)D->AscensionRuntime.Tick(D,1.f/60.f);
+    TestEqual(TEXT("An unregistered endpoint receives no damage"),Departed->Health,Departed->MaxHealth);
+    TestEqual(TEXT("Unregistered endpoint cannot open downstream chain hits"),D->AscensionRuntime.GetDeliveredHitCount(),0);
+    Departed->Destroy();
     return true;
 }
 

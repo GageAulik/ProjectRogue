@@ -4,11 +4,19 @@
 
 The Mourning Causeway is a finite, predominantly straight bridge over spectral depths. It uses the existing camera and world XY movement plane. Its world +X axis reads from the lower left toward the upper right on screen. The player starts at logical `(0,0)`, midway between the two ends at X = −24,000 and +24,000. The 48,000-unit span supports exploration in either direction.
 
-The central deck is 1,800 units wide. Three continuous movement lanes, centered on Y = −500, 0 and +500, remain open from end to end. Wider marble courts extend to Y = ±1,440 at objectives and intermediate landmarks. Bronze seams, low parapet silhouettes, broken edge sections and supporting columns distinguish the bridge from the Shores and the Dunes. The spectral water below the deck is scenery, not traversable floor. Broken coping removes real outer-edge floor without severing the three inner lanes.
+The central deck is 1,800 units wide. Three continuous movement lanes, centered on Y = −500, 0 and +500, remain open from end to end. Wider marble courts extend to Y = ±1,440 at objectives and intermediate landmarks. Quiet limestone paving, continuous raised parapets, capped posts, thick deck sides and connected piers and arches distinguish the bridge from the Shores and the Dunes. The spectral water and mist below the deck are scenery, not traversable floor. Broken coping removes real outer-edge floor without severing the three inner lanes.
 
 The wider courts deliberately provide lateral room and opportunities to flank the advancing processions. The narrow core can be blocked by their intact shoulders; the map does not promise a sealed enclosure at every platform. Killing a member leaves its actual slot open.
 
 `RogueCausewayWorld` is the shared logical-space definition for floor rectangles, gaps, clamping, movement resolution, route planning and finite sites. Arena rendering subtracts gaps and overlapping floor rectangles from that definition. Collision remains valid outside the currently streamed chunks; loading a new chunk cannot create or remove the bridge boundary. Movement, dodges and flight cannot escape the finite play area. No camera change is part of this map.
+
+The architecture refinement derives closed exterior boundaries before streaming
+clips them into chunks, so courts have open interiors and chunk joins create no
+extra walls. All masonry is decorative and outboard of the existing floor.
+Foreground coping is lower than the far wall to preserve combat visibility.
+Stone, river and mist coordinates retain their logical origin across rebasing.
+Enemy overhead bars and contact shadows now resolve the actual visible body,
+including Causeway art; the hidden legacy sprite cannot suppress them.
 
 | Discovery | Logical position | Run effect |
 | --- | --- | --- |

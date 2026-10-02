@@ -9,6 +9,8 @@
 #include "RogueProjectile.h"
 #include "RogueSpriteComponent.h"
 #include "RogueArtSpriteComponent.h"
+#include "RogueCausewayArt.h"
+#include "RogueWorldProjection.h"
 #include "RogueArena.h"
 #include "RogueAudio.h"
 #include "RogueEncounterDirector.h"
@@ -33,6 +35,50 @@ ARogueEnemy::ARogueEnemy()
     ShieldSprite->SetVisibility(false);
     ShieldSprite->SetComponentTickEnabled(false);
     SetCanBeDamaged(false);
+}
+
+const UMeshComponent* ARogueEnemy::GetVisibleBodyComponent() const
+{
+    if(IsHidden()||IsActorBeingDestroyed())return nullptr;
+    const auto Visible=[](const UMeshComponent* Body)
+    {return IsValid(Body)&&Body->IsRegistered()&&Body->IsVisible()&&!Body->bHiddenInGame;};
+    if(Visible(CausewayArt))return CausewayArt;
+    if(Visible(DunesArt))return DunesArt;
+    return Visible(Sprite)?Sprite.Get():nullptr;
+}
+
+float ARogueEnemy::GetVisibleBodyStandingWidth() const
+{
+    const UMeshComponent* Body=GetVisibleBodyComponent();
+    if(!Body)return 0.f;
+    if(Body==CausewayArt.Get())
+        if(const auto* Sheet=RogueCausewayArt::Sheet(GetCausewayArtName()))
+        {
+            const auto& Standing=Sheet->Frames[0];
+            return CausewayArtSize.X*(Standing.MaxX-Standing.MinX)/Standing.W;
+        }
+    if(Body==DunesArt.Get())return GetDunesStandingWidth();
+    return Sprite?Sprite->GetSpriteWidth():0.f;
+}
+
+bool ARogueEnemy::GetVisibleBodyOverheadAnchor(FVector& Top) const
+{
+    Top=FVector::ZeroVector;
+    const UMeshComponent* Body=GetVisibleBodyComponent();
+    if(!Body)return false;
+    float LocalTop=-50.f;
+    if(Body==CausewayArt.Get())
+        if(const auto* Sheet=RogueCausewayArt::Sheet(GetCausewayArtName()))
+        {
+            // Anchor to the standing silhouette, not transparent canvas padding
+            // reserved for raised weapons. The fixed first pose prevents bar bobbing.
+            const auto& Standing=Sheet->Frames[0];
+            LocalTop=((Standing.MinY-Standing.Y)/Standing.H-.5f)*100.f;
+        }
+    Top=Body->GetComponentTransform().TransformPosition(FVector(0,LocalTop,0));
+    const FVector ScreenRight=RogueWorldProjection::Right();
+    Top-=ScreenRight*FVector::DotProduct(Top-GetActorLocation(),ScreenRight);
+    return !Top.ContainsNaN();
 }
 
 void ARogueEnemy::BeginPlay()

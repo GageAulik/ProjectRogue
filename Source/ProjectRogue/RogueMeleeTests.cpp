@@ -45,7 +45,9 @@ bool FRogueMeleeGeometryTest::RunTest(const FString& Parameters)
     Stats.ProjectileCount = 4;
     const FRogueMeleeProfile Extra = ARogueHero::GetMeleeProfile(ARogueHero::ApplyWeaponProfile(Stats,ERogueWeapon::Spear));
     TestEqual(TEXT("Ranged projectile count never creates melee attacks"), Extra.TotalStrikes, 1);
-    TestTrue(TEXT("Ranged count never accelerates melee cadence"),FMath::IsNearlyEqual(Extra.FollowupInterval,Stats.AttackInterval));
+    TestTrue(TEXT("Ranged count never accelerates melee cadence"),FMath::IsNearlyEqual(
+        ARogueHero::ApplyWeaponProfile(Stats,ERogueWeapon::Spear).AttackInterval,Stats.AttackInterval));
+    TestTrue(TEXT("Echo timing remains independent of the root attack interval"),FMath::IsNearlyEqual(Extra.FollowupInterval,.2f));
     TestEqual(TEXT("Extra attacks do not silently increase cleave width"), Extra.Radius, Base.Radius);
     Stats.Pierce = 2; Stats.ChainCount = 3; Stats.ChainDamageRetention = .9f;
     const FRogueMeleeProfile Cleave = ARogueHero::GetMeleeProfile(Stats);
@@ -58,7 +60,7 @@ bool FRogueMeleeGeometryTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Chain distance and projectile speed cannot secretly change primary melee reach"),Extended.Reach,ARogueHero::GetMeleeProfile(NoChainRange).Reach);
     Stats.ProjectileCount=999; Stats.MeleeEchoCount=999; Stats.Pierce=999; Stats.ChainCount=999; Stats.AreaMultiplier=99; Stats.ChainRange=99999;Stats.PrimaryAttackRangeMultiplier=99;
     const FRogueMeleeProfile Bounded = ARogueHero::GetMeleeProfile(Stats, 99);
-    TestTrue(TEXT("Extreme requests keep bounded geometry and attack cadence, with no target-count field"), Bounded.TotalStrikes==3 && Bounded.Reach<=ARogueHero::MaximumMeleeReach && Bounded.Reach>300 && Bounded.Radius<=180);
+    TestTrue(TEXT("Extreme requests retain one Echo and bounded geometry, with no target-count field"), Bounded.TotalStrikes==2 && Bounded.Reach<=ARogueHero::MaximumMeleeReach && Bounded.Reach>300 && Bounded.Radius<=180);
     Stats.BonusAttackRangeMultiplier=1.6f;
     TestTrue(TEXT("Earthsplitter retains its full extra reach after ordinary range and area limits"),
         FMath::IsNearlyEqual(ARogueHero::GetMeleeProfile(Stats,1.f,ERogueWeapon::Sword).Reach,Bounded.Reach*1.6f,.001f)&&
@@ -246,8 +248,10 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("The wider Earthsplitter sweep actually damages an enemy beyond the ordinary arc"),FMath::IsNearlyEqual(Front->Health,1000.f-EarthDamage,.001f));
         Front->Health=1000.f;
         Mode->BoonRanks[URogueDivinity::FindPower(TEXT("StaticField"))]=1;
-        const float ExpectedSpellDamage=26.f*FMath::Max(.5f,Hero->Stats.Damage/18.f);
+        const float ExpectedSpellDamage=20.f*1.5f*FMath::Max(.5f,Hero->Stats.Damage/18.f);
         Mode->Divinity->Tick(.01f);
+        TestEqual(TEXT("Static Field starts its moving core without an immediate hit"),Front->Health,1000.f);
+        Mode->Divinity->Tick(.36f);
         TestTrue(TEXT("Earthsplitter basic damage does not multiply an unrelated divine spell"),
             FMath::IsNearlyEqual(Front->Health,1000.f-ExpectedSpellDamage,.001f)&&FMath::IsNearlyEqual(Hero->Stats.BasicAttackDamageMultiplier,.56f*1.6f,.001f));
         Hero->SetManualAim(false,FVector::ZeroVector);

@@ -187,15 +187,15 @@ bool FRogueVFXGameplayTest::RunTest(const FString& Parameters)
     const int32 Index=URogueDivinity::FindPower(TEXT("Thunderbolt")); W.Mode->BoonRanks[Index]=1; W.Mode->BoonRarities[Index]=ERogueRarity::Common;
     const FVector Position(100,0,0); auto* Enemy=W.Mode->SpawnEnemy(0,&Position); Enemy->Health=Enemy->MaxHealth=500.f;
     D->Tick(.01f);
-    TestEqual(TEXT("Rank-one bolt retains its exact fifty damage"),Enemy->Health,450.f);
+    TestEqual(TEXT("Rank-one bolt retains 300 base damage times the independent-Power multiplier"),Enemy->Health,50.f);
     auto* V=ARogueVFXSystem::Get(W.World,false);
     TestTrue(TEXT("Real damage event also emits authored visuals"),V && V->GetSnapshot().Accepted>0);
     const float Cooldown=D->GetCooldownRemaining(TEXT("Thunderbolt"));
     ARogueVFXSystem::PlayPower(W.World,TEXT("OlympianTempest"),Position,90.f);
     if(V) V->Tick(.1f);
-    TestEqual(TEXT("Visual gallery cannot apply extra damage"),Enemy->Health,450.f);
+    TestEqual(TEXT("Visual gallery cannot apply extra damage"),Enemy->Health,50.f);
     TestEqual(TEXT("Visual playback cannot change power cooldowns"),D->GetCooldownRemaining(TEXT("Thunderbolt")),Cooldown);
-    D->Tick(.02f); TestEqual(TEXT("Existing cooldown still blocks a duplicate bolt"),Enemy->Health,450.f);
+    D->Tick(.02f); TestEqual(TEXT("Existing cooldown still blocks a duplicate bolt"),Enemy->Health,50.f);
     // Place this visibility probe on the actual screen-left axis. World -X
     // projects diagonally in the approved view and stays inside the padded
     // small viewport, so it is no longer a valid offscreen probe.

@@ -55,6 +55,8 @@ private:
     friend class FRogueGroundEvolutionTest;
     friend class FRogueAscensionCompanionTest;
     friend class FRogueOverdriveCompanionTest;
+    friend class FRogueFullAuditFastSummonEchoTest;
+    friend class FRogueFullAuditEchoLifecycleTest;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     FRogueSummonRequest Spec;
     FRogueSummonRequest BaseSpec;
@@ -71,11 +73,17 @@ private:
     bool bPackwardenBound = false;
     bool bVisualLeader = false;
     int32 EvolutionAttackCount=0;
-    float EvolutionEchoRemaining=0.f,EvolutionEchoDamage=0.f;
-    TWeakObjectPtr<ARogueEnemy> EvolutionEchoTarget;
-    FVector EvolutionEchoOrigin=FVector::ZeroVector;
-    FVector EvolutionEchoAim=FVector::ForwardVector;
+    struct FAttackEcho
+    {
+        TWeakObjectPtr<ARogueEnemy> Target;
+        FVector Origin=FVector::ZeroVector,Aim=FVector::ForwardVector;
+        float Remaining=.2f,Damage=0.f;
+        FRogueSummonRequest AttackSpec;
+    };
+    TArray<FAttackEcho> AttackEchoes;
     bool HasEvolution(const TCHAR* Key) const;
+    void QueueAttackEcho(ARogueEnemy* Enemy,const FVector& Aim,float Damage);
+    void ReleaseAttackEcho(const FAttackEcho& Echo);
     void TickEvolutionEcho(float DeltaSeconds);
     void TickCombatStep(float DeltaSeconds);
     void RefreshWolfPresentation();

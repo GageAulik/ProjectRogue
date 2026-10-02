@@ -34,8 +34,7 @@ struct FRogueMeleeProfile
 
 struct FRoguePendingWeaponEcho
 {
-    bool bActive=false;
-    float Remaining=0.f;
+    float Remaining=.2f;
     FVector Direction=FVector::ForwardVector;
     float Damage=0.f,AreaMultiplier=1.f,TravelRange=900.f,PrimaryRangeMultiplier=1.f;
     int32 Pierce=0;
@@ -139,6 +138,8 @@ private:
     friend class FRogueCombatPacingTest;
     friend class FRogueSpearProjectileCleanupTest;
     friend class FRogueShieldBlockingTest;
+    friend class FRogueFullAuditFastRangedEchoTest;
+    friend class FRogueFullAuditEchoLifecycleTest;
     friend class URogueSpellEffectsAudit;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     FVector2D MoveInput = FVector2D::ZeroVector;
@@ -163,7 +164,7 @@ private:
     int32 LastMeleeHitCount = 0;
     float MeleeFollowupCountdown = 0.f;
     bool bMeleeAttackCritical = false;
-    FRoguePendingWeaponEcho PendingWeaponEcho;
+    TArray<FRoguePendingWeaponEcho> PendingWeaponEchoes;
     int32 VolleyCount = 0;
     bool bMagicalPrimary = false;
     bool bBlinkDodge = false;
@@ -193,7 +194,7 @@ private:
     double HealingRoundingRemainder = 0.0;
     double PendingHealingText = 0.0;
     void FireWeapon();
-    void ReleasePendingWeaponEcho();
+    void ReleaseWeaponEcho(const FRoguePendingWeaponEcho& Echo);
     void BeginWeaponAttack();
     ARogueEnemy* FindMeleeEnemy(const FRogueMeleeProfile& Profile, bool bRespectAim) const;
     void ReleaseMeleeStrike(bool bFollowup);

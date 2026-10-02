@@ -11,6 +11,7 @@ class ARogueGameMode;
 class URogueSpriteComponent;
 class ARogueWarningSigil;
 class URogueArtSpriteComponent;
+class UMeshComponent;
 
 // Run-local variants retain their ordinary enemy kind and reward identity.
 enum class ERogueDunesLateVariant : uint8 { None, ArmoredVanguard, VeteranSpellcaster };
@@ -106,6 +107,10 @@ public:
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> DunesArt;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> CausewayArt;
     UPROPERTY(Transient) TArray<TObjectPtr<URogueArtSpriteComponent>> DunesColumns;
+    // The visible body can change independently of the enemy's stable kind.
+    const UMeshComponent* GetVisibleBodyComponent() const;
+    float GetVisibleBodyStandingWidth() const;
+    bool GetVisibleBodyOverheadAnchor(FVector& Top) const;
     void Initialize(int32 InKind, float DifficultyScale);
     bool ConfigureDunesLateVariant(ERogueDunesLateVariant Variant);
     ERogueDunesLateVariant GetDunesLateVariant() const { return DunesLateVariant; }

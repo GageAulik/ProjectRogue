@@ -101,7 +101,7 @@ void URogueArtPreviewSubsystem::CheckArchitectureProjection(const FString& Captu
     if(Pillars.Num()!=2||AuditPillarPositions.Num()!=2)return;
     for(int32 Index=0;Index<2;++Index)
     {
-        FVector2D Painted,Ground,Top;
+        FVector2D Painted=FVector2D::ZeroVector,Ground=FVector2D::ZeroVector,Top=FVector2D::ZeroVector;
         const bool Projected=PC->ProjectWorldLocationToScreen(Vertex(Feet[Index]),Painted)&&
             PC->ProjectWorldLocationToScreen(Pillars[Index],Ground)&&
             PC->ProjectWorldLocationToScreen(Vertex(Feet[Index]-FVector2D(0,.25)),Top);

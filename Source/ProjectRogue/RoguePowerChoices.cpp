@@ -112,19 +112,11 @@ void URogueDivinity::GenerateChoices(ERogueChoiceSource Source,FName RewardId)
     if(!Mode)return;
     CacheScrollDraft();
     ChoiceSource=Source;ChoiceRewardId=Source==ERogueChoiceSource::PowerScroll?RewardId:NAME_None;
-    if(const auto* Draft=ScrollChoiceDrafts.Find(ChoiceRewardId);Source==ERogueChoiceSource::PowerScroll&&Draft)
-    {
-        ChoiceGeneration=Draft->Generation;
-        Mode->BoonChoices=Draft->Choices;Mode->BoonChoiceRarities=Draft->Rarities;
-        TSet<int32> Valid;
-        for(int32 Slot=0;Slot<Mode->BoonChoices.Num();++Slot)
-            if(Mode->BoonChoiceRarities.IsValidIndex(Slot)&&IsEligibleForChoice(Mode->BoonChoices[Slot],Source)&&
-                HasMeaningfulUpgrade(Mode->BoonChoices[Slot],Mode->BoonChoiceRarities[Slot]))Valid.Add(Mode->BoonChoices[Slot]);
-        // Reopening unchanged offers does not roll rarities or advance the RNG.
-        if(Valid.Num()!=Mode->BoonChoices.Num()||Mode->BoonChoices.IsEmpty())GenerateChoiceSet(Valid,false);
-        CacheScrollDraft();return;
-    }
-    ChoiceGeneration=++SourceGenerations[int32(Source)];
+    // A scroll can be dismissed and revisited in any order. Its paid reservation
+    // lifetime follows committed acquisitions, never the age of a cached draft.
+    // Level choices are mandatory and retain their existing generation clock.
+    ChoiceGeneration=Source==ERogueChoiceSource::PowerScroll?
+        SourceGenerations[int32(Source)]:++SourceGenerations[int32(Source)];
     LockedOffers.RemoveAll([this](const FLockedBlessingOffer& Offer)
     {
         if(Offer.Source!=ChoiceSource)return false;
@@ -132,6 +124,45 @@ void URogueDivinity::GenerateChoices(ERogueChoiceSource Source,FName RewardId)
         return Offer.LastGeneration<ChoiceGeneration || !IsEligibleForChoice(Index,ChoiceSource) ||
             GetNextRank(Index)!=Offer.Rank || !HasMeaningfulUpgrade(Index,Offer.Rarity);
     });
+    if(const auto* Draft=ScrollChoiceDrafts.Find(ChoiceRewardId);Source==ERogueChoiceSource::PowerScroll&&Draft)
+    {
+        Mode->BoonChoices=Draft->Choices;Mode->BoonChoiceRarities=Draft->Rarities;
+        TSet<int32> Valid;
+        for(int32 Slot=0;Slot<Mode->BoonChoices.Num();)
+        {
+            if(Mode->BoonChoiceRarities.IsValidIndex(Slot)&&IsEligibleForChoice(Mode->BoonChoices[Slot],Source)&&
+                HasMeaningfulUpgrade(Mode->BoonChoices[Slot],Mode->BoonChoiceRarities[Slot])&&!Valid.Contains(Mode->BoonChoices[Slot]))
+            {Valid.Add(Mode->BoonChoices[Slot]);++Slot;}
+            else
+            {
+                Mode->BoonChoices.RemoveAt(Slot);
+                if(Mode->BoonChoiceRarities.IsValidIndex(Slot))Mode->BoonChoiceRarities.RemoveAt(Slot);
+            }
+        }
+        const bool bNeedsReplacement=Valid.Num()!=Draft->Choices.Num()||Valid.IsEmpty();
+        TSet<int32> Reserved;
+        for(const auto& Offer:LockedOffers)if(Offer.Source==ChoiceSource)Reserved.Add(FindPower(Offer.PowerId));
+        for(const auto& Offer:LockedOffers)if(Offer.Source==ChoiceSource)
+        {
+            const int32 Index=FindPower(Offer.PowerId);
+            int32 Slot=Mode->BoonChoices.IndexOfByKey(Index);
+            if(Slot==INDEX_NONE&&Mode->BoonChoices.Num()<3)
+            {Slot=Mode->BoonChoices.Add(Index);Mode->BoonChoiceRarities.Add(Offer.Rarity);}
+            if(Slot==INDEX_NONE)
+                for(int32 Candidate=Mode->BoonChoices.Num()-1;Candidate>=0;--Candidate)
+                    if(!Reserved.Contains(Mode->BoonChoices[Candidate]))
+                    {Slot=Candidate;Mode->BoonChoices[Slot]=Index;break;}
+            if(Slot!=INDEX_NONE)Mode->BoonChoiceRarities[Slot]=Offer.Rarity;
+        }
+        // Reconcile exact reservations without rerolling unaffected cached cards.
+        // Randomness is needed only when an invalidated offer leaves a vacancy.
+        if(bNeedsReplacement&&Mode->BoonChoices.Num()<3)
+        {
+            Valid.Reset();for(int32 Index:Mode->BoonChoices)Valid.Add(Index);
+            GenerateChoiceSet(Valid,false);
+        }
+        CacheScrollDraft();return;
+    }
     // Carry exact offers from the preceding choice, even though AcquireChoice cleared the cards.
     Mode->BoonChoices.Reset(); Mode->BoonChoiceRarities.Reset();
     for(const auto& Offer:LockedOffers)if(Offer.Source==ChoiceSource)
@@ -309,7 +340,11 @@ bool URogueDivinity::AcquireChoice(int32 Slot)
     }
     RecordEvolutionImprovement(D.Id,OldRank);
     LockedOffers.RemoveAll([&](const FLockedBlessingOffer& Offer){return Offer.PowerId==D.Id || (Offer.Source==ChoiceSource&&Offer.LastGeneration<=ChoiceGeneration);});
-    if(ChoiceSource==ERogueChoiceSource::PowerScroll&&!ChoiceRewardId.IsNone())ScrollChoiceDrafts.Remove(ChoiceRewardId);
+    if(ChoiceSource==ERogueChoiceSource::PowerScroll)
+    {
+        ++SourceGenerations[int32(ChoiceSource)];
+        if(!ChoiceRewardId.IsNone())ScrollChoiceDrafts.Remove(ChoiceRewardId);
+    }
     Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();
     ChoiceSource=ERogueChoiceSource::LevelUp;ChoiceRewardId=NAME_None;ChoiceGeneration=SourceGenerations[0];
     return true;

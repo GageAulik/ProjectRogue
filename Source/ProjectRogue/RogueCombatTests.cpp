@@ -459,7 +459,7 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
         Hero->SignatureAbility=NAME_None;
     };
     EquipEffect(TEXT("DawnNova"),ERogueWeapon::Spear);
-    const float DawnDamage=ARogueHero::ApplyWeaponProfile(Hero->Stats,ERogueWeapon::Spear).Damage;
+    const float DawnDamage=Hero->GetCombatStats().Damage;
     for(int32 I=0;I<5;++I)
     {
         Hero->FireWeapon();
@@ -472,13 +472,19 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
     for(TActorIterator<ARogueProjectile> It(World);It;++It)if(!It->IsActorBeingDestroyed()){It->Mode=Mode;It->Tick(.25f);}
     TestTrue(TEXT("Sixth released spear applies Dawn nova once in addition to its projectile"),FMath::IsNearlyEqual(Direct->Health,1000.f-7.f*DawnDamage,.001f));
     ClearShots();EquipEffect(TEXT("ArtemisVolley"),ERogueWeapon::Bow);
+    Hero->Stats.CritChance=-1.f; // Also cancel the bow profile's innate critical chance for this exact-damage probe.
     for(int32 I=0;I<4;++I) Hero->FireWeapon();
-    TestEqual(TEXT("Artemis adds exactly two arrows on volley four"),ShotCount(),6);
+    TestEqual(TEXT("Artemis releases four root arrows before its delayed fourth-attack Echo"),ShotCount(),4);
+    Hero->AttackCountdown=10.f;Hero->bAttackPending=false;Hero->Tick(.21f);
+    TestEqual(TEXT("Artemis repeats the fourth attack exactly once after its delay"),ShotCount(),5);
+    for(TActorIterator<ARogueProjectile> It(World);It;++It)if(!It->IsActorBeingDestroyed()&&!It->IsPrimaryProjectile())
+        TestTrue(TEXT("Artemis Echo captures seventy-percent damage and cannot trigger other effects"),
+            FMath::IsNearlyEqual(It->Damage,Hero->GetCombatStats().Damage*.7f,.001f)&&It->Options.bIsEcho&&!It->Options.bAllowProcs);
     ClearShots();EquipEffect(TEXT("StyxBleed"),ERogueWeapon::Spear);Hero->FireWeapon();
     TestEqual(TEXT("Styx is a real melee weapon without travelling spear actors"),ShotCount(),0);
-    TestTrue(TEXT("Styx retains its immutable thirty-percent bleed on a melee victim"),FMath::IsNearlyEqual(Direct->BleedPerSecond,Hero->Stats.Damage*.3f,.001f));
+    TestTrue(TEXT("Styx retains its immutable thirty-percent bleed on a melee victim"),FMath::IsNearlyEqual(Direct->BleedPerSecond,Hero->GetCombatStats().Damage*.3f,.001f));
     ClearShots();EquipEffect(NAME_None,ERogueWeapon::Staff);Hero->SignatureAbility=TEXT("HexPulse");Direct->Health=1000.f;
-    const float HexDamage=ARogueHero::ApplyWeaponProfile(Hero->Stats,ERogueWeapon::Staff).Damage*.8f;
+    const float HexDamage=Hero->GetCombatStats().Damage*.8f;
     for(int32 I=0;I<4;++I) Hero->FireWeapon();
     TestTrue(TEXT("Hecate's fourth volley casts its intrinsic magical pulse"),FMath::IsNearlyEqual(Direct->Health,1000.f-HexDamage));
     Hero->ResetForRun();TestEqual(TEXT("Run reset clears signature and relic volley counters"),Hero->VolleyCount,0);

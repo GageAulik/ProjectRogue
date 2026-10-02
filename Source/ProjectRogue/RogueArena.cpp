@@ -65,6 +65,24 @@ void URogueGroundComponent::OnRegister()
 {
     Super::OnRegister();
     const bool Dunes=Surface==TEXT("Desert");
+    const bool Causeway=Surface==TEXT("CausewayStone")||Surface==TEXT("CausewayWater")||Surface==TEXT("CausewayMist");
+    if(Causeway)
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Art/MourningCauseway/Environment/M_%s.M_%s"),*Surface.ToString(),*Surface.ToString());
+        if(auto* Parent=LoadObject<UMaterialInterface>(nullptr,*Path))
+        {
+            auto* Material=UMaterialInstanceDynamic::Create(Parent,this);
+            Material->SetVectorParameterValue(TEXT("Tint"),GroundTint);
+            if(const auto* Arena=Cast<ARogueArena>(GetOwner()))
+            {
+                const FVector Offset=Arena->ToLogicalPosition(FVector::ZeroVector);
+                Material->SetVectorParameterValue(TEXT("WorldOriginOffset"),FLinearColor(Offset.X,Offset.Y,0,0));
+            }
+            SetMaterial(0,Material);
+            if(Surface==TEXT("CausewayMist"))SetTranslucentSortPriority(-110);
+        }
+        return;
+    }
     const bool Overlay=bTextured&&Surface!=TEXT("Water")&&GetRelativeLocation().Z>=-2.6f;
     UMaterialInterface* Parent = LoadObject<UMaterialInterface>(nullptr, bTextured ?
         (Dunes?TEXT("/Game/Art/AshenDunes/M_DesertGround.M_DesertGround"):Surface==TEXT("Water")?TEXT("/Game/Art/Environment/M_StyxWater.M_StyxWater"):
@@ -869,7 +887,15 @@ void ARogueArena::RebaseIfNeeded()
     {
         for (const TWeakObjectPtr<UStaticMeshComponent>& Weak : Pair.Value.Components)
         {
-            if (UStaticMeshComponent* Component = Weak.Get()) { Component->AddRelativeLocation(Offset); }
+            if (UStaticMeshComponent* Component = Weak.Get())
+            {
+                Component->AddRelativeLocation(Offset);
+                // Causeway textures use logical coordinates so an origin shift
+                // moves their geometry without making the stone or river swim.
+                if(IsCausewayMap())if(auto* Material=Cast<UMaterialInstanceDynamic>(Component->GetMaterial(0)))
+                    Material->SetVectorParameterValue(TEXT("WorldOriginOffset"),FLinearColor(
+                        double(LogicalOrigin.X+Shift.X)*ChunkSize,double(LogicalOrigin.Y+Shift.Y)*ChunkSize,0,0));
+            }
         }
         for (FBlocker& Blocker : Pair.Value.Blockers) { Blocker.Center += FVector2D(Offset.X, Offset.Y); }
         for(FScenery& Scenery:Pair.Value.Scenery){Scenery.Foot+=Offset;Scenery.BasePosition+=Offset;}

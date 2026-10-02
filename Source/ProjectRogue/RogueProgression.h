@@ -237,6 +237,7 @@ private:
     friend class FRogueTalentLevelMigrationTest;
     friend class FRogueCharacterExperienceMigrationTest;
     friend class FRogueCopiedProfileMigrationAudit;
+    friend class FRogueFullAuditCopiedProfileRoundTripTest;
     friend class FRogueSharedInventoryTest;
     friend class FRogueSharedInventoryMigrationTest;
     friend class FRogueQuestPersistenceTest;

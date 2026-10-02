@@ -123,6 +123,8 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
         auto* GI=NewObject<UGameInstance>(); auto* Loaded=URogueProgression::CreateTransientProfile(GI); Loaded->SaveSlot=Slot;
         const bool Migrated=Loaded->LoadProfile(); Passed&=TestTrue(TEXT("Native progression migrates copied profile"),Migrated);
         bool RetainedExactly=false,BackupExact=false,ReloadExact=false,NewFeaturesEmpty=false;
+        FRogueQuestSaveData FirstMigratedQuests;
+        bool CapturedFirstMigration=false;
         if(Migrated)
         {
             Passed&=TestEqual(TEXT("Copied profile receives its exact total refund"),int64(Loaded->Obols),ExpectedBank);
@@ -133,10 +135,36 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
             if(TestNotNull(TEXT("Read migrated native save"),Current))
             {
                 Passed&=TestEqual(TEXT("Copied migration commits the current profile version"),Current->Version,URogueSaveGame::CurrentVersion);
-                FRogueQuestSaveData ExpectedQuests=Original->Quests;RogueQuests::MigrateState(ExpectedQuests);const FRogueDealerStock ExpectedDealer=Original->DealerStock;
-                NewFeaturesEmpty=SameStruct(FRogueQuestSaveData::StaticStruct(),&ExpectedQuests,&Current->Quests)&&
+                // Validate deterministic migration changes independently, but take
+                // new random boards from the actual committed migration. Running
+                // MigrateState again would invent a different valid board oracle.
+                FRogueQuestSaveData ExpectedQuests=Original->Quests;
+                if(ExpectedQuests.BoardRevision==0)
+                    for(const auto& Definition:RogueQuests::Catalog())
+                        if(RogueQuests::IsRevealed(Original->Quests,Definition.Id))ExpectedQuests.LegacyRevealedQuests.AddUnique(Definition.Id);
+                if(ExpectedQuests.CatalogRevision==0)
+                {
+                    for(auto& Progress:ExpectedQuests.Progress)
+                        if(const auto* Definition=RogueQuests::Find(Progress.Id))
+                            Progress.Progress=Progress.bCompleted?Definition->Target:FMath::Min(Progress.Progress,Definition->Target-1);
+                    if(ExpectedQuests.ActiveRun.RunId.IsValid())ExpectedQuests.RecordedRuns.AddUnique(ExpectedQuests.ActiveRun.RunId);
+                    ExpectedQuests.ActiveRun=FRogueQuestRunSnapshot();
+                    ExpectedQuests.CatalogRevision=RogueQuests::CurrentCatalogRevision;
+                }
+                bool ExistingBoardsExact=true;
+                for(const auto& Board:Original->Quests.Boards)
+                {
+                    const auto* Actual=Current->Quests.Boards.FindByPredicate([&](const auto& Candidate){return Candidate.BoardId==Board.BoardId;});
+                    ExistingBoardsExact&=Actual&&SameStruct(FRogueQuestBoardState::StaticStruct(),&Board,Actual);
+                }
+                ExpectedQuests.Boards=Current->Quests.Boards;
+                ExpectedQuests.BoardRevision=RogueQuests::CurrentBoardRevision;
+                const FRogueDealerStock ExpectedDealer=Original->DealerStock;
+                NewFeaturesEmpty=ExistingBoardsExact&&RogueQuests::IsValidState(Current->Quests)&&
+                    SameStruct(FRogueQuestSaveData::StaticStruct(),&ExpectedQuests,&Current->Quests)&&
                     SameStruct(FRogueDealerStock::StaticStruct(),&ExpectedDealer,&Current->DealerStock);
                 Passed&=TestTrue(TEXT("Migration preserves quests and dealer stock without repaying rewards or rerolling"),NewFeaturesEmpty);
+                FirstMigratedQuests=Current->Quests;CapturedFirstMigration=true;
                 FString ExpectedText,ActualText;
                 FRogueAccountSaveData::StaticStruct()->ExportText(ExpectedText,&ExpectedAccount,nullptr,nullptr,PPF_None,nullptr);
                 FRogueAccountSaveData::StaticStruct()->ExportText(ActualText,&Current->Account,nullptr,nullptr,PPF_None,nullptr);
@@ -174,8 +202,8 @@ bool FRogueCopiedProfileMigrationAudit::RunTest(const FString& Parameters)
                         const auto* Actual=RoundTrip->Characters.FindByPredicate([&](const auto& C){return C.CharacterId==Expected.CharacterId;});
                         ReloadExact&=Actual&&SameStruct(FRogueCharacterSaveData::StaticStruct(),&Expected,Actual);
                     }
-                    FRogueQuestSaveData ExpectedQuests=Original->Quests;RogueQuests::MigrateState(ExpectedQuests);const FRogueDealerStock ExpectedDealer=Original->DealerStock;
-                    ReloadExact&=SameStruct(FRogueQuestSaveData::StaticStruct(),&ExpectedQuests,&RoundTrip->Quests)&&
+                    const FRogueDealerStock ExpectedDealer=Original->DealerStock;
+                    ReloadExact&=CapturedFirstMigration&&SameStruct(FRogueQuestSaveData::StaticStruct(),&FirstMigratedQuests,&RoundTrip->Quests)&&
                         SameStruct(FRogueDealerStock::StaticStruct(),&ExpectedDealer,&RoundTrip->DealerStock);
                 }
             }

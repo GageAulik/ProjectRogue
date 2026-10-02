@@ -137,7 +137,7 @@ bool FRogueScarcityHecateItemTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Veil spreads real burn to the two nearest reachable neighbors"),A->GetStatusRemaining(ERogueStatusEffect::Burning)>0.f&&B->GetStatusRemaining(ERogueStatusEffect::Burning)>0.f);
     TestEqual(TEXT("The third neighbor is outside the two-target branch budget"),C->GetStatusRemaining(ERogueStatusEffect::Burning),0.f);
     const float Before=E->Health;auto Summon=RogueDamage::LegacyHit(100.f,false,TEXT("Summon.OssuaryArchers"),true);E->TakeTypedHit(Summon);
-    TestTrue(TEXT("The choir echoes once with its own magical damage packet"),FMath::IsNearlyEqual(Before-E->Health,132.f,.02f));
+    TestTrue(TEXT("The choir adds one 50-percent magical Echo and both packets retain the ten-percent curse"),FMath::IsNearlyEqual(Before-E->Health,165.f,.02f));
     const float Second=E->Health;E->TakeTypedHit(Summon);TestTrue(TEXT("Dense summons share one two-second cooldown"),FMath::IsNearlyEqual(Second-E->Health,110.f,.02f));
     const auto& Report=W.Mode->RunReport->GetSummary();TestTrue(TEXT("Choir damage is attributed to the actual named item"),Report.Damage.ContainsByPredicate([](const auto& Entry){return Entry.SourceId==TEXT("Effect.ChoirmastersSeal")&&Entry.Damage>0;}));
     W.Mode->RunTime+=3.f;auto Disabled=W.Hit(ERogueWeapon::Staff,6);Disabled.bAllowEquipmentProcs=false;C->TakeTypedHit(Disabled);
@@ -183,13 +183,27 @@ bool FRogueScarcityKeianaItemTest::RunTest(const FString& Parameters)
 {
     using namespace RogueScarcityItemTests;
     FWorld W(TEXT("StyxWolf"),{TEXT("GravetideFang"),TEXT("Huntscar"),TEXT("MoonpackLoop"),TEXT("RedWake")});
-    auto* E=W.Enemy(FVector(100,0,0));auto* A=W.Enemy(FVector(110,25,0));auto* B=W.Enemy(FVector(110,-25,0));auto* C=W.Enemy(FVector(140,0,0));
-    E->TakeTypedHit(W.Hit(ERogueWeapon::Sword,3));TestEqual(TEXT("Third sword attack schedules one bounded second cut"),W.Mode->Hero->NamedItemState.PendingCount(),1);
-    const float Before=E->Health;W.Mode->Phase=ERoguePhase::ChoosingBoon;W.Mode->RunTime+=1.f;W.Mode->Hero->NamedItemState.Tick(W.Mode);
+    auto* Hero=W.Mode->Hero.Get();auto* E=W.Enemy(FVector(100,0,0));
+    Hero->Stats.CritChance=0.f;Hero->SetManualAim(true,E->GetActorLocation());
+    float ThirdRootDamage=0.f;
+    for(int32 Step=0;Step<600&&Hero->GetReleasedPrimaryAttackCount()<3;++Step)
+    {
+        const float Prior=E->Health;W.Mode->RunTime+=.01f;Hero->Tick(.01f);
+        if(Hero->GetReleasedPrimaryAttackCount()==3)ThirdRootDamage=Prior-E->Health;
+        else TestEqual(TEXT("The first two sword roots do not schedule Gravetide Echoes"),Hero->GetPendingMeleeFollowups(),0);
+    }
+    if(!TestEqual(TEXT("The real sword path releases three roots"),Hero->GetReleasedPrimaryAttackCount(),3))return false;
+    TestTrue(TEXT("The third root actually damages its target"),ThirdRootDamage>0.f);
+    TestEqual(TEXT("Third sword attack schedules one melee Echo"),Hero->GetPendingMeleeFollowups(),1);
+    TestEqual(TEXT("Gravetide uses the shared melee path rather than a second item attack"),Hero->NamedItemState.PendingCount(),0);
+    const float Before=E->Health;W.Mode->Phase=ERoguePhase::ChoosingBoon;Hero->Tick(1.f);
     TestEqual(TEXT("An open menu cannot release pending item attacks"),E->Health,Before);
-    W.Mode->Phase=ERoguePhase::Playing;W.Mode->Hero->NamedItemState.Tick(W.Mode);
-    TestTrue(TEXT("Gravetide cuts once after the delay"),FMath::IsNearlyEqual(Before-E->Health,W.Base()*.3f,.02f));
-    TestEqual(TEXT("Delayed packet is removed before its damage resolves"),W.Mode->Hero->NamedItemState.PendingCount(),0);
+    TestEqual(TEXT("The menu preserves the pending melee Echo"),Hero->GetPendingMeleeFollowups(),1);
+    W.Mode->Phase=ERoguePhase::Playing;W.Mode->RunTime+=.21f;Hero->Tick(.21f);
+    TestTrue(TEXT("Gravetide Echoes the captured root at the current Echo damage"),FMath::IsNearlyEqual(Before-E->Health,ThirdRootDamage*Hero->GetCombatStats().GetEchoDamageMultiplier(),.02f));
+    TestEqual(TEXT("The shared melee Echo resolves exactly once"),Hero->GetPendingMeleeFollowups(),0);
+    TestEqual(TEXT("The Echo cannot count as a new sword root"),Hero->GetReleasedPrimaryAttackCount(),3);
+    auto* A=W.Enemy(FVector(110,25,0));auto* B=W.Enemy(FVector(110,-25,0));auto* C=W.Enemy(FVector(140,0,0));
     auto Bleed=W.Hit(ERogueWeapon::Sword);Bleed.BleedDPS=1.f;Bleed.bAllowEquipmentProcs=false;E->TakeTypedHit(Bleed);
     auto Wolf=RogueDamage::LegacyHit(1.f,true,TEXT("Summon.AlphaPack"),true);E->TakeTypedHit(Wolf);
     auto Secondary=W.Hit(ERogueWeapon::Sword);Secondary.bAllowEquipmentProcs=false;const float BeforeEcho=E->Health;E->TakeTypedHit(Secondary);
@@ -203,8 +217,11 @@ bool FRogueScarcityKeianaItemTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("A bleeding sword kill schedules two Red Wake strikes"),W.Mode->Hero->NamedItemState.PendingCount(),2);
     W.Mode->RunTime+=.3f;W.Mode->Hero->NamedItemState.Tick(W.Mode);
     TestTrue(TEXT("Red Wake delivers its limited nonrecursive follow-ups"),FMath::IsNearlyEqual(BeforeWake-A->Health,W.Base()*.25f,.02f));
-    A->TakeTypedHit(W.Hit(ERogueWeapon::Sword,6));TestEqual(TEXT("A later third attack may prepare a fresh cut"),W.Mode->Hero->NamedItemState.PendingCount(),1);
-    W.Mode->Hero->ResetForRun();TestEqual(TEXT("Restarting clears every delayed attack and mark"),W.Mode->Hero->NamedItemState.PendingCount(),0);
+    for(int32 Step=0;Step<600&&Hero->GetReleasedPrimaryAttackCount()<6;++Step)
+    {W.Mode->RunTime+=.01f;Hero->Tick(.01f);}
+    TestEqual(TEXT("A later third sword root prepares a fresh Echo"),Hero->GetPendingMeleeFollowups(),1);
+    Hero->ResetForRun();TestEqual(TEXT("Restarting clears delayed item attacks and marks"),Hero->NamedItemState.PendingCount(),0);
+    TestEqual(TEXT("Restarting clears the pending shared melee Echo"),Hero->GetPendingMeleeFollowups(),0);
     return true;
 }
 #endif

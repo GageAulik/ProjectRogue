@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.25.0-causeway - October 1, 2026
+Windows 64-bit early playtest - 0.25.1-refinement - October 2, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -19,7 +19,16 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.25.0: THE MOURNING CAUSEWAY
+NEW IN 0.25.1: CAUSEWAY REFINEMENT AND AUDIT FIXES
+Chapter III now has restored enemy health bars and shadows, raised stone walls,
+bridge supports and deeper jade water and mist. Funeral Processions navigate
+bridge gaps, and distant idle Idols no longer block ordinary reinforcements.
+Fast basic attacks and summons retain their earned Echoes. Revisited Power
+Scrolls preserve paid locks, and dense lightning uses faster target searches.
+Please check combat readability, complete expedition pacing and performance
+in moving crowds. See PATCH-NOTES.md for validation and known limitations.
+
+FROM 0.25.0: THE MOURNING CAUSEWAY
 Defeat Talos in the Ashen Dunes to unlock Chapter III. Cross a Greek underworld
 bridge with new enemies, advancing shield processions and discoveries. Veteran
 enemies join at 20:00; the Last Passage begins at 25:00. Aeacus arrives at 30:00.
@@ -221,8 +230,8 @@ contact can hurt you.
 You now store one dodge charge. Its base recharge is 6 seconds; upgrades
 can reduce recharge to a minimum of 3.5 seconds. Walking-speed bonuses
 have diminishing returns, and temporary speed effects share a limit.
-Moon Scythe's Return Flight now follows you back as you move. Twin Moons
-fires two crescents together, each dealing 70% of its normal damage.
+Moon Scythe's Return Flight follows you back as you move. Lunar Volley adds
+one simultaneous crescent per purchase, each dealing 70% of its normal damage.
 
 GEAR AND CRAFTING
 Hover an item for details and stat comparisons.
@@ -254,8 +263,9 @@ rarity. Your chosen difficulty applies when you start an expedition.
 The Blessing Altar sells permanent reroll, banish, and lock capacity for
 each character. Those charges refill at the start of each run.
 On blessing choices, press R to reroll, hold X and click to banish, or hold
-L and click to reserve a blessing for the next level-up. These actions
-require an available charge.
+L and click to reserve an offer for the next choice of the same kind:
+the next level-up or the next Power Scroll. These actions require an
+available charge. Opening the other kind of choice preserves the reservation.
 
 PROGRESS AND FEEDBACK
 To end an expedition and retain earned rewards, open the pause menu and
@@ -307,7 +317,7 @@ switching heroes keep the same offers. Purchases enter the shared collection.
 
 Find Fruit Trees during your descent: sacrifice 10 current Life for one
 run level, or resist for 20 extra Maximum Life this run without healing.
-The sacrifice requires more than 50 health. Each tree offers one choice.
+The sacrifice requires more than 10 Life. Each tree offers one choice.
 
 Rime Ward now surrounds you with an icy bubble when ready and shatters
 when it absorbs a hit. Menus have distinct illustrated pixel-art settings.

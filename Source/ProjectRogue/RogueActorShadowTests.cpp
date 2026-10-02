@@ -2,6 +2,7 @@
 #include "RogueActorShadowSubsystem.h"
 #include "RogueSpriteComponent.h"
 #include "RogueArtSpriteComponent.h"
+#include "RogueCausewayArt.h"
 #include "RogueEnemy.h"
 #include "RogueSummon.h"
 #include "Engine/Engine.h"
@@ -82,6 +83,54 @@ bool FRogueActorShadowGroundingTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("Registration cannot duplicate a character shadow"),Subsystem->GetRegisteredCount(),Count);
         Subsystem->RegisterSprite(Enemy->ShieldSprite);TestEqual(TEXT("Overlay registration is rejected"),Subsystem->GetRegisteredCount(),Count);
         Sprite->UnregisterComponent();TestEqual(TEXT("Unregister removes the weak render entry"),Subsystem->GetRegisteredCount(),Count-1);
+    }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCausewayShadowGroundingTest,"ProjectRogue.Lighting.CausewayVisibleBodyGrounding",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueCausewayShadowGroundingTest::RunTest(const FString& Parameters)
+{
+    if(!GEngine)return false;
+    const auto Settings=UWorld::InitializationValues().AllowAudioPlayback(false).RequiresHitProxies(false)
+        .CreatePhysicsScene(false).CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false).SetTransactional(false);
+    UWorld* World=UWorld::CreateWorld(EWorldType::Game,false,NAME_None,nullptr,true,ERHIFeatureLevel::Num,&Settings);
+    if(!World)return false;
+    GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+    auto* Enabled=IConsoleManager::Get().FindConsoleVariable(TEXT("rogue.Lighting.Enabled"));
+    const int32 Before=Enabled?Enabled->GetInt():1;if(Enabled)Enabled->Set(1,ECVF_SetByCode);
+    ON_SCOPE_EXIT {if(Enabled)Enabled->Set(Before,ECVF_SetByCode);World->DestroyWorld(false);GEngine->DestroyWorldContext(World);};
+    for(const int32 Kind:{ARogueEnemy::OathboundHopliteKind,ARogueEnemy::WingedKeresKind,
+        ARogueEnemy::OathbreakerCaptainKind,ARogueEnemy::AeacusKind})
+    {
+        auto* Enemy=World->SpawnActor<ARogueEnemy>();if(!Enemy)return false;
+        Enemy->SetActorLocation(FVector(230,140,0));Enemy->Initialize(Kind,1.f);
+        if(!TestTrue(TEXT("Production Causeway body replaces its hidden legacy sprite"),
+            Enemy->CausewayArt&&Enemy->GetVisibleBodyComponent()==Enemy->CausewayArt.Get()&&!Enemy->Sprite->IsVisible()))return false;
+        FRogueActorShadow Standing,Pose;
+        if(!TestTrue(TEXT("Visible Causeway artwork retains the registered contact shadow"),
+            URogueActorShadowSubsystem::Describe(Enemy->Sprite,Standing)))return false;
+        TestTrue(TEXT("Causeway contact is attached to the logical ground location"),
+            Standing.Ground.Equals(Enemy->GetActorLocation()+FVector(0,0,.65f),.001));
+        const float StandingWidth=Enemy->GetVisibleBodyStandingWidth();
+        TestTrue(TEXT("Causeway standing silhouette supplies a nonzero shadow width"),StandingWidth>0.f);
+        const auto* Sheet=RogueCausewayArt::Sheet(Enemy->GetCausewayArtName());if(!Sheet)return false;
+        for(int32 Frame=0;Frame<Sheet->Count;++Frame)
+        {
+            RogueCausewayArt::Pose(Enemy->CausewayArt,Enemy->GetCausewayArtName(),Frame,Frame%2?-1.f:1.f);
+            TestTrue(TEXT("Extended weapons and facing never stretch or slide a Causeway shadow"),
+                URogueActorShadowSubsystem::Describe(Enemy->Sprite,Pose)&&
+                Pose.Ground.Equals(Standing.Ground,.001)&&Pose.Size.Equals(Standing.Size,.001));
+            TestEqual(TEXT("The standing width never follows changing opaque pose bounds"),Enemy->GetVisibleBodyStandingWidth(),StandingWidth);
+        }
+        Enemy->CausewayArt->SetHiddenInGame(true);
+        TestFalse(TEXT("Hidden Causeway body cannot leave a detached contact shadow"),URogueActorShadowSubsystem::Describe(Enemy->Sprite,Pose));
+        Enemy->CausewayArt->SetHiddenInGame(false);Enemy->SetActorHiddenInGame(true);
+        TestFalse(TEXT("Hidden owner removes the Causeway contact shadow"),URogueActorShadowSubsystem::Describe(Enemy->Sprite,Pose));
+        Enemy->SetActorHiddenInGame(false);
+        const FVector Shift(30720,-15360,0);Enemy->ApplyWorldOffset(Shift,true);
+        TestTrue(TEXT("Rebasing moves the Causeway shadow exactly once"),
+            URogueActorShadowSubsystem::Describe(Enemy->Sprite,Pose)&&Pose.Ground.Equals(Standing.Ground+Shift,.001));
+        Enemy->Destroy();
     }
     return true;
 }

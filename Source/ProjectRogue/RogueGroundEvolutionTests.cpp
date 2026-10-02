@@ -207,8 +207,8 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
     int32 Arrows=0;for(TActorIterator<ARogueProjectile> It(W.World);It;++It)if(!It->IsActorBeingDestroyed()){++Arrows;It->Tick(.1f);}
     TestEqual(TEXT("Three archer attacks produce exactly one additional arrow"),Arrows,4);
     TestTrue(TEXT("Bone arrows retain real projectile hits and attributed bleeding"),Target->Health<10000.f&&Target->IsBleeding());
-    Ally->EvolutionEchoRemaining=.2f;Ally->EvolutionEchoTarget=Target;Ally->Deactivate();Ally->Activate(Request,W.Mode,0);
-    TestTrue(TEXT("Reusing a pooled ally clears attack counts and pending echoes"),Ally->EvolutionAttackCount==0&&Ally->EvolutionEchoRemaining==0.f&&!Ally->EvolutionEchoTarget.IsValid());
+    Ally->QueueAttackEcho(Target,FVector::ForwardVector,Request.Damage*.5f);Ally->Deactivate();Ally->Activate(Request,W.Mode,0);
+    TestTrue(TEXT("Reusing a pooled ally clears attack counts and pending echoes"),Ally->EvolutionAttackCount==0&&Ally->AttackEchoes.IsEmpty());
     Ally->Destroy();return true;
 }
 #endif

@@ -225,7 +225,7 @@ void ARogueHero::ResetForRun()
     WeaponReleaseRemaining = 0.f;
     AttackWindupRemaining = 0.f;
     bAttackPending = false;
-    PendingWeaponEcho=FRoguePendingWeaponEcho();
+    PendingWeaponEchoes.Reset();
     CancelMeleeCombo();
     ReleasedMeleeStrikes = LastMeleeHitCount = 0;
     VolleyCount = 0;
@@ -327,6 +327,7 @@ void ARogueHero::ReceiveDamage(float Amount, FName SourceId)
     {
         bAttackPending = false;
         CancelMeleeCombo();
+        PendingWeaponEchoes.Reset();
         Sprite->PlayAnimation(ERogueAnimationState::Death, true);
         Sprite->SetTint(FLinearColor::White);
         Mode->EndRun(false);
@@ -726,7 +727,7 @@ void ARogueHero::Tick(float DeltaSeconds)
     if (Health <= 0.f || Mode->Phase == ERoguePhase::Preparation)
     {
         CancelMeleeCombo();
-        PendingWeaponEcho=FRoguePendingWeaponEcho();
+        PendingWeaponEchoes.Reset();
         bAttackPending = false;
     }
     if (!bPlaying && !bWalkingSanctuary) return;
@@ -789,10 +790,14 @@ void ARogueHero::Tick(float DeltaSeconds)
         (bDashing ? FLinearColor(.5f, .85f, 1.2f) : FLinearColor::White);
     Sprite->SetTint(FMath::Lerp(FLinearColor::White, Feedback, FX));
     if (!bPlaying) return;
-    if(PendingWeaponEcho.bActive)
+    // Every committed root keeps its own delay and captured damage, including
+    // when several roots fit inside the Echo delay. Drain in release order.
+    for(auto& Echo:PendingWeaponEchoes)Echo.Remaining-=FMath::Max(0.f,DeltaSeconds);
+    while(!PendingWeaponEchoes.IsEmpty()&&PendingWeaponEchoes[0].Remaining<=0.f)
     {
-        PendingWeaponEcho.Remaining-=FMath::Max(0.f,DeltaSeconds);
-        if(PendingWeaponEcho.Remaining<=0.f)ReleasePendingWeaponEcho();
+        const FRoguePendingWeaponEcho Echo=PendingWeaponEchoes[0];
+        PendingWeaponEchoes.RemoveAt(0);
+        ReleaseWeaponEcho(Echo);
         if(Mode->Phase!=ERoguePhase::Playing||Health<=0.f)return;
     }
     VisualTrailCountdown-=DeltaSeconds;
@@ -953,19 +958,19 @@ void ARogueHero::FireWeapon()
                 // Enablers deduplicate to this single snapshot. Conditional
                 // fourth-attack sources still contribute their listed strength.
                 const float ConditionalBonus=(bArtemisEcho?.20f:0.f)+(bTwinRoads?.20f:0.f);
-                PendingWeaponEcho=FRoguePendingWeaponEcho();PendingWeaponEcho.bActive=true;PendingWeaponEcho.Remaining=.2f;
-                PendingWeaponEcho.Direction=ShotDirection;PendingWeaponEcho.Weapon=WeaponType;
-                PendingWeaponEcho.Damage=Damage*(AttackStats.GetEchoDamageMultiplier()+ConditionalBonus)*FMath::Clamp(Options.DamageMultiplier,.1f,5.f);
-                PendingWeaponEcho.AreaMultiplier=Stats.AreaMultiplier;PendingWeaponEcho.TravelRange=TravelRange;
-                PendingWeaponEcho.PrimaryRangeMultiplier=PrimaryRange;PendingWeaponEcho.Pierce=Pierce;
-                PendingWeaponEcho.bCritical=bCritical;PendingWeaponEcho.bMagical=bMagicalPrimary;PendingWeaponEcho.EffectId=EffectId;
-                PendingWeaponEcho.Options=Options;PendingWeaponEcho.Options.WeaponVolley.Reset();
-                PendingWeaponEcho.Options.bPrimary=false;PendingWeaponEcho.Options.bAllowProcs=false;
-                PendingWeaponEcho.Options.bSecondaryWeaponHit=true;PendingWeaponEcho.Options.bIsEcho=true;
-                PendingWeaponEcho.Options.ChainCount=0;PendingWeaponEcho.Options.SplitCount=0;
-                PendingWeaponEcho.Options.DamageMultiplier=1.f;PendingWeaponEcho.Options.BleedDamagePerSecond=0.f;
-                PendingWeaponEcho.Options.SlowFraction=0.f;PendingWeaponEcho.Options.SlowDuration=0.f;
-                PendingWeaponEcho.Options.StatusPayload=FRogueStatusPayload();
+                FRoguePendingWeaponEcho& Echo=PendingWeaponEchoes.AddDefaulted_GetRef();
+                Echo.Direction=ShotDirection;Echo.Weapon=WeaponType;
+                Echo.Damage=Damage*(AttackStats.GetEchoDamageMultiplier()+ConditionalBonus)*FMath::Clamp(Options.DamageMultiplier,.1f,5.f);
+                Echo.AreaMultiplier=Stats.AreaMultiplier;Echo.TravelRange=TravelRange;
+                Echo.PrimaryRangeMultiplier=PrimaryRange;Echo.Pierce=Pierce;
+                Echo.bCritical=bCritical;Echo.bMagical=bMagicalPrimary;Echo.EffectId=EffectId;
+                Echo.Options=Options;Echo.Options.WeaponVolley.Reset();
+                Echo.Options.bPrimary=false;Echo.Options.bAllowProcs=false;
+                Echo.Options.bSecondaryWeaponHit=true;Echo.Options.bIsEcho=true;
+                Echo.Options.ChainCount=0;Echo.Options.SplitCount=0;
+                Echo.Options.DamageMultiplier=1.f;Echo.Options.BleedDamagePerSecond=0.f;
+                Echo.Options.SlowFraction=0.f;Echo.Options.SlowDuration=0.f;
+                Echo.Options.StatusPayload=FRogueStatusPayload();
             }
         }
     }
@@ -996,11 +1001,8 @@ void ARogueHero::FireWeapon()
     }
 }
 
-void ARogueHero::ReleasePendingWeaponEcho()
+void ARogueHero::ReleaseWeaponEcho(const FRoguePendingWeaponEcho& Echo)
 {
-    if(!PendingWeaponEcho.bActive)return;
-    const FRoguePendingWeaponEcho Echo=PendingWeaponEcho;
-    PendingWeaponEcho=FRoguePendingWeaponEcho();
     if(!Mode||Mode->Phase!=ERoguePhase::Playing||Health<=0.f||Echo.Direction.IsNearlyZero())return;
     const FVector Spawn=GetActorLocation()+Echo.Direction*(Echo.Weapon==ERogueWeapon::Spear?0.f:34.f);
     ARogueProjectile* Shot=ARogueProjectile::SpawnBounded(GetWorld(),Spawn);if(!Shot)return;

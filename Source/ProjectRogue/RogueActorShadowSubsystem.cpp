@@ -36,13 +36,13 @@ bool URogueActorShadowSubsystem::Describe(const URogueSpriteComponent* Sprite,FR
     const AActor* Owner=Sprite->GetOwner();
     if(!Owner||Owner->IsHidden()||Owner->IsActorBeingDestroyed())return false;
     const auto* Enemy=Cast<ARogueEnemy>(Owner);
-    const auto* Replacement=Enemy?Enemy->DunesArt.Get():nullptr;
-    const bool DunesVisible=Replacement&&Replacement->IsRegistered()&&Replacement->IsVisible()&&!Replacement->bHiddenInGame;
-    if(!DunesVisible&&(!Sprite->IsVisible()||Sprite->bHiddenInGame))return false;
+    if(Enemy)
+    {if(!Enemy->GetVisibleBodyComponent())return false;}
+    else if(!Sprite->IsVisible()||Sprite->bHiddenInGame)return false;
     const float Opacity=Sprite->GetContactShadowOpacity();
     if(Opacity<=.005f)return false;
     // Shadow width follows the standing design, never a large attack frame or wing spread.
-    const float StandingWidth=DunesVisible?Enemy->GetDunesStandingWidth():Sprite->GetSpriteWidth();
+    const float StandingWidth=Enemy?Enemy->GetVisibleBodyStandingWidth():Sprite->GetSpriteWidth();
     const float Width=FMath::Clamp(StandingWidth*.51f,30.f,126.f);
     const float Height=FMath::Max(0.f,Sprite->GetVisualElevation());
     const float Scale=FMath::Clamp(1.f-Height*.0065f,.48f,1.f);

@@ -1,5 +1,35 @@
 # Art direction
 
+## Causeway architecture refinement — October 1, 2026
+
+The Causeway must read as an elevated masonry bridge, with continuous raised
+parapets, capstones, corner returns, a substantial deck underside, connected
+piers and open arches. Derive its exterior from the complete floor union minus
+real gaps before clipping streamed chunks; internal court joins are not walls.
+Keep every decorative wall outboard of the unchanged traversable boundary.
+The fixed camera's foreground walls use lower coping to preserve combat visibility.
+
+Use the original `ArtSource/MourningCauseway/Environment/CausewayStone.png`
+and retained generation prompt for quiet worn limestone. Its larger source is
+sampled on a strict 64-by-64 nearest grid per tile, without mipmaps. The same
+coarse masonry texture wraps real wall faces with distinct directional values.
+Do not restore the busy repeating gold floor grid. Earlier maps retain their
+own ground and water materials.
+
+The river is several hundred units below the walkway. Slow, coarse jade currents,
+broken mist veils, descending piers and distant Greek ruins establish depth.
+Keep the background dimmer than the deck and combat cues. Logical-space material
+coordinates must survive rebasing without sliding the texture across its geometry.
+Architecture uses streamed instanced meshes, with no decorative collision or
+per-frame reconstruction. This remains the existing pixel-art presentation,
+not the planned illustrated overhaul.
+
+Validate both rails, actual broken edges, courts, ends and streamed joins at the
+normal camera. Include damaged enemies and warnings against foreground walls;
+empty middle-of-deck screenshots do not establish visual acceptance. Chapter III
+overhead bars and ground shadows must resolve the visible Causeway body instead
+of consulting its hidden legacy sprite.
+
 ## Mourning Causeway — October 1, 2026
 
 Chapter III uses the existing fixed camera and pixel scale. Its new production

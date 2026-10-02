@@ -918,8 +918,27 @@ void ARogueGameMode::CullDistantActors()
     if(!Hero) return;
     const FVector Position=Hero->GetActorLocation();
     const float Limit=3000.f;
-    // Living enemies remain in the run. The pursuit director relocates eligible
-    // stragglers without replacing actors or resetting their combat state.
+    // Mobile stragglers remain in the pursuit director. Ordinary rooted idols
+    // cannot return to the fight, so retire remote, idle bodies without using
+    // the defeat/reward path. Scheduled actors and world encounters retain
+    // their own lifetimes and reservations regardless of the player's travel.
+    const float RootedLimit=FMath::Max(Limit,Hero->Camera?Hero->Camera->OrthoWidth*2.f:Limit);
+    for(int32 Index=Enemies.Num()-1;Index>=0;--Index)
+    {
+        ARogueEnemy* Enemy=Enemies[Index];
+        if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed()||
+            Enemy->Kind!=ARogueEnemy::MourningIdolKind||Enemy->IsCausewayConstruct()||
+            Enemy->HasActiveFormation()||Enemy->HasCommittedAttack()||
+            MajorEncounterActors.Contains(Enemy)||TimedFormationActors.Contains(Enemy)||PincerActors.Contains(Enemy)||
+            (Expedition&&Expedition->IsEncounterEnemy(Enemy)))continue;
+        if(FVector::DistSquared2D(Position,Enemy->GetActorLocation())<=FMath::Square(RootedLimit)||
+            !FRoguePursuit::IsOutsideView(Hero,Enemy->GetActorLocation(),300.f))continue;
+        if(Enemy->Destroy())
+        {
+            DunesLateRewardFactors.Remove(Enemy);
+            Enemies.RemoveAtSwap(Index,1,EAllowShrinking::No);
+        }
+    }
     for(TActorIterator<ARoguePickup> It(GetWorld());It;++It)
     {
         if (It->Kind == ERoguePickupKind::Experience || It->Kind == ERoguePickupKind::Obol || It->Kind==ERoguePickupKind::PowerScroll || It->Kind==ERoguePickupKind::DivineSpark) continue; // Run ledgers preserve distant awards.

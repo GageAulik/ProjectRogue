@@ -6,6 +6,7 @@
 class ARogueGameMode;
 class ARogueArena;
 class URogueProgression;
+class FJsonObject;
 
 /** Explicit unattended rendering fixture; never writes a player profile. */
 UCLASS()
@@ -23,10 +24,13 @@ private:
     TWeakObjectPtr<ARogueArena> Arena;
     FString Folder;
     TArray<FString> Shots,Checks;
+    TArray<TSharedPtr<FJsonObject>> SceneMetrics;
+    TArray<double> FrameMilliseconds;
     int32 Scene=0,Failures=0,Width=0,Height=0;
     double Started=0,PreparedAt=0;
     bool bReady=false,bPrepared=false,bShot=false,bFinished=false;
     void Check(bool Passed,const FString& Text);
     void Prepare(ARogueGameMode* Game);
+    void RecordSceneMetrics(ARogueGameMode* Game,const FString& Shot);
     void Finish();
 };

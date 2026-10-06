@@ -50,39 +50,56 @@ namespace
 {
 // The original 25 scenes remain in their original order. These views extend
 // the same production-camera fixture; they never widen or rotate the camera.
-struct FCausewayDetailScene {const TCHAR* Name;FVector Hero;int32 Crowd=0;};
+struct FCausewayDetailScene {const TCHAR* Name;FVector Hero;int32 Crowd=0;int32 IdolMotionSteps=0;int32 IdolAttackStage=0;};
 const FCausewayDetailScene CausewayDetails[]={
     {TEXT("North-Core-Edge"),{-15360,770,0}},
     {TEXT("South-Core-Edge"),{-15360,-770,0}},
     {TEXT("North-Court-Transition"),{900,1280,0}},
     {TEXT("South-Court-Transition"),{900,-1280,0}},
-    {TEXT("West-End-Cap"),{-23800,520,0}},
-    {TEXT("East-End-Cap"),{23800,-520,0}},
+    {TEXT("West-Former-End-Continuation"),{-23800,520,0}},
+    {TEXT("East-Former-End-Continuation"),{23800,-520,0}},
     {TEXT("West-North-Broken-Gap"),{-16512,630,0}},
     {TEXT("West-South-Broken-Gap"),{-10496,-630,0}},
     {TEXT("Central-North-Broken-Gap"),{2304,630,0}},
     {TEXT("East-South-Broken-Gap"),{15616,-630,0}},
     {TEXT("East-North-Broken-Gap"),{21184,630,0}},
-    {TEXT("North-Streamed-Join"),{5376,1310,0}},
-    {TEXT("South-Streamed-Join"),{5376,-1310,0}},
+    {TEXT("North-Streamed-Join"),{14592,1310,0}},
+    {TEXT("South-Streamed-Join"),{14592,-1310,0}},
     {TEXT("North-Wall-Damaged-Crowd"),{-15360,600,0},1},
     {TEXT("South-Wall-Damaged-Crowd"),{-15360,-770,0},-1},
     {TEXT("North-Court-Damaged-Crowd"),{0,1120,0},1},
-    {TEXT("West-End-Damaged-Crowd"),{-23660,0,0},2},
-    {TEXT("North-Join-After-Revisit"),{5376,1310,0}},
+    {TEXT("West-Extension-Damaged-Crowd"),{-25000,600,0},1},
+    {TEXT("North-Join-After-Revisit"),{14592,1310,0}},
     {TEXT("North-Wall-Crowd-Moving-Quarter-Second"),{-15360,600,0},1},
     {TEXT("North-Wall-Crowd-Moving-Three-Quarter-Second"),{-15360,600,0},1},
-    {TEXT("North-Join-After-Rebase"),{5376,1310,0}},
-    {TEXT("North-Flush-Boundary-Actors-And-Warning"),{-15360,876,0}}
+    {TEXT("North-Join-After-Rebase"),{14592,1310,0}},
+    {TEXT("North-Flush-Boundary-Actors-And-Warning"),{-15360,876,0}},
+    {TEXT("Far-West-Court-Damaged-Crowd"),{-104448,1120,0},1},
+    {TEXT("Far-East-Court-Damaged-Crowd"),{104448,-1280,0},-1},
+    {TEXT("Far-West-Core-Continuation"),{-125000,770,0}},
+    {TEXT("Far-East-Court-Streamed-Join"),{105216,1310,0}},
+    {TEXT("Mobile-Idol-First-Step"),{-36864,0,0},0,1},
+    {TEXT("Mobile-Idol-Second-Step"),{-36864,0,0},0,3},
+    {TEXT("Mourning-Blast-Early-Warning"),{-36864,0,0},0,0,1},
+    {TEXT("Mourning-Blast-Late-Warning"),{-36864,0,0},0,0,2},
+    {TEXT("Mourning-Blast-Impact"),{-36864,0,0},0,0,3}
 };
 constexpr int32 BaselineSceneCount=25;
 constexpr int32 TotalSceneCount=BaselineSceneCount+UE_ARRAY_COUNT(CausewayDetails);
+bool IsRefinementScene(int32 Scene)
+{
+    // Original indices remain stable in filenames and metrics. The full audit
+    // remains the default; the opt-in subset focuses this implementation pass.
+    constexpr int32 Selected[]={18,19,29,30,38,39,45,46,47,48,49,50,51,52,53,54,55};
+    for(int32 SelectedScene:Selected)if(Scene==SelectedScene)return true;
+    return false;
+}
 FString CausewaySceneName(int32 Scene)
 {
     return Scene>=BaselineSceneCount?CausewayDetails[Scene-BaselineSceneCount].Name:
         Scene<18?TEXT("Roster-Attack"):Scene==18?TEXT("West-Chalice"):Scene==19?TEXT("East-Chalice"):
         Scene==20?TEXT("Funeral-Procession"):Scene==21?TEXT("XP-Crystals"):Scene==22?TEXT("Memorial-Brazier"):
-        Scene==23?TEXT("Causeway-End"):TEXT("Final-Host");
+        Scene==23?TEXT("Causeway-Former-End-Continuation"):TEXT("Final-Host");
 }
 }
 
@@ -139,6 +156,14 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
         FVector Position;Check(G->Divinity->GetDivineSparkMarker(Position,Scene-18),TEXT("Independent chalice remains available"));
         G->Hero->SetActorLocation(Position+Down*150.f);Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);
         G->Divinity->Tick(.3f);Check(G->Divinity->GetDivineSparkActor(Scene-18)!=nullptr,TEXT("Approaching a chalice restores its real pickup"));
+        Check(G->Divinity->GetDivineSparkDefendersRemaining(Scene-18)==5,TEXT("Distant chalice begins sealed by five guardians"));
+        if(Scene==19)
+        {
+            const auto Defenders=G->Enemies;
+            for(ARogueEnemy* Enemy:Defenders)if(G->Divinity->IsDivineSparkGuard(Enemy)&&!Enemy->bDead)
+                for(int32 Hit=0;Hit<3&&!Enemy->bDead;++Hit)Enemy->TakeHit(Enemy->MaxHealth*1000.f,false);
+            Check(G->Divinity->IsDivineSparkUnsealed(1),TEXT("Eastern chalice unlocks after its five actual defender deaths"));
+        }
         G->RunTime=Scene==18?600.f:900.f;
     }
     else if(Scene==20)
@@ -158,7 +183,7 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
     }
     else if(Scene==22)
     {
-        G->Hero->SetActorLocation(Arena->ToLocalPosition(FVector(4608,-980,0)));
+        G->Hero->SetActorLocation(Arena->ToLocalPosition(FVector(13824,-980,0)));
         G->RunTime=750.f;
         Arena->RefreshStreaming(G->Hero->GetActorLocation(),true);G->Expedition->RefreshPresentation();
         G->Expedition->RefreshInteractionFocus();G->Expedition->Interact();G->Expedition->Choose(0);
@@ -183,6 +208,7 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
         const FCausewayDetailScene& Detail=CausewayDetails[Scene-BaselineSceneCount];
         G->RunTime=1800.f;
         G->Hero->SetActorLocation(Arena->ToLocalPosition(Detail.Hero));
+        if(FMath::Abs(Detail.Hero.X)>30000.)Arena->RebaseIfNeeded();
         Check(RogueCausewayWorld::IsWalkable(Detail.Hero,Scene==46?24.:32.),TEXT("Detail camera remains on the real traversable deck: ")+CausewaySceneName(Scene));
         if(Scene==42||Scene==45)
         {
@@ -195,7 +221,7 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
             Check(Before!=0&&Before==Arena->GetChunkLayoutSignature(JoinKey),TEXT("Revisited streamed join reconstructs the same layout"));
             if(Scene==45)
             {
-                // Exercise the production manual rebase outside the finite
+                // Exercise the production manual rebase outside the local
                 // capture scene, then restore the same logical camera point.
                 const int32 BeforeRebase=Arena->RebaseCount;
                 G->Hero->SetActorLocation(FVector(25000,0,0));Arena->RebaseIfNeeded();
@@ -214,13 +240,11 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
                 ARogueEnemy::OathboundHopliteKind,ARogueEnemy::WingedKeresKind,ARogueEnemy::ChainBearerKind,
                 ARogueEnemy::MourningIdolKind,ARogueEnemy::GorgonSeerKind,ARogueEnemy::GraveCantorKind,
                 ARogueEnemy::FuneraryColossusKind,ARogueEnemy::ErinysExecutionerKind,ARogueEnemy::GatebreakerTitanKind};
-            const double Edge=Detail.Crowd==2?RogueCausewayWorld::Start:RogueCausewayWorld::HalfWidthAt(Detail.Hero.X);
+            const double Edge=RogueCausewayWorld::HalfWidthAt(Detail.Hero.X);
             for(int32 I=0;I<UE_ARRAY_COUNT(Kinds);++I)
             {
                 const int32 Row=I/3,Column=I%3;
-                const FVector Logical=Detail.Crowd==2?
-                    FVector(Edge+80.+Row*112.,(Column-1)*200.,0):
-                    FVector(Detail.Hero.X+(Column-1)*200.*(Detail.Crowd<0?-1.:1.),Detail.Crowd*(Edge-80.-Row*112.),0);
+                const FVector Logical(Detail.Hero.X+(Column-1)*200.*(Detail.Crowd<0?-1.:1.),Detail.Crowd*(Edge-80.-Row*112.),0);
                 const FVector P=Arena->ToLocalPosition(Logical);
                 ARogueEnemy* Enemy=G->SpawnEnemy(Kinds[I],&P);
                 Check(Enemy!=nullptr,FString::Printf(TEXT("Near-wall damaged kind %d spawned"),Kinds[I]));
@@ -241,6 +265,42 @@ void URogueCausewayVisualAudit::Prepare(ARogueGameMode* G)
                     for(const auto& Enemy:MovingEnemies)if(IsValid(Enemy)&&!Enemy->bDead)Enemy->Tick(1.f/60.f);
                 }
                 Check(G->Hero->Health>0.f,TEXT("Player survives the sampled production crowd movement"));
+            }
+        }
+        if(Detail.IdolMotionSteps>0)
+        {
+            const FVector Start=G->Hero->GetActorLocation()+FVector(-520,0,0);
+            auto* Idol=G->SpawnEnemy(ARogueEnemy::MourningIdolKind,&Start);
+            Check(Idol!=nullptr,TEXT("Ordinary white Idol spawns in its real remote court"));
+            if(Idol)
+            {
+                Idol->AttackCountdown=1000.f;
+                for(int32 Step=0;Step<Detail.IdolMotionSteps;++Step)Idol->Tick(.1f);
+                Check(Idol->GetActorLocation().X>Start.X&&Idol->GetCausewayVisualPose()>=2&&Idol->GetCausewayVisualPose()<=3,
+                    TEXT("The ordinary Idol advances using the existing articulated walking frames"));
+            }
+        }
+        if(Detail.IdolAttackStage>0)
+        {
+            // Preparing a scene removes actors, not the shared attack-admission
+            // clock. Advance between samples so each uses natural commitment.
+            G->RunTime=600.f+10.f*Detail.IdolAttackStage;
+            const FVector Start=G->Hero->GetActorLocation()+FVector(-220,0,0);
+            auto* Idol=G->SpawnEnemy(ARogueEnemy::MourningIdolKind,&Start);
+            Check(Idol!=nullptr,TEXT("Aggressive priest spawns with the production kind and attack"));
+            if(Idol)
+            {
+                // Isolate the attack's release from defeat or incidental melee.
+                G->Hero->Stats.MaxHealth=G->Hero->Health=10000.f;
+                Idol->AttackCountdown=0.f;Idol->Tick(.01f);
+                Check(Idol->TelegraphRemaining>0.f,TEXT("Real close-range pursuit naturally commits the blast"));
+                const float Before=G->Hero->Health;
+                Idol->Tick(Detail.IdolAttackStage==1?.35f:Detail.IdolAttackStage==2?.85f:1.02f);
+                Check(Idol->GetActorLocation().Equals(Start,.01f),TEXT("The priest and blast remain planted after commitment"));
+                Check(Idol->CausewayFootprints.Num()==1&&Idol->CausewayFootprints[0].Radius==RogueCausewayCombat::IdolBlastRadius,
+                    TEXT("The visible blast retains its actual 420-unit damaging radius"));
+                Check((G->Hero->Health<Before)==(Detail.IdolAttackStage==3),TEXT("Only the impact frame removes actual player Life"));
+                for(TActorIterator<ARogueWarningSigil> It(GetWorld());It;++It)if(It->GetCaster()==Idol)It->Tick(0.f);
             }
         }
         if(Scene==46)
@@ -384,6 +444,7 @@ void URogueCausewayVisualAudit::Finish()
     auto R=MakeShared<FJsonObject>();R->SetNumberField(TEXT("failures"),Failures);R->SetNumberField(TEXT("checks"),Checks.Num());
     R->SetNumberField(TEXT("width"),Width);R->SetNumberField(TEXT("height"),Height);
     R->SetStringField(TEXT("fixture"),TEXT("Transient profile; production map, actors, art, attack warnings and release states at unchanged gameplay camera. Frozen capture fixture, not a balance simulation."));
+    R->SetStringField(TEXT("selection"),bIdolOnly?TEXT("CausewayIdolOnly"):bRefinementOnly?TEXT("CausewayRefinementOnly"):TEXT("Full"));
     TArray<TSharedPtr<FJsonValue>> A;for(const FString& C:Checks)A.Add(MakeShared<FJsonValueString>(C));R->SetArrayField(TEXT("results"),A);
     A.Reset();for(const FString& S:Shots)A.Add(MakeShared<FJsonValueString>(S));R->SetArrayField(TEXT("screenshots"),A);
     A.Reset();for(const auto& S:SceneMetrics)A.Add(MakeShared<FJsonValueObject>(S));R->SetArrayField(TEXT("scenes"),A);
@@ -398,6 +459,8 @@ void URogueCausewayVisualAudit::Tick(float DeltaSeconds)
     if(!Started)
     {
         Started=Now;FString Label,UserDir;FParse::Value(FCommandLine::Get(),TEXT("CausewayLabel="),Label);
+        bRefinementOnly=FParse::Param(FCommandLine::Get(),TEXT("CausewayRefinementOnly"));
+        bIdolOnly=FParse::Param(FCommandLine::Get(),TEXT("CausewayIdolOnly"));
         Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Validation/MourningCauseway/Visual")/FPaths::MakeValidFileName(Label));
         IFileManager::Get().MakeDirectory(*Folder,true);
         Check(FParse::Value(FCommandLine::Get(),TEXT("UserDir="),UserDir)&&!UserDir.IsEmpty(),TEXT("Explicit isolated UserDir"));
@@ -438,6 +501,8 @@ void URogueCausewayVisualAudit::Tick(float DeltaSeconds)
         Check(G->RunDuration==1800.f&&G->Divinity->GetDivineSparkRewardCount()==2&&G->PowerScrolls->GetRecordCount()==6,TEXT("Normal run starts with 30 minutes, two chalices and six acquisition records"));
         PC->GetViewportSize(Width,Height);bReady=true;return;
     }
+    if(bIdolOnly)while(Scene<TotalSceneCount&&(Scene<BaselineSceneCount||CausewayDetails[Scene-BaselineSceneCount].IdolMotionSteps==0&&CausewayDetails[Scene-BaselineSceneCount].IdolAttackStage==0))++Scene;
+    else if(bRefinementOnly)while(Scene<TotalSceneCount&&!IsRefinementScene(Scene))++Scene;
     if(Scene>=TotalSceneCount){Finish();return;}
     if(!bPrepared){Prepare(G);bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();return;}
     if(!bShot&&DeltaSeconds>0.f)FrameMilliseconds.Add(double(DeltaSeconds)*1000.);

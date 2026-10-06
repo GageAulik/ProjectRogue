@@ -142,7 +142,7 @@ bool FRogueFinalSurgeTest::RunTest(const FString&)
     TestEqual(TEXT("Arrival preserves spent dodge resources"),F.Hero->GetDodgeCharges(),Charges);
     TestFalse(TEXT("Ground hearts are not automatically consumed as a free heal"),Heart->IsConsumed());
     TestEqual(TEXT("Arrival never automatically grants a power"),M->PowerScrolls->GetCollectedCount(),0);
-    TestTrue(TEXT("Deadline boss health preserves runtime scaling at half the old base"),FMath::IsNearlyEqual(M->Boss->MaxHealth,27000.f*(1.f+900.f/650.f)*3.f,.1f));
+    TestTrue(TEXT("Deadline boss health combines the retained base with elapsed-time and chapter growth"),FMath::IsNearlyEqual(M->Boss->MaxHealth,27000.f*(1.f+900.f/650.f)*3.f*1.6f,.1f));
     return true;
 }
 

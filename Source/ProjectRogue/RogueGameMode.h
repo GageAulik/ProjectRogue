@@ -135,6 +135,7 @@ public:
     static constexpr float SanctuaryInteractionRadius=190.f;
 
     ARogueEnemy* SpawnEnemy(int32 Kind, const FVector* Location = nullptr);
+    ARogueEnemy* SpawnDivineSparkGuard(int32 Kind,const FVector& Location);
     FVector GetEnemySeparation(const ARogueEnemy* Enemy,FVector Position);
     void NotifyEnemySeparationMoved(ARogueEnemy* Enemy) { EnemySeparation.Moved(Enemy); }
     void InvalidateEnemySeparation() { EnemySeparation.Invalidate();InvalidateFormationBlockers(); }
@@ -188,6 +189,8 @@ private:
     void TickCausewayProcessions();
     void ResetCausewaySchedule();
     bool CausewayProcessionSlots[2][46] = {};
+    FVector CausewayProcessionLogicalAnchor=FVector::ZeroVector;
+    bool bCausewayProcessionAnchorSet=false;
     bool CausewayCompanySlots[9][12] = {};
     bool CausewayExtraDelivered[2] = {};
     float NextCausewayProcessionAttempt=0.f,NextCausewayCompanyAttempt[9]={},NextCausewayExtraAttempt[2]={};
@@ -235,7 +238,7 @@ private:
     int32 ShieldPincerSpawnPopulationLimit=0;
     // Only scoped event transactions can use their reserved actor budgets.
     int32 ShieldRingSpawnPopulationLimit=0;
-    int32 ScheduledSpawnAllocation=0; // 1: champion/boss, 2: ordinary timed formation
+    int32 ScheduledSpawnAllocation=0; // 1: champion/boss, 2: timed formation, 3: finite Spark defender
     TSet<TWeakObjectPtr<ARogueEnemy>> MajorEncounterActors;
     TSet<TWeakObjectPtr<ARogueEnemy>> TimedFormationActors;
     struct FTimedFormationRequest

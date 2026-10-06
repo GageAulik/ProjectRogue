@@ -198,7 +198,7 @@ bool ARogueProjectile::TickMoonAscension(float Dt)
             {
                 // The landing burst is a separate earned hit, centered on the
                 // actual grounded crescent rather than its former target.
-                HitEnemies.Reset();if(LineageHits)LineageHits->Reset();Damage=MoonRootDamage*1.8f;
+                HitEnemies.Reset();if(LineageHits)LineageHits->Reset();Damage=MoonRootDamage;
                 const float SavedRadius=Radius;Radius*=2.f;HitMoonAscensionSegment(End,End);Radius=SavedRadius;
                 ARogueVFXSystem::PlayPower(this,TEXT("MoonScythe"),End,Radius*2.f,MoonAscensionDirection);
             }

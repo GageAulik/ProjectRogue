@@ -48,7 +48,7 @@ inline void Subtract(const FRect& P,const FRect& Cut,TArray<FRect>& Out)
 inline TArray<FRect> FloorPieces(const FRect& Clip)
 {
     TArray<FRect> Visible;
-    for(const FRect& Floor:RogueCausewayWorld::Floors())
+    for(const FRect& Floor:RogueCausewayWorld::Floors(Clip))
     {
         const FRect R={FMath::Max(Floor.MinX,Clip.MinX),FMath::Min(Floor.MaxX,Clip.MaxX),
             FMath::Max(Floor.MinY,Clip.MinY),FMath::Min(Floor.MaxY,Clip.MaxY)};
@@ -65,17 +65,20 @@ inline TArray<FRect> FloorPieces(const FRect& Clip)
     return Visible;
 }
 
-inline const TArray<FBoundaryEdge>& Edges()
+inline TArray<FBoundaryEdge> Edges(const FRect& Clip)
 {
-    static const TArray<FBoundaryEdge> Result=[]
-    {
+        // Whole natural runs surrounding this chunk determine arch spacing.
+        // Two module halos include their real court endpoints even near the
+        // authored center. The query limits are never treated as floor edges.
+        const double Halo=2.*RogueCausewayWorld::ModuleLength;
+        const FRect Query={Clip.MinX-Halo,Clip.MaxX+Halo,-1600.,1600.};
         // A side belongs to architecture exactly when one adjacent cell is
         // floor and the other water. Overlapping courts create no inner walls.
         TArray<double> X,Y;
         const auto AddCoordinates=[&](const FRect& R)
         {X.AddUnique(R.MinX);X.AddUnique(R.MaxX);Y.AddUnique(R.MinY);Y.AddUnique(R.MaxY);};
-        for(const FRect& R:RogueCausewayWorld::Floors())AddCoordinates(R);
-        for(const FRect& R:RogueCausewayWorld::Gaps())AddCoordinates(R);
+        for(const FRect& R:RogueCausewayWorld::Floors(Query))AddCoordinates(R);
+        for(const FRect& R:RogueCausewayWorld::Gaps())if(R.MaxX>=Query.MinX&&R.MinX<=Query.MaxX)AddCoordinates(R);
         X.Sort();Y.Sort();TArray<FBoundaryEdge> Out;
         const auto Add=[&](FVector A,FVector B,FVector Normal)
         {
@@ -96,16 +99,17 @@ inline const TArray<FBoundaryEdge>& Edges()
             const bool Right=RogueCausewayWorld::IsWalkable({At+.01,Mid,0});
             if(Left!=Right)Add({At,Y[I-1],0},{At,Y[I],0},{Left?1.:-1.,0,0});
         }
+        // Keep complete runs near the chunk, including the outboard pieces
+        // owned by adjacent side chunks. Work stays bounded after any travel.
+        Out.RemoveAll([&](const FBoundaryEdge& E)
+        {return E.B.X<Clip.MinX-256.||E.A.X>Clip.MaxX+256.||E.B.Y<Clip.MinY-256.||E.A.Y>Clip.MaxY+256.;});
         return Out;
-    }();return Result;
 }
 
-inline const TArray<FCorner>& ConvexCorners()
+inline TArray<FCorner> ConvexCorners(const TArray<FBoundaryEdge>& Boundary)
 {
-    static const TArray<FCorner> Result=[]
-    {
         TArray<FVector> Vertices;
-        for(const FBoundaryEdge& E:Edges()){Vertices.AddUnique(E.A);Vertices.AddUnique(E.B);}
+        for(const FBoundaryEdge& E:Boundary){Vertices.AddUnique(E.A);Vertices.AddUnique(E.B);}
         TArray<FCorner> Out;
         for(FVector Vertex:Vertices)
         {
@@ -118,7 +122,6 @@ inline const TArray<FCorner>& ConvexCorners()
             if(Inside==1)Out.Add({Vertex,-FloorDirection});
         }
         return Out;
-    }();return Result;
 }
 
 inline bool ClipEdge(const FBoundaryEdge& Edge,const FRect& Clip,FBoundaryEdge& Out)

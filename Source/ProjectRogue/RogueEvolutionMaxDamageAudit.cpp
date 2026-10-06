@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "RogueEvolutionMaxBuildAudit.h"
+#include "RogueReportedBuildAudit.h"
 #include "RogueEvolutionDamageAudit.h"
 #include "RogueDivinity.h"
 #include "RoguePowerAscension.h"
@@ -16,6 +17,8 @@
 #include "RoguePowerScrolls.h"
 #include "RogueMaps.h"
 #include "RogueEncounterDirector.h"
+#include "RoguePassageBalance.h"
+#include "RogueCausewaySchedule.h"
 #include "RogueVFX.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -89,7 +92,7 @@ struct FWorld
 
 struct FOptions
 {
-    FString Output,Parents,Scenario,Spec,Branch,Case,Budget=TEXT("max");
+    FString Output,Parents,Scenario,Spec,Branch,Case,ReportedBuild,Budget=TEXT("max");
     int32 Seed=933271,Limit=6;
     float Seconds=30.f,Warmup=5.f,Timeout=120.f;
     bool Full=false;
@@ -104,6 +107,7 @@ struct FOptions
         FParse::Value(Args,TEXT("RogueMaxAuditBranch="),Branch,false);
         FParse::Value(Args,TEXT("RogueMaxAuditCase="),Case,false);
         FParse::Value(Args,TEXT("RogueMaxAuditBudget="),Budget,false);Budget.ToLowerInline();
+        FParse::Value(Args,TEXT("RogueReportedBuild="),ReportedBuild,false);
         FParse::Value(Args,TEXT("RogueMaxAuditSeed="),Seed);
         FParse::Value(Args,TEXT("RogueMaxAuditLimit="),Limit);
         FParse::Value(Args,TEXT("RogueMaxAuditSeconds="),Seconds);
@@ -330,6 +334,8 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
         C.Mortal=Scenario==TEXT("mortal250")||(C.Focused&&Scenario!=TEXT("single"));
         C.Count=Scenario==TEXT("durable100")?100:Scenario==TEXT("durable500")?500:Scenario==TEXT("single")||Scenario==TEXT("movingelite")||Scenario==TEXT("movingboss")?1:Scenario==TEXT("small8")?8:Scenario==TEXT("approach64")?64:250;
         C.Kind=Scenario==TEXT("movingelite")?ARogueEnemy::SpearCommanderKind:Scenario==TEXT("movingboss")?ARogueEnemy::TalosKind:ARogueEnemy::DuneHopliteKind;
+        if(!Options.ReportedBuild.IsEmpty())C.Kind=Scenario==TEXT("movingelite")?ARogueEnemy::OathbreakerCaptainKind:
+            Scenario==TEXT("movingboss")?ARogueEnemy::AeacusKind:ARogueEnemy::OathboundHopliteKind;
         if(Branch)C.Evolution=RoguePowerAscension::ForParent(Parent)[Branch-1]->Id;
         const FString BranchName=Branch?C.Evolution.ToString().RightChop(C.Evolution.ToString().Find(TEXT("."),ESearchCase::CaseSensitive,ESearchDir::FromEnd)+1):TEXT("Base");
         C.Id=Parent.ToString()+TEXT(".")+BranchName+TEXT(".")+(Breadth?TEXT("Breadth"):TEXT("Potency"))+TEXT(".")+Scenario;
@@ -342,6 +348,10 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
     if(!TestTrue(TEXT("Audit filter selects at least one case"),!Cases.IsEmpty()))return false;
     auto Method=MakeShared<FJsonObject>();
     Method->SetStringField(TEXT("test"),TEXT("ProjectRogue.Evolutions.MaxDamageAudit"));
+    Method->SetBoolField(TEXT("legacy_power_balance"),RoguePassageBalance::LegacyPowers());
+    Method->SetBoolField(TEXT("legacy_enemy_health"),RoguePassageBalance::LegacyHealth());
+    Method->SetStringField(TEXT("reported_build_fixture"),Options.ReportedBuild);
+    Method->SetStringField(TEXT("zero_focal_policy"),TEXT("Focused and reported-loadout fixtures retain zero focal damage as coverage/competition evidence, with zero_focal_damage=true. Surrounding neutral crowd fixtures still require focal damage. A zero does not establish that an ability is broken, or support a percentage reduction with zero baseline."));
     Method->SetNumberField(TEXT("full_matrix_cases"),696);Method->SetNumberField(TEXT("eligible_cases"),EligibleCases);Method->SetNumberField(TEXT("selected_cases"),Cases.Num());
     Method->SetNumberField(TEXT("seed"),Options.Seed);Method->SetNumberField(TEXT("simulation_hz"),60);
     Method->SetNumberField(TEXT("warmup_seconds"),WarmupSteps/60.);Method->SetNumberField(TEXT("measured_seconds"),MeasureSteps/60.);
@@ -362,6 +372,12 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
     Method->SetStringField(TEXT("bounded_builds"),TEXT("Opt-in early/mid/late tiers spend exactly 3/8/16 LevelUp purchases at Common/Rare/Unique ceilings and run levels 8/12/20. Independent prerequisite and focal scroll acquisitions are listed separately. Their unused level-up allowance is not filled with free support. Selected mastery specialization costs one purchase after parent rank 2; remaining tracks are round-robin with focal tracks first. No draft-probability or guaranteed-run-attainability claim."));
     Method->SetStringField(TEXT("focused_fixtures"),TEXT("Opt-in single: durable ordinary target 220 units ahead. small8: two rows of four mortal ordinary targets at 80-unit spacing. movingelite/movingboss: production Spear Commander/Talos, authored health/resistances/status rules with deterministic 70/45 deg/s orbit at 220 units and actual slow applied. Talos explicitly starts in phase 3 with its required phase pattern marked completed, to permit measurable death with attacks suppressed; no exposed-core bonus is supplied. approach64: 8x8 mortal ordinary cluster starts 650 units ahead, translates toward a 150-unit-front lattice at 120 units/s and responds to actual slow. Hero is stationary and aims at closest live fixture target. Enemy attacks are suppressed, no actual boss pattern or survival claim. Natural deaths replace each 0.5 seconds. Focused ordinary reference progress is 3/9/15/18 minutes for early/mid/late/max; Talos is always its final-encounter 20-minute profile. Per-victim rows retain damage, overkill, support, contacts and real life duration at death; warmup-born victims include their warmup age."));
     Method->SetStringField(TEXT("cast_metrics"),TEXT("Evolution runtime committed-cast counters exist only for runtime-routed powers. Damage divided by their measured commits is a steady-window throughput ratio, not individually attributed cast damage; warmup attacks can overlap. Base/formation cast counts are not fabricated. All powers report mean damage per recorded focal contact; continuous DOT contacts can occur each frame. Controlled target-seconds count an actual slow or root; slow-weighted target-seconds integrate movement reduction."));
+    if(!Options.ReportedBuild.IsEmpty())
+    {
+        Method->SetStringField(TEXT("build_scope"),TEXT("Reported Keiana final-state reconstruction: run level151, character50, reported gear/talents/58 owned entries and seven Lunar Volley purchases. Real legal purchases at reported final rarity; historical purchase order, hidden gear fractions and chosen Evolutions are unknown. Each focal base/branch is measured separately, other reported powers stay active and their damage is supporting damage."));
+        Method->SetStringField(TEXT("isolation"),TEXT("Detached transient profile and fresh world per case; gear and talents reconstructed from the provided 0.25.1 report. No saved player profile changes. No branch-choice or exact-run replay claim. Same 60Hz real damage paths and timing as neutral fixtures."));
+        Method->SetStringField(TEXT("focused_fixtures"),TEXT("Same spatial fixtures as neutral audit, using ChapterIII Oathbound Hoplites and Oathbreaker Captain at27:30 or Aeacus at30:00. Moving boss phase3 pattern gate is precompleted solely to allow measurable death; enemy attacks suppressed. Mortality is production Life, durable targets fixed at1million. These are damage/coverage measurements, not boss survival or live pacing tests."));
+    }
     Save(Options.Output/TEXT("Method.json"),Method);
     FFileHelper::SaveStringToFile(FString::Join(CsvFields(),TEXT(","))+TEXT("\n"),*(Options.Output/TEXT("Results.csv")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     TArray<TSharedPtr<FJsonValue>> Rows;int32 Completed=0,Failures=0;
@@ -398,7 +414,8 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
                 Hero->ResetForRun();Hero->SetActorLocation(Origin);Hero->SetMoveInput(FVector2D::ZeroVector);Hero->SetManualAim(true,Origin+Aim*1000.f);
                 if(M->PowerScrolls)M->PowerScrolls->StartRun();
                 RogueEvolutionMaxAudit::FBuildResult Build;
-                if(!RogueEvolutionMaxAudit::Build(M,C.Parent,C.Breadth,Build,Options.Budget))
+                if(!(Options.ReportedBuild.IsEmpty()?RogueEvolutionMaxAudit::Build(M,C.Parent,C.Breadth,Build,Options.Budget):
+                    RogueReportedBuildAudit::Build(M,C.Parent,Build,Options.ReportedBuild)))
                 {Status=TEXT("build_failed");Error=Build.Error;}
                 if(Build.Manifest.IsValid())Row->SetObjectField(TEXT("build"),Build.Manifest);
                 if(Status==TEXT("passed")&&C.Branch&&!RogueEvolutionMaxAudit::Ascend(M,C.Evolution,Error))Status=TEXT("evolution_failed");
@@ -414,19 +431,24 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
                     Driver->SetNumberField(TEXT("critical_multiplier"),DriverStats.CritMultiplier);Driver->SetNumberField(TEXT("attack_interval"),DriverStats.AttackInterval);
                     Driver->SetNumberField(TEXT("hero_max_health"),Hero->Stats.MaxHealth);Row->SetObjectField(TEXT("driver"),Driver);
                     M->RunRandom.Initialize(Options.Seed);M->Kills=0;
-                    M->ActiveMapId=TEXT("AshenDunes");M->RunDuration=RogueMaps::Duration(M->ActiveMapId);M->RunDifficulty=FRogueDifficultyEffects();M->EnemyHealthMultiplier=1.f;
-                    const float FixtureRunTime=C.Kind==ARogueEnemy::TalosKind?M->RunDuration:!C.Focused?ReferenceRunTime:Options.Budget==TEXT("early")?180.f:Options.Budget==TEXT("mid")?540.f:Options.Budget==TEXT("late")?900.f:ReferenceRunTime;
-                    const float ReferenceProgress=FixtureRunTime/M->RunDuration,EnemyScale=1.f+ReferenceProgress*900.f/650.f;
+                    M->ActiveMapId=Options.ReportedBuild.IsEmpty()?TEXT("AshenDunes"):TEXT("MourningCauseway");M->RunDuration=RogueMaps::Duration(M->ActiveMapId);M->RunDifficulty=FRogueDifficultyEffects();M->EnemyHealthMultiplier=1.f;
+                    const float FixtureRunTime=C.Kind==ARogueEnemy::TalosKind||C.Kind==ARogueEnemy::AeacusKind?M->RunDuration:!Options.ReportedBuild.IsEmpty()?1650.f:!C.Focused?ReferenceRunTime:Options.Budget==TEXT("early")?180.f:Options.Budget==TEXT("mid")?540.f:Options.Budget==TEXT("late")?900.f:ReferenceRunTime;
+                    const float ReferenceProgress=FixtureRunTime/M->RunDuration,EnemyScale=(1.f+ReferenceProgress*900.f/650.f)*(M->IsMourningCauseway()?RogueCausewaySchedule::Health(FixtureRunTime):1.f);
                     const auto& EnemySpec=M->EnemyArchetypes[C.Kind];
                     const float StageDurability=RogueEncounterDirector::DurabilityForStage(C.Kind,ReferenceProgress);
                     const float MapHealth=C.Kind==ARogueEnemy::DuneHopliteKind?RogueMaps::OrdinaryHealth(ReferenceProgress):1.f;
-                    const float MortalLife=EnemySpec.BaseHealth*EnemyScale*StageDurability*MapHealth;
+                    const float PassageHealth=RoguePassageBalance::HealthGrowth(M->ActiveMapId,ReferenceProgress);
+                    // Match Initialize's float grouping: health growth modifies
+                    // difficulty first, with the ordinary-map factor applied last.
+                    // At boss-sized Life, reassociation alone exceeds the .01 check.
+                    const float MortalLife=FMath::Max(1.f,EnemySpec.BaseHealth*(EnemyScale*PassageHealth)*StageDurability)*MapHealth;
                     Row->SetNumberField(TEXT("target_hp"),C.Mortal?MortalLife:DurableLife);
                     auto EnemyProfile=MakeShared<FJsonObject>();EnemyProfile->SetStringField(TEXT("map"),M->ActiveMapId.ToString());
-                    EnemyProfile->SetStringField(TEXT("kind"),C.Kind==ARogueEnemy::TalosKind?TEXT("Talos"):C.Kind==ARogueEnemy::SpearCommanderKind?TEXT("SpearCommander"):TEXT("DuneHoplite"));EnemyProfile->SetNumberField(TEXT("reference_run_seconds"),FixtureRunTime);
+                    EnemyProfile->SetStringField(TEXT("kind"),C.Kind==ARogueEnemy::AeacusKind?TEXT("Aeacus"):C.Kind==ARogueEnemy::OathbreakerCaptainKind?TEXT("OathbreakerCaptain"):C.Kind==ARogueEnemy::OathboundHopliteKind?TEXT("OathboundHoplite"):C.Kind==ARogueEnemy::TalosKind?TEXT("Talos"):C.Kind==ARogueEnemy::SpearCommanderKind?TEXT("SpearCommander"):TEXT("DuneHoplite"));EnemyProfile->SetNumberField(TEXT("reference_run_seconds"),FixtureRunTime);
                     EnemyProfile->SetNumberField(TEXT("run_duration"),M->RunDuration);EnemyProfile->SetNumberField(TEXT("base_hp"),EnemySpec.BaseHealth);
                     EnemyProfile->SetNumberField(TEXT("difficulty_scale"),EnemyScale);EnemyProfile->SetNumberField(TEXT("stage_durability"),StageDurability);
                     EnemyProfile->SetNumberField(TEXT("map_health_multiplier"),MapHealth);EnemyProfile->SetNumberField(TEXT("production_hp"),MortalLife);
+                    EnemyProfile->SetNumberField(TEXT("passage_health_multiplier"),PassageHealth);
                     EnemyProfile->SetNumberField(TEXT("physical_resistance"),EnemySpec.PhysicalResistance);Row->SetObjectField(TEXT("enemy_profile"),EnemyProfile);
                     if(M->RunReport)M->RunReport->BeginRun(M);
                     const auto Anchors=FixturePositions(C);TArray<TWeakObjectPtr<ARogueEnemy>> Targets;Targets.SetNum(C.Count);
@@ -449,9 +471,10 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
                         const float PreviousTime=M->RunTime;M->RunTime=FixtureRunTime;
                         E->Initialize(Aux?0:C.Kind,Aux?1.f:EnemyScale);M->RunTime=PreviousTime;
                         if(!Aux&&!FMath::IsNearlyEqual(E->MaxHealth,MortalLife,.01f))
-                        {Status=TEXT("enemy_profile_failed");Error=TEXT("Production Initialize disagrees with documented late-game health.");}
+                        {Status=TEXT("enemy_profile_failed");Error=FString::Printf(TEXT("Production Initialize Life %.9f differs from documented Life %.9f."),E->MaxHealth,MortalLife);}
                         E->Health=E->MaxHealth=Life;E->Shield=E->MaxShield=0.f;
                         if(!Aux&&C.Kind==ARogueEnemy::TalosKind){E->DunesPhase=3;E->bDunesPhasePatternComplete=true;E->DunesRecoveryRemaining=0.f;E->DunesPattern=0;}
+                        if(!Aux&&C.Kind==ARogueEnemy::AeacusKind){E->CausewayPhase=3;E->bCausewayPhaseComplete=true;E->CausewayRecoveryRemaining=0.f;E->CausewayPattern=0;}
                         E->MoveSpeed=E->ContactDamage=0.f;E->AttackCountdown=E->ContactCountdown=E->CloseMeleeCooldownRemaining=100000.f;E->SetActorTickEnabled(false);
                         M->Enemies.AddUnique(E);++Spawned;SpawnTimes.Add(FObjectKey(E),CurrentTime);SpawnIds.Add(FObjectKey(E),Spawned);
                         if(Aux)Auxiliary.Add(FObjectKey(E));return E;
@@ -582,11 +605,17 @@ bool FRogueEvolutionMaxDamageAuditTest::RunTest(const FString& Parameters)
                         if(Status==TEXT("passed")&&(FMath::Abs(Partition-SourceDamage)>Tolerance||FMath::Abs(SourceDamage-RunReportDamage)>Tolerance||SourceKills!=MeasuredKills))
                         {Status=TEXT("ledger_mismatch");Error=FString::Printf(TEXT("Observer/source/report disagreement: partitions %.9f sources %.9f report %.9f, source kills %lld real kills %d."),Partition,SourceDamage,RunReportDamage,SourceKills,MeasuredKills);}
                     }
-                    if(Status==TEXT("passed")&&Stats.Damage<=0.){Status=TEXT("zero_damage");Error=TEXT("No focal damage reached the main crowd during the measured window.");}
+                    // Focused targets can fall outside an orbit's contact band, and a
+                    // reported loadout can kill them with another power first. A zero
+                    // is useful coverage/competition evidence in those fixtures. The
+                    // original surrounding-crowd fixtures still require focal damage.
+                    if(Status==TEXT("passed")&&Stats.Damage<=0.&&Options.ReportedBuild.IsEmpty()&&!C.Focused)
+                    {Status=TEXT("zero_damage");Error=TEXT("No focal damage reached the main crowd during the measured window.");}
                 }
             }
         }
         Row->SetStringField(TEXT("status"),Status);Row->SetStringField(TEXT("error"),Error);
+        Row->SetBoolField(TEXT("zero_focal_damage"),Stats.Damage<=0.);
         Row->SetNumberField(TEXT("warmup_seconds"),FinishedWarmup/60.);Row->SetNumberField(TEXT("measured_seconds"),MeasuredSteps/60.);
         Row->SetNumberField(TEXT("damage"),Stats.Damage);Row->SetNumberField(TEXT("damage_per_second"),MeasuredSteps?Stats.Damage/(MeasuredSteps/60.):0.);
         Row->SetNumberField(TEXT("resolved_damage"),Stats.Resolved);Row->SetNumberField(TEXT("overkill"),Stats.Overkill);

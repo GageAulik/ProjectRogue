@@ -360,7 +360,8 @@ FRogueStats ARogueHero::GetCombatStats() const
 {
     FRogueStats BasicStats=Stats;
     BasicStats.Damage*=BasicStats.BasicAttackDamageMultiplier;
-    FRogueStats Result = ApplyWeaponProfile(BasicStats, GetActiveWeapon());
+    const FName CharacterId=Mode&&Mode->Progression?Mode->Progression->GetActiveCharacterId():FName(TEXT("FallenHoplite"));
+    FRogueStats Result = ApplyWeaponProfile(BasicStats, GetActiveWeapon(), CharacterId);
     if (HasKeystone(TEXT("Hoplite.AchillesWager")) && Health < Stats.MaxHealth * .35f) Result.Damage *= 1.4f;
     if (bCounterReady && DodgeBuffRemaining > 0.f) Result.Damage *= 1.7f;
     if (GetActiveWeapon() == ERogueWeapon::Sword)
@@ -443,11 +444,12 @@ FRogueWeaponProfile ARogueHero::GetWeaponProfile(ERogueWeapon Weapon)
     return Profile;
 }
 
-FRogueStats ARogueHero::ApplyWeaponProfile(FRogueStats BaseStats, ERogueWeapon Weapon)
+FRogueStats ARogueHero::ApplyWeaponProfile(FRogueStats BaseStats, ERogueWeapon Weapon, FName CharacterId)
 {
     const FRogueWeaponProfile Profile = GetWeaponProfile(Weapon);
     BaseStats.Damage *= Profile.DamageMultiplier;
-    BaseStats.AttackInterval = RogueWeaponBalance::FinalInterval(BaseStats.AttackInterval * Profile.IntervalMultiplier,
+    BaseStats.AttackInterval = RogueWeaponBalance::FinalInterval(BaseStats.AttackInterval * Profile.IntervalMultiplier *
+        RogueWeaponBalance::CharacterIntervalMultiplier(CharacterId),
         Weapon == ERogueWeapon::Spear || Weapon == ERogueWeapon::Sword ? BaseStats.MeleeEchoCount : 0);
     BaseStats.CritChance = FMath::Min(0.95f, BaseStats.CritChance + Profile.BonusCriticalChance);
     return BaseStats;

@@ -478,6 +478,8 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     {
         const float Before=Shield;Shield=FMath::Max(0.f,Shield-Amount);
         URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Before-Shield,bCritical,true);
+        if(Mode&&Mode->RunReport&&IsMajorBossKind(Kind)&&Before>Shield)
+            Mode->RunReport->RecordBossHit(GetUniqueID(),GetFName(),Mode->RunTime,false);
 #if WITH_DEV_AUTOMATION_TESTS
         if(RogueEvolutionDamageAudit::Observer)
         {
@@ -503,6 +505,8 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
         EnumHasAnyFlags(Delivery,ERogueDamageDelivery::DamageOverTime));
     if(Mode&&Mode->RunReport)
     {
+        if(IsMajorBossKind(Kind)&&Actual>0.f)
+            Mode->RunReport->RecordBossHit(GetUniqueID(),Kind==AeacusKind?FName(TEXT("Aeacus")):Kind==TalosKind?FName(TEXT("Talos")):Kind==5?FName(TEXT("Warden")):Kind==MinibossKind?FName(TEXT("Asterion")):FName(TEXT("Scorpion")),Mode->RunTime,Health<=0.f);
         Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery);
         if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery);
     }

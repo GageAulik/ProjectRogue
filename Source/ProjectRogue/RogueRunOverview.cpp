@@ -6,6 +6,7 @@
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueDivinity.h"
+#include "RogueMaps.h"
 #include "RogueSummonDirector.h"
 #include "Engine/Canvas.h"
 #include "RogueCanvasClip.h"
@@ -128,7 +129,7 @@ void ARogueHUD::DrawRunPowers(ARogueGameMode* Game)
     Label(TEXT("No passive slot limit"),189,614,12,Muted,192,true,29);
     Button(TEXT("OverviewSchool2"),TEXT("WEAPON UPGRADES"),87,671,204,40,true,OverviewSchool==2);
     BuildHoverRegions.Add(TEXT("Overview.WeaponUpgrades"),FBox2D(FVector2D(87,671),FVector2D(291,711)));
-    if(Powers)
+    if(Powers&&RogueMaps::EvolutionOpportunities(Game->GetActiveMapId())>0)
     {
         Button(TEXT("OpenEvolution"),TEXT("EVOLVE A POWER"),87,729,204,38,
             Powers->GetDivineSparkCount()>0&&!Powers->GetEligibleEvolutionPowers().IsEmpty());

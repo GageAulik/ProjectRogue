@@ -11,7 +11,7 @@ Only the four Scroll champions are elite; Aeacus is a major boss.
 | 25 | Oathbound Hoplite | Narrow committed spear lane. Flank its directional physical guard; the guard drops during active attacks and recovery. |
 | 26 | Sepulchral Arbalist | One long captured bolt path. Step aside or use terrain cover. |
 | 27 | Winged Keres | Warned dive along a captured capsule. The moving head, not the whole lane at release, deals damage. |
-| 28 | Mourning Idol | Rooted support source: a 1.2s tell releases a harmless 360-unit blessing for three seconds. Ordinary allies gain 20% outgoing damage, without stacking. Kill the Idol, leave its radius or break line of sight to remove the benefit. |
+| 28 | Mourning Idol | Aggressive pursuer at 125 units/second, including while off screen. At 230 units from the player it plants for a one-second warning, then releases one 420-unit radial blast for 2.2 × contact damage. Leave the captured circle, dodge its release or use terrain cover. The 0.3s impact flash deals no late-arrival damage; 0.65s recovery exposes the priest before pursuit resumes. It grants no ally buff. |
 | 29 | Chain Bearer | Creates one visible breakable Burial Anchor. After its 1.1s tell, the chain slows by 25% for at most three seconds within the marked 260-unit reach. Break the anchor, leave its reach or take cover to break the chain permanently. |
 | 30 | Funerary Colossus | Wide forward reap with an exposed rear. |
 | 31 | Gorgon Seer | A captured narrow gaze escalates at 0.6, 1.2 and 1.8 seconds of continuous exposure. Leave the cone or take cover to reset exposure; the gaze ends after 2.1 seconds. |
@@ -84,6 +84,17 @@ at most 0.1s of its slow refresh, without clearing another source's slow. The
 tether never pulls, stuns or teleports the hero. Its live link supplements the
 essential fixed reach boundary; reduced optional effects retain that boundary.
 
+Ordinary white Mourning Idols reuse their existing articulated walking, warning,
+release and recovery frames. They now pursue directly through the old ranged
+stand-off band, including while outside the combat view. The view check gates
+attack commitment only, never approach. They retain their identity, Life and
+rewards in normal distant pursuit. A committed blast and its recovery remain
+planted against displacement, preserving the captured circle. Movement resumes
+after recovery while the next attack countdown continues; at uninterrupted close
+range, the earliest warning-to-warning cycle is 2.7 seconds. Anchors and conductors
+share the stable kind ID but remain stationary constructs and never qualify for
+pursuit or displacement.
+
 Gaze exposure deals 0.35, 0.55 and 0.85 Ã— contact damage at its three stages, with
 10%, 20% and 35% slow on successful hits. Each victim tracks continuous exposure
 independently. Existing dodge and hit-immunity rules remain authoritative. The
@@ -91,9 +102,9 @@ stages exceed ordinary 0.55s hit immunity. A long frame coalesces newly earned
 tiers into one ordinary damage call with their summed strength and highest slow,
 rather than discarding later tiers to immunity created within that same frame.
 It still respects existing dodge and immunity and never banks blocked damage.
-The
-Idol's nonstacking bonus is derived from its living source for contact and ground
-attacks; released bolts retain the strength captured when they were launched.
+Mourning Idols no longer amplify any ally damage. The former support multiplier
+and its contact, ground, gaze and projectile integrations have been removed;
+Phalanx Marshal guard coordination remains unchanged.
 
 ## Aeacus
 
@@ -164,10 +175,13 @@ still applies. Neutral exposure lifts the Keres, Chain Bearer, Titan and Hieroph
 without changing their authored hues or pixel budgets. Art-only standing heights
 are 126 units for the Colossus, 144 for the Titan and 190 for Aeacus; collision and
 attack dimensions are unchanged. Every pose retains its measured fixed canvas.
-Causeway-only warning materials retain green support and amber tether fields at
-9% active interior opacity, with damaging fields at 16% and a restrained real-hit
-lift. Their 86% borders remain distinct. Previous chapters keep their original
-warning materials. The corrected presentation requires another rendered review.
+Causeway-only warning materials retain amber tether fields at 9% active interior
+opacity, with damaging fields at 16% and a restrained real-hit lift. Their 86%
+borders remain distinct. The priest now uses a hostile red-orange warning and
+impact instead of a harmless green support field. Its essential outline and cast
+fill use the exact damaging radius; there are no interior arrows or decorative
+lines. Previous chapters keep their original warning materials. Rendered evidence
+must be reviewed for the changed priest attack.
 
 `DebugBeginCausewayAttack(Attack, Phase)` is available to development tests and
 visual capture tools. Public getters expose the captured footprints, attack ID,
@@ -179,7 +193,7 @@ Focused native coverage is registered as:
 
 - `ProjectRogue.Causeway.RosterGeometryAndCounterplay`
 - `ProjectRogue.Causeway.ProjectileAddsAndAeacusLifecycle`
-- `ProjectRogue.Causeway.SupportCoordinationArmorAndRootedIdol`
+- `ProjectRogue.Causeway.CoordinationArmorAndAggressiveIdol`
 - Five `ProjectRogue.Causeway.Corpses.*` receipt-ledger tests
 
 These cover all identities, warning/geometry agreement, immediate contact during
@@ -187,8 +201,13 @@ casts, pause, rebase, cancellation, safe gaps, shield flanking, orphaned project
 bounded adds, phase progression, final vulnerability, permanent procession slots,
 far-distance/long-frame movement, physical core-edge blocking and casualty gaps.
 They also cover real corpse consumption, resurrection reward suppression,
-destructible anchors/conductors, tether escape, gaze escalation/reset, live support,
-line of sight, coordinated guard and Titan armor openings.
+destructible anchors/conductors, tether escape, gaze escalation/reset, coordinated
+guard and Titan armor openings. The priest regression follows actual off-screen
+pursuit and approach through the old stand-off ranges into a naturally committed
+blast, verifies no warning damage, actual release damage, safe outer boundary,
+dodge and cover, no late-arrival or repeated impact damage, pause/cancellation,
+recovery movement and unchanged stationary constructs. Real ally contact damage
+is unchanged by active priests.
 The October 1 editor integration compiled successfully. The focused Causeway
 combat tests passed again in `MourningCauseway/Runs/Retry01`, including the
 windup-to-release palette and warning-style checks. The integrated review links
@@ -202,3 +221,11 @@ every phase transition, or a complete thirty-minute run. Native geometry tests
 cover those additional patterns. Moving-crowd readability and full-run difficulty
 remain human-playtest checks. See the integrated review for final resolution
 coverage and retained capture evidence.
+
+
+The opt-in `-CausewayIdolOnly` selection of the existing unattended visual audit
+captures five production-camera scenes: two walking poses, early warning, late
+warning and impact. Those captures use the real automatic close-range attack
+commitment and verify that Life is removed only in the impact sample. The fixture
+uses a transient profile and extra hero Life to prevent defeat from interrupting
+the visual comparison; it is not a full-run difficulty or reaction-time test.

@@ -4,6 +4,7 @@
 #include "RoguePowerEvolution.h"
 #include "RoguePowerUpgrades.h"
 #include "RogueWeaponBalance.h"
+#include "RoguePassageBalance.h"
 
 namespace
 {
@@ -48,7 +49,7 @@ double URogueDivinity::GetCadencePurchaseGain(FName Id,int32 NextRank,ERogueRari
     const double Before=double(OldRank)*QualityMultiplier(GetRarity(Id));
     const double After=double(NextRank)*QualityMultiplier(NextRarity);
     if(After<=Before)return 0.;
-    double Gain=.18*(After-Before);
+    double Gain=RoguePassageBalance::PurchaseTempo(Parent)*(After-Before);
     // A specialization may carry an explicit recovery drawback. Preserve its
     // authored effect, but ensure the total committed upgrade still attacks
     // faster, including late purchases after extensive other investment.

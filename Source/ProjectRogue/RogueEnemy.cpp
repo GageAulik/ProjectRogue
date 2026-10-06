@@ -15,6 +15,7 @@
 #include "RogueAudio.h"
 #include "RogueEncounterDirector.h"
 #include "RogueRunReport.h"
+#include "RoguePassageBalance.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueVFX.h"
 #include "RogueRotation.h"
@@ -108,11 +109,12 @@ void ARogueEnemy::Initialize(int32 InKind, float DifficultyScale)
     const FRogueEnemySpec Spec = Mode && Mode->EnemyArchetypes.IsValidIndex(Kind) ? Mode->EnemyArchetypes[Kind] : IsCausewayKind(Kind)?RogueCausewayCombat::Archetype(Kind):FRogueEnemySpec();
     const float Progress=Mode ? Mode->RunTime/FMath::Max(5.f,Mode->RunDuration) : 0.f;
     const FRogueDifficultyEffects Challenge=Mode?Mode->RunDifficulty:FRogueDifficultyEffects();
-    MaxHealth = FMath::Max(1.f, Spec.BaseHealth * DifficultyScale * RogueEncounterDirector::DurabilityForStage(Kind,Progress) * Challenge.HealthMultiplier);
+    const float HealthScale=DifficultyScale*(Mode?RoguePassageBalance::HealthGrowth(Mode->GetActiveMapId(),Progress):1.f);
+    MaxHealth = FMath::Max(1.f, Spec.BaseHealth * HealthScale * RogueEncounterDirector::DurabilityForStage(Kind,Progress) * Challenge.HealthMultiplier);
     const bool bDunesOrdinary=Mode&&Mode->IsAshenDunes()&&((Kind>=DuneHopliteKind&&Kind<=SandboundShadeKind)||Kind==ShieldSkeletonKind);
     if(bDunesOrdinary)MaxHealth*=RogueMaps::OrdinaryHealth(Progress);
     Health = MaxHealth;
-    MaxShield=Kind==ShieldSkeletonKind?FMath::Max(1.f,Spec.BaseShield*DifficultyScale*RogueEncounterDirector::DurabilityForStage(Kind,Progress)*Challenge.HealthMultiplier):0.f;
+    MaxShield=Kind==ShieldSkeletonKind?FMath::Max(1.f,Spec.BaseShield*HealthScale*RogueEncounterDirector::DurabilityForStage(Kind,Progress)*Challenge.HealthMultiplier):0.f;
     if(bDunesOrdinary)MaxShield*=RogueMaps::OrdinaryHealth(Progress);
     Shield=MaxShield; ShieldBreakStaggerRemaining=0.f; ShieldBreakRetreatDirection=FVector::ZeroVector; ShieldMeleeRecoveryRemaining=0.f; ShieldVisualStage=INDEX_NONE;
     CloseMeleeImpactRemaining=CloseMeleeRecoveryRemaining=CloseMeleeCooldownRemaining=0.f;
@@ -328,6 +330,7 @@ void ARogueEnemy::Die(bool bSuppressGameplayKillEffects)
 void ARogueEnemy::ApplyWorldOffset(const FVector& InOffset, bool bWorldShift)
 {
     Super::ApplyWorldOffset(InOffset, bWorldShift);
+    if(bDivineSparkGuard)DivineSparkGuardHome+=InOffset;
     // World offsets bypass SceneComponent::TransformUpdated. Pursuit uses this
     // same path, so update the broad phase immediately for both translations.
     if(IsValid(Mode))Mode->NotifyEnemySeparationMoved(this);
@@ -577,7 +580,7 @@ bool ARogueEnemy::DefeatByOdynLightning()
 bool ARogueEnemy::CanRelocateForPursuit() const
 {
     if (bDead || IsActorBeingDestroyed() || !Mode || Mode->Phase!=ERoguePhase::Playing || Mode->bVictoryPending) return false;
-    if(Kind==MourningIdolKind||IsCausewayConstruct())return false;
+    if(IsCausewayRooted()||bDivineSparkGuard)return false;
     if (HasCommittedAttack()||HasActiveFormation()||ShieldBreakStaggerRemaining>0.f||Kind==9&&HoundPhase!=ERogueHoundPhase::Approach) return false;
     return !Sprite || Sprite->GetAnimationState()!=ERogueAnimationState::Attack || Sprite->IsAnimationFinished();
 }
@@ -917,11 +920,16 @@ void ARogueEnemy::Tick(float DeltaSeconds)
         FMath::Lerp(BaseTint, Feedback, ARogueHero::EffectsStrength(this)));
     if(IsCausewayKind(Kind)&&TelegraphRemaining<=0.f&&HitFlashRemaining<=0.f)
     {
-        if(GetCausewaySupportMultiplier()>1.f)Sprite->SetTint(FLinearColor(.7f,1.15f,.8f));
-        else if(HasCausewayCoordinatedGuard())Sprite->SetTint(FLinearColor(.7f,1.f,1.2f));
+        if(HasCausewayCoordinatedGuard())Sprite->SetTint(FLinearColor(.7f,1.f,1.2f));
     }
 
     FVector Position = GetActorLocation();
+    if(bDivineSparkGuard)
+    {
+        const double HomeDistance=FVector::DistSquared2D(Position,DivineSparkGuardHome);
+        if(HomeDistance>FMath::Square(1200.))bDivineSparkReturningHome=true;
+        else if(HomeDistance<FMath::Square(450.))bDivineSparkReturningHome=false;
+    }
     const FVector ToHero = Mode->Hero->GetActorLocation() - Position;
     const FVector PursuitTarget=IsFlyingKind(Kind)?Mode->Hero->GetActorLocation():ARogueArena::FindGroundSteeringTarget(Position,Mode->Hero->GetActorLocation(),CollisionRadius,this);
     FVector Direction = (PursuitTarget-Position).GetSafeNormal2D();
@@ -939,6 +947,20 @@ void ARogueEnemy::Tick(float DeltaSeconds)
     }
     if(Kind==2||Kind==7||Kind==11)UpdateDunesArt(DeltaSeconds);
     if (Mode->Phase != ERoguePhase::Playing) return;
+    if(bDivineSparkGuard&&bDivineSparkReturningHome&&!HasCommittedAttack()&&
+        CausewayRecoveryRemaining<=0.f&&DunesRecoveryRemaining<=0.f&&ShieldBreakStaggerRemaining<=0.f)
+    {
+        // These map patterns own their ordinary motion inside TickSpecialAttack.
+        // Replace that frame's pursuit step with a swept walk home, preserving
+        // completed attacks, recovery, statuses and the independent close strike.
+        const FVector HomeTarget=IsFlyingKind(Kind)?DivineSparkGuardHome:
+            ARogueArena::FindGroundSteeringTarget(Position,DivineSparkGuardHome,CollisionRadius,this);
+        Direction=(HomeTarget-Position).GetSafeNormal2D();
+        const FVector Next=ResolveEnemyMovement(Position,Position+Direction*MoveSpeed*(1.f-GetMovementSlow())*FMath::Min(.1f,DeltaSeconds));
+        SetActorLocation(Next);bCausewayMoving=bDunesMoving=!Next.Equals(Position,.01f);
+        if(FVector::DistSquared2D(Next,DivineSparkGuardHome)<FMath::Square(450.))bDivineSparkReturningHome=false;
+        Sprite->SetWorldFacing(Direction);EliteFacing=Direction;
+    }
     if(IsIntactShieldRingMember()||IsIntactShieldPincerMember())
     {
         // The group already moved atomically. Individual separation or sidesteps

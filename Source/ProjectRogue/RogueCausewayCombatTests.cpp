@@ -171,8 +171,7 @@ bool FRogueCausewayCombatTest::RunTest(const FString& Parameters)
             {
                 if(Warning->GetPresentation()!=ERogueWarningPresentation::Active)continue;
                 const auto Tint=Warning->Art->GetArtTint();
-                if(Kind==ARogueEnemy::MourningIdolKind)TestTrue(TEXT("Active support remains spectral green"),Tint.G>Tint.R&&Tint.G>Tint.B);
-                else if(Kind==ARogueEnemy::ChainBearerKind)TestTrue(TEXT("Active tether remains amber instead of a damage flash"),Tint.R>Tint.G&&Tint.G>Tint.B*2.f);
+                if(Kind==ARogueEnemy::ChainBearerKind)TestTrue(TEXT("Active tether remains amber instead of a damage flash"),Tint.R>Tint.G&&Tint.G>Tint.B*2.f);
                 else TestTrue(TEXT("Damage release retains the hostile warm hue instead of ivory"),Tint.R>Tint.G*2.f);
                 if(E->CausewayFootprints[I].bNonDamaging)
                     TestEqual(TEXT("A nondamaging field never impersonates an impact flash"),Warning->GetActiveImpactStrength(),0.f);

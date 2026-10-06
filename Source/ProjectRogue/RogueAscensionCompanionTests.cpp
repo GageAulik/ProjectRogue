@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "RoguePowerAscension.h"
+#include "RoguePowerTooltip.h"
 #include "RogueDivinity.h"
 #include "RogueProjectile.h"
 #include "RogueSummon.h"
@@ -95,12 +96,70 @@ bool FRogueAscensionCompanionTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("Committed transformed action completes"),S->AscensionPhase,0);
         const auto Summary=W.Mode->RunReport->GetSummary();const FName Source=URogueRunReport::SummonSource(SummonParents[P]);
         TestTrue(TEXT("Transformed damage remains attributed to the parent summon"),Summary.Damage.ContainsByPredicate([Source](const auto& Entry){return Entry.SourceId==Source&&Entry.Damage>0;}));
+        const auto* DamageEntry=Summary.Damage.FindByPredicate([Source](const auto& Entry){return Entry.SourceId==Source;});
+        const auto Type=RogueDamage::TypeForSource(Source,!Request.bMagical);
+        const float PerHit=RogueDamage::ResolveAmount(Request.Damage*.1f,W.Hero->Stats.DamageTypeBonuses.Get(Type),E->GetResistance(Type))*(Request.Kind==ERogueSummonKind::Ghost?1.1f:1.f);
+        TestTrue(FString::Printf(TEXT("%s branch %d: every delivered piece uses one tenth of one ordinary strike"),*SummonParents[P].ToString(),Branch),
+            DamageEntry&&DamageEntry->Hits>0&&FMath::Abs(DamageEntry->Damage-PerHit*DamageEntry->Hits)<.02*DamageEntry->Hits);
         // A matching kind from equipment must not inherit an unrelated power's form.
         Request.SourceId=TEXT("PackwardensBond");auto* Other=W.World->SpawnActor<ARogueSummon>();Other->Activate(Request,W.Mode,1);
         TestEqual(TEXT("Same-kind summons from other sources are unchanged"),Other->GetAscensionBranch(),0);
         const FVector Old=S->AscensionOrigin,Offset(1200,-450,0);S->ApplyWorldOffset(Offset,true);
         TestTrue(TEXT("Summon captured positions rebase"),S->AscensionOrigin.Equals(Old+Offset,.01f));
         S->Deactivate();TestTrue(TEXT("Pooled summon clears transformation events"),S->AscensionEchoes.IsEmpty()&&S->AscensionTargets.IsEmpty()&&S->AscensionPhase==0);
+    }
+    // Status payloads are independent parent components; damage-derived bleed
+    // and delayed echoes must inherit the conversion exactly once in real hits.
+    for(int32 Branch=1;Branch<=2;++Branch)
+    {
+        W.Reset();if(!Evolve(TEXT("OssuaryArchers"),Branch))return false;
+        W.Mode->BoonRanks[D->FindPower(TEXT("PowerEvolution.OssuaryArchers.BarbedArrow"))]=1;
+        W.Hero->Stats.SummonDamageMultiplier=1.5f;W.Hero->Stats.bSummonAttackEcho=true;
+        auto* E=W.Enemy(FVector(150,120,0));E->CollisionRadius=55.f;
+        FRogueSummonRequest R;R.SourceId=TEXT("OssuaryArchers");R.Kind=ERogueSummonKind::SkeletonArcher;
+        R.Damage=100.f;R.Duration=60.f;R.AttackRange=520.f;R.AttackInterval=1.f;
+        R.StatusPayload.Effect=ERogueStatusEffect::Burning;R.StatusPayload.DPS=20.f;R.StatusPayload.Duration=3.f;
+        auto* S=W.World->SpawnActor<ARogueSummon>(FVector(150,0,0),FRotator::ZeroRotator);S->Activate(R,W.Mode,0);
+        S->Target=E;S->AttackAim=FVector(0,1,0);S->ReleaseAscensionAttack();
+        TestTrue(TEXT("Owner summon scaling precedes the fractional conversion once"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,15.f));
+        auto Improved=R;Improved.Damage=200.f;Improved.StatusPayload.DPS=40.f;S->RefreshStats(Improved);
+        for(int32 Frame=0;Frame<180;++Frame)S->TickAscension(1.f/120.f);
+        const auto Summary=W.Mode->RunReport->GetSummary();
+        const auto* Entry=Summary.Damage.FindByPredicate([](const auto& Damage){return Damage.SourceId==TEXT("Summon.OssuaryArchers");});
+        const float PerPrimary=RogueDamage::ResolveAmount(15.f,0.f,E->GetResistance(ERogueDamageType::Physical));
+        TestTrue(TEXT("Every captured Echo deals half the fractional strike without another conversion"),Entry&&Entry->Hits>0&&Entry->Hits%2==0&&
+            FMath::Abs(Entry->Damage-PerPrimary*1.5*Entry->Hits/2)<.02*Entry->Hits);
+        TestTrue(TEXT("Transformed archer contacts retain their independent Burning and derived Bleed"),E->GetStatusRemaining(ERogueStatusEffect::Burning)>0.f&&E->IsBleeding());
+        const float Before=E->Health;E->Tick(.25f);
+        const float ExpectedDOT=.25f*(2.f*(1.f-E->GetResistance(ERogueDamageType::Fire))+15.f*.25f);
+        TestTrue(TEXT("Actual status damage uses captured 10% parent DPS and already-converted bleed, not refreshed or full payloads"),FMath::IsNearlyEqual(Before-E->Health,ExpectedDOT,.02f));
+        S->SetActorLocation(FVector(150,0,0));S->Target=E;S->ReleaseAscensionAttack();
+        TestTrue(TEXT("The next attack picks up both improved parent components"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,30.f)&&FMath::IsNearlyEqual(S->AscensionCapturedStatus.DPS,4.f));
+    }
+    W.Reset();if(!Evolve(TEXT("GraveCaptain"),1))return false;
+    W.Mode->BoonRanks[D->FindPower(TEXT("PowerEvolution.GraveCaptain.CommandingBlow"))]=1;
+    {
+        auto* E=W.Enemy(FVector(150,80,0));FRogueSummonRequest R;R.SourceId=TEXT("GraveCaptain");R.Kind=ERogueSummonKind::GraveCaptain;
+        R.Damage=100.f;R.Duration=60.f;R.AttackRange=135.f;R.AttackInterval=1.f;
+        auto* S=W.World->SpawnActor<ARogueSummon>(FVector(150,0,0),FRotator::ZeroRotator);S->Activate(R,W.Mode,0);
+        S->EvolutionAttackCount=2;S->Target=E;S->AttackAim=FVector(0,1,0);S->ReleaseAscensionAttack();
+        TestTrue(TEXT("Ordinary third-strike Commanding Blow remains upstream of the conversion"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,20.f));
+        for(int32 Frame=0;Frame<120;++Frame)S->TickAscension(1.f/120.f);
+        const auto Summary=W.Mode->RunReport->GetSummary();
+        const auto* Entry=Summary.Damage.FindByPredicate([](const auto& Damage){return Damage.SourceId==TEXT("Summon.GraveCaptain");});
+        const float PerHit=RogueDamage::ResolveAmount(20.f,0.f,E->GetResistance(ERogueDamageType::Physical));
+        TestTrue(TEXT("All captain phases deliver the conditional parent fraction without old phase factors"),Entry&&Entry->Hits>0&&FMath::Abs(Entry->Damage-PerHit*Entry->Hits)<.02*Entry->Hits);
+    }
+    W.Reset();if(!Evolve(TEXT("AlphaPack"),2))return false;
+    {
+        auto* E=W.Enemy(FVector(150,70,0));FRogueSummonRequest R;R.SourceId=TEXT("AlphaPack");R.Kind=ERogueSummonKind::AlphaWolf;
+        R.Damage=100.f;R.Duration=60.f;R.AttackRange=95.f;R.AttackInterval=1.f;
+        auto* S=W.World->SpawnActor<ARogueSummon>(FVector(150,0,0),FRotator::ZeroRotator);S->Activate(R,W.Mode,0);
+        S->Target=E;S->AttackAim=FVector(0,1,0);const float Before=E->Health;
+        S->ReleaseAttack();S->ReleaseAttack();
+        const float PerBite=RogueDamage::ResolveAmount(100.f,0.f,E->GetResistance(ERogueDamageType::Physical));
+        TestTrue(TEXT("Moon Hunt retains its two ordinary full parent bites"),FMath::IsNearlyEqual(Before-E->Health,2.f*PerBite,.02f)&&S->AscensionPhase==0);
+        S->ReleaseAttack();TestTrue(TEXT("Its third attack transforms into a fractional rush"),S->AscensionPhase>0&&FMath::IsNearlyEqual(S->AscensionCapturedDamage,10.f));
     }
     for(int32 Branch=1;Branch<=2;++Branch)
     {
@@ -122,11 +181,31 @@ bool FRogueAscensionCompanionTest::RunTest(const FString& Parameters)
         }
         TestTrue(TEXT("The new Moon attack phase actually runs"),ObservedNewPhase);
         TestTrue(TEXT("Evolved crescent strikes along its real flight"),E->Health<E->MaxHealth);
-        // The orbit can hit during leftover time in the outbound-to-orbit tick.
-        // Compare accumulated pre-return damage, not the phase before that tick.
-        // This target's 10% Magic resistance still leaves 1.44D from either new form.
-        TestTrue(FString::Printf(TEXT("Moon branch %d delivers its new phase before returning (%.3f damage from %.3f base)"),Branch,PreReturnDamage,Profile.Damage),PreReturnDamage>Profile.Damage*1.3f);
+        const float FractionalHit=RogueDamage::ResolveAmount(Profile.Damage*.1f,W.Hero->Stats.DamageTypeBonuses.Magic,E->GetResistance(ERogueDamageType::Magic));
+        // Selene lands and begins its return in the same tick, which the sample
+        // above excludes. Its strictly pre-return observation is just descent.
+        // The complete landing/return ledger is checked independently below.
+        if(Branch==2)TestTrue(TEXT("Selene's pre-return descent delivers exactly one fractional parent hit"),FMath::IsNearlyEqual(PreReturnDamage,FractionalHit,.1f));
+        else TestTrue(TEXT("Harvest Orbit delivers additional fractional contacts before returning"),PreReturnDamage>FractionalHit*1.5f);
         TestTrue(TEXT("Learned Return Flight completes at the moving player"),Returned&&Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(W.Hero->GetActorLocation(),1.f));
+    }
+    // The owned tooltip and both upgrade previews must identify the selected
+    // behavior without advertising an unevolved component as evolved hit damage.
+    for(const auto& Definition:RoguePowerAscension::GetDefinitions())
+    {
+        W.Reset();if(!Evolve(Definition.ParentId,Definition.Branch))return false;
+        const int32 Index=D->FindPower(Definition.ParentId);
+        const FString Description=D->DescribePower(Index);
+        TestTrue(TEXT("Every evolved power describes the selected branch before labeled parent values"),
+            Description.StartsWith(Definition.Description)&&Description.Contains(TEXT("Base power reference (before Evolution):")));
+        const auto Hover=RoguePowerTooltip::Describe(W.Mode,Definition.ParentId);
+        TestTrue(TEXT("The actual hover retains the selected form and clearly labeled reference values"),Hover.SearchableText().Contains(Definition.Name)&&Hover.SearchableText().Contains(Description));
+        W.Mode->BoonChoices={Index};W.Mode->BoonChoiceRarities={ERogueRarity::Rare};
+        const FString Choice=D->DescribeChoiceEffect(0);
+        TestTrue(TEXT("Current and next rank previews both identify base reference values"),
+            Choice.Contains(TEXT("Now: Base power reference (before Evolution):"))&&Choice.Contains(TEXT("Next: Base power reference (before Evolution):")));
+        TestFalse(TEXT("Evolved descriptions no longer promise old amplified cast budgets or pulse decay"),
+            Definition.Description.Contains(TEXT("shares increased cast damage"))||Definition.Description.Contains(TEXT("35% less damage during"))||Definition.Description.Contains(TEXT("full charge damage")));
     }
     W.Reset();TestEqual(TEXT("Evolution state does not survive a new run"),D->GetAscensionBranch(TEXT("MoonScythe")),0);
     return true;
@@ -242,12 +321,12 @@ bool FRogueOverdriveCompanionTest::RunTest(const FString& Parameters)
     auto* Returning=SeleneVolley(SeleneProfile(),1)[0];
     for(int32 Frame=0;Frame<120&&!Returning->IsMoonReturning()&&!Returning->IsActorBeingDestroyed();++Frame)Returning->Tick(1.f/60.f);
     TestTrue(TEXT("Selene enters the learned return after one descent and one landing"),Returning->IsMoonReturning());
-    TestTrue(TEXT("Selene's return keeps half the root damage"),FMath::IsNearlyEqual(Returning->Damage,50.f));
+    TestTrue(TEXT("Selene's return keeps half the fractional root damage"),FMath::IsNearlyEqual(Returning->Damage,5.f));
     W.Hero->SetActorLocation(W.Hero->GetActorLocation()+FVector(-80,0,0));Returning->Tick(3.f);
     TestTrue(TEXT("Selene's finite return catches the owner's changed position"),
         Returning->IsActorBeingDestroyed()&&Returning->GetActorLocation().Equals(W.Hero->GetActorLocation(),.01f));
-    const float ExpectedPhaseDamage=RogueDamage::ResolveAmount(100.f*4.5f,W.Hero->Stats.DamageTypeBonuses.Magic,PhaseVictim->GetResistance(ERogueDamageType::Magic),0.f);
-    TestTrue(TEXT("Descent, landing and return retain their 2.2, 1.8 and 0.5 damage budgets"),
+    const float ExpectedPhaseDamage=RogueDamage::ResolveAmount(100.f*.25f,W.Hero->Stats.DamageTypeBonuses.Magic,PhaseVictim->GetResistance(ERogueDamageType::Magic),0.f);
+    TestTrue(TEXT("Descent and landing each deal one tenth; learned return deals half of one tenth"),
         FMath::IsNearlyEqual(PhaseVictim->MaxHealth-PhaseVictim->Health,ExpectedPhaseDamage,.1f));
     const auto PhaseSummary=W.Mode->RunReport->GetSummary();
     const auto* PhaseSource=PhaseSummary.Damage.FindByPredicate([](const FRogueDamageEntry& Entry){return Entry.SourceId==TEXT("Power.MoonScythe");});
@@ -291,11 +370,12 @@ bool FRogueOverdriveCompanionTest::RunTest(const FString& Parameters)
         S->RefreshStats(Improved);
         TestTrue(TEXT("A pending authored release keeps its phase fraction when cadence improves"),FMath::IsNearlyEqual(S->WindupRemaining,.2f*Improved.AttackInterval/Request.AttackInterval,.00001f));
         TestTrue(TEXT("A live upgrade preserves phase progress while accelerating the action"),FMath::IsNearlyEqual(S->AscensionAge/S->AscensionDuration,Fraction)&&S->AscensionDuration<OldDuration*.5f);
-        TestTrue(TEXT("Live transformed attacks inherit damage and reach improvements"),S->AscensionCapturedDamage>OldDamage*1.9f&&S->AscensionCoverage()>OldCoverage*1.3f);
+        TestTrue(TEXT("Committed attack damage stays captured while live reach improves"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,OldDamage)&&S->AscensionCoverage()>OldCoverage*1.3f);
         TestTrue(TEXT("Duration improvements retain the summon for longer"),S->Remaining>Request.Duration*1.4f);
         for(int32 Frame=0;Frame<120&&S->AscensionPhase;++Frame)S->TickAscension(1.f/120.f);
         const float ActualDamage=Enemy->MaxHealth-Enemy->Health;
-        TestTrue(FString::Printf(TEXT("%s branch %d delivers multiple real evolved attacks (%.1f)"),*Parents[P].ToString(),Branch,ActualDamage),ActualDamage>Request.Damage*1.6f);
+        TestTrue(FString::Printf(TEXT("%s branch %d delivers multiple fractional evolved attacks (%.1f)"),*Parents[P].ToString(),Branch,ActualDamage),ActualDamage>Request.Damage*.16f);
+        Attack();TestTrue(TEXT("The next committed attack inherits the upgraded parent exactly once"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,Improved.Damage*.1f));
         S->Deactivate();TestTrue(TEXT("Pool reset clears all individual piece hit ledgers"),S->AscensionPieceHits.IsEmpty()&&S->AscensionTargetActors.IsEmpty()&&S->AscensionPiecePositions.IsEmpty());
         // The same stats supplied before activation produce the same final profile.
         S->Activate(Improved,W.Mode,0);TestTrue(TEXT("Upgrades acquired before Evolution have the same final attack stats"),FMath::IsNearlyEqual(S->Spec.Damage,Improved.Damage)&&FMath::IsNearlyEqual(S->Spec.AttackInterval,Improved.AttackInterval)&&FMath::IsNearlyEqual(S->Spec.AttackRange,Improved.AttackRange));

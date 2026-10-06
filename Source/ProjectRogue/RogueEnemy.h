@@ -102,6 +102,10 @@ public:
     // Ambient enemies requested during Final Surge keep their reduced-XP identity
     // even if they survive past the Warden deadline.
     bool bFinalSurgeSpawn = false;
+    // Finite local objective defenders retain their identity through retreat/rebase.
+    bool bDivineSparkGuard = false;
+    FVector DivineSparkGuardHome=FVector::ZeroVector;
+    bool bDivineSparkReturningHome=false;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Sprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> ShieldSprite;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueArtSpriteComponent> DunesArt;
@@ -172,11 +176,10 @@ public:
     float GetCausewayRecoveryRemaining() const {return CausewayRecoveryRemaining;}
     float GetCausewayPhaseDamageFloor() const;
     bool IsCausewayGuardRaised() const;
-    float GetCausewaySupportMultiplier() const;
     float GetCausewayArmorMultiplier(const FVector& AttackOrigin) const;
     bool HasCausewayCoordinatedGuard() const;
     bool IsCausewayConstruct() const {return CausewayConstructRole!=0;}
-    bool IsCausewayRooted() const {return Kind==MourningIdolKind||IsCausewayConstruct();}
+    bool IsCausewayRooted() const {return IsCausewayConstruct()||Kind==MourningIdolKind&&(TelegraphRemaining>0.f||CausewayActiveRemaining>0.f||CausewayRecoveryRemaining>0.f);}
     bool IsCausewayResurrected() const {return bCausewayResurrected;}
     bool HasCausewayRewards() const {return !IsCausewayConstruct()&&!bCausewayResurrected&&!bCausewaySummoned;}
     float GetCausewayGazeExposure() const;

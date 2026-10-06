@@ -21,6 +21,7 @@
 #include "RogueHUD.h"
 #include "RoguePickup.h"
 #include "RogueDivineSparkArt.h"
+#include "RogueMaps.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/GameInstance.h"
@@ -233,6 +234,7 @@ void URogueAscensionAudit::PrepareUI(ARogueGameMode* Game)
     if(UIStage==0)
     {
         Game->bRunOverviewOpen=false;Game->Phase=ERoguePhase::Playing;
+        Game->ActiveMapId=RogueMaps::Dunes();Game->MaximumEnemies=FMath::Max(1,Game->MaximumEnemies);
         D->Reset();if(Game->Summons)Game->Summons->Reset();
         for(ARogueEnemy* E:Game->Enemies)if(IsValid(E))E->Destroy();Game->Enemies.Reset();
         for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)It->Destroy();
@@ -240,7 +242,8 @@ void URogueAscensionAudit::PrepareUI(ARogueGameMode* Game)
         Hero->SetActorLocation(Origin);
         // UI capture teleports while actor ticking is suspended. Refresh the
         // destination floor before capturing the second resolution's marker.
-        for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(Origin,true);
+        for(TActorIterator<ARogueArena> It(GetWorld());It;++It)
+        {It->SetExpeditionMap(RogueMaps::Dunes());It->RefreshStreaming(Origin,true);}
         D->StartDivineSpark();HUD->ResetRunOverview();
         PC->ConsoleCommand(Resolution==0?TEXT("r.SetRes 1920x1080w"):TEXT("r.SetRes 1600x900w"),false);
         CurrentShot=FString::Printf(TEXT("UI-%d-SparkMarker.png"),Resolution==0?1920:1600);

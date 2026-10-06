@@ -72,7 +72,9 @@ bool FRogueAshenIntegrationTest::RunTest(const FString& Parameters)
         Mode->ActiveMapId=RogueMaps::Dunes();Mode->RunDuration=1200.f;Mode->RunTime=Stage*1200.f;
         auto* Desert=Mode->SpawnEnemy(ARogueEnemy::DuneHopliteKind,&At);
         if(!TestNotNull(TEXT("Matched Shores specimen"),Base)||!TestNotNull(TEXT("Matched desert specimen"),Desert))return false;
-        TestTrue(TEXT("The longer map applies its health premium exactly once at normalized stage"),FMath::IsNearlyEqual(Desert->MaxHealth/Base->MaxHealth,RogueMaps::OrdinaryHealth(Stage),.0001f));
+        const float ShoresGrowth=1.f+.6f*FMath::Pow(Stage,1.5f),DunesGrowth=1.f+.85f*FMath::Pow(Stage,1.5f);
+        TestTrue(TEXT("The longer map applies its health premium and chapter growth exactly once at normalized stage"),
+            FMath::IsNearlyEqual(Desert->MaxHealth/Base->MaxHealth,RogueMaps::OrdinaryHealth(Stage)*DunesGrowth/ShoresGrowth,.0001f));
         Base->Destroy();Desert->Destroy();Mode->Enemies.Remove(Base);Mode->Enemies.Remove(Desert);
     }
     Mode->RunTime=119.9f;Mode->TickPowerEncounterSchedule();TestNull(TEXT("No early first champion"),Mode->GetPowerEncounterEnemy(0));

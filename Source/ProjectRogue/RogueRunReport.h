@@ -65,6 +65,24 @@ struct PROJECTROGUE_API FRogueRunPowerEntry
     int32 Rank = 0;
     int32 MaxRank = 3;
     ERogueRarity Rarity = ERogueRarity::Common;
+    bool bRepeatable = false;
+};
+
+struct FRoguePowerHistory
+{
+    FName ParentId, EvolutionId;
+    FString EvolutionName;
+    float AcquiredAt=-1.f, EvolvedAt=-1.f;
+    int64 Improvements=0, ImprovementsAtEvolution=0;
+    double BeforeDamage=0., AfterDamage=0.;
+    // Minutes are elapsed run time; values are actual enemy Life removed.
+    TMap<int32,double> DamageByMinute;
+};
+struct FRogueBossEngagement
+{
+    uint32 InstanceId=0;
+    FName EnemyId;
+    float FirstHitAt=-1.f, DefeatedAt=-1.f;
 };
 
 /** Detached values: returning to the sanctuary cannot alter a completed run. */
@@ -109,6 +127,8 @@ struct PROJECTROGUE_API FRogueRunSummary
     TArray<FRogueRunGearEntry> Equipment;
     TArray<FRogueRunTalentEntry> Talents;
     TArray<FRogueRunPowerEntry> Powers;
+    TArray<FRoguePowerHistory> PowerHistory;
+    TArray<FRogueBossEngagement> BossEngagements;
     TArray<FRogueItem> Loot;
 };
 
@@ -123,6 +143,9 @@ public:
         ERogueDamageDelivery Delivery=ERogueDamageDelivery::None);
     void RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal);
     void RecordHealing(FName SourceId, float ActualLifeRestored);
+    void RecordPowerPurchase(FName ParentId, bool bAcquisition, float RunTime);
+    void RecordEvolution(FName ParentId, FName EvolutionId, float RunTime);
+    void RecordBossHit(uint32 InstanceId, FName EnemyId, float RunTime, bool bDefeated);
     void FinishRun(const ARogueGameMode* Mode, bool bVictory);
     const FRogueRunSummary& GetSummary() const { return Summary; }
     bool IsFinished() const { return Summary.bComplete; }
@@ -136,6 +159,8 @@ public:
     static FName EffectSource(FName EffectId);
 private:
     bool bRecording = false;
+    TWeakObjectPtr<const ARogueGameMode> RecordingMode;
+    TMap<FName,int32> HistoryBySource;
     FRogueRunSummary Summary;
     void CaptureBuild(const ARogueGameMode* Mode);
 };

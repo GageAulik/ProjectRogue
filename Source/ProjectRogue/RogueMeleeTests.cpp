@@ -144,7 +144,9 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
 
     Clear(); Far=EnemyAt(FVector(360,0,0)); Hero->BeginWeaponAttack();
     TestFalse(TEXT("A visible but distant enemy cannot start a melee attack"), Hero->bAttackPending);
-    Clear(); Front=EnemyAt(FVector(100,0,0)); Hero->Stats.ProjectileCount=4;
+    Clear(); Front=EnemyAt(FVector(100,0,0));
+    const float SingleProjectileInterval=Hero->GetCombatStats().AttackInterval;
+    Hero->Stats.ProjectileCount=4;
     Hero->BeginWeaponAttack();
     const float Interval=Hero->GetCombatStats().AttackInterval;
     Hero->Tick(Hero->AttackWindupRemaining+.001f);
@@ -163,7 +165,7 @@ bool FRogueMeleeCombatTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Starting the next windup cannot deal immediate damage"),Front->Health,900.f);
     Hero->Tick(Hero->AttackWindupRemaining+.001f);
     TestEqual(TEXT("A second independent release hits once"),Front->Health,800.f);
-    TestTrue(TEXT("Four ranged projectiles leave the original melee interval unchanged"),FMath::IsNearlyEqual(Interval,.72f));
+    TestTrue(TEXT("Four ranged projectiles leave the current character's melee interval unchanged"),FMath::IsNearlyEqual(Interval,SingleProjectileInterval));
 
     Clear(); Front=EnemyAt(FVector(100,0,0)); Hero->Stats.ProjectileCount=11; Hero->FireWeapon(); Hero->AttackCountdown=10;
     Hero->Tick(2.f);

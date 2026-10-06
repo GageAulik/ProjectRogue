@@ -260,7 +260,7 @@ bool FRogueSiegeBalanceMatrixTest::RunTest(const FString& Parameters)
         TestTrue(Label+TEXT(" all paid ranks and evolutions fit the available level-up budget"),Wave.SpentLevelChoices<=Wave.RunLevel-1&&Boss.SpentLevelChoices<=Boss.RunLevel-1);
         TestTrue(Label+TEXT(" real damage is finite and nonzero"),FMath::IsFinite(Total)&&Total>0);
         TestTrue(Label+TEXT(" actor and feedback caps remain intact"),Wave.PeakEnemies<=180&&Wave.PeakLabels<=96&&Wave.PeakShots<=384&&Wave.PeakVFX<=160&&Boss.PeakLabels<=96&&Boss.PeakShots<=384&&Boss.PeakVFX<=160);
-        TestTrue(Label+TEXT(" boss starts with the exact requested health curve"),FMath::IsNearlyEqual(Boss.BossHealth,27000.f*(1.f+900.f/650.f)*3.f,1.f));
+        TestTrue(Label+TEXT(" boss starts with the exact requested health curve"),FMath::IsNearlyEqual(Boss.BossHealth,27000.f*(1.f+900.f/650.f)*3.f*1.6f,1.f));
         auto Row=MakeShared<FJsonObject>();Row->SetStringField(TEXT("character"),B.Character.ToString());Row->SetNumberField(TEXT("tier"),Tier);
         Row->SetNumberField(TEXT("run_level"),Wave.RunLevel);Row->SetNumberField(TEXT("acquired_powers"),Wave.AcquiredPowers);
         Row->SetNumberField(TEXT("spent_level_choices"),Wave.SpentLevelChoices);Row->SetNumberField(TEXT("available_level_choices"),Wave.RunLevel-1);

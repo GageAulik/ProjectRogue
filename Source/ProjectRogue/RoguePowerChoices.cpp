@@ -7,6 +7,7 @@
 #include "RogueDamage.h"
 #include "RogueRunReport.h"
 #include "RoguePowerEvolution.h"
+#include "RoguePowerAscension.h"
 #include "RogueWeaponBalance.h"
 #include "RogueSoulHarvest.h"
 
@@ -339,6 +340,12 @@ bool URogueDivinity::AcquireChoice(int32 Slot)
                 *Remaining*=10.f*GetPowerTempoMultiplier(TimingParent)/(1.f+.08f*GetValue(TimingParent))/PreviousSoulPeriod;
     }
     RecordEvolutionImprovement(D.Id,OldRank);
+    if(Mode->RunReport)
+    {
+        const FName Parent=GetCategory(D.Id)==ERoguePowerCategory::Power?D.Id:GetPowerParent(D.Id);
+        if(GetCategory(Parent)==ERoguePowerCategory::Power)
+            Mode->RunReport->RecordPowerPurchase(Parent,D.Id==Parent&&OldRank==0,Mode->RunTime);
+    }
     LockedOffers.RemoveAll([&](const FLockedBlessingOffer& Offer){return Offer.PowerId==D.Id || (Offer.Source==ChoiceSource&&Offer.LastGeneration<=ChoiceGeneration);});
     if(ChoiceSource==ERogueChoiceSource::PowerScroll)
     {
@@ -354,6 +361,8 @@ FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
     if(!GetDefinitions().IsValidIndex(I))return FString();
     if(Rank<=0)return TEXT("Not acquired");
     const FName PowerId=GetDefinitions()[I].Id;
+    const FString Reference=[&]() -> FString
+    {
     const float PowerDamage=GetPowerDamageMultiplier(PowerId),PowerArea=GetPowerAreaMultiplier(PowerId),PowerTempo=GetPowerTempoMultiplierAt(PowerId,PowerId,Rank,Q);
     const float TypeBonus=Mode&&Mode->Hero?Mode->Hero->Stats.DamageTypeBonuses.Get(RogueDamage::TypeForSource(URogueRunReport::PowerSource(PowerId))):0.f;
     const float V=Rank*QualityMultiplier(Q); const float S=DamageScale()*PowerDamage*(1.f+TypeBonus);
@@ -464,13 +473,19 @@ FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
     case 60:return TEXT("+25% Pan damage; +15% Pan range; +1 wolf and +1 rock for powers you own. Wolves remain fully additive.");
     }
     return FString();
+    }();
+    // These figures describe the unevolved component that upgrades strengthen.
+    // They are not the transformed volley total or the damage of its new hits.
+    return GetAscensionBranch(PowerId)>0?TEXT("Base power reference (before Evolution): ")+Reference:Reference;
 }
 FString URogueDivinity::DescribeEffect(int32 I) const
 {
     if(!GetDefinitions().IsValidIndex(I)) return FString();
+    if(const auto* Evolution=RoguePowerAscension::Find(GetAscensionId(GetDefinitions()[I].Id)))
+        return Evolution->Description;
     FString Result=GetDefinitions()[I].Description;
     if(GetDefinitions()[I].Id==TEXT("PowerUpgrade.SacredGround.Force")&&GetAscensionBranch(TEXT("SacredGround"))>0)
-        return TEXT("Increase the damage dealt to each enemy by an evolved sanctuary pulse.");
+        return TEXT("Increase Sacred Ground's base pulse damage, strengthening its evolved attacks.");
     if(GetDefinitions()[I].Id==TEXT("UnbrokenOath")&&GetRank(RoguePowerEvolution::MakeId(TEXT("UnbrokenOath"),TEXT("EarlyOath")))>0)
         Result.ReplaceInline(TEXT("35%"),TEXT("45%"));
     if(GetDefinitions()[I].Id==TEXT("SilverVolley"))

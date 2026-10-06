@@ -173,6 +173,10 @@ public:
     ARoguePickup* GetDivineSparkActor(int32 Index=0) const;
     int32 GetDivineSparkRewardCount() const { return DivineSparkRecords.Num(); }
     int32 GetCollectedDivineSparkCount() const;
+    bool IsDivineSparkGuard(ARogueEnemy* Enemy) const;
+    bool RecordDivineSparkGuardDefeat(ARogueEnemy* Enemy);
+    bool IsDivineSparkUnsealed(int32 Index=0) const;
+    int32 GetDivineSparkDefendersRemaining(int32 Index=0) const;
     void ApplyDivineSparkWorldOffset(const FVector& Offset,bool bWorldShift);
     FString GetEvolutionNotice() const;
     void TickEvolutionNotice(float DeltaSeconds);
@@ -208,6 +212,7 @@ private:
     void ResetAscensionState();
     void TickDivineSpark(float DeltaSeconds);
     bool PlaceDivineSpark(int32 Index=0);
+    void TickDivineSparkGuards(int32 Index,bool bNear);
     FVector SparkToLogical(const FVector& Position) const;
     FVector SparkToLocal(const FVector& Position) const;
     FString DescribeChoiceEffect(int32 ChoiceSlot) const;
@@ -225,7 +230,15 @@ private:
     struct FDivineSparkRecord
     {
         int64 Id=0;
-        bool bPlaced=false,bCollected=false;
+        bool bPlaced=false,bCollected=false,bGuardNoticeShown=false,bUnsealed=false;
+        struct FGuard
+        {
+            TWeakObjectPtr<ARogueEnemy> Actor;
+            FVector LogicalPosition=FVector::ZeroVector,HomeLogicalPosition=FVector::ZeroVector;
+            float Health=0.f,MaxHealth=0.f,Shield=0.f,MaxShield=0.f;
+            bool bSpawned=false,bDefeated=false;
+        };
+        TArray<FGuard> Guards;
         FVector LogicalPosition=FVector::ZeroVector;
         TArray<FVector> LogicalRoute;
         TWeakObjectPtr<ARoguePickup> Actor;

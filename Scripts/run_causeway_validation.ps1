@@ -3,7 +3,9 @@ param(
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label='Native01',
     [ValidatePattern('^[A-Za-z0-9_.+]+$')][string]$Filters='ProjectRogue.Causeway+ProjectRogue.Experience',
     [ValidateSet(1600,1920)][int]$Width=1600,
-    [switch]$AllowNativeValidationConcurrent
+    [switch]$AllowNativeValidationConcurrent,
+    [switch]$RefinementOnly,
+    [switch]$IdolOnly
 )
 $ErrorActionPreference='Stop'
 $project=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path.Replace('\','/')
@@ -29,6 +31,8 @@ if($Mode -eq 'Native'){
     $height=if($Width -eq 1600){900}else{1080}
     $arguments+=@('-game','-RogueCausewayVisualAudit',('-CausewayLabel='+$Label),'-RogueRunSeed=131071',
         '-RenderOffscreen','-windowed','-ForceRes',('-ResX='+$Width),('-ResY='+$height))
+    if($RefinementOnly){$arguments+='-CausewayRefinementOnly'}
+    if($IdolOnly){$arguments+='-CausewayIdolOnly'}
     $report=$root+'/User/Saved/Validation/MourningCauseway/Visual/'+$Label+'/Report.json'
 }
 $process=Start-Process -FilePath $editor -ArgumentList $arguments -PassThru -WindowStyle Hidden

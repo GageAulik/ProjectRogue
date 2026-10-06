@@ -27,7 +27,7 @@ void ARogueArena::BuildCausewayChunk(FIntPoint Coordinate)
 
     // One renderer per material treatment, even when a chunk contains many
     // connected stones. Instances are visual only and rebase with their tracked
-    // component; movement continues to use the unchanged finite floor.
+    // component; movement uses the same unbounded logical floor.
     UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Art/MourningCauseway/Environment/SM_CausewayBlock.SM_CausewayBlock"));
     UMaterialInterface* Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/MourningCauseway/Environment/M_CausewayMasonry.M_CausewayMasonry"));
     const auto Renderer=[&](FName Tag,FLinearColor Tint)
@@ -60,7 +60,8 @@ void ARogueArena::BuildCausewayChunk(FIntPoint Coordinate)
         Box(Foundation,TEXT("CausewayFoundation"),FoundationTint,{(R.MinX+R.MaxX)*.5,(R.MinY+R.MaxY)*.5,(DeckBottom-4.)*.5},
             {R.MaxX-R.MinX,R.MaxY-R.MinY,-4.-DeckBottom});
 
-    for(const FBoundaryEdge& Whole:Edges())
+    const TArray<FBoundaryEdge> Boundary=Edges(Clip);
+    for(const FBoundaryEdge& Whole:Boundary)
     {
         FBoundaryEdge Edge;
         if(ClipEdge(Whole,Clip,Edge))
@@ -130,7 +131,7 @@ void ARogueArena::BuildCausewayChunk(FIntPoint Coordinate)
         }
     }
 
-    for(const FCorner& Corner:ConvexCorners())
+    for(const FCorner& Corner:ConvexCorners(Boundary))
     {
         const FVector P=Corner.Vertex+Corner.Outward*(CopingWidth*.5);
         if(!OwnsPoint(Clip,P))continue;
@@ -143,15 +144,14 @@ void ARogueArena::BuildCausewayChunk(FIntPoint Coordinate)
     // Bronze lane seams remain shallow accents in the three open routes.
     for(double Y:{-600.,600.})
     {
-        const double X0=FMath::Max(Clip.MinX,RogueCausewayWorld::Start),X1=FMath::Min(Clip.MaxX,RogueCausewayWorld::End);
+        const double X0=Clip.MinX,X1=Clip.MaxX;
         if(X1>X0&&Y>=Clip.MinY&&Y<Clip.MaxY)
             Ground(ToLocalPosition(FVector((X0+X1)*.5,Y,-2.9)),{X1-X0,7},FLinearColor(.31f,.24f,.13f))->ComponentTags.Add(TEXT("CausewayLaneSeam"));
     }
 
     // Water-level Greek remnants sit in the same side chunk as the deck edge,
     // close enough to read through the far arches at the normal fixed view.
-    if((Coordinate.Y==-1||Coordinate.Y==1)&&
-        LogicalCenter.X>RogueCausewayWorld::Start&&LogicalCenter.X<RogueCausewayWorld::End)
+    if(Coordinate.Y==-1||Coordinate.Y==1)
     {
         const double Side=Coordinate.Y<0?-1.:1.;
         if(Coordinate.X%2==0)

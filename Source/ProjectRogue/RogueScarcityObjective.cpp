@@ -40,7 +40,7 @@ bool URogueExpedition::PlaceScarcityObjective()
     if(!bScarcityObjectiveStarted||!Mode||!Mode->PowerScrolls||!Mode->Hero)return false;
     if(Arena&&Arena->IsCausewayMap())
     {
-        ScarcityLogicalPosition=FVector(4608,1080,0);
+        ScarcityLogicalPosition=RogueCausewayWorld::ProgressionPosition(FVector(4608,1080,0));
         RogueCausewayWorld::Route(ScarcitySpawnLogical,ScarcityLogicalPosition,ScarcityLogicalRoute,URoguePowerScrolls::GroundRadius);
         bScarcityObjectivePlaced=RogueCausewayWorld::IsWalkable(ScarcityLogicalPosition,URoguePowerScrolls::GroundRadius);
         return bScarcityObjectivePlaced;

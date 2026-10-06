@@ -92,7 +92,7 @@ public:
     FRogueStats GetCombatStats() const;
     ERogueWeapon GetActiveWeapon() const;
     static FRogueWeaponProfile GetWeaponProfile(ERogueWeapon Weapon);
-    static FRogueStats ApplyWeaponProfile(FRogueStats BaseStats, ERogueWeapon Weapon);
+    static FRogueStats ApplyWeaponProfile(FRogueStats BaseStats, ERogueWeapon Weapon, FName CharacterId = NAME_None);
     static float GetPrimaryRangeMultiplier(const FRogueStats& AttackStats);
     static float GetPrimaryProjectileRange(const FRogueStats& AttackStats);
     static constexpr float MaximumMeleeReach = 1200.f;

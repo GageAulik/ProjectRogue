@@ -1,4 +1,5 @@
 #include "RogueProjectile.h"
+#include "RogueAscensionDamage.h"
 #include "RogueWeaponBalance.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
@@ -205,6 +206,9 @@ void ARogueProjectile::InitializeMoonScythe(const FVector& Direction,const FRogu
     bMoonReturnEnabled=Profile.bReturnToPlayer;MoonOwner=Mode?Mode->Hero.Get():nullptr;
     MoonOutboundSpeed=FMath::Max(1.f,Profile.Speed);
     MoonAscensionBranch=Mode&&Mode->Divinity?Mode->Divinity->GetAscensionBranch(TEXT("MoonScythe")):0;
+    // The profile is one fully scaled ordinary crescent (including Lunar
+    // Volley's own tradeoff). Transform it once for outbound, orbit and descent.
+    if(MoonAscensionBranch)Damage=RogueAscensionDamage::FromParent(Damage);
     MoonRootDamage=Damage;MoonAscensionOrigin=GetActorLocation();MoonAscensionDirection=Direction.GetSafeNormal2D();
     MoonVolleyIndex=VolleyIndex;MoonVolleyCount=FMath::Max(1,VolleyCount);
     MoonPhaseTempo=Mode&&Mode->Divinity?Mode->Divinity->GetPowerTempoMultiplier(TEXT("MoonScythe")):1.f;
@@ -212,7 +216,7 @@ void ARogueProjectile::InitializeMoonScythe(const FVector& Direction,const FRogu
     if(MoonAscensionBranch==2)
     {
         MoonAscensionDestination=MoonTargetPoint();
-        MoonAscensionPhase=2;MoonAscensionAge=0.f;Damage*=2.2f;
+        MoonAscensionPhase=2;MoonAscensionAge=0.f;
     }
     bMoonwake=Mode&&Mode->Divinity&&Mode->Divinity->HasEvolution(TEXT("MoonScythe"),TEXT("Moonwake"));
     RemainingLife=MaximumTravelDistance/MoonOutboundSpeed+.1f;MoonAnimationRate=Profile.AnimationFramesPerSecond;

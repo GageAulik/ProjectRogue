@@ -196,9 +196,9 @@ bool FRogueDurabilityTest::RunTest(const FString& Parameters)
     F.Mode->RunTime=F.Mode->RunDuration;
     ARogueEnemy* Late=F.Mode->SpawnEnemy(10,&Position);
     const float TimeScale=1.f+F.Mode->RunTime/650.f;
-    TestTrue(TEXT("Late elite durability uses the fixed run-stage increment"),Late&&FMath::IsNearlyEqual(Late->MaxHealth,720.f*TimeScale*2.55f,.1f));
+    TestTrue(TEXT("Late elite durability includes stage and chapter growth once"),Late&&FMath::IsNearlyEqual(Late->MaxHealth,720.f*TimeScale*2.55f*1.6f,.1f));
     ARogueEnemy* Boss=F.Mode->SpawnEnemy(5,&Position);
-    TestTrue(TEXT("Final Warden health halves the old sponge while preserving stage and elapsed-time multipliers"),Boss&&FMath::IsNearlyEqual(Boss->MaxHealth,27000.f*TimeScale*3.f,.1f));
+    TestTrue(TEXT("Final Warden health preserves its base with stage, elapsed-time and chapter growth"),Boss&&FMath::IsNearlyEqual(Boss->MaxHealth,27000.f*TimeScale*3.f*1.6f,.1f));
     const float FixedHealth=Boss->MaxHealth;
     F.Hero->Stats.Damage=100000.f;
     ARogueEnemy* SameBoss=F.Mode->SpawnEnemy(5,&Position);
@@ -211,8 +211,8 @@ bool FRogueDurabilityTest::RunTest(const FString& Parameters)
             FMath::IsNearlyEqual(RogueEncounterDirector::DurabilityForStage(0,Stages[I]),RegularMultipliers[I],.00001f));
         F.Mode->RunTime=F.Mode->RunDuration*Stages[I];
         ARogueEnemy* Regular=F.Mode->SpawnEnemy(0,&Position);
-        const float ExpectedHealth=30.f*(1.f+F.Mode->RunTime/650.f)*(1.45f+.45f*Stages[I]);
-        TestTrue(TEXT("Spawned shades combine their thirty-health base with elapsed-time and regular-stage scaling"),
+        const float ExpectedHealth=30.f*(1.f+F.Mode->RunTime/650.f)*(1.45f+.45f*Stages[I])*(1.f+.6f*FMath::Pow(Stages[I],1.5f));
+        TestTrue(TEXT("Spawned shades combine their thirty-health base with elapsed-time, regular-stage and chapter growth"),
             Regular&&FMath::IsNearlyEqual(Regular->MaxHealth,ExpectedHealth,.001f));
     }
     TestEqual(TEXT("Elite durability clamps below the start of the run"),RogueEncounterDirector::DurabilityForStage(4,-100.f),1.7f,.00001f);

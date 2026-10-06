@@ -918,27 +918,8 @@ void ARogueGameMode::CullDistantActors()
     if(!Hero) return;
     const FVector Position=Hero->GetActorLocation();
     const float Limit=3000.f;
-    // Mobile stragglers remain in the pursuit director. Ordinary rooted idols
-    // cannot return to the fight, so retire remote, idle bodies without using
-    // the defeat/reward path. Scheduled actors and world encounters retain
-    // their own lifetimes and reservations regardless of the player's travel.
-    const float RootedLimit=FMath::Max(Limit,Hero->Camera?Hero->Camera->OrthoWidth*2.f:Limit);
-    for(int32 Index=Enemies.Num()-1;Index>=0;--Index)
-    {
-        ARogueEnemy* Enemy=Enemies[Index];
-        if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed()||
-            Enemy->Kind!=ARogueEnemy::MourningIdolKind||Enemy->IsCausewayConstruct()||
-            Enemy->HasActiveFormation()||Enemy->HasCommittedAttack()||
-            MajorEncounterActors.Contains(Enemy)||TimedFormationActors.Contains(Enemy)||PincerActors.Contains(Enemy)||
-            (Expedition&&Expedition->IsEncounterEnemy(Enemy)))continue;
-        if(FVector::DistSquared2D(Position,Enemy->GetActorLocation())<=FMath::Square(RootedLimit)||
-            !FRoguePursuit::IsOutsideView(Hero,Enemy->GetActorLocation(),300.f))continue;
-        if(Enemy->Destroy())
-        {
-            DunesLateRewardFactors.Remove(Enemy);
-            Enemies.RemoveAtSwap(Index,1,EAllowShrinking::No);
-        }
-    }
+    // All mobile ordinary enemies, including Mourning Idols between casts,
+    // retain their identity and rewards through the normal pursuit director.
     for(TActorIterator<ARoguePickup> It(GetWorld());It;++It)
     {
         if (It->Kind == ERoguePickupKind::Experience || It->Kind == ERoguePickupKind::Obol || It->Kind==ERoguePickupKind::PowerScroll || It->Kind==ERoguePickupKind::DivineSpark) continue; // Run ledgers preserve distant awards.
@@ -1002,7 +983,7 @@ int32 ARogueGameMode::GetOrdinaryEnemyPopulationCount() const
     for(ARogueEnemy* Enemy:Enemies)
     {
         if(!IsValid(Enemy)||Enemy->bDead||Enemy->IsActorBeingDestroyed())continue;
-        if(MajorEncounterActors.Contains(Enemy)||TimedFormationActors.Contains(Enemy)||PincerActors.Contains(Enemy))continue;
+        if(Enemy->bDivineSparkGuard||MajorEncounterActors.Contains(Enemy)||TimedFormationActors.Contains(Enemy)||PincerActors.Contains(Enemy))continue;
         const auto Formation=Enemy->GetFormationSnapshot();
         if(Formation.Role!=ERogueEnemyFormationRole::ShieldRing||!Formation.TerrainPath.IsValid())++Count;
     }
@@ -1054,13 +1035,13 @@ int32 ARogueGameMode::GetTimedFormationPopulationLimit() const
 int32 ARogueGameMode::GetTotalEnemyPopulationLimit() const
 {
     int32 Ordinary=GetEnemyPopulationLimit();
-    if(IsMourningCauseway())return Ordinary>0?FMath::Max(Ordinary,GetOrdinaryEnemyPopulationCount())+32+RogueCausewaySchedule::TimedReservation:0;
+    if(IsMourningCauseway())return Ordinary>0?FMath::Max(Ordinary,GetOrdinaryEnemyPopulationCount())+32+RogueCausewaySchedule::TimedReservation+10:0;
     // Restoring the boss support limit cannot revoke reservations while late
     // survivors are still alive. They remain in place; no forced cleanup reward.
     if(Ordinary>0&&IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime>=RunDuration)
         Ordinary=FMath::Max(Ordinary,GetOrdinaryEnemyPopulationCount());
     return Ordinary>0?Ordinary+720+32+GetTimedFormationPopulationLimit()+
-        (IsAshenDunes()?RogueShieldPincerSchedule::ReservedPopulation:0):0;
+        (IsAshenDunes()?RogueShieldPincerSchedule::ReservedPopulation+5:0):0;
 }
 
 int32 ARogueGameMode::GetShieldRingPopulationLimit() const
@@ -1121,6 +1102,11 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
     {
         if(ScheduledSpawnAllocation==1){if(GetScheduledEncounterPopulationCount(true)>=32)return nullptr;}
         else if(ScheduledSpawnAllocation==2){if(GetScheduledEncounterPopulationCount(false)>=GetTimedFormationPopulationLimit())return nullptr;}
+        else if(ScheduledSpawnAllocation==3)
+        {
+            int32 Guards=0;for(const ARogueEnemy* E:Enemies)if(IsValid(E)&&!E->bDead&&E->bDivineSparkGuard)++Guards;
+            if(Guards>=RogueMaps::EvolutionOpportunities(GetActiveMapId())*5)return nullptr;
+        }
         else if(GetOrdinaryEnemyPopulationCount()>=GetEnemyPopulationLimit())return nullptr;
     }
     const float Width=Hero->Camera?Hero->Camera->OrthoWidth:1030.f;
@@ -1226,6 +1212,14 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
     return Enemy;
 }
 
+ARogueEnemy* ARogueGameMode::SpawnDivineSparkGuard(int32 Kind,const FVector& Location)
+{
+    TGuardValue<int32> Reserve(ScheduledSpawnAllocation,3);
+    ARogueEnemy* Enemy=SpawnEnemy(Kind,&Location);
+    if(Enemy)Enemy->bDivineSparkGuard=true;
+    return Enemy;
+}
+
 float ARogueGameMode::GetDunesLateRewardFactor(const ARogueEnemy* Enemy) const
 {
     const float* Factor=DunesLateRewardFactors.Find(TWeakObjectPtr<ARogueEnemy>(const_cast<ARogueEnemy*>(Enemy)));
@@ -1290,6 +1284,7 @@ int64 ARogueGameMode::SpawnObols(const FVector& Location,int32 Amount)
 void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
 {
     if (Phase != ERoguePhase::Playing || bVictoryPending || !IsValid(Enemy)) return;
+    if(Enemy->bDivineSparkGuard&&(!Divinity||!Divinity->RecordDivineSparkGuardDefeat(Enemy)))return;
     if(bArtPreview){++Kills;return;}
     if(!Enemy->HasCausewayRewards())return;
     const int32 PowerEncounterIndex=PowerEncounterEnemies.IndexOfByPredicate([Enemy](const TWeakObjectPtr<ARogueEnemy>& Bound){return Bound.Get()==Enemy;});

@@ -17,6 +17,7 @@ namespace
 void ARogueGameMode::ResetCausewaySchedule()
 {
     for(auto& Side:CausewayProcessionSlots)for(bool& Slot:Side)Slot=false;
+    CausewayProcessionLogicalAnchor=FVector::ZeroVector;bCausewayProcessionAnchorSet=false;
     for(auto& Company:CausewayCompanySlots)for(bool& Slot:Company)Slot=false;
     for(bool& Delivered:CausewayExtraDelivered)Delivered=false;
     NextCausewayProcessionAttempt=0.f;
@@ -42,17 +43,24 @@ void ARogueGameMode::TickCausewayProcessions()
 {
     if(RunTime<RogueCausewaySchedule::ProcessionTime||RunTime<NextCausewayProcessionAttempt)return;
     NextCausewayProcessionAttempt=RunTime+1.f;
-    ARogueArena* Arena=ArenaFor(this);if(!Arena)return;
+    ARogueArena* Arena=ArenaFor(this);if(!Arena||!Hero)return;
+    if(!bCausewayProcessionAnchorSet)
+    {
+        // Capture once for this scheduled event, wherever the traveler is.
+        // Retries keep one shared logical court across both sides and rebases.
+        CausewayProcessionLogicalAnchor={Arena->ToLogicalPosition(Hero->GetActorLocation()).X,0,0};
+        bCausewayProcessionAnchorSet=true;
+    }
     TGuardValue<int32> Budget(ScheduledSpawnAllocation,2);
     for(int32 Side=0;Side<2;++Side)for(int32 Slot=0;Slot<RogueCausewaySchedule::ProcessionMembers;++Slot)
     {
         if(CausewayProcessionSlots[Side][Slot])continue;
         const float Sign=Side==0?-1.f:1.f;
-        const FVector Logical(Sign*(23000.f+(Slot/RogueCausewaySchedule::ProcessionColumns)*80.f),Sign*(Slot%RogueCausewaySchedule::ProcessionColumns-11.f)*78.f,0);
+        const FVector Logical=CausewayProcessionLogicalAnchor+FVector(Sign*(23000.f+(Slot/RogueCausewaySchedule::ProcessionColumns)*80.f),Sign*(Slot%RogueCausewaySchedule::ProcessionColumns-11.f)*78.f,0);
         const FVector Position=Arena->ToLocalPosition(Logical);
         if(!FRoguePursuit::IsOutsideView(Hero,Position,150.f)||!ARogueArena::IsPositionClear(Position,29.f,this))continue;
         ARogueEnemy* Enemy=SpawnEnemy(ARogueEnemy::OathboundHopliteKind,&Position);if(!Enemy)continue;
-        Enemy->ConfigureFormation(ERogueEnemyFormationRole::FuneralProcession,Arena->ToLocalPosition(FVector::ZeroVector),FVector(Sign,0,0),
+        Enemy->ConfigureFormation(ERogueEnemyFormationRole::FuneralProcession,Arena->ToLocalPosition(CausewayProcessionLogicalAnchor),FVector(Sign,0,0),
             Slot,RogueCausewaySchedule::ProcessionMembers,23000.f,0.f,RogueCausewaySchedule::ProcessionTime,7000+Side);
         CausewayProcessionSlots[Side][Slot]=true;
     }
@@ -77,8 +85,7 @@ void ARogueGameMode::TickCausewayDirector(float Dt)
             if(RunTime<Times[Event]||RunTime<NextCausewayCompanyAttempt[Event])continue;
             NextCausewayCompanyAttempt[Event]=RunTime+1.f;
             const FVector HeroLogical=Arena->ToLogicalPosition(Hero->GetActorLocation());
-            const float Preferred=Event%2==0?1.f:-1.f;
-            const float Sign=HeroLogical.X+Preferred*1700.f>23000.f||HeroLogical.X+Preferred*1700.f< -23000.f?-Preferred:Preferred;
+            const float Sign=Event%2==0?1.f:-1.f;
             TGuardValue<int32> Budget(ScheduledSpawnAllocation,2);
             for(int32 Slot=0;Slot<12;++Slot)
             {

@@ -80,6 +80,101 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("All non-actor Evolution branches receive the combat fixture"),Branches,44);
     FFileHelper::SaveStringToFile(Ledger,*(FPaths::ProjectSavedDir()/TEXT("AscensionDeliveryMetrics.csv")));
 
+    // Inspect every raw delivered packet through the existing one-generation
+    // Echo capture. This checks each branch's actual damage boundary, not just
+    // its committed metadata or an aggregate that could hide amplified hits.
+    int32 FractionalBranches=0;
+    for(const auto& Definition:RoguePowerAscension::GetDefinitions())
+    {
+        const FName Id=Definition.ParentId;
+        if(Id==TEXT("MoonScythe")||Id==TEXT("AsphodelLegion")||Id==TEXT("ShadesOfStyx")||Id==TEXT("OssuaryArchers")||Id==TEXT("GraveCaptain")||Id==TEXT("SoulHarvest")||Id==TEXT("AlphaPack"))continue;
+        int32 ReferenceParts=0,ReferenceHits=0;float ReferenceDuration=0.f;double ReferenceDamage=0.,ReferenceEcho=0.;
+        for(float ParentDamage:{100.f,200.f})
+        {
+            W.Reset();W.Give(Id);W.Hero->Stats.bPowerEcho=true;D->ChosenAscensions.Add(Id,Definition.Id);
+            for(int32 Ring=1;Ring<=2;++Ring)for(int32 I=0;I<6;++I)
+            {auto* Enemy=W.Enemy(FVector(90.f*Ring,0,0).RotateAngleAxis(I*60.f,FVector::UpVector));Enemy->Health=Enemy->MaxHealth=10000.f;}
+            if(Id==TEXT("CinderTrail"))
+            {URogueDivinity::FCinderPatch Patch;Patch.Origin=FVector(90,0,0);Patch.Radius=100.f;Patch.Duration=8.f;D->CinderPatches.Add(Patch);}
+            if(!TestTrue(TEXT("Every fractional branch commits its matching parent packet"),D->AscensionRuntime.Begin(D,Id,FVector::ZeroVector,FVector(180,0,0),250.f,ParentDamage,0,0,false,W.Mode->Enemies[0],true)))return false;
+            const auto Snapshot=D->AscensionRuntime.GetSnapshots()[0];
+            const float ExpectedHit=ParentDamage*.1f/(Id==TEXT("SacredGround")?12.f:1.f);
+            TestTrue(*FString::Printf(TEXT("%s captures ten percent of one current parent component"),*Definition.Name),FMath::IsNearlyEqual(Snapshot.SourceDamage,ExpectedHit,.00001f));
+            // Those two families autonomously commit additional casts on Tick.
+            // Isolate this already-committed packet without removing its parts.
+            if(Id==TEXT("StoneWard")||Id==TEXT("CinderTrail"))D->ChosenAscensions.Remove(Id);
+            for(int32 Frame=0;Frame<300;++Frame)D->AscensionRuntime.Tick(D,.02f);
+            int32 Packets=0;double EchoTotal=0.;
+            for(const auto& Event:D->PowerEchoEvents)for(const auto& Captured:Event.Hits)
+            {
+                ++Packets;EchoTotal+=Captured.Hit.Amount;
+                TestTrue(*FString::Printf(TEXT("%s every real contact uses the parent fraction exactly once"),*Definition.Name),
+                    Captured.Hit.SourceId==URogueRunReport::PowerSource(Id)&&FMath::IsNearlyEqual(Captured.Hit.Amount,ExpectedHit*W.Hero->Stats.GetEchoDamageMultiplier(),.00001f));
+                TestTrue(TEXT("Captured fractional Echoes cannot reapply statuses, equipment procs or recurse"),
+                    Captured.Hit.bIsEcho&&!Captured.Hit.bAllowEcho&&!Captured.Hit.bAllowStatus&&!Captured.Hit.bAllowEquipmentProcs&&Captured.Hit.BleedDPS==0.f&&Captured.Hit.Status.Effect==ERogueStatusEffect::None);
+            }
+            TestTrue(TEXT("Every branch delivers observable fractional contacts"),Packets>0);
+            TestEqual(TEXT("Every primary contact is represented by one captured damage packet"),Packets,D->AscensionRuntime.GetDeliveredHitCount());
+            TestTrue(TEXT("The inspected root ends without any autonomous extra commitments"),D->AscensionRuntime.GetSnapshots().IsEmpty()&&D->AscensionRuntime.GetCommittedCastCount()==1);
+            const double Actual=W.Mode->RunReport->GetSummary().TotalDamage;
+            if(ParentDamage==100.f)
+            {ReferenceParts=Snapshot.Parts;ReferenceHits=Packets;ReferenceDuration=Snapshot.Duration;ReferenceDamage=Actual;ReferenceEcho=EchoTotal;}
+            else
+            {
+                TestEqual(TEXT("Doubling parent damage never alters the branch's geometry count"),Snapshot.Parts,ReferenceParts);
+                TestEqual(TEXT("Doubling parent damage preserves the branch's duration"),Snapshot.Duration,ReferenceDuration);
+                TestEqual(TEXT("Doubling parent damage preserves actual coverage and contact count"),Packets,ReferenceHits);
+                TestTrue(TEXT("Doubling the parent exactly doubles the captured damaging output"),FMath::IsNearlyEqual(EchoTotal,ReferenceEcho*2.,.001));
+                TestTrue(TEXT("Actual Life removed also doubles, within float Life-pool precision"),FMath::IsNearlyEqual(Actual,ReferenceDamage*2.,FMath::Max(.01,.002*Packets)));
+            }
+            const int32 Casts=D->AscensionRuntime.GetCommittedCastCount();
+            D->TickPowerEchoes(1.f);D->TickPowerEchoes(1.f);
+            TestTrue(TEXT("Delivered Echoes are consumed without creating another cast or Echo"),D->PowerEchoEvents.IsEmpty()&&D->AscensionRuntime.GetCommittedCastCount()==Casts);
+        }
+        ++FractionalBranches;
+    }
+    TestEqual(TEXT("Every one of the 44 runtime branches has exact per-hit fractional coverage"),FractionalBranches,44);
+
+    // A later real parent specialization changes new casts without rewriting a
+    // committed attack or granting an extra multiplier for purchase count.
+    W.Reset();W.Give(TEXT("Thunderbolt"));D->ChosenAscensions.Add(TEXT("Thunderbolt"),RoguePowerAscension::ForParent(TEXT("Thunderbolt"))[0]->Id);
+    auto* SnapshotVictim=W.Enemy(FVector(130,0,0));const float BeforeUpgrade=D->GetPowerDamageMultiplier(TEXT("Thunderbolt"));
+    D->AscensionRuntime.Begin(D,TEXT("Thunderbolt"),FVector::ZeroVector,SnapshotVictim->GetActorLocation(),35.f,100.f,0,0,false,SnapshotVictim,false);
+    W.Give(TEXT("PowerMight.Thunderbolt"));const float AfterUpgrade=D->GetPowerDamageMultiplier(TEXT("Thunderbolt"));
+    TestTrue(TEXT("The snapshot fixture purchases a real damage specialization"),AfterUpgrade>BeforeUpgrade);
+    D->AscensionRuntime.Begin(D,TEXT("Thunderbolt"),FVector::ZeroVector,SnapshotVictim->GetActorLocation(),35.f,100.f,0,0,false,SnapshotVictim,false);
+    const auto Committed=D->AscensionRuntime.GetSnapshots();
+    TestTrue(TEXT("The in-flight cast keeps the old parent fraction and the new cast captures the upgrade once"),Committed.Num()==2&&
+        FMath::IsNearlyEqual(Committed[0].SourceDamage,10.f*BeforeUpgrade,.00001f)&&FMath::IsNearlyEqual(Committed[1].SourceDamage,10.f*AfterUpgrade,.00001f));
+
+    // Independently sourced periodic payloads inherit one fractional conversion.
+    // Their actual damage ticks retain normal type bonuses and resistance.
+    for(const FName Parent:{FName(TEXT("EmberFan")),FName(TEXT("CinderTrail")),FName(TEXT("SearingBrand")),FName(TEXT("PestilentBloom"))})
+    {
+        W.Reset();W.Give(Parent);D->ChosenAscensions.Add(Parent,RoguePowerAscension::ForParent(Parent)[0]->Id);
+        auto* Victim=W.Enemy(FVector(90,0,0));Victim->Health=Victim->MaxHealth=1000.f;
+        if(Parent==TEXT("CinderTrail")){URogueDivinity::FCinderPatch Patch;Patch.Origin=Victim->GetActorLocation();Patch.Radius=100.f;Patch.Duration=8.f;D->CinderPatches.Add(Patch);}
+        const float ParentDPS=((Parent==TEXT("SearingBrand")?3.f:2.f)+2.f*D->GetValue(Parent))*D->DamageScale()*D->GetPowerDamageMultiplier(Parent);
+        D->AscensionRuntime.Begin(D,Parent,FVector::ZeroVector,Victim->GetActorLocation(),180.f,100.f,0,0,false,Victim,true);
+        if(Parent==TEXT("CinderTrail"))D->ChosenAscensions.Remove(Parent);
+        for(int32 Frame=0;Frame<300;++Frame)D->AscensionRuntime.Tick(D,.02f);
+        const auto Effect=Parent==TEXT("PestilentBloom")?ERogueStatusEffect::Decay:ERogueStatusEffect::Burning;
+        const auto Type=Effect==ERogueStatusEffect::Decay?ERogueDamageType::Magic:ERogueDamageType::Fire;
+        TestTrue(TEXT("The transformed hit retains its parent periodic effect"),Victim->GetStatusRemaining(Effect)>0.f);
+        const float Before=Victim->Health;Victim->Tick(.5f);
+        const float Expected=RogueDamage::ResolveAmount(ParentDPS*.1f*.5f,W.Hero->Stats.DamageTypeBonuses.Get(Type),Victim->GetResistance(Type),0.f);
+        TestTrue(*FString::Printf(TEXT("%s periodic damage applies its parent fraction once"),*Parent.ToString()),FMath::IsNearlyEqual(Before-Victim->Health,Expected,.002f));
+    }
+    W.Reset();W.Give(TEXT("Thornlash"));W.Give(RoguePowerEvolution::MakeId(TEXT("Thornlash"),TEXT("Barbs")));
+    D->ChosenAscensions.Add(TEXT("Thornlash"),RoguePowerAscension::ForParent(TEXT("Thornlash"))[0]->Id);
+    auto* BleedingVictim=W.Enemy(FVector(130,0,0));BleedingVictim->Health=BleedingVictim->MaxHealth=1000.f;
+    D->AscensionRuntime.Begin(D,TEXT("Thornlash"),FVector::ZeroVector,BleedingVictim->GetActorLocation(),180.f,100.f,0,30.f,false,BleedingVictim,true);
+    for(int32 Frame=0;Frame<150;++Frame)D->AscensionRuntime.Tick(D,.02f);
+    const float BeforeBleed=BleedingVictim->Health;BleedingVictim->Tick(.5f);
+    // Parent Bleed 30 becomes 3 DPS; Barbs adds 20% of the already converted
+    // 10-damage strike (=2 DPS), without receiving a second .1 conversion.
+    TestTrue(TEXT("Independent parent Bleed and hit-derived Barbs each scale once"),FMath::IsNearlyEqual(BeforeBleed-BleedingVictim->Health,2.5f,.002f));
+
     W.Reset();W.Give(TEXT("BloodNova"));D->ChosenAscensions.Add(TEXT("BloodNova"),RoguePowerAscension::ForParent(TEXT("BloodNova"))[0]->Id);
     auto* E=W.Enemy(FVector(120,0,0));D->AscensionRuntime.Begin(D,TEXT("BloodNova"),FVector::ZeroVector,FVector::ZeroVector,240.f,100.f);
     W.Mode->Phase=ERoguePhase::Paused;D->AscensionRuntime.Tick(D,10.f);
@@ -97,14 +192,21 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Finished cast releases its runtime state"),D->AscensionRuntime.GetSnapshots().IsEmpty());
     D->Reset();TestEqual(TEXT("Run reset clears diagnostic counters"),D->AscensionRuntime.GetDeliveredHitCount(),0);
 
-    // Every pillar still lands, but its shared cast allocation cannot grow
-    // merely because the same strikes overlap a dense surviving crowd.
+    // Every pillar keeps its own contact. Its damage is ten percent of one
+    // unevolved Sacred Ground pulse share captured at commitment.
     W.Reset();W.Give(TEXT("SacredGround"));D->ChosenAscensions.Add(TEXT("SacredGround"),RoguePowerAscension::ForParent(TEXT("SacredGround"))[1]->Id);
     for(int32 I=0;I<16;++I){auto* Victim=W.Enemy(FVector((I%4-1.5f)*30.f,(I/4-1.5f)*30.f,0));Victim->Health=Victim->MaxHealth=10000.f;}
     D->AscensionRuntime.Begin(D,TEXT("SacredGround"),FVector::ZeroVector,FVector::ZeroVector,100.f,100.f,0.f,0.f,false,nullptr,true);
-    TestEqual(TEXT("The shared allocation retains all twelve impact, link and follow-up sequences"),D->AscensionRuntime.GetSnapshots()[0].Parts,36);
+    TestEqual(TEXT("Fractional damage retains all twelve impact, link and follow-up sequences"),D->AscensionRuntime.GetSnapshots()[0].Parts,36);
+    TestEqual(TEXT("Pillars capture ten percent of the sixteen-target parent pulse share"),D->AscensionRuntime.GetSnapshots()[0].SourceDamage,10.f/16.f);
     for(int32 I=0;I<150;++I)D->AscensionRuntime.Tick(D,.02f);
-    TestTrue(TEXT("Overlapping pillars retain their frozen four-root cast budget"),W.Mode->RunReport->GetSummary().TotalDamage<=400.5);
+    const auto PillarDamageType=RogueDamage::TypeForSource(TEXT("Power.SacredGround"));
+    // The report records health lost after the fixture enemies' normal Magic
+    // resistance; the captured parent share above remains pre-resistance.
+    const float PillarResolvedHit=RogueDamage::ResolveAmount(10.f/16.f,W.Hero->Stats.DamageTypeBonuses.Get(PillarDamageType),W.Mode->Enemies[0]->GetResistance(PillarDamageType));
+    const double PillarExpectedDamage=D->AscensionRuntime.GetDeliveredHitCount()*double(PillarResolvedHit);
+    AddInfo(FString::Printf(TEXT("Pillar captured share: actual %.3f, expected %.3f from %d contacts after resistance %.3f"),W.Mode->RunReport->GetSummary().TotalDamage,PillarExpectedDamage,D->AscensionRuntime.GetDeliveredHitCount(),W.Mode->Enemies[0]->GetResistance(PillarDamageType)));
+    TestTrue(TEXT("Every overlapping pillar contact pays its captured ten-percent parent pulse share"),FMath::IsNearlyEqual(W.Mode->RunReport->GetSummary().TotalDamage,PillarExpectedDamage,.1));
     TestTrue(TEXT("Sanctuary evolution actually reaches nearby enemies"),W.Mode->RunReport->GetSummary().TotalDamage>0.0);
 
     // Guardians retain a finite once-per-target hit set for each real attack
@@ -118,7 +220,7 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
         {const FVector NewCenter=W.Hero->GetActorLocation()+FVector(300,0,0);W.Hero->SetActorLocation(NewCenter);W.Enemy(NewCenter);}
         D->AscensionRuntime.Tick(D,.02f);
     }
-    TestTrue(TEXT("Each of twelve guardians and sweeps hits each of four targets at most once"),W.Mode->RunReport->GetSummary().TotalDamage<=12.0*4.0*175.0+.1);
+    TestTrue(TEXT("Each of twelve guardians and twelve sweeps hits each of four targets at most once"),D->AscensionRuntime.GetDeliveredHitCount()<=24*4&&W.Mode->RunReport->GetSummary().TotalDamage<=24.0*4.0*10.0+.1);
     TestTrue(TEXT("Moving guardians deliver real contacts"),W.Mode->RunReport->GetSummary().TotalDamage>0.0);
 
     // Named repeats remain one generation and capture transformed root damage.
@@ -139,11 +241,11 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
     E=W.Enemy(FVector(120,0,0));URogueDivinity::FCinderPatch Patch;Patch.Origin=FVector::ZeroVector;Patch.Duration=4.f;Patch.Radius=60.f;D->CinderPatches.Add(Patch);
     D->AscensionRuntime.Begin(D,TEXT("CinderTrail"),FVector::ZeroVector,E->GetActorLocation(),60.f,100.f,0.f,0.f,false,E,true);
     // The autonomous trail may also emit its normal rank-one damage; identify
-    // the captured 150-damage pursuer in the explicit 100-damage fixture above.
+    // the captured 10-damage pursuer in the explicit 100-damage fixture above.
     for(int32 I=0;I<40;++I)D->AscensionRuntime.Tick(D,.02f);
     bool CapturedPursuer=false;
     for(const auto& Event:D->PowerEchoEvents)for(const auto& Hit:Event.Hits)
-        if(Hit.Hit.SourceId==TEXT("Power.CinderTrail")&&FMath::IsNearlyEqual(Hit.Hit.Amount,150.f*W.Hero->Stats.GetEchoDamageMultiplier(),.01f))
+        if(Hit.Hit.SourceId==TEXT("Power.CinderTrail")&&FMath::IsNearlyEqual(Hit.Hit.Amount,10.f*W.Hero->Stats.GetEchoDamageMultiplier(),.01f))
             CapturedPursuer=Hit.Hit.bIsEcho&&!Hit.Hit.bAllowEcho&&!Hit.Hit.bAllowStatus;
     TestTrue(TEXT("Each pursuing ember retains a damage-only one-generation Power Echo"),CapturedPursuer);
 
@@ -153,8 +255,8 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
     const int32 StormFrames=FMath::CeilToInt(D->AscensionRuntime.GetSnapshots()[0].Duration/.02f)+1;
     for(int32 I=0;I<StormFrames;++I)D->AscensionRuntime.Tick(D,.02f);
     const auto StormType=RogueDamage::TypeForSource(TEXT("Power.Thunderbolt"));
-    const float StormExpected=RogueDamage::ResolveAmount(340.f,W.Hero->Stats.DamageTypeBonuses.Get(StormType),E->GetResistance(StormType),0.f);
-    TestTrue(TEXT("Ten storm waves and discharges share the rank-two lone-target budget"),FMath::IsNearlyEqual(1000000.f-E->Health,StormExpected,1.f));
+    const float StormExpected=RogueDamage::ResolveAmount(200.f,W.Hero->Stats.DamageTypeBonuses.Get(StormType),E->GetResistance(StormType),0.f);
+    TestTrue(TEXT("Ten storm waves and their discharges each deal one ten-percent parent strike"),FMath::IsNearlyEqual(1000000.f-E->Health,StormExpected,1.f));
     TestTrue(TEXT("Finite storm waves finish without recursive casts"),D->AscensionRuntime.GetSnapshots().IsEmpty()&&D->AscensionRuntime.GetCommittedCastCount()==1);
 
     for(const FName Parent:{FName(TEXT("EmberFan")),FName(TEXT("DivineReprisal"))})
@@ -163,7 +265,7 @@ bool FRogueAscensionDeliveryTest::RunTest(const FString& Parameters)
         D->AscensionRuntime.Begin(D,Parent,FVector::ZeroVector,FVector(450,0,0),250.f,100.f,0.f,0.f,false,E,true);
         for(int32 I=0;I<100;++I)D->AscensionRuntime.Tick(D,.02f);
         const auto Type=RogueDamage::TypeForSource(URogueRunReport::PowerSource(Parent));
-        const float Expected=RogueDamage::ResolveAmount(Parent==TEXT("EmberFan")?655.f:760.f,
+        const float Expected=RogueDamage::ResolveAmount(Parent==TEXT("EmberFan")?50.f:40.f,
             W.Hero->Stats.DamageTypeBonuses.Get(Type),E->GetResistance(Type),0.f);
         const float Actual=1000000.f-E->Health;
         AddInfo(FString::Printf(TEXT("%s captured impact: actual %.3f, expected %.3f after resistance %.3f, committed hits %d"),
@@ -269,15 +371,16 @@ bool FRogueAscensionUnleashedTest::RunTest(const FString& Parameters)
             const auto Type=RogueDamage::TypeForSource(URogueRunReport::PowerSource(Id));
             const float Root=RogueDamage::ResolveAmount(100.f,W.Hero->Stats.DamageTypeBonuses.Get(Type),Focus->GetResistance(Type),0.f);
             const double Damage=W.Mode->RunReport->GetSummary().TotalDamage;
-            TestTrue(*FString::Printf(TEXT("%s delivers at least two root hits in scenario %d"),*Definition.Name,Scenario),Damage+.2>=Root*2.f);
+            const float ParentShare=Id==TEXT("SacredGround")?float(W.Mode->Enemies.Num()):1.f;
+            TestTrue(*FString::Printf(TEXT("%s delivers its fractional parent damage in scenario %d"),*Definition.Name,Scenario),D->AscensionRuntime.GetDeliveredHitCount()>0&&Damage+.2>=Root*.1f/ParentShare);
             TestEqual(TEXT("Additional attacks never grant unowned healing"),W.Mode->RunReport->GetSummary().TotalHealing,0.0);
             Metrics+=FString::Printf(TEXT("%s,%s,100,%d,%d,%.3f,%.3f\n"),*Definition.Id.ToString(),Scenario==0?TEXT("SingleEnemy"):Scenario==1?TEXT("MovingBoss"):TEXT("Crowd"),Parts,D->AscensionRuntime.GetDeliveredHitCount(),Damage,Damage/FMath::Max(.001f,Root));
         }
     }
     FFileHelper::SaveStringToFile(Metrics,*(FPaths::ProjectSavedDir()/TEXT("AscensionUnleashedMetrics.csv")));
 
-    // Freeze the total allocation at commitment. Independent visible impacts
-    // retain their contact identities, without a full cast budget per victim.
+    // Freeze the unevolved pulse share at commitment. Each independent pillar
+    // contact uses ten percent of that share without a separate cast budget.
     double PillarCrowdVictim=0.0;
     for(int32 Crowd=0;Crowd<2;++Crowd)for(int32 Partition=0;Partition<2;++Partition)
     {
@@ -286,13 +389,13 @@ bool FRogueAscensionUnleashedTest::RunTest(const FString& Parameters)
         for(int32 I=0;I<Count;++I){auto* Victim=W.Enemy(FVector(130,0,0));Victim->Health=Victim->MaxHealth=10000.f;}
         auto* Focus=W.Mode->Enemies[0].Get();
         D->AscensionRuntime.Begin(D,TEXT("SacredGround"),FVector::ZeroVector,Focus->GetActorLocation(),190.f,100.f,0,0,false,Focus,true);
-        TestEqual(TEXT("Pillar allocation preserves all visible attacks"),D->AscensionRuntime.GetSnapshots()[0].Parts,36);
+        TestEqual(TEXT("Pillar fractional damage preserves all visible attacks"),D->AscensionRuntime.GetSnapshots()[0].Parts,36);
         if(Partition)for(int32 Frame=0;Frame<300;++Frame)D->AscensionRuntime.Tick(D,.01f);
         else D->AscensionRuntime.Tick(D,3.f);
         const double Damage=W.Mode->RunReport->GetSummary().TotalDamage;
         const auto PillarType=RogueDamage::TypeForSource(TEXT("Power.SacredGround"));
-        const float Expected=RogueDamage::ResolveAmount(400.f,W.Hero->Stats.DamageTypeBonuses.Get(PillarType),Focus->GetResistance(PillarType),0.f);
-        TestTrue(*FString::Printf(TEXT("Pillars conserve four root hits across %d victims at partition %d (actual %.3f, expected %.3f)"),Count,Partition,Damage,Expected),FMath::IsNearlyEqual(Damage,double(Expected),1.0));
+        const float Expected=RogueDamage::ResolveAmount(360.f,W.Hero->Stats.DamageTypeBonuses.Get(PillarType),Focus->GetResistance(PillarType),0.f);
+        TestTrue(*FString::Printf(TEXT("Thirty-six pillar contacts retain ten percent of the parent pulse share across %d victims at partition %d (actual %.3f, expected %.3f)"),Count,Partition,Damage,Expected),FMath::IsNearlyEqual(Damage,double(Expected),1.0));
         TestEqual(TEXT("Each independent pillar emission still contacts every overlapping victim once"),D->AscensionRuntime.GetDeliveredHitCount(),36*Count);
         if(Crowd)PillarCrowdVictim=Focus->MaxHealth-Focus->Health;
         TestEqual(TEXT("Pillar root never recursively commits"),D->AscensionRuntime.GetCommittedCastCount(),1);
@@ -344,7 +447,7 @@ bool FRogueAscensionUnleashedTest::RunTest(const FString& Parameters)
     const float SerpentDuration=D->AscensionRuntime.GetSnapshots()[0].Duration;
     for(int32 Frame=0;Frame<FMath::CeilToInt(SerpentDuration/.01f)+2;++Frame)D->AscensionRuntime.Tick(D,.01f);
     const auto SerpentType=RogueDamage::TypeForSource(TEXT("Power.Riptide"));
-    const float SerpentExpected=RogueDamage::ResolveAmount(600.f,W.Hero->Stats.DamageTypeBonuses.Get(SerpentType),NearWall->GetResistance(SerpentType),0.f);
+    const float SerpentExpected=RogueDamage::ResolveAmount(30.f,W.Hero->Stats.DamageTypeBonuses.Get(SerpentType),NearWall->GetResistance(SerpentType),0.f);
     TestTrue(TEXT("Clipped serpent flight, breach and return each damage the reachable victim"),FMath::IsNearlyEqual(1000000.f-NearWall->Health,SerpentExpected,.2f));
     TestEqual(TEXT("A serpent cannot place its breach beyond terrain"),BehindWall->Health,1000000.f);
     TestEqual(TEXT("The three serpent phases own three independent contacts"),D->AscensionRuntime.GetDeliveredHitCount(),3);
@@ -390,7 +493,7 @@ bool FRogueAscensionUnleashedTest::RunTest(const FString& Parameters)
         }
         else
         {
-            TestTrue(TEXT("A real critical basic hit produces useful evolved Ion damage against a lone boss"),Boss->Health<999950.f);
+            TestTrue(TEXT("A real critical basic hit produces useful evolved Ion damage against a lone boss"),Boss->Health<1000000.f&&D->AscensionRuntime.GetDeliveredHitCount()>=2);
             TestEqual(TEXT("Concentrated lone-target sparks do not pretend to have triggered Grounding through another enemy"),Boss->GetStatusRemaining(ERogueStatusEffect::Electrified),0.f);
         }
         TestEqual(TEXT("Real Ion trigger commits only one finite Evolution"),D->AscensionRuntime.GetCommittedCastCount(),1);
@@ -465,7 +568,7 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
     {for(int32 Frame=0;Frame<300;++Frame)D->AscensionRuntime.Tick(D,.01f);};
     for(int32 Branch=0;Branch<2;++Branch)
     {
-        const int32 Phases=Branch?2:3;const float PhaseBudget=Branch?3.f:2.8f;
+        const int32 Phases=Branch?2:3;const float PhaseBudget=.1f*Phases;
         for(int32 Rank:{1,3})
         {
             Choose(Branch,Rank);auto* Enemy=Victim(FVector(200,0,0));
@@ -528,7 +631,7 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
         if(!TestTrue(TEXT("Branching Thornlash commits its actual paths"),Cast(Primaries[0])))return false;
         TestEqual(TEXT("Branches reserve distinct new victims and exclude enemies in opening paths"),D->AscensionRuntime.GetSnapshots()[0].Parts,Phases*3+2);
         Complete();
-        const float Opening=Branch?1.6f:1.5f;
+        const float Opening=.1f;
         for(auto* Enemy:{BranchOne,BranchTwo})
         {
             TestTrue(TEXT("An independently reserved branch delivers forty percent of its opening strike once"),
@@ -544,7 +647,7 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Captured Thornlash Echoes remain damage-only descendants"),Hit.Hit.bIsEcho&&!Hit.Hit.bAllowEcho&&!Hit.Hit.bAllowStatus&&Hit.Hit.BleedDPS==0.f);
         }
         TestEqual(TEXT("Branch hits cannot create Power Echoes"),BranchEchoes,0);
-        TestEqual(TEXT("Each eligible full-strength phase retains its one Echo generation"),PrimaryEchoes,Phases*4);
+        TestEqual(TEXT("Each eligible fractional phase retains its one Echo generation"),PrimaryEchoes,Phases*4);
         TestEqual(TEXT("Branches cannot branch again or recommit the root cast"),D->AscensionRuntime.GetCommittedCastCount(),1);
         TestTrue(TEXT("The complete learned branch network terminates"),D->AscensionRuntime.GetSnapshots().IsEmpty());
     }
@@ -555,7 +658,7 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
         const bool Blood=Parent==TEXT("BloodNova");
         const int32 Phases=Blood?(Branch?3:4):2;
         const int32 Parts=Blood?(Branch?8:19):(Branch?11:16);
-        const float Budget=Blood?(Branch?5.4f:5.f):(Branch?3.5f:3.f);
+        const float Budget=.1f*Phases;
         for(int32 Crowd=0;Crowd<2;++Crowd)for(int32 Partition=0;Partition<2;++Partition)
         {
             W.Reset();W.Give(Parent);D->ChosenAscensions.Add(Parent,RoguePowerAscension::ForParent(Parent)[Branch]->Id);
@@ -581,8 +684,8 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Shared-phase nova attacks finish without recursive casts"),D->AscensionRuntime.GetSnapshots().IsEmpty()&&D->AscensionRuntime.GetCommittedCastCount()==1);
         }
     }
-    // Static Field keeps every cadence-earned visible emission. Repeated beats
-    // diminish per victim, while the final ball discharge retains its damage.
+    // Static Field keeps every cadence-earned visible emission. Every pulse,
+    // satellite and final discharge pays the same ten-percent parent hit.
     const FName Static=TEXT("StaticField");
     const auto ChooseStorm=[&](int32 Branch,double Investment,bool NamedEcho=false)
     {
@@ -602,6 +705,9 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
     for(int32 Branch=0;Branch<2;++Branch)for(double Investment:{0.,3.,80.})
     {
         ChooseStorm(Branch,Investment);auto* Enemy=Victim(FVector::ZeroVector);
+        // The extreme cadence produces up to 1,673 hits. A 10,000-HP victim
+        // dies at hit 870 after Electrified, truncating this emission test.
+        Enemy->Health=Enemy->MaxHealth=100000.f;
         if(!TestTrue(TEXT("Static Field commits its finite cadence-earned storm"),CastStorm(Enemy)))return false;
         const float Gap=D->GetPowerInterval(Static,.9f);
         const int32 Beats=FMath::Max(3,FMath::CeilToInt(2.65f/Gap));
@@ -611,13 +717,13 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
         else TestTrue(TEXT("Offensive cadence earns more than three Static Field beats"),Beats>3);
         if(Investment>3.)TestTrue(TEXT("The extreme cadence fixture earns beats faster than the fixed combat grid"),Gap<1.f/60.f);
         D->AscensionRuntime.Tick(D,D->AscensionRuntime.GetSnapshots()[0].Duration+.1f);
+        TestTrue(TEXT("The storm emission fixture survives all cadence-earned contacts"),!Enemy->bDead&&Enemy->Health>0.f);
         TestEqual(TEXT("Even below-frame cadence delivers every intended storm emission once"),D->AscensionRuntime.GetDeliveredHitCount(),Parts);
-        double StrengthSum=0.;for(int32 Beat=0;Beat<Beats;++Beat)StrengthSum+=FMath::Pow(.65,Beat);
-        const double Raw=100.*(Branch?4.95:4.5)*StrengthSum+(Branch?200.:0.);
-        TestTrue(TEXT("All pieces share their victim's beat strength and preserve the final ball discharge"),
+        const double Raw=10.0*Parts;
+        TestTrue(TEXT("Every storm piece and the final discharge retain the same parent fraction"),
             FMath::IsNearlyEqual(EchoDamage(Enemy,false),Raw*W.Hero->Stats.GetEchoDamageMultiplier(),.05));
         for(const auto& Event:D->PowerEchoEvents)for(const auto& Hit:Event.Hits)
-            TestTrue(TEXT("Weakened storm Echoes remain captured damage-only descendants"),Hit.Hit.bIsEcho&&!Hit.Hit.bAllowEcho&&!Hit.Hit.bAllowStatus&&!Hit.Hit.bAllowEquipmentProcs);
+            TestTrue(TEXT("Fractional storm Echoes remain captured damage-only descendants"),Hit.Hit.bIsEcho&&!Hit.Hit.bAllowEcho&&!Hit.Hit.bAllowStatus&&!Hit.Hit.bAllowEquipmentProcs);
         TestTrue(TEXT("Cadence catch-up completes one finite storm without recommitting"),D->AscensionRuntime.GetSnapshots().IsEmpty()&&D->AscensionRuntime.GetCommittedCastCount()==1);
         const int32 Hits=D->AscensionRuntime.GetDeliveredHitCount();D->AscensionRuntime.Tick(D,10.f);
         TestEqual(TEXT("An exhausted storm cannot keep emitting attacks"),D->AscensionRuntime.GetDeliveredHitCount(),Hits);
@@ -631,11 +737,8 @@ bool FRogueThornAscensionBudgetTest::RunTest(const FString& Parameters)
         float FirstFreshEcho=0.f;
         for(const auto& Event:D->PowerEchoEvents)for(const auto& Hit:Event.Hits)
             if(Hit.Target==Fresh&&FirstFreshEcho==0.f)FirstFreshEcho=Hit.Hit.Amount;
-        const float Unit=100.f*W.Hero->Stats.GetEchoDamageMultiplier();
-        const bool FullFirstPiece=Branch?
-            (FMath::IsNearlyEqual(FirstFreshEcho,1.5f*Unit,.001f)||FMath::IsNearlyEqual(FirstFreshEcho,1.8f*Unit,.001f)||FMath::IsNearlyEqual(FirstFreshEcho,.55f*Unit,.001f)):
-            (FMath::IsNearlyEqual(FirstFreshEcho,.65f*Unit,.001f)||FMath::IsNearlyEqual(FirstFreshEcho,.45f*Unit,.001f)||FMath::IsNearlyEqual(FirstFreshEcho,1.2f*Unit,.001f));
-        TestTrue(TEXT("A newly covered enemy receives a full first encountered beat even late in the storm"),FullFirstPiece);
+        const float Unit=10.f*W.Hero->Stats.GetEchoDamageMultiplier();
+        TestTrue(TEXT("Fresh and repeatedly covered enemies receive the same per-hit parent fraction"),FMath::IsNearlyEqual(FirstFreshEcho,Unit,.001f));
         TestTrue(TEXT("Late fresh coverage causes real damage"),Fresh->Health<Fresh->MaxHealth);
         D->AscensionRuntime.Tick(D,5.f);TestTrue(TEXT("Fresh coverage does not extend the storm lifetime"),D->AscensionRuntime.GetSnapshots().IsEmpty());
 

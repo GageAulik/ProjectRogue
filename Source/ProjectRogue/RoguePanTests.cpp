@@ -113,9 +113,9 @@ bool FRoguePanFieldsTest::RunTest(const FString& Parameters)
     D->Tick(.4f);TestEqual(TEXT("Birds cannot damage on every rendering frame"),Near->Health,1000.f);
     W.Mode->Phase=ERoguePhase::Paused;D->Tick(10);TestEqual(TEXT("Pause preserves the aura tick remainder"),D->GetPanSnapshot().BirdPulseCount,0);
     W.Mode->Phase=ERoguePhase::Playing;D->Tick(.6f);
-    TestEqual(TEXT("One fixed second deals one bird hit despite duplicate enemy entries"),Near->Health,988.f);
+    TestEqual(TEXT("One fixed second deals one bird hit despite duplicate enemy entries"),Near->Health,990.4f);
     TestEqual(TEXT("Enemies outside the aura remain untouched"),Outside->Health,1000.f);
-    TestEqual(TEXT("Bird damage retains its own source"),W.Damage(TEXT("Power.BirdSwarm")),12.0);
+    TestEqual(TEXT("Bird damage retains its own source"),W.Damage(TEXT("Power.BirdSwarm")),9.6);
     float Prior=D->GetBirdSwarmRadius();for(int32 Rank=2;Rank<=3;++Rank){W.Power(TEXT("BirdSwarm"),Rank);TestTrue(TEXT("Every aura rank strictly enlarges radius"),D->GetBirdSwarmRadius()>Prior);Prior=D->GetBirdSwarmRadius();}
     W.Power(TEXT("WildGrowth"));W.Power(TEXT("WildConcord"));TestTrue(TEXT("Nature supports enlarge the same live radius without primary-range inheritance"),D->GetBirdSwarmRadius()>Prior);
     const float PanRadius=D->GetBirdSwarmRadius();W.Hero->Stats.PrimaryAttackRangeMultiplier=5;TestEqual(TEXT("Primary range does not inflate the bird aura"),D->GetBirdSwarmRadius(),PanRadius);
@@ -163,7 +163,7 @@ bool FRoguePanFieldsTest::RunTest(const FString& Parameters)
     W.Mode->Phase=ERoguePhase::Playing;Near->SetActorLocation(FVector(500,500,0));SecondTarget->SetActorLocation(FVector(500,500,0));D->Tick(0.f);
     TestEqual(TEXT("Leaving contact clears eligibility immediately, with no clock"),D->GetPanSnapshot().Stones[0].ActiveContacts,0);
     Near->SetActorLocation(D->GetPanSnapshot().Stones[0].Position);D->Tick(0.f);
-    TestEqual(TEXT("Immediate new contact strikes again without waiting"),Near->Health,AfterImpact-37.5f);
+    TestEqual(TEXT("Immediate new contact strikes again without waiting"),Near->Health,AfterImpact-28.125f);
     TestTrue(TEXT("Stone damage is independently attributed"),W.Damage(TEXT("Power.StoneWard"))>0);
     const float OrdinaryOrbit=D->GetPanSnapshot().StoneOrbitRadius;
     W.Power(TEXT("StoneWard"),2);D->Tick(0);TestEqual(TEXT("Rank two earns four rocks"),D->GetStoneWardCount(),4);
@@ -190,33 +190,33 @@ bool FRoguePanContactTest::RunTest(const FString& Parameters)
         return 1000.f-E->Health;
     };
     const float Fine=Run(.01f),Coarse=Run(1.6f);
-    TestEqual(TEXT("Two complete revolutions produce four physical contacts from two stones"),Fine,150.f);
+    TestEqual(TEXT("Two complete revolutions produce four physical contacts from two stones"),Fine,112.5f);
     TestEqual(TEXT("Swept arcs preserve every contact over a long update"),Coarse,Fine);
     W.Reset();W.Power(TEXT("StoneWard"));auto* Huge=W.Enemy(FVector::ZeroVector);Huge->CollisionRadius=300.f;
     D->Tick(0.f);D->Tick(6.4f);
-    TestEqual(TEXT("Two rocks each hit a continuously overlapping target once, however long the frame"),Huge->Health,925.f);
+    TestEqual(TEXT("Two rocks each hit a continuously overlapping target once, however long the frame"),Huge->Health,943.75f);
     W.Reset();W.Power(TEXT("StoneWard"));D->Tick(0.f);
     auto* Moving=W.Enemy(D->GetPanSnapshot().Stones[0].Position+FVector(27,0,0));Moving->CollisionRadius=8.f;D->Tick(0.f);
-    TestEqual(TEXT("Co-moving fixture begins with one genuine contact"),Moving->Health,962.5f);
+    TestEqual(TEXT("Co-moving fixture begins with one genuine contact"),Moving->Health,971.875f);
     for(int32 Step=1;Step<=24;++Step)
     {
         const FVector HeroPosition(Step*5.f,0,0);W.Hero->SetActorLocation(HeroPosition);
         Moving->SetActorLocation(HeroPosition+FVector(110,0,0).RotateAngleAxis(Step*112.5f/120.f,FVector::UpVector)+FVector(27,0,0));
         D->Tick(1.f/120.f);
     }
-    TestEqual(TEXT("A rock and enemy moving together cannot invent a new hit every update"),Moving->Health,962.5f);
+    TestEqual(TEXT("A rock and enemy moving together cannot invent a new hit every update"),Moving->Health,971.875f);
     const FVector Rebase(80,0,0);W.Hero->ApplyWorldOffset(Rebase,false);Moving->ApplyWorldOffset(Rebase,false);D->ApplyWorldOffset(Rebase);D->Tick(0.f);
-    TestEqual(TEXT("World rebasing preserves relative target history and continuous contact"),Moving->Health,962.5f);
+    TestEqual(TEXT("World rebasing preserves relative target history and continuous contact"),Moving->Health,971.875f);
     D->Reset();W.Hero->SetActorLocation(FVector::ZeroVector);Moving->SetActorLocation(FVector(137,0,0));D->Tick(0.f);
-    TestEqual(TEXT("Reset clears old contact history before the next run's first hit"),Moving->Health,925.f);
+    TestEqual(TEXT("Reset clears old contact history before the next run's first hit"),Moving->Health,943.75f);
     W.Reset();W.Power(TEXT("StoneWard"));D->Tick(0.f);
     const FVector Rock=D->GetPanSnapshot().Stones[0].Position;
     auto* Crossing=W.Enemy(Rock+FVector(0,-100,0));Crossing->CollisionRadius=8.f;D->Tick(0.f);
     Crossing->SetActorLocation(Rock+FVector(0,100,0));D->Tick(0.f);
-    TestEqual(TEXT("A moving enemy crossing a stationary rock is hit even when both sampled endpoints are outside"),Crossing->Health,962.5f);
-    D->Tick(0.f);TestEqual(TEXT("An already-finished crossing cannot repeat without new movement"),Crossing->Health,962.5f);
+    TestEqual(TEXT("A moving enemy crossing a stationary rock is hit even when both sampled endpoints are outside"),Crossing->Health,971.875f);
+    D->Tick(0.f);TestEqual(TEXT("An already-finished crossing cannot repeat without new movement"),Crossing->Health,971.875f);
     Crossing->SetActorLocation(Rock+FVector(0,-100,0));D->Tick(0.f);
-    TestEqual(TEXT("A real second crossing can immediately hit again without a cooldown"),Crossing->Health,925.f);
+    TestEqual(TEXT("A real second crossing can immediately hit again without a cooldown"),Crossing->Health,943.75f);
     W.Reset();W.Power(TEXT("StoneWard"));auto* Relocated=W.Enemy(FVector(-1500,0,0));D->Tick(0.f);
     TestTrue(TEXT("A real pursuit relocation preserves the same living enemy actor"),Relocated->RelocateForPursuit(FVector(1500,0,0)));
     D->Tick(0.f);
@@ -226,7 +226,7 @@ bool FRoguePanContactTest::RunTest(const FString& Parameters)
     for(int32 I=0;I<400;++I)Crowd.Add(W.Enemy(D->GetPanSnapshot().Stones[0].Position));
     W.Mode->Enemies.Add(Crowd[0]);D->Tick(0.f);
     TestEqual(TEXT("Ward has no global, per-rock, or per-frame target budget"),D->GetPanSnapshot().StoneImpactCount,400);
-    for(auto* Enemy:Crowd)TestEqual(TEXT("Each distinct touching enemy receives one physical contact hit"),Enemy->Health,962.5f);
+    for(auto* Enemy:Crowd)TestEqual(TEXT("Each distinct touching enemy receives one physical contact hit"),Enemy->Health,971.875f);
     D->Tick(0.f);TestEqual(TEXT("Duplicate registry entries and lingering overlap add no extra hits"),D->GetPanSnapshot().StoneImpactCount,400);
     W.Reset();W.Power(TEXT("StoneWard"));W.Hero->SetActorLocation(FVector(500,0,0));
     auto* Blocked=W.Enemy(FVector(610,0,0));D->Tick(0.f);

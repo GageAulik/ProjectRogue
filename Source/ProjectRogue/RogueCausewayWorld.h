@@ -3,11 +3,16 @@
 #include "CoreMinimal.h"
 #include "RogueWorldInteraction.h"
 
-/** Finite logical-space floor. The same rectangles drive drawing, collision and routes. */
+/** Unbounded logical-space bridge; local rectangles drive drawing, collision and routes. */
 namespace RogueCausewayWorld
 {
-inline constexpr double Start=-24000.,End=24000.,Length=End-Start,CoreHalfWidth=900.;
+inline constexpr double AuthoredStart=-24000.,AuthoredEnd=24000.,CoreHalfWidth=900.;
+inline constexpr double ModuleLength=6144.,FirstOuterCourt=30720.,CourtHalfLength=1024.,CourtHalfWidth=1440.;
 inline constexpr int32 ChunkSize=1536;
+inline constexpr int32 ExplorationScrollChunks=15;
+inline constexpr double DivineSparkDistance=110592.,ProgressionDistanceMultiplier=3.;
+inline FVector ProgressionPosition(FVector Previous)
+{return FVector(Previous.X*ProgressionDistanceMultiplier,Previous.Y,Previous.Z);}
 inline FVector Axis() { return FVector::ForwardVector; }
 inline FVector Across() { return FVector::RightVector; }
 struct FRect
@@ -16,17 +21,38 @@ struct FRect
     bool Contains(FVector P,double Margin=0.) const
     {return P.X>=MinX+Margin&&P.X<=MaxX-Margin&&P.Y>=MinY+Margin&&P.Y<=MaxY-Margin;}
 };
-inline const TArray<FRect>& Floors()
+inline const TArray<FRect>& AuthoredCourts()
 {
     static const TArray<FRect> R=[]
     {
-        TArray<FRect> Out={{Start,End,-CoreHalfWidth,CoreHalfWidth}};
+        TArray<FRect> Out;
         // Broad courts preserve lateral movement at each finite discovery and
         // at the two scroll/chalice approaches. All overlap the central deck.
-        for(double X:{-21504.,-18432.,-13824.,-12288.,-7680.,-6144.,-3072.,0.,4608.,7680.,9216.,12288.,13824.,16896.,19968.,22528.})
-            Out.Add({FMath::Max(Start,X-1024.),FMath::Min(End,X+1024.),-1440.,1440.});
+        for(double OriginalX:{-21504.,-18432.,-13824.,-12288.,-7680.,-6144.,-3072.,0.,4608.,7680.,9216.,12288.,13824.,16896.,19968.,22528.})
+        {
+            const double X=OriginalX*ProgressionDistanceMultiplier;
+            Out.Add({X-CourtHalfLength,X+CourtHalfLength,-CourtHalfWidth,CourtHalfWidth});
+        }
         return Out;
     }();return R;
+}
+inline double NearestOuterCourt(double X)
+{return FMath::RoundToDouble(X/ModuleLength)*ModuleLength;}
+inline bool IsOuterCourt(double X) {return FMath::Abs(X)>=FirstOuterCourt;}
+inline TArray<FRect> Floors(const FRect& Query)
+{
+    // Only the requested neighborhood is enumerated. No world-size cache or
+    // repeated site records are created as the origin moves along the bridge.
+    TArray<FRect> Out={{Query.MinX,Query.MaxX,-CoreHalfWidth,CoreHalfWidth}};
+    for(const FRect& R:AuthoredCourts())if(R.MaxX>=Query.MinX&&R.MinX<=Query.MaxX)Out.Add(R);
+    const int64 First=FMath::CeilToInt64((Query.MinX-CourtHalfLength)/ModuleLength);
+    const int64 Last=FMath::FloorToInt64((Query.MaxX+CourtHalfLength)/ModuleLength);
+    for(int64 Index=First;Index<=Last;++Index)
+    {
+        const double X=double(Index)*ModuleLength;
+        if(IsOuterCourt(X))Out.Add({X-CourtHalfLength,X+CourtHalfLength,-CourtHalfWidth,CourtHalfWidth});
+    }
+    return Out;
 }
 inline const TArray<FRect>& Gaps()
 {
@@ -36,10 +62,21 @@ inline const TArray<FRect>& Gaps()
     return R;
 }
 inline double HalfWidthAt(double Along)
-{double W=0.;for(const FRect& R:Floors())if(Along>=R.MinX&&Along<=R.MaxX)W=FMath::Max(W,FMath::Max(FMath::Abs(R.MinY),FMath::Abs(R.MaxY)));return W;}
+{
+    for(const FRect& R:AuthoredCourts())if(Along>=R.MinX&&Along<=R.MaxX)return CourtHalfWidth;
+    const double X=NearestOuterCourt(Along);
+    return IsOuterCourt(X)&&FMath::Abs(Along-X)<=CourtHalfLength?CourtHalfWidth:CoreHalfWidth;
+}
 inline bool IsWalkable(FVector P,double Radius=0.)
 {
-    bool OnFloor=false;for(const FRect& R:Floors())if(R.Contains(P,FMath::Max(0.,Radius))){OnFloor=true;break;}
+    Radius=FMath::Max(0.,Radius);
+    bool OnFloor=FMath::Abs(P.Y)<=CoreHalfWidth-Radius;
+    if(!OnFloor)for(const FRect& R:AuthoredCourts())if(R.Contains(P,Radius)){OnFloor=true;break;}
+    if(!OnFloor)
+    {
+        const double X=NearestOuterCourt(P.X);
+        OnFloor=IsOuterCourt(X)&&FMath::Abs(P.X-X)<=CourtHalfLength-Radius&&FMath::Abs(P.Y)<=CourtHalfWidth-Radius;
+    }
     if(!OnFloor)return false;
     for(const FRect& G:Gaps())if(G.Contains(P,-FMath::Max(0.,Radius)))return false;
     return true;
@@ -48,8 +85,8 @@ inline FVector ClampToWalkable(FVector P,double Radius=32.)
 {
     P.Z=0.;Radius=FMath::Clamp(Radius,0.,CoreHalfWidth-1.);
     if(IsWalkable(P,Radius))return P;
-    FVector Best(FMath::Clamp(P.X,Start+Radius,End-Radius),0,0);double Distance=FVector::DistSquared2D(P,Best);
-    for(const FRect& R:Floors())
+    FVector Best(P.X,0,0);double Distance=FVector::DistSquared2D(P,Best);
+    for(const FRect& R:Floors({P.X-ModuleLength,P.X+ModuleLength,-CourtHalfWidth,CourtHalfWidth}))
     {
         FVector Q(FMath::Clamp(P.X,R.MinX+Radius,R.MaxX-Radius),FMath::Clamp(P.Y,R.MinY+Radius,R.MaxY-Radius),0);
         for(const FRect& G:Gaps())if(G.Contains(Q,-Radius))Q.Y=G.MinY>0.?G.MinY-Radius-.01:G.MaxY+Radius+.01;
@@ -60,8 +97,10 @@ inline bool IsSegmentClear(FVector From,FVector To,double Radius=0.)
 {
     // Most pursuit and formation motion stays inside the uninterrupted inner
     // deck. Its convex bounds need no repeated floor tests per moving enemy.
-    const FRect Inner={Start,End,-759.99,759.99};
-    if(Inner.Contains(From,Radius)&&Inner.Contains(To,Radius))return true;
+    if(FMath::Abs(From.Y)+Radius<759.99&&FMath::Abs(To.Y)+Radius<759.99)return true;
+    // Long objective routes use the uninterrupted inner deck. This avoids
+    // undersampling narrow breaks or scanning arbitrarily many modules.
+    if(FVector::DistSquared2D(From,To)>FMath::Square(ModuleLength*8.))return false;
     const int32 Steps=FMath::Clamp(FMath::CeilToInt(FVector::Dist2D(From,To)/24.),1,4096);
     for(int32 I=0;I<=Steps;++I)if(!IsWalkable(FMath::Lerp(From,To,double(I)/Steps),Radius))return false;
     return true;
@@ -69,8 +108,10 @@ inline bool IsSegmentClear(FVector From,FVector To,double Radius=0.)
 inline FVector ResolveSegment(FVector From,FVector To,double Radius)
 {
     From=ClampToWalkable(From,Radius);To.Z=0.;
-    const FRect Inner={Start,End,-759.99,759.99};
-    if(Inner.Contains(From,Radius)&&Inner.Contains(To,Radius))return To;
+    if(FMath::Abs(From.Y)+Radius<759.99&&FMath::Abs(To.Y)+Radius<759.99)return To;
+    // Gameplay motion is local. Bound an exceptional displacement so every
+    // tested step remains fine enough to respect a broken edge.
+    To=From+(To-From).GetClampedToMaxSize(20.*4096.);
     const int32 Steps=FMath::Clamp(FMath::CeilToInt(FVector::Dist2D(From,To)/20.),1,4096);
     const FVector Step=(To-From)/Steps;FVector Out=From;
     for(int32 I=0;I<Steps;++I)
@@ -95,9 +136,9 @@ struct FSite {FVector Position;ERogueWorldSite Kind;};
 inline const TArray<FSite>& Sites()
 {
     static const TArray<FSite> List={
-        {{-18432,1160,0},ERogueWorldSite::MemorialBrazier},{{4608,-1160,0},ERogueWorldSite::MemorialBrazier},{{19968,1160,0},ERogueWorldSite::MemorialBrazier},
-        {{-12288,-1160,0},ERogueWorldSite::FuneraryAlcove},{{9216,1160,0},ERogueWorldSite::FuneraryAlcove},{{16896,-1160,0},ERogueWorldSite::FuneraryAlcove},
-        {{-6144,0,0},ERogueWorldSite::CausewayGuardian},{{-3072,440,0},ERogueWorldSite::Shrine},{{12288,-440,0},ERogueWorldSite::Shrine}};
+        {ProgressionPosition({-18432,1160,0}),ERogueWorldSite::MemorialBrazier},{ProgressionPosition({4608,-1160,0}),ERogueWorldSite::MemorialBrazier},{ProgressionPosition({19968,1160,0}),ERogueWorldSite::MemorialBrazier},
+        {ProgressionPosition({-12288,-1160,0}),ERogueWorldSite::FuneraryAlcove},{ProgressionPosition({9216,1160,0}),ERogueWorldSite::FuneraryAlcove},{ProgressionPosition({16896,-1160,0}),ERogueWorldSite::FuneraryAlcove},
+        {ProgressionPosition({-6144,0,0}),ERogueWorldSite::CausewayGuardian},{ProgressionPosition({-3072,440,0}),ERogueWorldSite::Shrine},{ProgressionPosition({12288,-440,0}),ERogueWorldSite::Shrine}};
     return List;
 }
 inline FIntPoint ChunkFor(FVector P)

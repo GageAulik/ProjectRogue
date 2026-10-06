@@ -146,7 +146,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
 
     W.Reset();W.Power(TEXT("BirdSwarm"));W.Evolution(TEXT("BirdSwarm"),TEXT("Harrier"));W.Evolution(TEXT("BirdSwarm"),TEXT("Hamstring"));Target=W.Enemy(FVector(120,0,0));
     for(int32 I=0;I<3;++I)D->TickPan(1.f);
-    TestTrue(TEXT("Every third bird pulse changes damage without extra per-bird hits"),FMath::IsNearlyEqual(10000.f-Target->Health,12.f*D->DamageScale()*3.9f*1.15f,.02f)&&Target->GetSlowFraction()>=.2f);
+    TestTrue(TEXT("Every third bird pulse changes damage without extra per-bird hits"),FMath::IsNearlyEqual(10000.f-Target->Health,12.f*.8f*D->DamageScale()*3.9f*1.15f,.02f)&&Target->GetSlowFraction()>=.2f);
 
     W.Reset();W.Power(TEXT("Thornlash"));W.Evolution(TEXT("Thornlash"),TEXT("Branching"));W.Evolution(TEXT("Thornlash"),TEXT("Barbs"));Target=W.Enemy(FVector(180,0,0));
     W.Enemy(FVector(-140,0,0));W.Enemy(FVector(0,-140,0));
@@ -157,7 +157,7 @@ bool FRogueGroundEvolutionTest::RunTest(const FString& Parameters)
     W.Reset();W.Power(TEXT("StoneWard"));W.Evolution(TEXT("StoneWard"),TEXT("ChargedImpact"));W.Evolution(TEXT("StoneWard"),TEXT("Shards"));D->TickPan(0.f);
     Target=W.Enemy(D->OrbitStones[0].Position);auto* Shard=W.Enemy(Target->GetActorLocation()+FVector(60,0,0));
     D->OrbitStones[0].EvolutionHitCount=2;D->TickPan(0.f);
-    TestTrue(TEXT("Charged rock hits have increased damage and real slow"),FMath::IsNearlyEqual(10000.f-Target->Health,37.5f*D->DamageScale()*1.9f,.02f)&&Target->GetSlowFraction()>=.3f);
+    TestTrue(TEXT("Charged rock hits have increased damage and real slow"),FMath::IsNearlyEqual(10000.f-Target->Health,37.5f*.75f*D->DamageScale()*1.9f,.02f)&&Target->GetSlowFraction()>=.3f);
     TestTrue(TEXT("A rock sends one bounded shard to a nearby target"),Shard->Health<10000.f);
 
     // Summon effects execute on the actual ally attack/receive-damage paths.

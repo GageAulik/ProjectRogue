@@ -74,6 +74,24 @@ bool FRogueWeaponBalanceTest::RunTest(const FString& Parameters)
         Hero->Stats=FRogueStats();Hero->Stats.Damage=100.f;Hero->Stats.CritChance=-.1f;Hero->Stats.AttackInterval=1.2f;
         Hero->Stats.bBasicAttackEcho=true;Hero->Stats.MeleeEchoCount=999;Hero->Stats.ProjectileCount=999;
         Hero->Stats.ChainCount=3;Hero->Stats.ChainDamageRetention=1.f;Hero->AttackCountdown=100.f;
+        const FRogueStats Unpaced=ARogueHero::ApplyWeaponProfile(Hero->Stats,Hero->GetActiveWeapon());
+        const FRogueStats Paced=Hero->GetCombatStats();
+        const float ExpectedScale=Character==TEXT("FallenHoplite")?4.f/3.f:2.f;
+        TestTrue(TEXT("Every real character receives its exact weapon interval change once"),
+            FMath::IsNearlyEqual(Paced.AttackInterval,Unpaced.AttackInterval*ExpectedScale,.00001f));
+        TestEqual(TEXT("Repeated live queries cannot compound the pacing multiplier"),Hero->GetCombatStats().AttackInterval,Paced.AttackInterval);
+        TestEqual(TEXT("Weapon pacing leaves the source stat untouched"),Hero->Stats.AttackInterval,1.2f);
+        TestTrue(TEXT("Weapon pacing leaves power cooldown, summon rate and movement untouched"),
+            Paced.CooldownMultiplier==Unpaced.CooldownMultiplier&&Paced.SummonAttackSpeedMultiplier==Unpaced.SummonAttackSpeedMultiplier&&Paced.MoveSpeed==Unpaced.MoveSpeed);
+        TestEqual(TEXT("The character-aware UI resolver matches live weapon timing"),
+            ARogueHero::ApplyWeaponProfile(Hero->Stats,Hero->GetActiveWeapon(),P->GetActiveCharacterId()).AttackInterval,Paced.AttackInterval);
+        if(Mode->Divinity)
+        {
+            const float PowerInterval=Mode->Divinity->GetPowerInterval(TEXT("Thunderbolt"),3.f);
+            Hero->Stats.AttackInterval*=2.f;
+            TestEqual(TEXT("Autonomous power clocks ignore basic weapon interval changes"),Mode->Divinity->GetPowerInterval(TEXT("Thunderbolt"),3.f),PowerInterval);
+            Hero->Stats.AttackInterval=1.2f;
+        }
         const float Primary=Hero->GetCombatStats().Damage;
         auto* Target=EnemyAt(FVector(100,0,0));const float Before=Target->Health;
         Hero->FireWeapon();
@@ -177,6 +195,21 @@ bool FRogueWeaponBalanceTest::RunTest(const FString& Parameters)
     Mode->Phase=ERoguePhase::Preparation;TestTrue(TEXT("Independent-power regression selects Hecate"),P->SelectCharacter(TEXT("Hecate")));P->TalentRanks.Init(0,P->GetTalents().Num());
     auto Baseline=P->CalculateStats({});P->TalentRanks[P->FindTalentIndex(TEXT("Hecate.CinderCadence"))]=3;auto Spells=P->CalculateStats({});
     TestTrue(TEXT("Focused Hecate talent develops powers without amplifying weapon output"),FMath::IsNearlyEqual(Spells.IndependentPowerDamageBonus,.15f)&&Spells.BasicAttackDamageMultiplier==Baseline.BasicAttackDamageMultiplier);
+    FRandomStream RelicRandom(601026);
+    for(const auto& Definition:URogueProgression::GetNamedWeapons())
+    {
+        Mode->Phase=ERoguePhase::Preparation;
+        const FRogueItem Item=P->GenerateNamedItem(RelicRandom,12,Definition.Id);
+        const FName Character=Item.WeaponType==ERogueWeapon::Spear?FName(TEXT("FallenHoplite")):
+            Item.WeaponType==ERogueWeapon::Sword?FName(TEXT("StyxWolf")):Item.WeaponType==ERogueWeapon::Bow?FName(TEXT("Atalanta")):FName(TEXT("Hecate"));
+        TestTrue(TEXT("A named-weapon pacing fixture selects its compatible owner"),P->SelectCharacter(Character));
+        TestTrue(TEXT("A real named weapon equips without changing its saved identity"),Item.Id.IsValid()&&P->EquipItem(P->Inventory.Add(Item)));
+        Mode->StartRun();Clear();
+        const FRogueStats BeforePacing=ARogueHero::ApplyWeaponProfile(Hero->Stats,Hero->GetActiveWeapon());
+        TestTrue(TEXT("Every named weapon retains its effects and receives the one character multiplier"),
+            FMath::IsNearlyEqual(Hero->GetCombatStats().AttackInterval,
+                BeforePacing.AttackInterval*(Character==TEXT("FallenHoplite")?4.f/3.f:2.f),.00001f));
+    }
     for(FName Character:{FName(TEXT("FallenHoplite")),FName(TEXT("StyxWolf")),FName(TEXT("Atalanta")),FName(TEXT("Hecate"))})
     {
         Mode->Phase=ERoguePhase::Preparation;P->SelectCharacter(Character);P->TalentRanks.Init(0,P->GetTalents().Num());Mode->StartRun();Clear();
@@ -193,7 +226,7 @@ bool FRogueWeaponBalanceTest::RunTest(const FString& Parameters)
             const float OldDamage=Base.Damage*Base.BasicAttackDamageMultiplier*ARogueHero::GetWeaponProfile(Weapon).DamageMultiplier*(1.f+.12f*Weighted)*(Hero->IsMeleeWeapon()?1.f:1.f+Extra);
             const float NewDamage=Now.Damage*(1.f+Now.GetEchoDamageMultiplier()*Secondary);
             AddInfo(FString::Printf(TEXT("Weapon envelope %s stage%d: old cycle %.4fs, new %.4fs; old direct throughput %.2f/s, new %.2f/s; secondary %d. Excludes crits, target count, conditional talents and on-hit powers."),*Character.ToString(),Stage,OldInterval,Now.AttackInterval,OldDamage/OldInterval,NewDamage/Now.AttackInterval,Secondary));
-            TestTrue(TEXT("Middle and late weapon throughput is below its prior unbounded envelope; fresh remains equal"),Stage==0?FMath::IsNearlyEqual(NewDamage/Now.AttackInterval,OldDamage/OldInterval,.001f):NewDamage/Now.AttackInterval<OldDamage/OldInterval);
+            TestTrue(TEXT("Fresh weapon throughput has the exact character reduction; middle and late remain below their prior unbounded envelope"),Stage==0?FMath::IsNearlyEqual(NewDamage/Now.AttackInterval,OldDamage/OldInterval/RogueWeaponBalance::CharacterIntervalMultiplier(Character),.001f):NewDamage/Now.AttackInterval<OldDamage/OldInterval);
         }
     }
     return true;

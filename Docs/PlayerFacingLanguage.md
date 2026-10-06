@@ -1,5 +1,51 @@
 # Player-facing naming and wording
 
+## Fractional Evolutions and combat pacing — October 6, 2026
+
+Evolution attacks now derive from the corresponding current unevolved parent
+hit, tick or summon strike. The internal conversion is 0.10, applied once to
+each transformed damage component. Do not expose that implementation coefficient
+as new player-facing progression or a separate upgrade-count bonus. Ordinary
+parent upgrades continue to improve the resulting attacks; three committed
+improvements still govern eligibility only.
+
+This supersedes the older shared Evolution cast budgets, amplified impacts and
+Static Field repeat-pulse decay described below. Preserve ordinary learned-effect
+ratios, real contact phases, healing limits and genuinely unchanged retained
+parent attacks. Identify unevolved numerical previews as a **Base power reference**
+when they do not describe the transformed hit. Do not promise full-strength or
+amplified Evolution damage that the implementation no longer supplies.
+
+Mourning Idols pursue the player and unleash a warned radial blast. They no
+longer grant a damage blessing. Fixed progression discoveries on the Causeway
+are three times their former distance along the bridge; timed champion rewards
+remain separate. Basic weapon attack rates are halved except Fallen Hoplite's,
+which is reduced by one quarter. Describe attack rate and interval accurately:
+these changes mean doubled intervals, or four-thirds intervals for the Hoplite.
+
+## Guarded Evolutions and the endless bridge — October 2, 2026
+
+The Mourning Causeway extends indefinitely in both directions; the expedition
+still brings Aeacus at thirty minutes. Do not call this an endless-duration run.
+Its authored discoveries and rewards remain finite.
+
+Divine Sparks appear only in Chapters II and III: one in the Dunes and two in
+the Causeway. Each is sealed until its five guardians are defeated. Reaching a
+sealed vessel is not collection. The unlocked Spark may still be banked before
+a power has earned its three improvements. Chapter I must not direct players
+to find a Spark or show an actionable Evolution panel.
+
+Bird Swarm and Stone Ward retain their attacks, counts and Evolution behavior.
+Their lower damage and investment cadence are reflected in actual current/next
+values. Every committed upgrade still improves attack timing; there is no new
+cadence floor or victim cap. Describe repeatable Lunar Volley ranks without a
+false maximum (for example, "rank 7 (repeatable)").
+
+Playtest reports identify chosen Evolutions and acquisition/evolution times,
+count all committed improvements, and distinguish actual Life damage before
+and after transformation. These time windows include attacks already in flight;
+they must not be described as isolated damage from the Evolution itself.
+
 ## Chapter III and conserved experience — October 1, 2026
 
 Use **The Mourning Causeway** for Chapter III; preserve `MourningCauseway` as its

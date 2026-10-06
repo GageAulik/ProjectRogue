@@ -1,4 +1,5 @@
 #include "RogueDivinity.h"
+#include "RogueAscensionDamage.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
 #include "RogueEnemy.h"
@@ -189,6 +190,7 @@ void URogueDivinity::OnGroundEvolutionKilled(const FVector& Location)
     Timers.Add(TEXT("Evolution.BloomSpread"),1.f);
     FRogueStatusPayload Decay;Decay.Effect=ERogueStatusEffect::Decay;Decay.Duration=3.f;
     Decay.DPS=(2.f+2.f*GetValue(TEXT("PestilentBloom")))*DamageScale()*GetPowerDamageMultiplier(TEXT("PestilentBloom"));
+    if(GetAscensionBranch(TEXT("PestilentBloom")))Decay.DPS=RogueAscensionDamage::FromParent(Decay.DPS);
     int32 Count=0;TSet<TWeakObjectPtr<ARogueEnemy>> Seen;
     for(ARogueEnemy* Enemy:Mode->Enemies)
     {

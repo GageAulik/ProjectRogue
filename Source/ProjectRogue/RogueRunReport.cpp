@@ -4,6 +4,7 @@
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueDivinity.h"
+#include "RoguePowerAscension.h"
 #include "Misc/ConfigCacheIni.h"
 #include "HAL/PlatformProperties.h"
 
@@ -100,7 +101,9 @@ FString URogueRunReport::DescribeSource(FName SourceId)
 void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
 {
     Summary = FRogueRunSummary();
+    HistoryBySource.Reset();
     bRecording = Mode != nullptr;
+    RecordingMode=Mode;
     if (!Mode) return;
     Summary.RunId = Mode->RunId;
     Summary.MapId = Mode->GetActiveMapId();
@@ -137,6 +140,46 @@ void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost,ERogueDama
         if(EnumHasAnyFlags(Delivery,Tag))Existing->DamageByDelivery.FindOrAdd(Tag)+=ActualHpLost;
     ++Existing->Hits;
     Summary.TotalDamage += ActualHpLost;
+    if(const int32* Index=HistoryBySource.Find(SourceId))
+        {
+            auto* History=&Summary.PowerHistory[*Index];
+            if(History->EvolvedAt>=0.f)History->AfterDamage+=ActualHpLost;else History->BeforeDamage+=ActualHpLost;
+            if(const auto* Mode=RecordingMode.Get())History->DamageByMinute.FindOrAdd(FMath::FloorToInt(Mode->RunTime/60.f))+=ActualHpLost;
+        }
+}
+
+void URogueRunReport::RecordPowerPurchase(FName ParentId,bool bAcquisition,float RunTime)
+{
+    if(!bRecording||ParentId.IsNone()||!FMath::IsFinite(RunTime))return;
+    auto* Entry=Summary.PowerHistory.FindByPredicate([&](const auto& E){return E.ParentId==ParentId;});
+    if(!Entry)
+    {
+        const int32 Index=Summary.PowerHistory.Num();Entry=&Summary.PowerHistory.AddDefaulted_GetRef();Entry->ParentId=ParentId;
+        HistoryBySource.Add(PowerSource(ParentId),Index);HistoryBySource.Add(SummonSource(ParentId),Index);
+    }
+    if(bAcquisition){if(Entry->AcquiredAt<0.f)Entry->AcquiredAt=RunTime;}
+    else ++Entry->Improvements;
+}
+void URogueRunReport::RecordEvolution(FName ParentId,FName EvolutionId,float RunTime)
+{
+    const auto* Definition=RoguePowerAscension::Find(EvolutionId);
+    if(!bRecording||!Definition||Definition->ParentId!=ParentId||!FMath::IsFinite(RunTime))return;
+    auto* Entry=Summary.PowerHistory.FindByPredicate([&](const auto& E){return E.ParentId==ParentId;});
+    if(!Entry)
+    {
+        const int32 Index=Summary.PowerHistory.Num();Entry=&Summary.PowerHistory.AddDefaulted_GetRef();Entry->ParentId=ParentId;
+        HistoryBySource.Add(PowerSource(ParentId),Index);HistoryBySource.Add(SummonSource(ParentId),Index);
+    }
+    if(!Entry->EvolutionId.IsNone())return;
+    Entry->EvolutionId=EvolutionId;Entry->EvolutionName=Definition->Name;Entry->EvolvedAt=RunTime;
+    Entry->ImprovementsAtEvolution=Entry->Improvements;
+}
+void URogueRunReport::RecordBossHit(uint32 InstanceId,FName EnemyId,float RunTime,bool bDefeated)
+{
+    if(!bRecording||!FMath::IsFinite(RunTime))return;
+    auto* Entry=Summary.BossEngagements.FindByPredicate([&](const auto& E){return E.InstanceId==InstanceId;});
+    if(!Entry){Entry=&Summary.BossEngagements.AddDefaulted_GetRef();Entry->InstanceId=InstanceId;Entry->EnemyId=EnemyId;Entry->FirstHitAt=RunTime;}
+    if(bDefeated&&Entry->DefeatedAt<0.f)Entry->DefeatedAt=RunTime;
 }
 
 void URogueRunReport::RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal)
@@ -213,6 +256,7 @@ void URogueRunReport::CaptureBuild(const ARogueGameMode* Mode)
         Entry.Id = Definition.Id; Entry.Name = Definition.Name; Entry.Deity = Definition.Deity;
         Entry.Description = Mode->Divinity ? Mode->Divinity->DescribePower(Index) : Definition.Description;
         Entry.Rank = Mode->BoonRank(Index); Entry.MaxRank = Definition.MaxRank;
+        Entry.bRepeatable=Definition.bRepeatable;
         Entry.Rarity = Mode->BoonRarities.IsValidIndex(Index) ? Mode->BoonRarities[Index] : ERogueRarity::Common;
     }
 }
@@ -288,7 +332,22 @@ FString URogueRunReport::BuildReportText() const
     Result += TEXT("\nACQUIRED POWERS\n");
     if (Summary.Powers.IsEmpty()) Result += TEXT("No powers acquired.\n");
     for (const auto& Entry : Summary.Powers)
-        Result += FString::Printf(TEXT("%s: %s [%s] - rank %d/%d, %s\n"), *Entry.Deity, *Entry.Name, *Entry.Id.ToString(), Entry.Rank, Entry.MaxRank, *URogueProgression::RarityName(Entry.Rarity));
+        Result += FString::Printf(TEXT("%s: %s [%s] - %s, %s\n"), *Entry.Deity, *Entry.Name, *Entry.Id.ToString(),
+            *(Entry.bRepeatable?FString::Printf(TEXT("rank %d (repeatable)"),Entry.Rank):FString::Printf(TEXT("rank %d/%d"),Entry.Rank,Entry.MaxRank)),*URogueProgression::RarityName(Entry.Rarity));
+    Result+=TEXT("\nPOWER INVESTMENT AND EVOLUTIONS (times in seconds; -1 means unrecorded)\n");
+    for(const auto& Entry:Summary.PowerHistory)
+    {
+        Result+=FString::Printf(TEXT("%s [%s]: acquired %.1fs; %lld improvements\n"),*DescribeSource(PowerSource(Entry.ParentId)),*Entry.ParentId.ToString(),Entry.AcquiredAt,Entry.Improvements);
+        if(!Entry.EvolutionId.IsNone())Result+=FString::Printf(TEXT("Evolution: %s [%s] at %.1fs after %lld improvements; damage before %.0f, after %.0f\n"),
+            *Entry.EvolutionName,*Entry.EvolutionId.ToString(),Entry.EvolvedAt,Entry.ImprovementsAtEvolution,Entry.BeforeDamage,Entry.AfterDamage);
+        TArray<int32> Minutes;Entry.DamageByMinute.GetKeys(Minutes);Minutes.Sort();
+        for(int32 Minute:Minutes)Result+=FString::Printf(TEXT("  %d:%02d-%d:%02d: %.0f damage\n"),Minute,0,Minute+1,0,Entry.DamageByMinute.FindRef(Minute));
+    }
+    Result+=TEXT("\nBOSS ENGAGEMENTS (first damaging hit to defeat; unfinished encounters show no duration)\n");
+    for(const auto& Entry:Summary.BossEngagements)
+        Result+=FString::Printf(TEXT("%s: first hit %.1fs; %s\n"),*Entry.EnemyId.ToString(),Entry.FirstHitAt,
+            *(Entry.DefeatedAt<0.f?FString(TEXT("not defeated")):FString::Printf(TEXT("defeated %.1fs; duration %.1fs"),Entry.DefeatedAt,Entry.DefeatedAt-Entry.FirstHitAt)));
+    Result+=TEXT("Evolution damage windows group the parent's actual damage by hit time, including attacks already in flight. They are not isolated branch-only DPS.\n");
     Result += TEXT("\nRECOVERED EQUIPMENT\n");
     for (const auto& Item : Summary.Loot) Result += ItemLine(Item) + TEXT("\n");
     Result += TEXT("\nThe seed identifies this run; movement and timing affect outcomes, so it is not a replay.\nDamage includes mitigation and excludes overkill. Passive stat bonuses stay attributed to the attacks they modify.\n\nPLAYTEST NOTES\nWhat happened:\nWhat I expected:\n");

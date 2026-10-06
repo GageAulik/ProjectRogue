@@ -4,7 +4,10 @@ param(
     [ValidateSet('max','early','mid','late')][string]$Budget='max',
     [int]$Seed=933271, [int]$Limit=6, [switch]$Full,
     [int]$Seconds=30, [int]$Warmup=5, [int]$CaseTimeout=120,
-    [int]$StallTimeout=300, [switch]$ParallelAudit
+    [int]$StallTimeout=300, [switch]$ParallelAudit,
+    [switch]$LegacyPowerBalance, [switch]$LegacyEnemyHealth, [switch]$ReportedKeiana,
+    [switch]$LegacyWeaponPacing,
+    [switch]$AllowNativeValidationConcurrent
 )
 $ErrorActionPreference='Stop'
 if($Label -notmatch '^[A-Za-z0-9_-]+$'){throw 'Use a unique simple label.'}
@@ -14,7 +17,12 @@ $root=Join-Path $project ('Saved/Validation/EvolutionMaxDamage/'+$Label)
 $editor='B:/Unreal Engine/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 if(Test-Path -LiteralPath $root){throw 'Output exists; use a new label to preserve evidence.'}
 $processes=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(UnrealEditor|ProjectRogue).*\.exe$' -and $_.CommandLine -match 'ProjectRogue'})
-$editors=@($processes | Where-Object {$_.Name -match '^UnrealEditor'})
+$editors=@($processes | Where-Object {
+    $_.Name -match '^UnrealEditor' -and !($AllowNativeValidationConcurrent -and $_.Name -eq 'UnrealEditor-Cmd.exe' -and
+        $_.CommandLine -match '\-NullRHI' -and $_.CommandLine -match '\-unattended' -and
+        $_.CommandLine -match '\-UserDir=B:/Rogue/ProjectRogue/Saved/Validation/MourningCauseway/Runs/' -and
+        $_.CommandLine -match 'Automation RunTests ProjectRogue')
+})
 if($editors.Count){
     if(!$ParallelAudit -or $editors.Count -ge 4 -or ($editors | Where-Object {
         $_.Name -ne 'UnrealEditor-Cmd.exe' -or $_.CommandLine -notmatch 'RogueMaxAuditOutput=' -or
@@ -31,7 +39,7 @@ $revision=(& git -c ('safe.directory='+$project) -C $project rev-parse HEAD)
 if($LASTEXITCODE -ne 0){throw 'Unable to record the audited source revision.'}
 $status=(& git -c ('safe.directory='+$project) -C $project status --short)
 if($LASTEXITCODE -ne 0){throw 'Unable to record the source working state.'}
-[pscustomobject]@{SourceCommit=$revision;WorkingChanges=@($status);Seed=$Seed;CreatedUtc=[DateTime]::UtcNow.ToString('o')} |
+[pscustomobject]@{SourceCommit=$revision;WorkingChanges=@($status);Seed=$Seed;CreatedUtc=[DateTime]::UtcNow.ToString('o');EditorModuleSHA256=(Get-FileHash -LiteralPath ($project+'/Binaries/Win64/UnrealEditor-ProjectRogue.dll')).Hash} |
     ConvertTo-Json -Depth 5 | Set-Content -LiteralPath ($root+'/SourceState.json') -Encoding UTF8
 $arguments=@(('"'+$project+'/ProjectRogue.uproject"'),'-unattended','-NullRHI','-nosound','-nosplash','-nop4',
     ('-UserDir="'+$root+'/User"'),('-abslog="'+$root+'/Editor.log"'),
@@ -40,6 +48,10 @@ $arguments=@(('"'+$project+'/ProjectRogue.uproject"'),'-unattended','-NullRHI','
     ('-RogueMaxAuditOutput="'+$root+'"'),('-RogueMaxAuditSeed='+$Seed),('-RogueMaxAuditSpec='+$Spec),('-RogueMaxAuditBranch='+$Branch),
     ('-RogueMaxAuditSeconds='+$Seconds),('-RogueMaxAuditWarmup='+$Warmup),('-RogueMaxAuditTimeout='+$CaseTimeout),('-RogueMaxAuditBudget='+$Budget))
 if($Parent){$arguments+=('-RogueMaxAuditParent='+$Parent)}
+if($LegacyPowerBalance){$arguments+='-RogueLegacyPowerBalance'}
+if($LegacyEnemyHealth){$arguments+='-RogueLegacyEnemyHealth'}
+if($LegacyWeaponPacing){$arguments+='-RogueLegacyWeaponPacing'}
+if($ReportedKeiana){$arguments+=('-RogueReportedBuild="'+$project+'/Scripts/Fixtures/ReportedKeiana-0.25.1.json"')}
 if($Scenario){$arguments+=('-RogueMaxAuditScenario='+$Scenario)}
 if($Full){$arguments+='-RogueMaxAuditFull'}else{$arguments+=('-RogueMaxAuditLimit='+$Limit)}
 $arguments | ConvertTo-Json | Set-Content -LiteralPath ($root+'/Arguments.json') -Encoding UTF8
@@ -66,4 +78,6 @@ while(!$process.HasExited){
 if($timedOut){throw "Audit process stalled for $StallTimeout seconds; partial evidence preserved in $root"}
 if($process.ExitCode -ne 0){throw "Editor returned $($process.ExitCode); evidence in $root"}
 if(!(Test-Path -LiteralPath ($root+'/Report.json'))){throw 'No final audit report was written.'}
+$result=Get-Content -Raw -LiteralPath ($root+'/Report.json') | ConvertFrom-Json
+if(!$result.complete -or $result.failed -gt 0){throw "Audit reported $($result.failed) failures; evidence preserved in $root"}
 Write-Output ('Audit completed: '+$root)

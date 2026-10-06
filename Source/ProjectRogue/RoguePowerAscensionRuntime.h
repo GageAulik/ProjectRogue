@@ -36,7 +36,7 @@ private:
     {
         FName Key,Form;
         FVector From=FVector::ZeroVector,To=FVector::ZeroVector,Position=FVector::ZeroVector,Anchor=FVector::ZeroVector;
-        float Start=0.f,Duration=.4f,Radius=30.f,DamageScale=1.f,Height=0.f,Arc=0.f,Angle=0.f;
+        float Start=0.f,Duration=.4f,Radius=30.f,ParentDamageRatio=1.f,Height=0.f,Arc=0.f,Angle=0.f;
         // Group preserves named-upgrade phases; HitGroup identifies a contact
         // phase. Thornlash paths share a phase so crossings cannot multiply it.
         int32 Group=0,HitGroup=0,RequiredHitGroup=INDEX_NONE;
@@ -59,7 +59,6 @@ private:
         TWeakObjectPtr<ARogueEnemy> SourceTarget;
         TArray<FPart> Parts;
         TMap<int32,TSet<TWeakObjectPtr<ARogueEnemy>>> Hits;
-        TMap<TWeakObjectPtr<ARogueEnemy>,TMap<int32,float>> StormPulseStrength;
         TSet<int32> NamedEchoGroups;
         TMap<TWeakObjectPtr<ARogueEnemy>,float> CapturedDamage;
     };

@@ -109,7 +109,8 @@ void ARogueSummon::RefreshStats(const FRogueSummonRequest& Request)
     {
         const float Ratio=Next.AttackInterval/FMath::Max(.000001f,Spec.AttackInterval);
         AscensionAge*=Ratio;AscensionDuration*=Ratio;
-        AscensionCapturedDamage*=Next.Damage/FMath::Max(.000001f,Spec.Damage);
+        // Damage/status belong to the committed attack. The refreshed parent
+        // request supplies the next attack, without rewriting hits in flight.
     }
     Spec = Next; BaseSpec = Request;
     RefreshWolfPresentation();

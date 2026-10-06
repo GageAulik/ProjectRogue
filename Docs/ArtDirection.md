@@ -1,5 +1,21 @@
 # Art direction
 
+## Fractional Evolution damage and the attacking Idol — October 6, 2026
+
+Preserve the existing Evolution silhouettes, native pixel budgets, articulated
+poses, targeting and independently timed visual attacks during the fractional
+damage pass. Damage now inherits a fraction of the matching parent component;
+the former shared Evolution budgets and Static Field repeat-hit decay are
+superseded. Real contact identities and ordinary upgrade behavior remain.
+
+The white Mourning Idol is now a pursuing area attacker. Reuse its existing
+walking, warning, release and recovery poses. Its stationary one-second warning
+is a clean 420-unit circle with a hostile warm outline, restrained fill and
+progress fill; the real blast flashes at release. Its visible impact lasts
+0.3 seconds and must never resemble the removed harmless green blessing.
+Constructs retain their separate stationary appearances. This remains the
+current pixel presentation, not the planned illustrated overhaul.
+
 ## Causeway architecture refinement — October 1, 2026
 
 The Causeway must read as an elevated masonry bridge, with continuous raised
@@ -24,8 +40,8 @@ Architecture uses streamed instanced meshes, with no decorative collision or
 per-frame reconstruction. This remains the existing pixel-art presentation,
 not the planned illustrated overhaul.
 
-Validate both rails, actual broken edges, courts, ends and streamed joins at the
-normal camera. Include damaged enemies and warnings against foreground walls;
+Validate both rails, actual broken edges, courts, former ends, distant
+continuations and streamed joins at the normal camera. Include damaged enemies and warnings against foreground walls;
 empty middle-of-deck screenshots do not establish visual acceptance. Chapter III
 overhead bars and ground shadows must resolve the visible Causeway body instead
 of consulting its hidden legacy sprite.

@@ -7,6 +7,8 @@
 #include "RogueDivinity.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
+#include "RogueEnemy.h"
+#include "RogueMaps.h"
 #include "RoguePickup.h"
 #include "RoguePowerAscension.h"
 #include "RoguePowerEvolution.h"
@@ -107,10 +109,21 @@ inline bool BankSpark(ARogueGameMode* Game,FString& Error)
     {Error=TEXT("Spark fixture requires Hero, Divinity and initialized PowerScrolls.");return false;}
     auto* D=Game->Divinity.Get();
     if(D->GetDivineSparkCount()!=0){Error=TEXT("Spark fixture must start without a banked reward.");return false;}
+    // Shores has no Evolution pickup. Fixtures earn the currency in a legal
+    // Dunes context, then restore their independent damage-test environment.
+    TGuardValue<FName> Map(Game->ActiveMapId,RogueMaps::Dunes());
+    TGuardValue<int32> Population(Game->MaximumEnemies,FMath::Max(1,Game->MaximumEnemies));
     D->StartDivineSpark();FVector Marker;
     if(!D->GetDivineSparkMarker(Marker)){Error=TEXT("Real Divine Spark placement failed.");return false;}
     const FVector Previous=Game->Hero->GetActorLocation();const auto PreviousPhase=Game->Phase;
     Game->Hero->SetActorLocation(Marker);Game->Phase=ERoguePhase::Playing;D->Tick(.21f);
+    const auto Defenders=Game->Enemies;
+    for(ARogueEnemy* Enemy:Defenders)if(IsValid(Enemy)&&D->IsDivineSparkGuard(Enemy)&&!Enemy->bDead)
+    {
+        Game->Phase=ERoguePhase::Playing;
+        for(int32 Hit=0;Hit<3&&!Enemy->bDead;++Hit)Enemy->TakeHit(Enemy->MaxHealth*1000.f,false);
+    }
+    Game->Phase=ERoguePhase::Playing;
     auto* Pickup=D->GetDivineSparkActor();
     const bool Collected=Pickup&&D->CollectDivineSpark(D->GetDivineSparkRewardId(),Pickup);
     if(Collected)Pickup->Destroy();

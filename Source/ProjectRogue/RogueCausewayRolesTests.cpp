@@ -68,29 +68,16 @@ struct FCausewayRolesWorld
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueCausewayRolesTest,
-    "ProjectRogue.Causeway.SupportCoordinationArmorAndRootedIdol",
+    "ProjectRogue.Causeway.CoordinationArmorAndAggressiveIdol",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRogueCausewayRolesTest::RunTest(const FString& Parameters)
 {
     if(!GEngine)return false;
     FCausewayRolesWorld W;
 
+    // Priests no longer increase another enemy's damage, even while active.
     auto* Idol=W.Enemy(ARogueEnemy::MourningIdolKind);
     auto* Ally=W.Enemy(ARogueEnemy::OathboundHopliteKind,FVector(100,0,0));
-    TestEqual(TEXT("An idle Idol grants no outgoing damage bonus"),Ally->GetCausewaySupportMultiplier(),1.f);
-    Idol->CausewayActiveRemaining=3.f;
-    TestEqual(TEXT("A living active Idol grants twenty percent outgoing damage"),Ally->GetCausewaySupportMultiplier(),1.2f);
-    TestEqual(TEXT("An Idol cannot receive its own support bonus"),Idol->GetCausewaySupportMultiplier(),1.f);
-    Ally->SetActorLocation(FVector(360,0,0));
-    TestEqual(TEXT("Support includes the authored radius boundary"),Ally->GetCausewaySupportMultiplier(),1.2f);
-    Ally->SetActorLocation(FVector(361,0,0));
-    TestEqual(TEXT("Leaving the circle removes support immediately"),Ally->GetCausewaySupportMultiplier(),1.f);
-    Ally->SetActorLocation(FVector(100,0,0));
-    auto* SecondIdol=W.Enemy(ARogueEnemy::MourningIdolKind,FVector(0,80,0));SecondIdol->CausewayActiveRemaining=3.f;
-    TestEqual(TEXT("Overlapping Idol circles never stack"),Ally->GetCausewaySupportMultiplier(),1.2f);
-
-    // Drive the real independent contact channel and clear hero immunity
-    // between samples so health loss proves the outgoing integration.
     Ally->ContactDamage=100.f;Ally->MoveSpeed=0.f;Ally->AttackCountdown=1000.f;
     const auto ContactLoss=[&]()
     {
@@ -98,28 +85,14 @@ bool FRogueCausewayRolesTest::RunTest(const FString& Parameters)
         Ally->CloseMeleeCooldownRemaining=0.f;
         const float Before=W.Hero->Health;Ally->Tick(0.f);return Before-W.Hero->Health;
     };
-    const float SupportedContact=ContactLoss();
-    TestTrue(TEXT("Supported contact actually deals damage"),SupportedContact>0.f);
-    Idol->TakeHit(1000000.f,false);
-    TestTrue(TEXT("The first support source was actually killed"),Idol->bDead);
-    TestEqual(TEXT("One surviving Idol keeps the same nonstacking bonus"),Ally->GetCausewaySupportMultiplier(),1.2f);
-    SecondIdol->TakeHit(1000000.f,false);
-    TestTrue(TEXT("The final support source was actually killed"),SecondIdol->bDead);
-    TestEqual(TEXT("Killing the final source removes support immediately"),Ally->GetCausewaySupportMultiplier(),1.f);
     const float OrdinaryContact=ContactLoss();
-    TestTrue(TEXT("The live support bonus changes actual contact damage by twenty percent"),
-        OrdinaryContact>0.f&&FMath::IsNearlyEqual(SupportedContact,OrdinaryContact*1.2f,.01f));
-
-    W.Reset();
-    Idol=W.Enemy(ARogueEnemy::MourningIdolKind);Idol->CausewayActiveRemaining=3.f;
-    Ally=W.Enemy(ARogueEnemy::OathboundHopliteKind,FVector(200,0,0));
-    auto* Terrain=W.World->SpawnActor<ARogueArena>();Terrain->bSanctuary=true;Terrain->SanctuaryBlockers.Reset();
-    Terrain->SanctuaryBlockers.Add({FVector2D(100,0),30.f,true});
-    TestFalse(TEXT("The support fixture has a real solid obstruction"),
-        ARogueHero::HasClearMeleePath(Idol,Idol->GetActorLocation(),Ally->GetActorLocation(),3.f));
-    TestEqual(TEXT("Terrain blocks the Idol's support inside its radius"),Ally->GetCausewaySupportMultiplier(),1.f);
-    Terrain->Destroy();
-    TestEqual(TEXT("Clearing the obstruction immediately restores live support"),Ally->GetCausewaySupportMultiplier(),1.2f);
+    Idol->CausewayActiveRemaining=.3f;
+    auto* SecondIdol=W.Enemy(ARogueEnemy::MourningIdolKind,FVector(0,80,0));SecondIdol->CausewayActiveRemaining=.3f;
+    TestTrue(TEXT("Active nearby priests do not amplify another enemy's actual contact damage"),
+        OrdinaryContact>0.f&&FMath::IsNearlyEqual(ContactLoss(),OrdinaryContact,.01f));
+    Idol->TakeHit(1000000.f,false);SecondIdol->TakeHit(1000000.f,false);
+    TestTrue(TEXT("Removing both priests leaves ordinary contact damage unchanged"),FMath::IsNearlyEqual(ContactLoss(),OrdinaryContact,.01f));
+    ARogueArena* Terrain=nullptr;
 
     W.Reset();
     auto* Guard=W.Enemy(ARogueEnemy::OathboundHopliteKind);
@@ -187,29 +160,90 @@ bool FRogueCausewayRolesTest::RunTest(const FString& Parameters)
         Titan->GetCloseMeleePhase()>0&&FMath::IsNearlyEqual(DamageFrom(Titan,Front),TitanRear,.01f));
 
     W.Reset();
-    Idol=W.Enemy(ARogueEnemy::MourningIdolKind);Idol->AttackCountdown=1000.f;
-    W.ResetHero(FVector(400,0,0));const FVector Root=Idol->GetActorLocation();Idol->Tick(.1f);
-    TestTrue(TEXT("An idle Idol stays rooted even when ordinary ranged movement would strafe"),Idol->GetActorLocation().Equals(Root,.001f));
-    W.ResetHero(FVector(180,0,0));
-    Ally=W.Enemy(ARogueEnemy::OathboundHopliteKind,FVector(0,150,0));
-    if(!TestTrue(TEXT("The rooted Idol starts its support warning"),Idol->DebugBeginCausewayAttack(0)))return false;
-    TestTrue(TEXT("The support circle gives the full 1.2-second warning"),FMath::IsNearlyEqual(Idol->TelegraphRemaining,1.2f,.001f));
-    TestEqual(TEXT("The support warning grants no early bonus"),Ally->GetCausewaySupportMultiplier(),1.f);
-    if(!TestEqual(TEXT("The Idol has one support circle"),Idol->CausewayFootprints.Num(),1))return false;
-    TestTrue(TEXT("The circle is centered on the rooted Idol with a 360-unit radius"),
-        Idol->CausewayFootprints[0].A.Equals(Root)&&FMath::IsNearlyEqual(Idol->CausewayFootprints[0].Radius,360.f,.001f));
-    const float AuraLife=W.Hero->Health;Idol->Tick(Idol->TelegraphRemaining);
-    TestTrue(TEXT("The real warning releases a three-second support interval"),FMath::IsNearlyEqual(Idol->CausewayActiveRemaining,3.f,.001f));
-    TestEqual(TEXT("Releasing the circle never damages a hero inside it"),W.Hero->Health,AuraLife);
-    TestEqual(TEXT("Only the released interval grants support"),Ally->GetCausewaySupportMultiplier(),1.2f);
-    Idol->Tick(2.9f);
-    TestEqual(TEXT("Standing inside the active support circle remains harmless"),W.Hero->Health,AuraLife);
-    TestTrue(TEXT("The Idol stays rooted through its complete support cast"),Idol->GetActorLocation().Equals(Root,.001f));
-    TestEqual(TEXT("Support persists until the end of its authored interval"),Ally->GetCausewaySupportMultiplier(),1.2f);
-    Idol->Tick(.11f);
-    TestEqual(TEXT("The support bonus expires with the active interval"),Ally->GetCausewaySupportMultiplier(),1.f);
-    W.ResetHero(FVector(40,0,0));const float ContactLife=W.Hero->Health;Idol->Tick(0.f);
-    TestTrue(TEXT("The rooted support role still deals its ordinary immediate close strike"),W.Hero->Health<ContactLife);
+    Idol=W.Enemy(ARogueEnemy::MourningIdolKind);Idol->AttackCountdown=0.f;
+    W.ResetHero(FVector(6000,0,0));
+    TestFalse(TEXT("The pursuit fixture starts genuinely outside the player's combat view"),W.Hero->IsPointInCombatView(Idol->GetActorLocation(),25.f));
+    const FVector Start=Idol->GetActorLocation();Idol->Tick(.1f);
+    TestTrue(TEXT("An offscreen ordinary Idol advances with its real walking poses"),Idol->GetActorLocation().X>Start.X&&Idol->GetCausewayVisualPose()>=2&&Idol->GetCausewayVisualPose()<=3);
+    TestFalse(TEXT("An idle ordinary Idol can be displaced"),Idol->IsCausewayRooted());
+    TestTrue(TEXT("An idle ordinary Idol participates in distant pursuit"),Idol->CanRelocateForPursuit());
+    TestFalse(TEXT("The remote priest keeps approaching instead of casting offscreen"),Idol->HasCommittedAttack());
+    // The old ranged band orbited at 280-440 units. Every sample must close.
+    for(float Distance:{600.f,430.f,300.f,240.f})
+    {
+        W.ResetHero(Idol->GetActorLocation()+FVector(Distance,0,0));
+        const FVector Before=Idol->GetActorLocation();Idol->Tick(.05f);
+        TestTrue(TEXT("The priest closes through every former ranged stand-off band"),Idol->GetActorLocation().X>Before.X&&!Idol->HasCommittedAttack());
+    }
+    W.ResetHero(Idol->GetActorLocation()+FVector(220,0,0));Idol->Tick(.01f);
+    TestTrue(TEXT("Approaching into close blast range naturally commits the real attack"),Idol->TelegraphRemaining>0.f);
+    const FVector Root=Idol->GetActorLocation();
+    TestTrue(TEXT("The committed priest preserves its captured footprint against displacement"),Idol->IsCausewayRooted()&&!Idol->CanRelocateForPursuit());
+    TestTrue(TEXT("The blast gives its full one-second warning"),FMath::IsNearlyEqual(Idol->TelegraphRemaining,1.f,.001f));
+    if(!TestEqual(TEXT("The priest has exactly one clean circular warning"),Idol->CausewayFootprints.Num(),1))return false;
+    TestTrue(TEXT("The damaging circle is centered on the rooted priest with a 420-unit radius"),
+        Idol->CausewayFootprints[0].A.Equals(Root)&&FMath::IsNearlyEqual(Idol->CausewayFootprints[0].Radius,420.f,.001f)&&!Idol->CausewayFootprints[0].bNonDamaging);
+    const auto Captured=Idol->CausewayFootprints[0];
+    W.Hero->SetActorLocation(Root+FVector(0,200,0));const float BeforeBlast=W.Hero->Health;
+    Idol->Tick(.99f);
+    TestEqual(TEXT("The player remains safe until the actual release"),W.Hero->Health,BeforeBlast);
+    TestTrue(TEXT("Moving the player does not drag the captured circular warning"),Idol->CausewayFootprints[0].A.Equals(Captured.A)&&Idol->GetActorLocation().Equals(Root));
+    Idol->Tick(.02f);const float BlastLoss=BeforeBlast-W.Hero->Health;
+    TestTrue(TEXT("The actual warning releases a damaging radial blast"),BlastLoss>0.f&&Idol->CausewayActiveRemaining>0.f);
+    W.ResetHero(Root+FVector(200,0,0));const float BeforeReference=W.Hero->Health;
+    W.Hero->ReceiveDamage(Idol->ContactDamage*2.2f,TEXT("Test.MourningBlastReference"));
+    TestTrue(TEXT("The blast deals 2.2 times contact through normal hero defenses"),FMath::IsNearlyEqual(BlastLoss,BeforeReference-W.Hero->Health,.01f));
+    W.ResetHero(Root+FVector(200,0,0));const float ImpactLife=W.Hero->Health;Idol->Tick(.1f);
+    TestEqual(TEXT("The release flash does not repeat damage after hit immunity resets"),W.Hero->Health,ImpactLife);
+    Idol->Tick(Idol->CausewayActiveRemaining);
+    TestTrue(TEXT("The priest has a brief exposed recovery after the blast"),FMath::IsNearlyEqual(Idol->CausewayRecoveryRemaining,.65f,.001f));
+    W.ResetHero(Root+FVector(40,0,0));const float ContactLife=W.Hero->Health;Idol->Tick(0.f);
+    TestTrue(TEXT("The priest retains its independent immediate close strike during recovery"),W.Hero->Health<ContactLife);
+    W.ResetHero(Root+FVector(700,0,0));Idol->Tick(Idol->CausewayRecoveryRemaining);
+    Idol->Tick(.1f);
+    TestTrue(TEXT("After recovery the same priest resumes pursuit without waiting for the next attack"),Idol->GetActorLocation().X>Root.X&&!Idol->IsCausewayRooted());
+
+    // Counterplay uses the same captured boundary, normal dodge checks and LOS.
+    for(int32 Scenario=0;Scenario<5;++Scenario)
+    {
+        W.Reset();Idol=W.Enemy(ARogueEnemy::MourningIdolKind);
+        W.ResetHero(FVector(Scenario==0?420.f:Scenario==1?421.f:200.f,0,0));
+        Idol->DebugBeginCausewayAttack(0);
+        if(Scenario==2){Idol->Tick(.9f);W.Hero->TryDodge();}
+        if(Scenario==3)
+        {
+            Terrain=W.World->SpawnActor<ARogueArena>();Terrain->bSanctuary=true;Terrain->SanctuaryBlockers.Reset();
+            Terrain->SanctuaryBlockers.Add({FVector2D(100,0),30.f,true});
+        }
+        if(Scenario==4)
+        {
+            W.Hero->SetActorLocation(FVector(421,0,0));
+        }
+        const float Life=W.Hero->Health;Idol->Tick(Idol->TelegraphRemaining);
+        TestEqual(TEXT("Only an unprotected target on or inside the blast boundary is damaged"),W.Hero->Health<Life,Scenario==0);
+        if(Scenario==4)
+        {
+            W.Hero->SetActorLocation(FVector(200,0,0));Idol->Tick(.1f);
+            TestEqual(TEXT("Entering after the blast lands cannot trigger delayed damage"),W.Hero->Health,Life);
+        }
+        if(Scenario==3)Terrain->Destroy();
+    }
+    W.Reset();Idol=W.Enemy(ARogueEnemy::MourningIdolKind);
+    W.ResetHero(FVector(200,0,0));Idol->DebugBeginCausewayAttack(0);
+    const float PauseLife=W.Hero->Health;
+    W.Mode->Phase=ERoguePhase::Paused;Idol->Tick(2.f);
+    TestTrue(TEXT("Pause freezes the priest warning and prevents damage"),FMath::IsNearlyEqual(Idol->TelegraphRemaining,1.f)&&W.Hero->Health==PauseLife);
+    W.Mode->Phase=ERoguePhase::Playing;Idol->CancelSpecialAttack();Idol->AttackCountdown=1000.f;Idol->Tick(2.f);
+    TestTrue(TEXT("Cancel removes the priest's pending blast without a delayed hit"),Idol->CausewayFootprints.IsEmpty()&&Idol->AttackWarnings.IsEmpty()&&W.Hero->Health==PauseLife);
+
+    for(int32 Role:{1,2})
+    {
+        auto* Construct=Idol->SpawnCausewayConstruct(Role,FVector(0,Role*80,0),10.f);
+        if(!TestNotNull(TEXT("The real owner-linked construct factory succeeds"),Construct))return false;
+        const FVector Position=Construct->GetActorLocation();Construct->Tick(.1f);
+        TestTrue(TEXT("Burial Anchors and Eclipse Conductors stay planted and immune to pursuit/displacement"),
+            Construct->GetActorLocation().Equals(Position,.001)&&Construct->IsCausewayRooted()&&!Construct->CanRelocateForPursuit());
+    }
     return true;
 }
 #endif

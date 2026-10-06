@@ -362,7 +362,7 @@ void ARogueHUD::DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression)
     Label(CharacterHeading,926,220,CharacterHeadingSize,RogueUI::Ivory,416,false,47,true);
     CharacterPortrait(Character?Character->CharacterId:TEXT("Hoplite"),1000,280,266,236);
     const FRogueItem* Weapon=Progression->GetEquippedItem(ERogueSlot::Weapon);
-    const FRogueStats Stats=ARogueHero::ApplyWeaponProfile(Progression->CalculateStats({}),Weapon?Weapon->WeaponType:ERogueWeapon::Spear);
+    const FRogueStats Stats=ARogueHero::ApplyWeaponProfile(Progression->CalculateStats({}),Weapon?Weapon->WeaponType:ERogueWeapon::Spear,Progression->GetActiveCharacterId());
     struct FSummary {const TCHAR* Name; FString Value;};
     const FSummary Rows[]={
         {TEXT("Basic attack damage"),RogueNumberFormatting::Whole(Stats.Damage*Stats.BasicAttackDamageMultiplier)}, {TEXT("Maximum health"),RogueUI::StatNumber(Stats.MaxHealth)},

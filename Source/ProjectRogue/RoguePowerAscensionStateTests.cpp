@@ -3,6 +3,7 @@
 #include "RoguePowerAscension.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
+#include "RogueEnemy.h"
 #include "RogueArena.h"
 #include "RoguePickup.h"
 #include "RogueProgression.h"
@@ -34,6 +35,8 @@ struct FWorld
         if(!Mode||!Hero||!Arena)return false;
         World->InitializeActorsForPlay(FURL());World->BeginPlay();
         Mode->Hero=Hero;Mode->Progression=URogueProgression::CreateTransientProfile(GI);Mode->StartRun();
+        Mode->ActiveMapId=RogueMaps::Dunes();Arena->SetExpeditionMap(Mode->ActiveMapId);Arena->SetSanctuary(false);
+        Mode->Divinity->Reset();Mode->Divinity->StartRunChoices();Mode->Divinity->StartDivineSpark();
         Mode->MaximumEnemies=0;Mode->LootChance=Mode->EliteLootChance=0;Mode->Level=20;
         return Mode->Divinity!=nullptr;
     }
@@ -114,18 +117,31 @@ bool FRoguePowerAscensionWorldTest::RunTest(const FString& Parameters)
 {
     RogueAscensionTests::FWorld W;if(!TestTrue(TEXT("Spark isolated world"),W.Initialize()))return false;
     auto* D=W.Mode->Divinity.Get();auto* M=W.Mode;
-    TestEqual(TEXT("First map has one evolution reward"),RogueMaps::EvolutionOpportunities(RogueMaps::Shores()),1);
+    TestEqual(TEXT("First map has no evolution reward"),RogueMaps::EvolutionOpportunities(RogueMaps::Shores()),0);
     TestEqual(TEXT("Second map initially has one evolution reward"),RogueMaps::EvolutionOpportunities(RogueMaps::Dunes()),1);
     FVector Position;TestTrue(TEXT("Spark initially has an uncollected marker"),D->GetDivineSparkMarker(Position));
     const int64 Id=D->GetDivineSparkRewardId();D->StartDivineSpark();
     TestEqual(TEXT("Starting twice keeps one reward identity"),D->GetDivineSparkRewardId(),Id);
-    TestTrue(TEXT("Destination is away from spawn"),Position.Size2D()>9000.f);
+    TestTrue(TEXT("Destination is three times the former minimum distance"),Position.Size2D()>=21.f*ARogueArena::ChunkSize);
     TArray<FVector> Route;TestTrue(TEXT("Spark has an explicitly checked route"),D->GetDivineSparkRoute(Route));
     for(int32 I=1;I<Route.Num();++I)TestTrue(TEXT("Every Spark route segment is reachable"),M->PowerScrolls->IsGroundSegmentClear(Route[I-1],Route[I]));
     for(int32 I=0;I<2;++I)TestTrue(TEXT("Spark is separate from each Power Scroll"),
         FVector::Dist2D(Position,M->PowerScrolls->GetLocalPosition(M->PowerScrolls->GetExplorationRewardId(I)))>=ARogueArena::ChunkSize*2.f);
     W.Hero->SetActorLocation(Position+FVector(300,0,0));W.Arena->RefreshStreaming(W.Hero->GetActorLocation(),true);D->TickDivineSpark(1.f);
     auto* Pickup=D->GetDivineSparkActor();if(!TestNotNull(TEXT("Approaching streams in the Spark actor"),Pickup))return false;
+    TestEqual(TEXT("Failed defender spawning remains pending"),D->GetDivineSparkDefendersRemaining(),5);
+    W.Hero->SetActorLocation(Pickup->GetActorLocation());
+    TestFalse(TEXT("A sealed Spark cannot be collected even at its feet"),Pickup->TryCollect());
+    M->MaximumEnemies=8;D->TickDivineSpark(1.f);
+    int32 Defenders=0;const auto GuardActors=M->Enemies;
+    for(ARogueEnemy* Enemy:GuardActors)if(D->IsDivineSparkGuard(Enemy))
+    {
+        ++Defenders;TestFalse(TEXT("Objective guardians cannot enter pursuit relocation"),Enemy->CanRelocateForPursuit());
+        for(int32 Hit=0;Hit<3&&!Enemy->bDead;++Hit)Enemy->TakeHit(Enemy->MaxHealth*1000.f,false);
+    }
+    TestEqual(TEXT("A later retry creates every defender exactly once"),Defenders,5);
+    TestTrue(TEXT("Five real defeats unseal the Spark"),D->IsDivineSparkUnsealed());
+    W.Hero->SetActorLocation(Position+FVector(300,0,0));
     Pickup->AttractGlobally();M->Expedition->ActivateMagnet();
     TestFalse(TEXT("Victory/XP attraction cannot collect a Spark"),Pickup->IsAttracted()||Pickup->IsGloballyAttracted());
     TestFalse(TEXT("Remote collection is rejected"),Pickup->TryCollect());
@@ -143,6 +159,14 @@ bool FRoguePowerAscensionWorldTest::RunTest(const FString& Parameters)
     D->Reset();W.Hero->SetActorLocation(FVector::ZeroVector);D->StartDivineSpark();
     TestEqual(TEXT("New run clears banked Spark"),D->GetDivineSparkCount(),0);
     TestTrue(TEXT("New run has a new stale-callback-safe identity"),D->GetDivineSparkRewardId()!=Id);
+    D->Reset();M->ActiveMapId=RogueMaps::Shores();W.Arena->SetExpeditionMap(M->ActiveMapId);D->StartDivineSpark();
+    TestEqual(TEXT("Shores creates no Spark records"),D->GetDivineSparkRewardCount(),0);
+    TestFalse(TEXT("Shores creates no Spark edge marker"),D->GetDivineSparkMarker(Position));
+    TestNull(TEXT("Shores creates no Spark actor"),D->GetDivineSparkActor());
+    W.Give(TEXT("MoonScythe"));D->EvolutionImprovements.Add(TEXT("MoonScythe"),2);
+    D->RecordEvolutionImprovement(TEXT("MoonScythe"),1);
+    TestTrue(TEXT("Shores does not instruct players to find an impossible Spark"),D->GetEvolutionNotice().IsEmpty());
+    TestTrue(TEXT("Shores does not advertise Evolution progress"),D->GetEvolutionProgressText(TEXT("MoonScythe")).IsEmpty());
     return true;
 }
 #endif

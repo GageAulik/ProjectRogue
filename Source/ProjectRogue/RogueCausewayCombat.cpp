@@ -30,7 +30,7 @@ FRogueEnemySpec Archetype(int32 Kind)
     struct FStats {float Life,Speed,Damage,Radius,Width;const TCHAR* Fallback;};
     static const FStats Stats[]={
         {72,135,12,29,84,TEXT("Shield")},{50,115,11,25,78,TEXT("Archer")},{42,200,10,24,82,TEXT("Harpy")},
-        {78,80,13,29,90,TEXT("Spirit")},{85,125,13,30,92,TEXT("Shade")},{155,85,18,42,120,TEXT("Minotaur")},
+        {78,125,13,29,90,TEXT("Spirit")},{85,125,13,30,92,TEXT("Shade")},{155,85,18,42,120,TEXT("Minotaur")},
         {115,115,15,29,90,TEXT("Gorgon")},{150,140,16,32,98,TEXT("Shield")},{125,90,14,30,96,TEXT("Oracle")},
         {185,185,18,31,100,TEXT("Harpy")},{270,85,22,48,142,TEXT("Minotaur")},{200,100,19,32,106,TEXT("Oracle")},
         {1800,140,22,43,145,TEXT("Shield")},{2100,165,24,50,160,TEXT("Beast")},
@@ -92,7 +92,7 @@ FString ARogueEnemy::GetCausewayAttackName() const
     if(GetCloseMeleeVisualPhase()>0)return TEXT("CLOSE STRIKE / Step outside its reach");
     if(CausewayRecoveryRemaining>0.f&&CausewayPattern>0)return TEXT("EXPOSED / Strike now");
     static const TCHAR* Names[]={TEXT("OATH THRUST / Step aside or flank the shield"),TEXT("GRAVE BOLT / Leave its lane or take cover"),
-        TEXT("KERES DIVE / Leave the marked path"),TEXT("MOURNING BLESSING / Break the rooted idol to weaken its allies"),TEXT("BURIAL CHAIN / Break the anchor or leave its reach"),
+        TEXT("KERES DIVE / Leave the marked path"),TEXT("MOURNING BLAST / Leave the circle before it erupts"),TEXT("BURIAL CHAIN / Break the anchor or leave its reach"),
         TEXT("FUNERARY REAP / Circle behind the colossus"),TEXT("GORGON GAZE / Leave the cone or take cover"),TEXT("PHALANX ADVANCE / Leave its path"),
         TEXT("GRAVE CHORUS / Stop the one-time resurrection"),TEXT("EXECUTION / Dodge each committed swing"),TEXT("GATEBREAK / Flank its armor or strike during recovery"),
         TEXT("ECLIPSE CROSSING / Break a conductor or leave the crossing"),TEXT("BROKEN OATH / Flank the captain after its strike"),TEXT("FUNERAL PASSAGE / Leave the charge lane"),
@@ -177,7 +177,10 @@ void ARogueEnemy::BeginCausewayWarning(bool Continue,int32 ForcedAttack)
     case OathboundHopliteKind:Lane(CausewayOrigin,CausewayOrigin+CausewayAim*230.f,32.f);break;
     case SepulchralArbalistKind:Shot(0.f,0.f);CausewayWindup=1.f;break;
     case WingedKeresKind:Charge(380.f,CollisionRadius+20.f);CausewayWindup=.9f;break;
-    case MourningIdolKind:Circle(CausewayOrigin,360.f);CausewayFootprints.Last().bNonDamaging=true;CausewayWindup=1.2f;CausewayActiveDuration=3.f;break;
+    case MourningIdolKind:
+        Circle(CausewayOrigin,RogueCausewayCombat::IdolBlastRadius);
+        CausewayWindup=RogueCausewayCombat::IdolWindup;CausewayActiveDuration=RogueCausewayCombat::IdolImpactDuration;
+        CausewayDamageScale=RogueCausewayCombat::IdolDamageScale;break;
     case ChainBearerKind:
         if(auto* Anchor=SpawnCausewayConstruct(1,ClipDunesLane(CausewayOrigin,Hero+Side*150.f,22.f),4.4f))
         {CausewayTetherAnchor=Anchor;Circle(Anchor->GetActorLocation(),260.f);auto& F=CausewayFootprints.Last();F.bNonDamaging=true;F.bRequiresConstruct=true;F.Construct=Anchor;}
@@ -225,7 +228,7 @@ void ARogueEnemy::BeginCausewayWarning(bool Continue,int32 ForcedAttack)
     default:break;
     }
     TelegraphRemaining=CausewayWindup;TelegraphTarget=Hero;BeginWarningCast();
-    const FLinearColor Color=Kind==MourningIdolKind?FLinearColor(.22f,.65f,.38f):
+    const FLinearColor Color=Kind==MourningIdolKind?FLinearColor(.96f,.20f,.12f):
         Kind==ChainBearerKind?FLinearColor(.76f,.56f,.18f):FLinearColor(.83f,.29f,.22f);
     for(const auto& F:CausewayFootprints)
     {
@@ -254,7 +257,7 @@ void ARogueEnemy::DamageCausewayVictims()
     const auto Hit=[&](AActor* Target)
     {
         if(!IsValid(Target)||CausewayHitVictims.Contains(Target)||!CausewayContainsPoint(Target->GetActorLocation()))return;
-        CausewayHitVictims.Add(Target);const float Damage=ContactDamage*CausewayDamageScale*GetCausewaySupportMultiplier();
+        CausewayHitVictims.Add(Target);const float Damage=ContactDamage*CausewayDamageScale;
         if(Target==Mode->Hero)
         {
             const float Before=Mode->Hero->Health;Mode->Hero->ReceiveDamage(Damage,DamageSource(TEXT("Pattern")));
@@ -297,7 +300,7 @@ void ARogueEnemy::ReleaseCausewayAttack()
     for(int32 I=0;I<AttackWarnings.Num()&&I<CausewayFootprints.Num();++I)
         if(auto* W=Cast<ARogueWarningSigil>(AttackWarnings[I].Get()))
         {W->CompleteCast(!CausewayFootprints[I].bProjectile,bCausewayCharge?ERogueWarningActiveStyle::ChargeHead:ERogueWarningActiveStyle::Full);if(!CausewayFootprints[I].bProjectile&&!bCausewayCharge)W->ShowActiveImpact();}
-    for(const auto& Shot:CausewayShots)ARogueDunesBolt::Spawn(this,Shot.Origin,Shot.Aim,Shot.Bend,ContactDamage*GetCausewaySupportMultiplier(),DamageSource(TEXT("Volley")));
+    for(const auto& Shot:CausewayShots)ARogueDunesBolt::Spawn(this,Shot.Origin,Shot.Aim,Shot.Bend,ContactDamage,DamageSource(TEXT("Volley")));
     if(Kind==ChainBearerKind)TickCausewayTether(0.f);
     else if(!bCausewayCharge&&Kind!=GorgonSeerKind&&!(Kind==GorgonOracleKind&&CausewayAttack==0))DamageCausewayVictims();
     SpawnCausewayAdds();
@@ -310,8 +313,8 @@ void ARogueEnemy::FinishCausewayAttack()
     for(auto& Construct:CausewayConstructs)if(Construct.IsValid())Construct->Destroy();CausewayConstructs.Reset();CausewayTetherAnchor.Reset();CausewayGazeExposure.Reset();
     ++CausewayPattern;if(Kind==AeacusKind)bCausewayPhaseComplete=true;
     const int32 Braziers=Kind==AeacusKind&&Mode&&Mode->Expedition?FMath::Clamp(Mode->Expedition->GetCausewayBrazierCount(),0,3):0;
-    CausewayRecoveryRemaining=Kind==AeacusKind?2.1f+.3f*Braziers:IsEliteKind(Kind)?1.4f:Kind==GraveCantorKind?1.6f:.85f;
-    AttackCountdown=CausewayRecoveryRemaining+(Kind==SepulchralArbalistKind||Kind==MourningIdolKind||Kind==GraveCantorKind?1.7f:.75f);
+    CausewayRecoveryRemaining=Kind==AeacusKind?2.1f+.3f*Braziers:IsEliteKind(Kind)?1.4f:Kind==GraveCantorKind?1.6f:Kind==MourningIdolKind?RogueCausewayCombat::IdolRecovery:.85f;
+    AttackCountdown=CausewayRecoveryRemaining+(Kind==SepulchralArbalistKind||Kind==GraveCantorKind?1.7f:.75f);
 }
 void ARogueEnemy::CancelCausewayAttack()
 {
@@ -353,7 +356,9 @@ void ARogueEnemy::TickCausewayAttack(float Dt,const FVector& ToHero,FVector& Mov
             }
             else if(Kind==GorgonSeerKind||Kind==GorgonOracleKind&&CausewayAttack==0)TickCausewayGaze(Step);
             else if(Kind==ChainBearerKind)TickCausewayTether(Step);
-            else DamageCausewayVictims();
+            // The priest's blast lands once at release. Its brief impact pose
+            // is visual recovery, not a lingering field that catches arrivals.
+            else if(Kind!=MourningIdolKind)DamageCausewayVictims();
             CausewayActiveRemaining=FMath::Max(0.f,CausewayActiveRemaining-Step);Remaining-=Step;
             if(CausewayActiveRemaining<=0.f)FinishCausewayAttack();
         }
@@ -361,14 +366,14 @@ void ARogueEnemy::TickCausewayAttack(float Dt,const FVector& ToHero,FVector& Mov
     }
     if(CausewayRecoveryRemaining>0.f){CausewayRecoveryRemaining=FMath::Max(0.f,CausewayRecoveryRemaining-Remaining);return;}
     if(HasCommittedAttack())return;
-    const bool Ranged=Kind==SepulchralArbalistKind||Kind==MourningIdolKind||Kind==GorgonSeerKind||Kind==GraveCantorKind||Kind==EclipseHierophantKind||Kind==GorgonOracleKind;
-    const float Range=Kind==AeacusKind?850.f:Ranged?650.f:IsEliteKind(Kind)||Kind>=ErinysExecutionerKind?560.f:Kind==WingedKeresKind||Kind==PhalanxMarshalKind?430.f:320.f;
+    const bool Ranged=Kind==SepulchralArbalistKind||Kind==GorgonSeerKind||Kind==GraveCantorKind||Kind==EclipseHierophantKind||Kind==GorgonOracleKind;
+    const float Range=Kind==AeacusKind?850.f:Kind==MourningIdolKind?RogueCausewayCombat::IdolCommitRange:Ranged?650.f:IsEliteKind(Kind)||Kind>=ErinysExecutionerKind?560.f:Kind==WingedKeresKind||Kind==PhalanxMarshalKind?430.f:320.f;
     if(AttackCountdown<=0.f&&ToHero.SizeSquared2D()<=FMath::Square(Range)&&Mode->Hero->IsPointInCombatView(GetActorLocation(),25.f)&&
         Mode->TryBeginEnemyAttack(this,Kind==AeacusKind?5.5f:IsEliteKind(Kind)?3.f:1.2f,Kind==AeacusKind||IsEliteKind(Kind)))
     {BeginCausewayWarning();return;}
     // The procession follows its permanent run-clock slot in the formation
     // pass below, while retaining this independent contact/ability channel.
-    if(IsFuneralProcessionMember()||Kind==MourningIdolKind)return;
+    if(IsFuneralProcessionMember())return;
     FVector Desired=IsFlyingKind(Kind)?ToHero:ARogueArena::FindGroundSteeringTarget(GetActorLocation(),Mode->Hero->GetActorLocation(),CollisionRadius,this)-GetActorLocation();
     Desired=Desired.GetSafeNormal2D();
     if(Ranged&&ToHero.SizeSquared2D()<FMath::Square(280.f))Desired=-Desired;

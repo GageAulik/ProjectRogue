@@ -73,7 +73,7 @@ bool ARogueEnemy::TickCloseMelee(float Dt,FVector& MoveDirection)
     CloseMeleeImpactRemaining=.16f;
     CloseMeleeRecoveryRemaining=Kind==ShieldSkeletonKind?.75f:bHeavy?.6f:.45f;
     if(Kind==ShieldSkeletonKind)ShieldMeleeRecoveryRemaining=CloseMeleeRecoveryRemaining;
-    const float Damage=ContactDamage*(IsRallied()?1.3f:1.f)*GetCausewaySupportMultiplier();
+    const float Damage=ContactDamage*(IsRallied()?1.3f:1.f);
     if(TargetAlly)TargetAlly->ReceiveDamage(Damage);
     else Mode->Hero->ReceiveDamage(Damage,DamageSource(TEXT("Melee")));
 

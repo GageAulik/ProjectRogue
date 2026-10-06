@@ -152,7 +152,7 @@ bool FRogueFullAuditProcessionGapTest::RunTest(const FString& Parameters)
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueFullAuditRootedPopulationTest,
-    "ProjectRogue.FullAudit.World.RemoteRootedIdolsDoNotExhaustMobileReinforcements",
+    "ProjectRogue.FullAudit.World.RemoteMobileIdolsRetainIdentityAndPursuit",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
 bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
@@ -163,7 +163,7 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
         .ShouldSimulatePhysics(false).SetTransactional(false);
     UWorld* World = UWorld::CreateWorld(EWorldType::Game, false, NAME_None, nullptr, true,
         ERHIFeatureLevel::Num, &Settings);
-    if (!TestNotNull(TEXT("Isolated rooted-population audit world"), World)) return false;
+    if (!TestNotNull(TEXT("Isolated mobile-Idol population audit world"), World)) return false;
     auto& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
     Context.SetCurrentWorld(World);
     ON_SCOPE_EXIT
@@ -185,7 +185,7 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
     World->BeginPlay();
     Mode->Hero = Hero;
     Mode->Progression = URogueProgression::CreateTransientProfile(GameInstance);
-    TestFalse(TEXT("Rooted-population fixture never writes a player profile"), Mode->Progression->IsPersistentProfile());
+    TestFalse(TEXT("Population fixture never writes a player profile"), Mode->Progression->IsPersistentProfile());
     if (!Mode->Progression->RecordExpeditionVictory(TEXT("AshenDunes")) ||
         !Mode->SelectExpedition(TEXT("MourningCauseway"))) return false;
     Mode->StartRun();
@@ -194,8 +194,7 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
     const int32 Limit = Mode->GetEnemyPopulationLimit();
     TestTrue(TEXT("Fixture uses the actual default late-run capacity"), Limit >= 360);
 
-    // Represent the reachable accumulated state of travelling while defeating
-    // mobile pursuers and leaving stationary idols behind. Each body is spawned
+    // Represent the accumulated state of travelling ahead of slow Idols. Each body is spawned
     // through the production allocator on distinct, valid, distant bridge floor.
     TArray<ARogueEnemy*> Idols;
     TArray<FVector> OriginalPositions;
@@ -209,23 +208,23 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
         Idols.Add(Idol);
         OriginalPositions.Add(Position);
     }
-    bool AllRooted = true;
+    bool AllMobile = true;
     for (int32 Index = 0; Index < Idols.Num(); ++Index)
     {
         Idols[Index]->Tick(1.f);
-        AllRooted &= Idols[Index]->GetActorLocation().Equals(OriginalPositions[Index], .01f) &&
-            !Idols[Index]->CanRelocateForPursuit();
+        AllMobile &= !Idols[Index]->GetActorLocation().Equals(OriginalPositions[Index], .01f) &&
+            Idols[Index]->CanRelocateForPursuit();
     }
-    TestTrue(TEXT("Unengaged idols neither walk nor qualify for distant pursuit"), AllRooted);
+    TestTrue(TEXT("Unengaged ordinary Idols walk and qualify for distant pursuit"), AllMobile);
 
     const FVector MobilePosition(19000, 0, 0);
     ARogueEnemy* DistantMobile = Mode->SpawnEnemy(ARogueEnemy::OathboundHopliteKind, &MobilePosition);
     if (!TestNotNull(TEXT("A mobile pursuer fills the final ordinary slot"), DistantMobile)) return false;
     TestEqual(TEXT("The actual ordinary population starts fully saturated"), Mode->GetOrdinaryEnemyPopulationCount(), Limit);
-    TestNull(TEXT("Saturated ordinary capacity blocks new local reinforcements before cleanup"),
+    TestNull(TEXT("Saturated ordinary capacity still blocks duplicate reinforcements"),
         Mode->SpawnEnemy(ARogueEnemy::OathboundHopliteKind));
 
-    // These controls use the same rooted kind but are still relevant to the
+    // These controls use the same ordinary kind and remain relevant to the
     // battlefield. Their identities, health and locations must be preserved.
     ARogueEnemy* NearbyIdol = Idols[0];
     ARogueEnemy* BoundaryIdol = Idols[1];
@@ -248,11 +247,11 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
         const FVector Position(6000, -400, 0);
         MajorIdol = Mode->SpawnEnemy(ARogueEnemy::MourningIdolKind, &Position);
     }
-    if (!TestNotNull(TEXT("Timed encounter can reserve the same rooted kind at the ordinary cap"), ScheduledIdol) ||
-        !TestNotNull(TEXT("Major encounter can reserve the same rooted kind at the ordinary cap"), MajorIdol)) return false;
+    if (!TestNotNull(TEXT("Timed encounter can reserve the same kind at the ordinary cap"), ScheduledIdol) ||
+        !TestNotNull(TEXT("Major encounter can reserve the same kind at the ordinary cap"), MajorIdol)) return false;
 
     // Run the real event streams while ordinary capacity is still full. Their
-    // arrival cannot depend on retiring Idols or clearing an earlier event.
+    // arrival cannot depend on replacing Idols or clearing an earlier event.
     Mode->TickEncounterDirector(0.f);
     TArray<TWeakObjectPtr<ARogueEnemy>> Champions;
     for (int32 Index = 0; Index < 4; ++Index)
@@ -284,67 +283,68 @@ bool FRogueFullAuditRootedPopulationTest::RunTest(const FString& Parameters)
     // jump so any currency created below would have come from the wrong path.
     Mode->TimeObolsDropped = FMath::FloorToInt((Mode->RunTime + 1.f) / 30.f);
     Mode->CleanupCountdown = 0.f;
-    // A regular mode tick includes distant-actor cleanup and the actual ambient
-    // director. Reserved champion/procession admissions cannot repair its budget.
-    Mode->Tick(1.f);
-    bool RemoteRetired = true, RemoteRemoved = true;
+    Mode->CullDistantActors();
+    bool RemoteRetained = true;
     for (int32 Index = 3; Index < Idols.Num(); ++Index)
     {
-        RemoteRetired &= !IsValid(Idols[Index]) || Idols[Index]->IsActorBeingDestroyed();
-        RemoteRemoved &= !Mode->Enemies.Contains(Idols[Index]);
+        RemoteRetained &= IsValid(Idols[Index])&&!Idols[Index]->IsActorBeingDestroyed()&&Mode->Enemies.Contains(Idols[Index]);
     }
-    TestTrue(TEXT("Remote idle ordinary Idols retire rather than teleporting toward the hero"), RemoteRetired);
-    TestTrue(TEXT("Retirement immediately releases entries in the total actor registry"), RemoteRemoved);
+    TestTrue(TEXT("Distance cleanup preserves ordinary Idols for pursuit instead of retiring them"), RemoteRetained);
     TestTrue(TEXT("Nearby wounded Idol stays alive at the same location and health"),
         IsValid(NearbyIdol) && !NearbyIdol->IsActorBeingDestroyed() &&
         NearbyIdol->GetActorLocation().Equals(NearbyPosition) && NearbyIdol->Health == NearbyHealth);
     TestTrue(TEXT("The exact residency-distance boundary is retained"),
         IsValid(BoundaryIdol) && !BoundaryIdol->IsActorBeingDestroyed() &&
         BoundaryIdol->GetActorLocation().Equals(BoundaryPosition));
-    TestTrue(TEXT("A committed attack is allowed to finish before residency retirement"),
+    TestTrue(TEXT("Distance cleanup preserves a committed attack"),
         IsValid(AttackingIdol) && !AttackingIdol->IsActorBeingDestroyed());
     TestTrue(TEXT("A distant mobile pursuer remains available to ordinary pursuit"),
         IsValid(DistantMobile) && !DistantMobile->IsActorBeingDestroyed() &&
         DistantMobile->GetActorLocation().Equals(MobilePosition));
-    TestTrue(TEXT("Timed and major reservations retain even the same distant rooted kind"),
+    TestTrue(TEXT("Timed and major reservations retain the same distant ordinary kind"),
         IsValid(ScheduledIdol) && !ScheduledIdol->IsActorBeingDestroyed() &&
         IsValid(MajorIdol) && !MajorIdol->IsActorBeingDestroyed());
-    TestEqual(TEXT("Retirement cannot consume or duplicate timed encounters"),
+    TestEqual(TEXT("Cleanup cannot consume or duplicate timed encounters"),
         Mode->GetScheduledEncounterPopulationCount(false), TimedBefore);
-    TestEqual(TEXT("Retirement cannot consume or duplicate major encounters"),
+    TestEqual(TEXT("Cleanup cannot consume or duplicate major encounters"),
         Mode->GetScheduledEncounterPopulationCount(true), MajorBefore);
     for (int32 Index = 0; Index < Champions.Num(); ++Index)
         TestTrue(TEXT("Previously delivered champions retain their identities and unpaid rewards"),
             Champions[Index].IsValid() && !Champions[Index]->bDead &&
             Mode->GetPowerEncounterEnemy(Index) == Champions[Index].Get());
 
-    const int32 OrdinaryBefore = Mode->GetOrdinaryEnemyPopulationCount();
-    ARogueEnemy* Reinforcement = Mode->SpawnEnemy(ARogueEnemy::OathboundHopliteKind);
-    AddInfo(FString::Printf(TEXT("Distant rooted idols=%d, ordinary allocation=%d/%d, mobile reinforcement admitted=%d"),
-        Idols.Num(), OrdinaryBefore, Mode->GetEnemyPopulationLimit(), Reinforcement ? 1 : 0));
-    TestNotNull(TEXT("Entirely remote rooted enemies must leave a way for new local mobile pressure"), Reinforcement);
-    TestTrue(TEXT("Both ordinary and total budgets have space after actual retirement"),
-        OrdinaryBefore < Mode->GetEnemyPopulationLimit() && Mode->Enemies.Num() < Mode->GetTotalEnemyPopulationLimit());
+    TestEqual(TEXT("Retained mobile Idols still consume their ordinary allocation"),Mode->GetOrdinaryEnemyPopulationCount(),Limit);
+    const int32 PopulationBeforePursuit=Mode->Enemies.Num();
+    for(int32 Step=0;Step<48;++Step)
+    {
+        Hero->SetActorLocation(FVector(-Step*160.,0,0));
+        Mode->Pursuit.Tick(Mode,.25f);
+    }
+    TestTrue(TEXT("Sustained travel uses the real pursuit director to bring existing enemies forward"),Mode->GetPursuitSnapshot().Reentries>0);
+    bool IdolReturned=false;
+    for(int32 Index=3;Index<Idols.Num();++Index)IdolReturned|=Idols[Index]->GetActorLocation().X<0.;
+    TestTrue(TEXT("Ordinary Idols themselves return through pursuit"),IdolReturned);
+    TestEqual(TEXT("Pursuit never replaces actors to evade population accounting"),Mode->Enemies.Num(),PopulationBeforePursuit);
 
     AttackingIdol->TelegraphRemaining = 0.f;
     Mode->CullDistantActors();
-    TestTrue(TEXT("A formerly committed remote Idol retires after its attack finishes"),
-        !IsValid(AttackingIdol) || AttackingIdol->IsActorBeingDestroyed());
+    TestTrue(TEXT("A formerly committed remote Idol is retained and becomes pursuit eligible"),
+        IsValid(AttackingIdol)&&!AttackingIdol->IsActorBeingDestroyed()&&AttackingIdol->CanRelocateForPursuit());
     const int32 StablePopulation = Mode->Enemies.Num();
     Mode->CullDistantActors();
     TestEqual(TEXT("Repeated cleanup cannot remove retained actors or create replacements"), Mode->Enemies.Num(), StablePopulation);
-    TestEqual(TEXT("Residency retirement never records kills"), Mode->Kills, KillsBefore);
-    TestEqual(TEXT("Residency retirement never awards experience"),
+    TestEqual(TEXT("Cleanup and pursuit never record kills"), Mode->Kills, KillsBefore);
+    TestEqual(TEXT("Cleanup and pursuit never award experience"),
         Mode->Experience + Mode->Expedition->GetOutstandingExperience(), ExperienceBefore);
-    TestEqual(TEXT("Residency retirement never awards coins"),
+    TestEqual(TEXT("Cleanup and pursuit never award coins"),
         int64(Mode->RunObols) + (Mode->Obols ? Mode->Obols->GetOutstandingAmount() : 0), ObolsBefore);
-    TestEqual(TEXT("Residency retirement never awards collected gear"), Mode->RunLoot.Num(), LootBefore);
-    TestEqual(TEXT("Residency retirement never creates gear rewards"), Mode->Expedition->GetPendingRewardCount(), EquipmentBefore);
-    TestEqual(TEXT("Residency retirement never drops equipment actors"), CountGearPickups(), GearPickupsBefore);
-    TestEqual(TEXT("Residency retirement never pays a champion reward"),
+    TestEqual(TEXT("Cleanup and pursuit never award collected gear"), Mode->RunLoot.Num(), LootBefore);
+    TestEqual(TEXT("Cleanup and pursuit never create gear rewards"), Mode->Expedition->GetPendingRewardCount(), EquipmentBefore);
+    TestEqual(TEXT("Cleanup and pursuit never drop equipment actors"), CountGearPickups(), GearPickupsBefore);
+    TestEqual(TEXT("Cleanup and pursuit never pay a champion reward"),
         Mode->PowerScrolls->GetDefeatedEncounterCount(), DefeatedChampionsBefore);
     RogueCausewayCorpses::FReceipt Corpse;
-    TestFalse(TEXT("Retired Idols cannot be claimed as defeated bodies for resurrection"),
+    TestFalse(TEXT("Living pursued Idols cannot be claimed as defeated bodies for resurrection"),
         RogueCausewayCorpses::ClaimNearest(Mode, Hero->GetActorLocation(), 50000.f, Corpse));
 
     Mode->RunTime = 1620.f;

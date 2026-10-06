@@ -2,12 +2,15 @@
 #include "RoguePowerAscension.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
+#include "RogueEnemy.h"
+#include "RoguePursuit.h"
 #include "RogueArena.h"
 #include "RoguePickup.h"
 #include "RoguePowerScrolls.h"
 #include "RogueExpedition.h"
 #include "RogueMaps.h"
 #include "RogueCausewayWorld.h"
+#include "RogueRunReport.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 
@@ -40,6 +43,7 @@ void URogueDivinity::RecordEvolutionImprovement(FName Id,int32 OldRank)
     int32& Count=EvolutionImprovements.FindOrAdd(Parent);
     if(Count>=3)return;
     if(++Count!=3)return;
+    if(Mode&&RogueMaps::EvolutionOpportunities(Mode->GetActiveMapId())==0)return;
     const int32 Index=FindPower(Parent);
     const FString Notice=GetDefinitions()[Index].Name+TEXT(" can now evolve.")+
         (DivineSparkCount>0?TEXT(" Open your Powers to spend a Divine Spark."):TEXT(" Find a Divine Spark."));
@@ -57,6 +61,7 @@ FString URogueDivinity::GetEvolutionProgressText(FName Id,bool bPreview) const
 {
     const FName Parent=ResolveEvolutionParent(Id);if(Parent.IsNone())return FString();
     if(const auto* E=RoguePowerAscension::Find(GetAscensionId(Parent)))return TEXT("Evolution: ")+E->Name;
+    if(Mode&&RogueMaps::EvolutionOpportunities(Mode->GetActiveMapId())==0)return FString();
     const int32 Count=GetEvolutionImprovementCount(Parent);
     if(Count>=3)return TEXT("Eligible for Evolution");
     return bPreview?FString::Printf(TEXT("Evolution progress: %d/3 → %d/3"),Count,Count+1):
@@ -78,6 +83,7 @@ bool URogueDivinity::TryAscend(FName Id)
         DivineSparkCount<=0||!Definition||!IsEvolutionEligible(Definition->ParentId))return false;
     // Commit ownership and payment together; repeat input cannot spend twice.
     ChosenAscensions.Add(Definition->ParentId,Id);--DivineSparkCount;
+    if(Mode->RunReport)Mode->RunReport->RecordEvolution(Definition->ParentId,Id,Mode->RunTime);
     if(Mode->Hero)Mode->Hero->RefreshStats();
     EvolutionNotices.Add(Definition->Name+TEXT(" awakened."));
     if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
@@ -93,7 +99,12 @@ void URogueDivinity::TickEvolutionNotice(float Dt)
 }
 void URogueDivinity::ResetAscensionState()
 {
-    for(auto& Record:DivineSparkRecords)if(auto* Actor=Record.Actor.Get())Actor->Destroy();
+    for(auto& Record:DivineSparkRecords)
+    {
+        if(auto* Actor=Record.Actor.Get())Actor->Destroy();
+        for(auto& Guard:Record.Guards)if(auto* Enemy=Guard.Actor.Get())
+        {if(Mode)Mode->Enemies.Remove(Enemy);Enemy->Destroy();}
+    }
     DivineSparkRecords.Reset();SparkArena.Reset();EvolutionImprovements.Reset();ChosenAscensions.Reset();
     PowerCadenceInvestment.Reset();PowerCadenceImprovements.Reset();TriggerCadenceCredit.Reset();
     EvolutionNotices.Reset();EvolutionNoticeRemaining=0.f;DivineSparkCount=0;
@@ -127,7 +138,7 @@ bool URogueDivinity::PlaceDivineSpark(int32 Index)
     auto& Record=DivineSparkRecords[Index];if(Record.bPlaced)return true;
     if(RogueMaps::IsCauseway(Mode->GetActiveMapId()))
     {
-        Record.LogicalPosition=FVector(Index==0?-13824.:13824.,0,0);
+        Record.LogicalPosition=FVector((Index==0?-1.:1.)*RogueCausewayWorld::DivineSparkDistance,0,0);
         RogueCausewayWorld::Route(SparkSpawnLogical,Record.LogicalPosition,Record.LogicalRoute,URoguePowerScrolls::GroundRadius);
         Record.bPlaced=RogueCausewayWorld::IsWalkable(Record.LogicalPosition,URoguePowerScrolls::GroundRadius);
         return Record.bPlaced;
@@ -136,7 +147,7 @@ bool URogueDivinity::PlaceDivineSpark(int32 Index)
         FMath::RoundToDouble(SparkSpawnLogical.Y/ARogueArena::ChunkSize)*ARogueArena::ChunkSize,0);
     const FVector Directions[]={FVector(1,0,0),FVector(0,1,0),FVector(-1,0,0),FVector(0,-1,0)};
     const int32 First=ARogueArena::ChunkSeed(FIntPoint::ZeroValue,Mode->RunSeed^0x391ae4)%4;
-    for(int32 Pass=0;Pass<2;++Pass)for(int32 I=0;I<4;++I)for(int32 Distance=7;Distance<=11;++Distance)
+    for(int32 Pass=0;Pass<2;++Pass)for(int32 I=0;I<4;++I)for(int32 Distance=21;Distance<=27;++Distance)
     {
         const FVector Direction=Directions[(First+I)%4],Destination=Origin+Direction*(Distance*ARogueArena::ChunkSize);
         bool bSeparated=true,bSharedDirection=false;
@@ -181,6 +192,111 @@ bool URogueDivinity::GetDivineSparkRoute(TArray<FVector>& Out,int32 Index) const
     Out.Reset();if(!DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced)return false;
     for(const FVector& P:DivineSparkRecords[Index].LogicalRoute)Out.Add(SparkToLocal(P));return true;
 }
+bool URogueDivinity::IsDivineSparkUnsealed(int32 Index) const
+{return DivineSparkRecords.IsValidIndex(Index)&&DivineSparkRecords[Index].bUnsealed;}
+int32 URogueDivinity::GetDivineSparkDefendersRemaining(int32 Index) const
+{
+    if(!DivineSparkRecords.IsValidIndex(Index))return 0;
+    const auto& Record=DivineSparkRecords[Index];if(Record.bUnsealed)return 0;
+    int32 Count=5;for(const auto& Guard:Record.Guards)Count-=Guard.bDefeated;return Count;
+}
+bool URogueDivinity::IsDivineSparkGuard(ARogueEnemy* Enemy) const
+{
+    if(!Enemy)return false;
+    for(const auto& Record:DivineSparkRecords)for(const auto& Guard:Record.Guards)
+        if(Guard.Actor.Get()==Enemy)return true;
+    return false;
+}
+bool URogueDivinity::RecordDivineSparkGuardDefeat(ARogueEnemy* Enemy)
+{
+    if(!IsValid(Enemy)||!Enemy->bDead)return false;
+    for(auto& Record:DivineSparkRecords)for(auto& Guard:Record.Guards)if(Guard.Actor.Get()==Enemy)
+    {
+        if(Guard.bDefeated)return false;
+        Guard.bDefeated=true;
+        if(Record.Guards.Num()==5&&!Record.Guards.ContainsByPredicate([](const FDivineSparkRecord::FGuard& G){return !G.bDefeated;}))
+        {
+            Record.bUnsealed=true;
+            EvolutionNotices.Add(TEXT("Divine Spark unsealed. Claim your reward."));
+            if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
+        }
+        return true;
+    }
+    return false;
+}
+void URogueDivinity::TickDivineSparkGuards(int32 Index,bool bNear)
+{
+    auto& Record=DivineSparkRecords[Index];if(Record.bUnsealed)return;
+    if(Record.Guards.IsEmpty())
+    {
+        if(!bNear)return;
+        Record.Guards.SetNum(5);
+        for(int32 Slot=0;Slot<5;++Slot)
+        {
+            const double Angle=2.*PI*Slot/5.;
+            Record.Guards[Slot].LogicalPosition=Record.LogicalPosition+FVector(FMath::Cos(Angle)*360.,FMath::Sin(Angle)*360.,0);
+            Record.Guards[Slot].HomeLogicalPosition=Record.Guards[Slot].LogicalPosition;
+        }
+    }
+    if(bNear&&!Record.bGuardNoticeShown)
+    {
+        Record.bGuardNoticeShown=true;
+        EvolutionNotices.Add(TEXT("Divine Spark sealed. Defeat its five guardians."));
+        if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
+    }
+    const bool bCauseway=RogueMaps::IsCauseway(Mode->GetActiveMapId());
+    const int32 CausewayKinds[]={ARogueEnemy::OathbreakerCaptainKind,ARogueEnemy::GraveCantorKind,
+        ARogueEnemy::OathboundHopliteKind,ARogueEnemy::OathboundHopliteKind,ARogueEnemy::WingedKeresKind};
+    const int32 DunesKinds[]={ARogueEnemy::BronzeGuardianKind,ARogueEnemy::BronzeSentinelKind,
+        ARogueEnemy::BronzeSentinelKind,ARogueEnemy::EmberLamiaKind,ARogueEnemy::EmberLamiaKind};
+    for(int32 Slot=0;Slot<Record.Guards.Num();++Slot)
+    {
+        auto& Guard=Record.Guards[Slot];if(Guard.bDefeated)continue;
+        auto* Enemy=Guard.Actor.Get();
+        if(IsValid(Enemy)&&!Enemy->IsActorBeingDestroyed())
+        {
+            // Only the real defeat callback can clear a slot. A removed actor
+            // must be retried, never mistaken for a slain defender.
+            if(Enemy->bDead)continue;
+            Guard.LogicalPosition=SparkToLogical(Enemy->GetActorLocation());
+            Guard.Health=Enemy->Health;Guard.MaxHealth=Enemy->MaxHealth;
+            Guard.Shield=Enemy->Shield;Guard.MaxShield=Enemy->MaxShield;
+            const bool bAwake=bNear||Enemy->bDivineSparkReturningHome||
+                FVector::DistSquared2D(Enemy->GetActorLocation(),Enemy->DivineSparkGuardHome)>FMath::Square(1200.f)||
+                !FRoguePursuit::IsOutsideView(Mode->Hero,Enemy->GetActorLocation(),200.f);
+            if(!bAwake&&Enemy->IsActorTickEnabled())Enemy->CancelSpecialAttack();
+            Enemy->SetActorTickEnabled(bAwake);continue;
+        }
+        if(!bNear)continue;
+        FVector Position=SparkToLocal(Guard.LogicalPosition);
+        const int32 Kind=bCauseway?CausewayKinds[Slot]:DunesKinds[Slot];
+        const float Radius=Mode->EnemyArchetypes.IsValidIndex(Kind)?Mode->EnemyArchetypes[Kind].Radius:40.f;
+        bool bClear=ARogueArena::IsPositionClear(Position,Radius,Mode,ARogueEnemy::IsFlyingKind(Kind));
+        for(int32 Attempt=0;!bClear&&Attempt<20;++Attempt)
+        {
+            const double Angle=2.*PI*Slot/5.+(Attempt%5-2)*.18;
+            Position=SparkToLocal(Record.LogicalPosition)+FVector(FMath::Cos(Angle),FMath::Sin(Angle),0)*(220.+(Attempt/5)*80.);
+            bClear=ARogueArena::IsPositionClear(Position,Radius,Mode,ARogueEnemy::IsFlyingKind(Kind))&&
+                Mode->PowerScrolls->IsGroundSegmentClear(SparkToLocal(Record.LogicalPosition),Position);
+        }
+        if(!bClear)continue;
+        Enemy=Mode->SpawnDivineSparkGuard(Kind,Position);
+        if(!Enemy)continue; // Reserved population/terrain failures remain pending.
+        if(Guard.bSpawned)
+        {
+            Enemy->MaxHealth=Guard.MaxHealth;Enemy->Health=FMath::Max(.1f,Guard.Health);
+            Enemy->MaxShield=Guard.MaxShield;Enemy->Shield=Guard.Shield;
+        }
+        else
+        {
+            Guard.HomeLogicalPosition=SparkToLogical(Position);
+            Guard.Health=Enemy->Health;Guard.MaxHealth=Enemy->MaxHealth;
+            Guard.Shield=Enemy->Shield;Guard.MaxShield=Enemy->MaxShield;
+        }
+        Enemy->DivineSparkGuardHome=SparkToLocal(Guard.HomeLogicalPosition);
+        Guard.Actor=Enemy;Guard.bSpawned=true;Guard.LogicalPosition=SparkToLogical(Position);
+    }
+}
 void URogueDivinity::TickDivineSpark(float Dt)
 {
     if(!Mode||!Mode->Hero||!Mode->GetWorld()||Mode->bInSanctuary||!bDivineSparkStarted)return;
@@ -190,6 +306,7 @@ void URogueDivinity::TickDivineSpark(float Dt)
         auto& Record=DivineSparkRecords[Index];if(Record.bCollected||!PlaceDivineSpark(Index))continue;
         const FVector Position=SparkToLocal(Record.LogicalPosition);
         const double Distance=FVector::DistSquared2D(Position,Mode->Hero->GetActorLocation());
+        TickDivineSparkGuards(Index,Distance<=FMath::Square(2200.f));
         if(auto* Actor=GetDivineSparkActor(Index))
         {if(Distance>FMath::Square(2100.f)){Actor->Destroy();Record.Actor.Reset();}else continue;}
         if(Distance>FMath::Square(1900.f)||!ARogueArena::IsPositionClear(Position,30.f,Mode))continue;
@@ -201,7 +318,7 @@ bool URogueDivinity::CollectDivineSpark(int64 Id,ARoguePickup* Collector)
 {
     const int32 Index=DivineSparkRecords.IndexOfByPredicate([Id](const FDivineSparkRecord& Record){return Record.Id==Id;});
     if(!Mode||!Mode->Hero||Mode->bInSanctuary||Mode->bVictoryPending||Mode->Phase!=ERoguePhase::Playing||
-        !DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced||DivineSparkRecords[Index].bCollected||!IsValid(Collector)||
+        !DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced||!DivineSparkRecords[Index].bUnsealed||DivineSparkRecords[Index].bCollected||!IsValid(Collector)||
         Collector!=GetDivineSparkActor(Index)||Collector->Kind!=ERoguePickupKind::DivineSpark||
         Collector->DivineSparkRecordId!=Id||Collector->IsConsumed()||
         FVector::DistSquared2D(Collector->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(58.f))return false;

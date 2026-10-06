@@ -398,9 +398,9 @@ bool FRogueUncappedAreaTest::RunTest(const FString& Parameters)
     TArray<float> BeforeVineTick;for(auto* Enemy:Crowd)BeforeVineTick.Add(Enemy->Health);
     D->Tick(.05f);for(int32 I=0;I<Crowd.Num();++I)TestEqual(TEXT("Continuing targeted paths cannot strike an earlier victim twice"),Crowd[I]->Health,BeforeVineTick[I]);
     Reset();W.Give(TEXT("BirdSwarm"));D->Tick(1.f);
-    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("A fixed aura pulse includes every unique enemy beyond 384"),Enemy->Health,988.f);
+    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("A fixed aura pulse includes every unique enemy beyond 384"),Enemy->Health,990.4f);
     M->Phase=ERoguePhase::Paused;D->Tick(5.f);
-    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("Uncapped aura coverage still respects pause"),Enemy->Health,988.f);
+    for(ARogueEnemy* Enemy:Crowd)TestEqual(TEXT("Uncapped aura coverage still respects pause"),Enemy->Health,990.4f);
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoguePowerSlotCapTest,"ProjectRogue.Divinity.SixPowerCapAndUnlimitedPassives",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

@@ -28,7 +28,7 @@ private:
     TArray<double> FrameMilliseconds;
     int32 Scene=0,Failures=0,Width=0,Height=0;
     double Started=0,PreparedAt=0;
-    bool bReady=false,bPrepared=false,bShot=false,bFinished=false;
+    bool bReady=false,bPrepared=false,bShot=false,bFinished=false,bRefinementOnly=false,bIdolOnly=false;
     void Check(bool Passed,const FString& Text);
     void Prepare(ARogueGameMode* Game);
     void RecordSceneMetrics(ARogueGameMode* Game,const FString& Shot);

@@ -1,0 +1,531 @@
+{
+  "source_run": "67F6774244F0F6EC7BACABAC8FB7C36B",
+  "seed": 1744205634,
+  "character": "StyxWolf",
+  "run_level": 151,
+  "character_level": 50,
+  "powers": [
+    {
+      "id": "Rend",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "ExecutionersDue",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "CrimsonFeast",
+      "rank": 2,
+      "rarity": "Rare"
+    },
+    {
+      "id": "WarCry",
+      "rank": 2,
+      "rarity": "Rare"
+    },
+    {
+      "id": "Winterbite",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "RimeWard",
+      "rank": 3,
+      "rarity": "Common"
+    },
+    {
+      "id": "Seafoam",
+      "rank": 2,
+      "rarity": "Magic"
+    },
+    {
+      "id": "Aegis",
+      "rank": 2,
+      "rarity": "Common"
+    },
+    {
+      "id": "Retaliation",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "Bulwark",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "HuntersMark",
+      "rank": 1,
+      "rarity": "Legendary"
+    },
+    {
+      "id": "Ricochet",
+      "rank": 3,
+      "rarity": "Common"
+    },
+    {
+      "id": "Farsight",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "SilverVolley",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PredatorsFocus",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "QuickHands",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "MessengerWings",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "TitansReach",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "Thornlash",
+      "rank": 3,
+      "rarity": "Legendary"
+    },
+    {
+      "id": "BirdSwarm",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "StoneWard",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "WildGrowth",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "LivingStone",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "MoonScythe",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "FrozenSpikes",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "Sword.HonedEdge",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "Sword.WideArc",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "Sword.MeasuredCuts",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "Sword.MoonDance",
+      "rank": 2,
+      "rarity": "Legendary"
+    },
+    {
+      "id": "PowerMight.Thornlash",
+      "rank": 1,
+      "rarity": "Legendary"
+    },
+    {
+      "id": "PowerMight.BirdSwarm",
+      "rank": 1,
+      "rarity": "Unique"
+    },
+    {
+      "id": "PowerMight.StoneWard",
+      "rank": 1,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerMight.MoonScythe",
+      "rank": 1,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerEvolution.Retaliation.Counterblast",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.Retaliation.Resolve",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.MoonScythe.ReturnFlight",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.MoonScythe.Moonwake",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.FrozenSpikes.SecondEruption",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.FrozenSpikes.Brittle",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.Thornlash.Branching",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.Thornlash.Barbs",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.BirdSwarm.Harrier",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.BirdSwarm.Hamstring",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.StoneWard.ChargedImpact",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.StoneWard.Shards",
+      "rank": 1,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerEvolution.MoonScythe.TwinMoons",
+      "rank": 7,
+      "rarity": "Common"
+    },
+    {
+      "id": "PowerUpgrade.Retaliation.Strength",
+      "rank": 3,
+      "rarity": "Magic"
+    },
+    {
+      "id": "PowerUpgrade.Retaliation.Area",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.Thornlash.Strength",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "PowerUpgrade.Thornlash.Speed",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.BirdSwarm.Strength",
+      "rank": 3,
+      "rarity": "Unique"
+    },
+    {
+      "id": "PowerUpgrade.BirdSwarm.Cadence",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.StoneWard.Force",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.StoneWard.Speed",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.MoonScythe.Big",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.MoonScythe.Speed",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.FrozenSpikes.Strength",
+      "rank": 3,
+      "rarity": "Rare"
+    },
+    {
+      "id": "PowerUpgrade.FrozenSpikes.Range",
+      "rank": 3,
+      "rarity": "Magic"
+    }
+  ],
+  "talents": [
+    {
+      "id": "StyxWolf.ExilesDiscipline",
+      "rank": 5
+    },
+    {
+      "id": "StyxWolf.FirstFang",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.CrescentPractice",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.UnceasingCuts",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.HuntersSweep",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.FellingStroke",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.LonePredator",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.BloodMoon",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.DeepHowl",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.CrossingRations",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.BrushRunner",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.MoonwaterStep",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.CutAndPursue",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.HuntersRush",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.RiverRunner",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.BitterHerbs",
+      "rank": 2
+    },
+    {
+      "id": "StyxWolf.ScarredButStanding",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.GuardTheThroat",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.HungerRemembered",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.EchoOfThePack",
+      "rank": 3
+    },
+    {
+      "id": "StyxWolf.PackOath",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.Gravehide",
+      "rank": 1
+    },
+    {
+      "id": "StyxWolf.LastOfThePack",
+      "rank": 1
+    }
+  ],
+  "gear": [
+    {
+      "slot": 0,
+      "base": "Earthsplitter",
+      "level": 3,
+      "affixes": [
+        {
+          "type": "SummonDamage",
+          "value": 17
+        },
+        {
+          "type": "CritDamage",
+          "value": 13
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "base": "BronzeCuirass",
+      "level": 1,
+      "affixes": [
+        {
+          "type": "MaxHealth",
+          "value": 19
+        },
+        {
+          "type": "Strength",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "base": "StygianSandals",
+      "level": 3,
+      "affixes": [
+        {
+          "type": "Cooldown",
+          "value": 5
+        },
+        {
+          "type": "MoveSpeed",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "base": "GorgonCharm",
+      "level": 1,
+      "affixes": [
+        {
+          "type": "Strength",
+          "value": 3
+        },
+        {
+          "type": "Cooldown",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "base": "HuntersBelt",
+      "level": 1,
+      "affixes": [
+        {
+          "type": "Stamina",
+          "value": 18
+        },
+        {
+          "type": "MaxHealth",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "base": "BronzeGauntlets",
+      "level": 2,
+      "affixes": [
+        {
+          "type": "SummonDamage",
+          "value": 16
+        },
+        {
+          "type": "CritDamage",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "base": "ObsidianBand",
+      "level": 6,
+      "affixes": [
+        {
+          "type": "SummonDamage",
+          "value": 11
+        },
+        {
+          "type": "SummonCapacity",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "base": "MoonstoneRing",
+      "level": 3,
+      "affixes": [
+        {
+          "type": "SummonAttackSpeed",
+          "value": 10
+        },
+        {
+          "type": "SummonCapacity",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "slot": 8,
+      "base": "CorinthianHelm",
+      "level": 2,
+      "affixes": [
+        {
+          "type": "LightningDamage",
+          "value": 7
+        },
+        {
+          "type": "Cooldown",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "note": "Final-state reconstruction from the 0.25.1 text report. Affix inputs use reported whole values; base rolls resolve from current catalog. Purchase order and historical rarities are unknown, so buy each final rank at reported rarity with legal dependencies. Test base and both Bird/Stone branches separately: actual Evolution choices/times were not recorded. No claim to replay the run or exactly recover hidden fractional gear rolls."
+}

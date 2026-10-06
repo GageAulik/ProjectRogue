@@ -111,6 +111,7 @@ private:
     float AscensionRange() const;
     int32 AscensionAttackCount=0,AscensionPhase=0,AscensionBranch=0;
     float AscensionAge=0.f,AscensionDuration=0.f,AscensionAnimationAge=0.f,AscensionCapturedDamage=0.f;
+    FRogueStatusPayload AscensionCapturedStatus;
     FVector AscensionOrigin=FVector::ZeroVector,AscensionDestination=FVector::ZeroVector,AscensionPrevious=FVector::ZeroVector;
     FVector AscensionVisualPrevious=FVector::ZeroVector;
     TSet<TWeakObjectPtr<ARogueEnemy>> AscensionHits;

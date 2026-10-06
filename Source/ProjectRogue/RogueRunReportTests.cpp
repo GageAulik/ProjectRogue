@@ -7,6 +7,10 @@
 #include "RogueProjectile.h"
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
+#include "RoguePowerAscension.h"
+#include "RoguePassageBalance.h"
+#include "RogueEncounterDirector.h"
+#include "RogueMaps.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -15,6 +19,7 @@
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRunReportSnapshotTest, "ProjectRogue.Chronicle.ImmutableRunSnapshot", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRunDamageAttributionTest, "ProjectRogue.Chronicle.ActualDamageAndBleedAttribution", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRunEvolutionHistoryTest,"ProjectRogue.Chronicle.EvolutionTimingInvestmentAndDamageWindows",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 
 namespace
 {
@@ -185,6 +190,61 @@ bool FRogueRunDamageAttributionTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Fatal incoming finishes the real run"), Report->IsFinished() && !Report->GetSummary().bAbandoned);
     TestEqual(TEXT("Incoming overkill clamps to remaining hero health"), Report->GetSummary().DamageTaken, 100.0);
     TestEqual(TEXT("Fatal source survives final snapshot"), Report->GetSummary().CauseOfDeath, FString(TEXT("Stygian Warden - Grave Seal")));
+    // Life grows only at initialization. The old difficulty input continues to
+    // control movement/contact exactly as before this health-only adjustment.
+    for(FName Map:{FName(TEXT("ShoresOfStyx")),FName(TEXT("AshenDunes")),FName(TEXT("MourningCauseway"))})
+    {
+        F.Mode->ActiveMapId=Map;F.Mode->RunDuration=RogueMaps::Duration(Map);
+        float LastHealth=0.f;
+        for(float Time=0.f;Time<=F.Mode->RunDuration;Time+=300.f)
+        {
+            F.Mode->RunTime=Time;
+            auto* E=MakeEnemy(100.f,0.f);E->Initialize(ARogueEnemy::ShieldSkeletonKind,2.f);
+            const auto& Spec=F.Mode->EnemyArchetypes[ARogueEnemy::ShieldSkeletonKind];
+            const float Progress=Time/F.Mode->RunDuration;
+            const float LegacyLife=Spec.BaseHealth*2.f*RogueEncounterDirector::DurabilityForStage(E->Kind,Progress)*(Map==TEXT("AshenDunes")?RogueMaps::OrdinaryHealth(Progress):1.f);
+            TestTrue(TEXT("Spawn life applies the separate curve exactly once"),FMath::IsNearlyEqual(E->MaxHealth,LegacyLife*RoguePassageBalance::HealthGrowth(Map,Progress),.01f));
+            TestTrue(TEXT("Same archetype grows at each five-minute checkpoint"),E->MaxHealth>LastHealth);LastHealth=E->MaxHealth;
+            TestTrue(TEXT("Shield follows the same health factor once"),FMath::IsNearlyEqual(E->MaxShield/E->MaxHealth,Spec.BaseShield/Spec.BaseHealth,.001f));
+            TestTrue(TEXT("Health tuning leaves movement unchanged"),FMath::IsNearlyEqual(E->MoveSpeed,Spec.MoveSpeed*1.1f));
+            TestTrue(TEXT("Health tuning leaves contact unchanged"),FMath::IsNearlyEqual(E->ContactDamage,Spec.ContactDamage*1.1f*RogueEncounterDirector::DamageForStage(E->Kind,Progress)*(Map==TEXT("AshenDunes")?1.1f:1.f),.001f));
+            E->Health*=.5f;const float Damaged=E->Health;F.Mode->RunTime+=120.f;
+            TestEqual(TEXT("Later run time cannot heal an existing enemy"),E->Health,Damaged);
+            E->Destroy();
+        }
+    }
+    return true;
+}
+
+bool FRogueRunEvolutionHistoryTest::RunTest(const FString& Parameters)
+{
+    FReportWorld F;if(!F.Mode)return false;auto* R=F.Mode->RunReport.Get();
+    const FName Parent=TEXT("MoonScythe");const auto Branches=RoguePowerAscension::ForParent(Parent);
+    if(!TestFalse(TEXT("Catalog contains Moon Evolutions"),Branches.IsEmpty()))return false;
+    F.Mode->RunTime=20.f;R->RecordPowerPurchase(Parent,true,F.Mode->RunTime);
+    R->RecordDamage(R->PowerSource(Parent),12.f);
+    for(int32 I=0;I<3;++I)R->RecordPowerPurchase(Parent,false,30.f+I);
+    R->RecordEvolution(Parent,Branches[0]->Id,100.f);
+    R->RecordEvolution(Parent,Branches[1]->Id,101.f);
+    for(int32 I=0;I<7;++I)R->RecordPowerPurchase(Parent,false,110.f+I);
+    F.Mode->RunTime=130.f;R->RecordDamage(R->PowerSource(Parent),35.f);
+    const int32 Volley=URogueDivinity::FindPower(TEXT("PowerEvolution.MoonScythe.TwinMoons"));F.Mode->BoonRanks[Volley]=7;
+    R->RecordBossHit(1,TEXT("Aeacus"),1800.f,false);R->RecordBossHit(1,TEXT("Aeacus"),1818.f,true);
+    F.Mode->RunTime=1818.f;R->FinishRun(F.Mode,true);
+    const auto& H=R->GetSummary().PowerHistory[0];
+    TestEqual(TEXT("Acquisition time retained"),H.AcquiredAt,20.f);
+    TestEqual(TEXT("First committed branch is retained"),H.EvolutionId,Branches[0]->Id);
+    TestEqual(TEXT("Evolution purchase count excludes acquisition"),H.ImprovementsAtEvolution,int64(3));
+    TestEqual(TEXT("Investments keep counting beyond eligibility threshold"),H.Improvements,int64(10));
+    TestEqual(TEXT("Pre-evolution actual damage"),H.BeforeDamage,12.);
+    TestEqual(TEXT("Post-evolution actual damage"),H.AfterDamage,35.);
+    TestEqual(TEXT("Minute windows retain exact contribution"),H.DamageByMinute.FindRef(2),35.);
+    const FString Frozen=R->BuildReportText();
+    TestTrue(TEXT("Unlimited upgrades don't print seven of one"),Frozen.Contains(TEXT("rank 7 (repeatable)"))&&!Frozen.Contains(TEXT("rank 7/1")));
+    TestTrue(TEXT("Boss engagement is damage to defeat, not spawn delay"),Frozen.Contains(TEXT("duration 18.0s")));
+    R->RecordPowerPurchase(Parent,false,2000.f);R->RecordBossHit(1,TEXT("Aeacus"),2000.f,true);
+    TestEqual(TEXT("Finished history is immutable"),R->BuildReportText(),Frozen);
+    R->BeginRun(F.Mode);TestEqual(TEXT("Next run clears history"),R->GetSummary().PowerHistory.Num(),0);
     return true;
 }
 

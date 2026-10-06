@@ -65,7 +65,7 @@ void URoguePowerScrolls::StartRun()
         if(Index>=ExplorationCount)continue;
         Record.bExploration=true;Record.State=ERoguePowerScrollState::Available;
         const FVector Direction=Mode->IsMourningCauseway()?FVector(Index==0?-1:1,0,0):Directions[Index==0?FirstDirection:SecondDirection];
-        const int32 Chunks=Mode->IsMourningCauseway()?5:Index==0?8:10;
+        const int32 Chunks=Mode->IsMourningCauseway()?RogueCausewayWorld::ExplorationScrollChunks:Index==0?8:10;
         Record.LogicalRoute.Add(SpawnLogical);
         if(!SpawnLogical.Equals(LaneOrigin,.01))Record.LogicalRoute.Add(LaneOrigin);
         for(int32 Step=1;Step<=Chunks;++Step)Record.LogicalRoute.Add(LaneOrigin+Direction*(Step*ARogueArena::ChunkSize));

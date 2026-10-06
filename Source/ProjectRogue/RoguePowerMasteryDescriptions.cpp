@@ -11,16 +11,16 @@ FString URogueDivinity::DescribeMasteryAt(FName Id,int32 Rank,ERogueRarity Rarit
 {
     if(RoguePowerUpgrades::Find(Id))
     {
-        FString Description=RoguePowerUpgrades::Describe(Id,Rank,Rarity);
-        if(Id==TEXT("PowerUpgrade.SacredGround.Force")&&GetAscensionBranch(TEXT("SacredGround"))>0)
-            Description.ReplaceInline(TEXT("Shared pulse damage"),TEXT("Pulse hit damage"));
-        return Description;
+        return RoguePowerUpgrades::Describe(Id,Rank,Rarity);
     }
     if(const auto* Evolution=RoguePowerEvolution::Find(Id))
     {
         if(Id==RoguePowerEvolution::MakeId(TEXT("MoonScythe"),TEXT("TwinMoons")))
         {
             const int32 Count=1+FMath::Clamp(Rank,0,MAX_int32-1);
+            if(GetAscensionBranch(TEXT("MoonScythe"))>0)
+                return FString::Printf(TEXT("%d crescent%s per cast; each deals %d%% of its damage before Lunar Volley."),
+                    Count,Count==1?TEXT(""):TEXT("s"),Rank>0?70:100);
             return FString::Printf(TEXT("%d crescent%s per cast; each deals %d%% of normal crescent damage."),
                 Count,Count==1?TEXT(""):TEXT("s"),Rank>0?70:100);
         }
@@ -36,7 +36,10 @@ FString URogueDivinity::DescribeMasteryAt(FName Id,int32 Rank,ERogueRarity Rarit
                 Evolution->ParentId==TEXT("WildHunt")?TEXT(" Split arrows do not bleed."):TEXT(""));
         }
         if(Id==RoguePowerEvolution::MakeId(TEXT("IonSparks"),TEXT("Fork")))
+        {
+            if(GetAscensionBranch(TEXT("IonSparks"))>0)return TEXT("Expand this Evolution's branching lightning networks.");
             return FString::Printf(TEXT("Ion Sparks jumps to a second distinct enemy within %.0f range, dealing 50%% of the first spark's damage."),450.f*GetPowerAreaMultiplier(TEXT("IonSparks")));
+        }
         return Evolution->Description;
     }
     const float V=Rank*QualityMultiplier(Rarity);

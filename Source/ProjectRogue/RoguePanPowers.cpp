@@ -7,6 +7,7 @@
 #include "RogueRunReport.h"
 #include "RogueSpiritFlock.h"
 #include "RogueAscensionArt.h"
+#include "RogueAscensionDamage.h"
 #include "Engine/World.h"
 
 namespace
@@ -315,7 +316,10 @@ void URogueDivinity::TickPan(float Dt)
                 ++Stone.EvolutionHitCount;const bool Charged=Stone.EvolutionHitCount>=3&&HasEvolution(TEXT("StoneWard"),TEXT("ChargedImpact"));
                 if(Stone.EvolutionHitCount>=3)Stone.EvolutionHitCount=0;
                 if(Charged)Enemy->ApplySlow(.3f*(ARogueEnemy::IsMajorBossKind(Enemy->Kind)?.35f:ARogueEnemy::IsEliteKind(Enemy->Kind)?.6f:1.f),1.f);
-                const float Damage=GetPowerBaseDamage(TEXT("StoneWard"),(12.f+10.f*GetRank(TEXT("StoneWard")))/22.f)*Power*GetPowerDamageMultiplier(TEXT("StoneWard"));
+                const float ParentDamage=GetPowerBaseDamage(TEXT("StoneWard"),(12.f+10.f*GetRank(TEXT("StoneWard")))/22.f)*Power*GetPowerDamageMultiplier(TEXT("StoneWard"));
+                // Titan retains ordinary orbiting stones. Mountain transforms
+                // the contacts themselves, including their learned shards.
+                const float Damage=GetAscensionBranch(TEXT("StoneWard"))==2?RogueAscensionDamage::FromParent(ParentDamage):ParentDamage;
                 FRogueDamageHit Hit=RogueDamage::LegacyHit(Damage*(Charged?1.9f:1.f),false,URogueRunReport::PowerSource(TEXT("StoneWard")));
                 Hit.Delivery|=ERogueDamageDelivery::Area;Enemy->TakeTypedHit(Hit);
                 if(Mode->Phase!=ERoguePhase::Playing)return;

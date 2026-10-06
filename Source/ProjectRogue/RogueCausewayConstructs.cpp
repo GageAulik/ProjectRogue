@@ -87,7 +87,7 @@ void ARogueEnemy::TickCausewayGaze(float Dt)
             // ordinary hit instead of losing later calls to immunity created
             // within this same frame; existing dodge/immunity still rejects it.
             float Earned=0.f;for(int32 Beat=Before;Beat<After;++Beat)Earned+=DamageScale[Beat];
-            const float Damage=ContactDamage*Earned*GetCausewaySupportMultiplier();
+            const float Damage=ContactDamage*Earned;
             if(Target==Mode->Hero)
             {
                 const float HeroHealthBefore=Mode->Hero->Health;Mode->Hero->ReceiveDamage(Damage,DamageSource(TEXT("Gaze")));

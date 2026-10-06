@@ -17,20 +17,6 @@ bool HasCausewaySupportPath(const ARogueEnemy* Source,const ARogueEnemy* Recipie
 }
 }
 
-float ARogueEnemy::GetCausewaySupportMultiplier() const
-{
-    if(!Mode||!IsLivingCausewayEnemy(this)||Kind<OathboundHopliteKind||Kind>EclipseHierophantKind||
-        Kind==MourningIdolKind||IsCausewayConstruct())return 1.f;
-
-    // Derive the nonstacking bonus from the living source on every hit. There
-    // is no lingering buff to expire after the Idol dies or the ally leaves.
-    for(const ARogueEnemy* Source:Mode->Enemies)
-        if(IsLivingCausewayEnemy(Source)&&Source!=this&&Source->Kind==MourningIdolKind&&
-            !Source->IsCausewayConstruct()&&Source->CausewayActiveRemaining>0.f&&
-            HasCausewaySupportPath(Source,this,360.f))return 1.2f;
-    return 1.f;
-}
-
 bool ARogueEnemy::HasCausewayCoordinatedGuard() const
 {
     if(!Mode||!IsLivingCausewayEnemy(this)||Kind!=OathboundHopliteKind||IsCausewayConstruct())return false;

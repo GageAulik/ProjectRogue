@@ -100,9 +100,9 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
         Add(TEXT("Gear and talents only; excludes run powers."),11.f,Muted,false,7.f);
         const FRogueItem* Weapon=View->GetEquippedItem(ERogueSlot::Weapon);
         const ERogueWeapon BeforeWeapon=Weapon?Weapon->WeaponType:Character?Character->PrimaryWeapon:ERogueWeapon::Spear;
-        const FRogueStats Before=ARogueHero::ApplyWeaponProfile(View->CalculateStats({}),BeforeWeapon);
+        const FRogueStats Before=ARogueHero::ApplyWeaponProfile(View->CalculateStats({}),BeforeWeapon,View->GetActiveCharacterId());
         const ERogueWeapon AfterWeapon=Item.Slot==ERogueSlot::Weapon?Item.WeaponType:BeforeWeapon;
-        const FRogueStats After=ARogueHero::ApplyWeaponProfile(View->CalculateStatsWithItem(Index,{},TargetSlot),AfterWeapon);
+        const FRogueStats After=ARogueHero::ApplyWeaponProfile(View->CalculateStatsWithItem(Index,{},TargetSlot),AfterWeapon,View->GetActiveCharacterId());
         const bool bMelee=BeforeWeapon==ERogueWeapon::Spear||BeforeWeapon==ERogueWeapon::Sword;
         const FRogueMeleeProfile MeleeBefore=ARogueHero::GetMeleeProfile(Before,1.f,BeforeWeapon), MeleeAfter=ARogueHero::GetMeleeProfile(After,1.f,AfterWeapon);
         struct FStat { const TCHAR* Name; float Before; float After; bool bLower=false; bool bPercent=false; bool bSeconds=false; bool bInteger=false; };

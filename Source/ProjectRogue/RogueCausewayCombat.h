@@ -33,4 +33,7 @@ namespace RogueCausewayCombat
     bool Contains(const FRogueCausewayFootprint& Footprint,const FVector& Point);
     constexpr int32 FirstKind=25,LastKind=41;
     constexpr int32 MaximumLivingAdds=6,MaximumSummonsPerCaster=12;
+    constexpr float IdolBlastRadius=420.f,IdolCommitRange=230.f;
+    constexpr float IdolWindup=1.f,IdolImpactDuration=.3f,IdolRecovery=.65f;
+    constexpr float IdolDamageScale=2.2f;
 }

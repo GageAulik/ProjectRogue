@@ -345,9 +345,13 @@ bool FRogueFormationMotionTest::RunTest(const FString&)
     TMap<int32,FVector> AfterRebase;for(auto* E:Bats){E->ApplyWorldOffset(BatRebase,true);AfterRebase.Add(E->GetFormationSnapshot().Slot,E->GetActorLocation());}
     W.Advance(.05f);bool SmoothRebase=true;for(auto* E:Bats)SmoothRebase&=FVector::Dist2D(E->GetActorLocation(),AfterRebase[E->GetFormationSnapshot().Slot])<=E->MoveSpeed*1.35f*.05f+.1f;
     TestTrue(TEXT("World rebasing preserves bounded independent flight"),SmoothRebase);
-    Bats[0]->SetActorLocation(W.Hero->GetActorLocation());Bats[0]->CancelSpecialAttack();Bats[0]->CloseMeleeCooldownRemaining=0.f;W.Mode->RunTime+=10.f;
-    Bats[0]->Tick(0.f);TestEqual(TEXT("The close bat fixture immediately releases its contact strike"),Bats[0]->GetCloseMeleePhase(),2);
-    TestTrue(TEXT("An immediate close swipe starts a peel-away departure instead of piling bats on the player"),Bats[0]->GetFormationSnapshot().Phase==ERogueEnemyFormationPhase::Departure);
+    // Earlier wave members may already have struck, departed and retired offscreen.
+    // A new live approach isolates this transition from that valid lifecycle.
+    auto* ContactBat=W.Enemy(ARogueEnemy::WhirlBatKind,W.Hero->GetActorLocation());
+    if(!TestTrue(TEXT("The close bat fixture is alive and has not begun departure"),IsValid(ContactBat)&&!ContactBat->bDead&&
+        !ContactBat->IsActorBeingDestroyed()&&ContactBat->GetFormationSnapshot().DepartureAge<0.f&&W.Hero->Health>0.f))return false;
+    ContactBat->Tick(0.f);TestEqual(TEXT("The close bat fixture immediately releases its contact strike"),ContactBat->GetCloseMeleePhase(),2);
+    TestTrue(TEXT("An immediate close swipe starts a peel-away departure instead of piling bats on the player"),ContactBat->GetFormationSnapshot().Phase==ERogueEnemyFormationPhase::Departure);
     TestTrue(TEXT("Low rocks can be overflown but architecture retains collision"),!RogueEnemyFormations::BlocksFlight(TEXT("Rock"))&&RogueEnemyFormations::BlocksFlight(TEXT("Column"))&&RogueEnemyFormations::BlocksFlight(TEXT("Tomb")));
     // Sequential projection can return the original point at a seam between overlapping circles.
     auto* Terrain=W.World->SpawnActor<ARogueArena>();Terrain->bSanctuary=true;Terrain->SanctuaryBlockers.Reset();

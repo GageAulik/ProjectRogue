@@ -3,7 +3,7 @@
 - Evolution attacks now grow directly with their parent power, with much lower damage for most evolved attacks. Attack patterns, chains, summons and visual effects are retained.
 - Parent upgrades continue improving evolved attacks. Evolution eligibility still requires three upgrades.
 - Mourning Idols now pursue you and unleash a large radial blast after a one-second warning. They no longer strengthen nearby enemies. The impact and recovery are clearly separated from the warning.
-- Fixed discoveries on the Mourning Causeway are three times farther along the bridge, including exploration Scrolls, Divine Spark chalices, shrines and the healing spring. Champion rewards retain their own schedules and drop locations.
+- Fixed discoveries on the Mourning Causeway are much farther along the bridge, including exploration Scrolls, Divine Spark chalices, shrines and the healing spring. Compared with 0.25.1, the chalices are eight times farther from the starting point. Champion rewards retain their own schedules and drop locations.
 - Basic weapon attack rates are halved for Hecate, Atalanta and Keiana. Fallen Hoplite attacks one quarter less frequently. Attack-speed upgrades and unique weapon effects remain available.
 - Evolution descriptions no longer promise the removed damage bonuses. Unevolved numerical previews are identified as base-power references.
 

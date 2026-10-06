@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.25.1-refinement - October 2, 2026
+Windows 64-bit early playtest - 0.25.3-fractional - October 6, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -19,7 +19,20 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.25.1: CAUSEWAY REFINEMENT AND AUDIT FIXES
+NEW IN 0.25.3: EVOLUTION BALANCE AND CAUSEWAY PACING
+Evolved attacks now grow directly with their parent power, with much lower
+damage for most branches. Ordinary upgrades continue to improve them.
+Mourning Idols pursue you and unleash a large blast after a one-second warning.
+The Causeway extends indefinitely in both directions; Aeacus still arrives
+at thirty minutes. Discoveries are farther away, and Divine Sparks are guarded.
+Newly arriving enemies gain more Life as an expedition progresses. Bird Swarm
+and Stone Ward have lower base damage and more gradual attack-speed growth.
+Basic weapon attack rates are halved except Fallen Hoplite's, which is reduced
+by one quarter. Existing attack-speed upgrades still improve these rates.
+Thunderbolt's two Evolutions remain very strong against dense crowds and need
+further balancing. See PATCH-NOTES.md for the changes and known limitations.
+
+FROM 0.25.1: CAUSEWAY REFINEMENT AND AUDIT FIXES
 Chapter III now has restored enemy health bars and shadows, raised stone walls,
 bridge supports and deeper jade water and mist. Funeral Processions navigate
 bridge gaps, and distant idle Idols no longer block ordinary reinforcements.
@@ -42,10 +55,11 @@ See PATCH-NOTES.md for the full change list and known limitations.
 
 POWER EVOLUTIONS
 Upgrade an acquired power three times to make it eligible for Evolution.
-Follow the yellow-outlined Divine Spark marker, collect its bronze vessel,
-then open your Powers overview to spend the Spark on one of two Evolutions.
-The Shores and Dunes each contain one Spark; the Causeway contains two. You
-can collect a Spark before a power is ready; canceling a choice keeps it.
+Follow the yellow-outlined Divine Spark marker and defeat the vessel's five
+guardians before collection. Then open your Powers overview to spend the
+Spark on one of two Evolutions. The Dunes contains one Spark and the Causeway
+contains two; there are none on the Shores. You can collect a Spark before a
+power is ready; canceling a choice keeps it.
 Your six Power Scrolls remain separate.
 There are 58 branches across 29 ordinary powers. Legendary-only signature
 powers will receive Evolutions later. Ordinary powers at Legendary rarity

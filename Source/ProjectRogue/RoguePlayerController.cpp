@@ -81,7 +81,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     }
     if(auto* Preview=GetWorld()->GetSubsystem<URogueArtPreviewSubsystem>())
     {Preview->HandleInput(this,DeltaTime);return;}
-    // Tab always closes the overview, even while an ALT definition is held.
+    // Tab closes ordinary overviews, even while an ALT definition is held.
     if(Game->bRunOverviewOpen&&WasInputKeyJustPressed(EKeys::Tab))
     {
         Game->ToggleRunOverview(); FRogueAudio::Play(this,TEXT("Menu")); return;
@@ -113,6 +113,8 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         bWasInMenu = bInMenu;
         bWasCursorNeeded = bNeedsCursor;
     }
+
+    if(RogueHUD&&RogueHUD->HandleEvolutionInput())return;
 
     if (WasInputKeyJustPressed(EKeys::F8))
     {

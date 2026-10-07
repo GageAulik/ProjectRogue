@@ -34,6 +34,18 @@ TArray<FName> URogueDivinity::GetEligibleEvolutionPowers() const
     for(FName Id:GetAcquiredPowerIds())if(IsEvolutionEligible(Id))Result.Add(Id);
     return Result;
 }
+int32 URogueDivinity::GetUnfundedEvolutionPowerCount() const
+{return FMath::Max(0,GetEligibleEvolutionPowers().Num()-DivineSparkCount);}
+bool URogueDivinity::CanCollectDivineSpark(int64 Id) const
+{
+    const auto* Record=DivineSparkRecords.FindByPredicate([Id](const FDivineSparkRecord& R){return R.Id==Id;});
+    return Record&&Record->bPlaced&&!Record->bCollected&&Record->bUnsealed&&GetUnfundedEvolutionPowerCount()>0;
+}
+void URogueDivinity::RefreshDivineSparkAvailability()
+{
+    for(const auto& Record:DivineSparkRecords)if(auto* Actor=Record.Actor.Get())
+        Actor->SetDivineSparkShielded(!CanCollectDivineSpark(Record.Id));
+}
 void URogueDivinity::RecordEvolutionImprovement(FName Id,int32 OldRank)
 {
     // Called only after AcquireChoice validated and committed a meaningful purchase.
@@ -43,6 +55,7 @@ void URogueDivinity::RecordEvolutionImprovement(FName Id,int32 OldRank)
     int32& Count=EvolutionImprovements.FindOrAdd(Parent);
     if(Count>=3)return;
     if(++Count!=3)return;
+    RefreshDivineSparkAvailability();
     if(Mode&&RogueMaps::EvolutionOpportunities(Mode->GetActiveMapId())==0)return;
     const int32 Index=FindPower(Parent);
     const FString Notice=GetDefinitions()[Index].Name+TEXT(" can now evolve.")+
@@ -83,8 +96,11 @@ bool URogueDivinity::TryAscend(FName Id)
         DivineSparkCount<=0||!Definition||!IsEvolutionEligible(Definition->ParentId))return false;
     // Commit ownership and payment together; repeat input cannot spend twice.
     ChosenAscensions.Add(Definition->ParentId,Id);--DivineSparkCount;
+    const bool bMandatory=bEvolutionChoiceRequired;bEvolutionChoiceRequired=false;
+    RefreshDivineSparkAvailability();
     if(Mode->RunReport)Mode->RunReport->RecordEvolution(Definition->ParentId,Id,Mode->RunTime);
     if(Mode->Hero)Mode->Hero->RefreshStats();
+    if(bMandatory)Mode->ToggleRunOverview();
     EvolutionNotices.Add(Definition->Name+TEXT(" awakened."));
     if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
     return true;
@@ -108,7 +124,7 @@ void URogueDivinity::ResetAscensionState()
     DivineSparkRecords.Reset();SparkArena.Reset();EvolutionImprovements.Reset();ChosenAscensions.Reset();
     PowerCadenceInvestment.Reset();PowerCadenceImprovements.Reset();TriggerCadenceCredit.Reset();
     EvolutionNotices.Reset();EvolutionNoticeRemaining=0.f;DivineSparkCount=0;
-    bDivineSparkStarted=false;SparkRefreshCountdown=0.f;
+    bDivineSparkStarted=false;bEvolutionChoiceRequired=false;SparkRefreshCountdown=0.f;
     SparkSpawnLogical=SparkEngineOffset=FVector::ZeroVector;
     // NextDivineSparkRewardId deliberately survives resets to reject old actor callbacks.
 }
@@ -218,7 +234,9 @@ bool URogueDivinity::RecordDivineSparkGuardDefeat(ARogueEnemy* Enemy)
         {
             Record.bUnsealed=true;
             if(Mode&&Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("divine_spark_unsealed"),FName(*FString::Printf(TEXT("DivineSpark.%lld"),Record.Id)));
-            EvolutionNotices.Add(TEXT("Divine Spark unsealed. Claim your reward."));
+            RefreshDivineSparkAvailability();
+            EvolutionNotices.Add(GetUnfundedEvolutionPowerCount()>0?TEXT("Divine Spark unsealed. Claim your Evolution."):
+                TEXT("Guardians defeated. Upgrade a power three times to release the Spark."));
             if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
         }
         return true;
@@ -298,9 +316,12 @@ void URogueDivinity::TickDivineSparkGuards(int32 Index,bool bNear)
         Guard.Actor=Enemy;Guard.bSpawned=true;Guard.LogicalPosition=SparkToLogical(Position);
     }
 }
+void URogueDivinity::RefreshDivineSparkPresentation()
+{SparkRefreshCountdown=0.f;TickDivineSpark(0.f);}
 void URogueDivinity::TickDivineSpark(float Dt)
 {
     if(!Mode||!Mode->Hero||!Mode->GetWorld()||Mode->bInSanctuary||!bDivineSparkStarted)return;
+    RefreshDivineSparkAvailability();
     SparkRefreshCountdown-=FMath::Max(0.f,Dt);if(SparkRefreshCountdown>0.f)return;SparkRefreshCountdown=.2f;
     for(int32 Index=0;Index<DivineSparkRecords.Num();++Index)
     {
@@ -312,22 +333,24 @@ void URogueDivinity::TickDivineSpark(float Dt)
         {if(Distance>FMath::Square(2100.f)){Actor->Destroy();Record.Actor.Reset();}else continue;}
         if(Distance>FMath::Square(1900.f)||!ARogueArena::IsPositionClear(Position,30.f,Mode))continue;
         if(auto* Actor=Mode->GetWorld()->SpawnActor<ARoguePickup>(Position,FRotator::ZeroRotator))
-        {Actor->InitializeDivineSpark(Record.Id);Record.Actor=Actor;}
+        {Actor->InitializeDivineSpark(Record.Id);Record.Actor=Actor;Actor->SetDivineSparkShielded(!CanCollectDivineSpark(Record.Id));}
     }
 }
 bool URogueDivinity::CollectDivineSpark(int64 Id,ARoguePickup* Collector)
 {
     const int32 Index=DivineSparkRecords.IndexOfByPredicate([Id](const FDivineSparkRecord& Record){return Record.Id==Id;});
-    if(!Mode||!Mode->Hero||Mode->bInSanctuary||Mode->bVictoryPending||Mode->Phase!=ERoguePhase::Playing||
-        !DivineSparkRecords.IsValidIndex(Index)||!DivineSparkRecords[Index].bPlaced||!DivineSparkRecords[Index].bUnsealed||DivineSparkRecords[Index].bCollected||!IsValid(Collector)||
+    if(!Mode||!Mode->Hero||Mode->bInSanctuary||Mode->bVictoryPending||Mode->bRunOverviewOpen||Mode->Phase!=ERoguePhase::Playing||
+        !CanCollectDivineSpark(Id)||!IsValid(Collector)||
         Collector!=GetDivineSparkActor(Index)||Collector->Kind!=ERoguePickupKind::DivineSpark||
         Collector->DivineSparkRecordId!=Id||Collector->IsConsumed()||
         FVector::DistSquared2D(Collector->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(58.f))return false;
     auto& Record=DivineSparkRecords[Index];Record.bCollected=true;++DivineSparkCount;Record.Actor.Reset();
     if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("divine_spark_collected"),FName(*FString::Printf(TEXT("DivineSpark.%lld"),Id)),DivineSparkCount);
-    EvolutionNotices.Add(GetEligibleEvolutionPowers().IsEmpty()?
-        TEXT("Divine Spark collected. Upgrade a power three times to evolve it."):
-        TEXT("Divine Spark collected. Open your Powers to choose an Evolution."));
+    RefreshDivineSparkAvailability();
+    // Open the mandatory choice in the pickup transaction, before another world
+    // actor can tick or claim a second reward. A valid selection alone resumes.
+    Mode->ToggleRunOverview();bEvolutionChoiceRequired=true;
+    EvolutionNotices.Add(TEXT("Divine Spark collected. Choose an Evolution to continue."));
     if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
     return true;
 }

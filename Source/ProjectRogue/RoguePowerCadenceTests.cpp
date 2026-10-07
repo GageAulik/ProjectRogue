@@ -3,6 +3,7 @@
 #include "RogueGameMode.h"
 #include "RogueHero.h"
 #include "RogueProgression.h"
+#include "RogueCharacterDefinition.h"
 #include "RoguePowerUpgrades.h"
 #include "RoguePowerAscension.h"
 #include "RogueNumberFormatting.h"
@@ -221,6 +222,89 @@ bool FRogueUncappedCadenceTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Specialization drawback compensation preview matches commit"),FMath::IsNearlyEqual(D->GetPowerCadenceSeconds(TEXT("SearingBrand")),BrandNext,.00001f));
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueSwordCadenceExceptionsTest,"ProjectRogue.Divinity.SwordDamageReachDoNotImproveCadence",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueSwordCadenceExceptionsTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();
+    M->Progression->SelectCharacter(TEXT("StyxWolf"));M->Hero->ResetForRun();
+    const FName Parent=D->GetWeaponPowerId(ERogueWeapon::Sword);
+    for(FName Id:{FName(TEXT("Sword.HonedEdge")),FName(TEXT("Sword.WideArc"))})
+    {
+        W.Clear();M->Hero->RefreshStats();
+        const float Baseline=M->Hero->GetCombatStats().AttackInterval;
+        const int32 Index=D->FindPower(Id),Maximum=D->GetDefinitions()[Index].MaxRank;
+        for(int32 Rank=1;Rank<=Maximum;++Rank)
+        {
+            const auto Before=M->Hero->GetCombatStats();
+            M->BoonChoices={Index};M->BoonChoiceRarities={ERogueRarity::Common};
+            TestEqual(TEXT("Damage and reach purchase previews preserve basic timing"),D->GetPowerCadenceSeconds(Parent,Id,Rank,ERogueRarity::Common),Baseline);
+            TestFalse(TEXT("Exempt upgrade never advertises a cadence gain"),D->DescribeChoice(0).Contains(TEXT("Time between basic attacks")));
+            TestTrue(TEXT("Each real damage or reach purchase remains meaningful"),W.Buy(Id));
+            M->Hero->RefreshStats();
+            const auto After=M->Hero->GetCombatStats();
+            TestEqual(TEXT("Initial and later exempt purchases preserve live attack interval"),After.AttackInterval,Baseline);
+            TestTrue(TEXT("The stated damage or reach actually improves"),Id==TEXT("Sword.HonedEdge")?After.Damage>Before.Damage:After.PrimaryAttackRangeMultiplier>Before.PrimaryAttackRangeMultiplier);
+        }
+        TestEqual(TEXT("Rarity-only preview also keeps attack timing"),D->GetPowerCadenceSeconds(Parent,Id,Maximum,ERogueRarity::Legendary),Baseline);
+        TestTrue(TEXT("Rarity-only damage or reach upgrade remains selectable"),W.Buy(Id,ERogueRarity::Legendary));
+        M->Hero->RefreshStats();
+        TestEqual(TEXT("Rarity promotion does not accelerate the weapon"),M->Hero->GetCombatStats().AttackInterval,Baseline);
+        TestEqual(TEXT("No hidden cadence investment was recorded"),D->GetPowerCadenceImprovementCount(Parent),int64(0));
+        const float MeasuredNext=D->GetPowerCadenceSeconds(Parent,TEXT("Sword.MeasuredCuts"),1,ERogueRarity::Common);
+        TestTrue(TEXT("Measured Cuts retains its explicit attack-speed benefit"),W.Buy(TEXT("Sword.MeasuredCuts"))&&MeasuredNext<Baseline);
+        M->Hero->RefreshStats();
+        TestTrue(TEXT("Measured Cuts preview still matches real timing"),FMath::IsNearlyEqual(M->Hero->GetCombatStats().AttackInterval,MeasuredNext,.00001f));
+    }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueHopliteInnateRegenerationTest,"ProjectRogue.Combat.HopliteInnateRegenerationIsolation",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueHopliteInnateRegenerationTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* Hero=M->Hero.Get();auto* Profile=M->Progression.Get();
+    for(FName Character:{FName(TEXT("FallenHoplite")),FName(TEXT("Hecate")),FName(TEXT("Atalanta")),FName(TEXT("StyxWolf"))})
+    {
+        W.Clear();Profile->SelectCharacter(Character);Profile->Equipped.Init(FGuid(),URogueProgression::GetEquipmentSlotCount());
+        Profile->TalentRanks.Init(0,URogueProgression::GetTalents().Num());Hero->ResetForRun();
+        const float Expected=Profile->GetCharacterDefinition()->BaseStats.HealthRegenerationPerSecond+(Character==TEXT("FallenHoplite")?.5f:0.f);
+        TestEqual(TEXT("Only the Hoplite gains exactly half a Life per second over his authored baseline"),Hero->Stats.HealthRegenerationPerSecond,Expected);
+        for(int32 FPS:{30,60,144})
+        {
+            Hero->ResetForRun();Hero->Health=20.f;M->Phase=ERoguePhase::Playing;
+            for(int32 Frame=0;Frame<FPS*4;++Frame)Hero->Tick(1.f/FPS);
+            TestTrue(TEXT("Character regeneration is fractional and independent of frame rate"),FMath::IsNearlyEqual(Hero->Health,20.f+4.f*Expected,.001f));
+        }
+        Hero->Stats.HealthRegenerationPerSecond+=.2f;Hero->Health=20.f;Hero->Tick(1.f);
+        TestTrue(TEXT("Other regeneration additions remain additive to the character baseline"),FMath::IsNearlyEqual(Hero->Health,20.f+Expected+.2f,.001f));
+        M->Phase=ERoguePhase::Paused;const float BeforePause=Hero->Health;Hero->Tick(3.f);
+        TestEqual(TEXT("Regeneration does not run while paused"),Hero->Health,BeforePause);
+        M->Phase=ERoguePhase::Playing;Hero->Health=0;Hero->Tick(2.f);TestEqual(TEXT("Innate regeneration cannot revive a dead hero"),Hero->Health,0.f);
+        Hero->Health=Hero->Stats.MaxHealth-.1f;Hero->Tick(2.f);TestEqual(TEXT("Regeneration stops at maximum Life"),Hero->Health,Hero->Stats.MaxHealth);
+        Hero->RefreshStats();Hero->RefreshStats();TestEqual(TEXT("Repeated stat rebuilds never compound innate regeneration"),Hero->Stats.HealthRegenerationPerSecond,Expected);
+    }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueRicochetRetentionTest,"ProjectRogue.Divinity.RicochetOwnedProjectileRetention",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueRicochetRetentionTest::RunTest(const FString& Parameters)
+{
+    RogueCadenceTests::FWorld W;auto* M=W.Mode;auto* D=M->Divinity.Get();
+    for(FName Character:{FName(TEXT("FallenHoplite")),FName(TEXT("Atalanta")),FName(TEXT("Hecate")),FName(TEXT("StyxWolf"))})
+    {
+        M->Progression->SelectCharacter(Character);M->Hero->ResetForRun();
+        for(float Initial:{.4f,.75f})for(int32 Rank:{0,1,3})for(auto Quality:{ERogueRarity::Common,ERogueRarity::Legendary})
+        {
+            W.Clear();W.Give(TEXT("Ricochet"),Rank,Quality);FRogueStats Stats;Stats.ChainDamageRetention=Initial;
+            D->ApplyStats(Stats);const bool Sword=Character==TEXT("StyxWolf");
+            const float Expected=Sword?Initial:FMath::Min(Rank>0?.8f:.75f,Initial+.015f*Rank*D->QualityMultiplier(Quality)+(Rank>0?.05f:0.f));
+            TestTrue(TEXT("Spear, bow and staff gain five points only while owned; sword behavior stays unchanged"),FMath::IsNearlyEqual(Stats.ChainDamageRetention,Expected,.00001f));
+            if(!Sword)TestEqual(TEXT("Ricochet never accelerates projectile weapons"),Stats.AttackInterval,FRogueStats().AttackInterval);
+            else TestTrue(TEXT("Sword retains its existing attack-speed alternative"),FMath::IsNearlyEqual(Stats.AttackInterval,FRogueStats().AttackInterval/(1.f+.06f*Rank),.00001f));
+        }
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoguePowerCadenceFrameRateTest,"ProjectRogue.Divinity.CadenceFrameRateAndPauseInvariance",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRoguePowerCadenceFrameRateTest::RunTest(const FString& Parameters)
 {

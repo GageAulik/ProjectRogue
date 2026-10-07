@@ -565,13 +565,14 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
     }
     if(Game->bRunOverviewOpen)
     {
+        if(Game->Divinity&&Game->Divinity->IsEvolutionChoiceRequired())bEvolutionSelectionOpen=true;
         if(Id==TEXT("OpenEvolution"))
         {bEvolutionSelectionOpen=true;SelectedEvolutionParent=NAME_None;ClearRunOverviewFocus();return;}
         if(bEvolutionSelectionOpen)
         {
             if(Id==TEXT("EvolutionBack"))NavigateRunOverviewBack();
             else if(Id.StartsWith(TEXT("EvolutionParent."))&&Game->Divinity)
-            {const FName Parent(*Id.RightChop(16));if(Game->Divinity->IsEvolutionEligible(Parent))SelectedEvolutionParent=Parent;}
+            {const FName Parent(*Id.RightChop(16));if(Game->Divinity->IsEvolutionEligible(Parent)){SelectedEvolutionParent=Parent;EvolutionFocus=0;}}
             else if(Id.StartsWith(TEXT("EvolutionSelect."))&&Game->Divinity)
             {if(Game->Divinity->TryAscend(FName(*Id.RightChop(16)))){bEvolutionSelectionOpen=false;SelectedEvolutionParent=NAME_None;}}
             return;

@@ -430,4 +430,57 @@ bool FRogueOverdriveCompanionTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Lunar Volley keeps its explicit per-blade damage tradeoff"),FMath::IsNearlyEqual(After.Damage,Before.Damage*.7f));
     return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueHoundAscensionRecoveryTest,"ProjectRogue.Evolutions.HoundTransitionPauseAndPursuitRecovery",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FRogueHoundAscensionRecoveryTest::RunTest(const FString& Parameters)
+{
+    if(!GEngine)return false;RogueAscensionCompanionTests::FWorld W;auto* D=W.Mode->Divinity.Get();
+    for(int32 Branch=1;Branch<=2;++Branch)
+    {
+        W.Reset();
+        W.Mode->BoonRanks[D->FindPower(TEXT("AlphaPack"))]=1;
+        FRogueSummonRequest R;R.SourceId=TEXT("AlphaPack");R.Kind=ERogueSummonKind::AlphaWolf;
+        R.Damage=100.f;R.Duration=60.f;R.AttackRange=95.f;R.AttackInterval=1.f;R.MoveSpeed=470.f;
+        auto* S=W.World->SpawnActor<ARogueSummon>(FVector(150,0,0),FRotator::ZeroRotator);S->Activate(R,W.Mode,0);
+        auto* Lost=W.Enemy(FVector(150,250,0));Lost->bDead=true;
+        auto* Next=W.Enemy(FVector(150,280,0));S->Target=Lost;
+        S->Route={S->GetActorLocation()};S->RouteRemaining=S->TargetRemaining=S->RejectRemaining=99.f;
+        S->UnreachableTarget=Next;S->AttackRemaining=.7f;
+        D->EvolutionImprovements.Add(TEXT("AlphaPack"),3);D->DivineSparkCount=1;
+        W.Mode->bRunOverviewOpen=true;W.Mode->Phase=ERoguePhase::Paused;
+        TestTrue(TEXT("Existing hound evolves through the selection transaction"),D->TryAscend(RoguePowerAscension::ForParent(TEXT("AlphaPack"))[Branch-1]->Id));
+        W.Mode->ToggleRunOverview();
+        // Legacy manual setup above does not set OverviewReturnPhase.
+        W.Mode->Phase=ERoguePhase::Playing;
+        W.Mode->Summons->TickComponent(0.f,LEVELTICK_All,nullptr);
+        const FVector Before=S->GetActorLocation();S->Tick(1.f/30.f);
+        TestTrue(TEXT("First resumed frame discards stale dead/rejected prey and approaches while recharging"),
+            S->Target.Get()==Next&&FVector::Dist2D(Before,S->GetActorLocation())>1.f&&S->KnownAscensionBranch==Branch);
+        TestTrue(TEXT("Transition preserves attack cooldown instead of granting a free attack"),S->AttackRemaining>.6f&&S->AscensionPhase==0);
+        if(Branch==2)
+        {
+            S->SetActorLocation(FVector(150,0,0));S->Target=Next;S->AttackRemaining=0.f;S->EvolutionAttackCount=0;
+            S->Tick(1.f/30.f);
+            TestTrue(TEXT("Ordinary Moon Hunt bite approaches rather than missing at distant rush range"),S->WindupRemaining<=0.f&&S->GetActorLocation().Y>0.f);
+            S->EvolutionAttackCount=2;
+        }
+        S->Target=Next;S->AttackAim=FVector(0,1,0);S->WindupRemaining=0.f;
+        TestTrue(TEXT("Ready pounce starts its real committed motion"),S->ReleaseAscensionAttack());
+        S->Tick(.08f);const float Age=S->AscensionAge;const FVector Paused=S->GetActorLocation();
+        for(int32 Repeat=0;Repeat<4;++Repeat)
+        {
+            W.Mode->Phase=ERoguePhase::Paused;S->Tick(.8f);
+            TestTrue(TEXT("Repeated menu pauses preserve pounce state and position"),S->AscensionAge==Age&&S->GetActorLocation().Equals(Paused));
+            W.Mode->Phase=ERoguePhase::Playing;
+        }
+        Next->bDead=true;auto* Replacement=W.Enemy(FVector(220,280,0));
+        for(int32 Frame=0;Frame<40&&S->AscensionPhase;++Frame)S->Tick(1.f/60.f);
+        TestEqual(TEXT("Lost-target pounce finishes without requiring target movement"),S->AscensionPhase,0);
+        S->Tick(1.f/60.f);
+        TestTrue(TEXT("Landing reacquires living prey without waiting on old target timers"),S->Target.Get()==Replacement);
+        TestTrue(TEXT("Hound retains its expected fractional damage"),FMath::IsNearlyEqual(S->AscensionCapturedDamage,10.f));
+    }
+    return true;
+}
 #endif

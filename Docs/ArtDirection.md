@@ -1,5 +1,19 @@
 # Art direction
 
+## Divine Spark eligibility shield — October 7, 2026
+
+Unavailable Divine Sparks use a yellow/gold variant of the existing coarse
+player Rime Ward bubble. `M_DivineSparkBubble` keeps the exact 48-by-56 stepped
+shell geometry and changes only its palette; the player's blue material stays
+unchanged. The whole vessel must be visibly enclosed at normal zoom. Keep the
+Chalice readable within the shield; the small objective shell bypasses depth
+testing so the fixed orthographic scene cannot erase it. Preserve its
+yellow offscreen outline, and use a short downward collapse when the guardians
+and Evolution eligibility requirements are met. This is a small reuse of the
+current pixel presentation, not new high-resolution art or the illustrated
+overhaul. Collecting an available Spark opens the existing Evolution cards;
+their required choice supports mouse, keyboard and controller input.
+
 ## Fractional Evolution damage and the attacking Idol — October 6, 2026
 
 Preserve the existing Evolution silhouettes, native pixel budgets, articulated

@@ -52,6 +52,14 @@ ARoguePickup::ARoguePickup()
     EquipmentBeam->SetRelativeLocation(RogueWorldProjection::FootOffset(EquipmentBeamHeight));
     EquipmentBeam->SetVisibility(false);
     RarityBadge->SetVisibility(false);
+    DivineSparkShield=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DivineSparkShield"));
+    DivineSparkShield->SetupAttachment(RootComponent);
+    if(Plane.Succeeded())DivineSparkShield->SetStaticMesh(Plane.Object);
+    DivineSparkShield->SetMobility(EComponentMobility::Movable);
+    DivineSparkShield->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    DivineSparkShield->SetGenerateOverlapEvents(false);DivineSparkShield->SetCastShadow(false);
+    DivineSparkShield->bReceivesDecals=false;DivineSparkShield->SetTranslucentSortPriority(45);
+    DivineSparkShield->SetVisibility(false);
 }
 
 void ARoguePickup::BeginPlay()
@@ -70,7 +78,7 @@ void ARoguePickup::BeginPlay()
 
 void ARoguePickup::EndPlay(const EEndPlayReason::Type Reason)
 {
-    EquipmentBeam->SetVisibility(false);
+    EquipmentBeam->SetVisibility(false);DivineSparkShield->SetVisibility(false);
     if (Mode && Mode->Expedition) Mode->Expedition->RemoveRarePickupMarker(this);
     Super::EndPlay(Reason);
 }
@@ -274,6 +282,34 @@ void ARoguePickup::InitializeDivineSpark(int64 RewardId)
     Sprite->SetRelativeLocation(CrystalArt->GetRelativeLocation());
     CrystalArt->SetVisibility(bArtReady);Sprite->SetVisibility(!bArtReady);
     ConfigureHalo(FLinearColor(.24f,.12f,.035f,1.f),62.f);
+    if(!DivineSparkShieldMaterial)if(auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Evolutions/M_DivineSparkBubble.M_DivineSparkBubble")))
+    {DivineSparkShieldMaterial=UMaterialInstanceDynamic::Create(Material,this);DivineSparkShield->SetMaterial(0,DivineSparkShieldMaterial);}
+    SparkShieldDropRemaining=0.f;bSparkShielded=false;
+    SetDivineSparkShielded(!Mode||!Mode->Divinity||!Mode->Divinity->CanCollectDivineSpark(RewardId));
+}
+
+void ARoguePickup::SetDivineSparkShielded(bool bShielded)
+{
+    if(Kind!=ERoguePickupKind::DivineSpark)return;
+    if(bSparkShielded&&!bShielded)SparkShieldDropRemaining=.35f;
+    if(bShielded)SparkShieldDropRemaining=0.f;
+    bSparkShielded=bShielded;UpdateDivineSparkShield();
+}
+
+void ARoguePickup::UpdateDivineSparkShield()
+{
+    const bool Visible=Kind==ERoguePickupKind::DivineSpark&&!bConsumed&&DivineSparkShieldMaterial&&
+        (bSparkShielded||SparkShieldDropRemaining>0.f);
+    DivineSparkShield->SetVisibility(Visible);if(!Visible)return;
+    // Match the player Rime Ward's camera-facing shell and draw priority.
+    // The objective-only gold material remains readable above the scene depth.
+    const float Drop=bSparkShielded?1.f:FMath::Clamp(SparkShieldDropRemaining/.35f,0.f,1.f);
+    DivineSparkShield->SetRelativeRotation(RogueWorldProjection::BillboardRotation());
+    DivineSparkShield->SetRelativeScale3D(FVector(.85f,.86f*Drop,1.f));
+    DivineSparkShield->SetRelativeLocation(RogueWorldProjection::Up()*(43.f*Drop)+RogueWorldProjection::TowardCamera()*90.f);
+    DivineSparkShieldMaterial->SetScalarParameterValue(TEXT("Formation"),Drop);
+    DivineSparkShieldMaterial->SetScalarParameterValue(TEXT("DetailStrength"),.2f);
+    DivineSparkShieldMaterial->SetScalarParameterValue(TEXT("Phase"),Age*.5f);
 }
 
 bool ARoguePickup::TryCollect()
@@ -351,6 +387,8 @@ void ARoguePickup::Tick(float DeltaSeconds)
     UpdateEquipmentBeamVisibility();
     if (!Mode || !Mode->Hero || Mode->Phase != ERoguePhase::Playing || bConsumed) return;
     Age += DeltaSeconds;
+    SparkShieldDropRemaining=FMath::Max(0.f,SparkShieldDropRemaining-DeltaSeconds);
+    UpdateDivineSparkShield();
     // Animated coins own their measured pivot. A separate bob would fight each
     // spin-frame transform and make the coin jump vertically at frame changes.
     if (Kind != ERoguePickupKind::Obol)

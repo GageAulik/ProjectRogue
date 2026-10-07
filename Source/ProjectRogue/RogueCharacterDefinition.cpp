@@ -5,7 +5,7 @@
 URogueCharacterDefinition::URogueCharacterDefinition()
 {
     DisplayName = FText::FromString(TEXT("Fallen Hoplite"));
-    Description = FText::FromString(TEXT("A bronze-clad warrior seeking a path out of the Underworld."));
+    Description = FText::FromString(TEXT("A bronze-clad warrior seeking a path out of the Underworld. Innate Life regeneration +0.5 per second."));
     BaseStats.BasicAttackDamageMultiplier = .56f;
     const auto Add = [this](FName Base, const TCHAR* Name, bool bEquip)
     {
@@ -22,7 +22,7 @@ bool URogueCharacterDefinition::IsDefinitionValid() const
     if (CharacterId.IsNone() || DisplayName.IsEmpty() || SpriteName.IsNone() || AnimationProfileId.IsNone() ||
         !FMath::IsFinite(VisualWidth) || !FMath::IsFinite(VisualHeight) || VisualWidth < 16 || VisualHeight < 16 ||
         VisualWidth > 300 || VisualHeight > 300 || StartingEquipment.IsEmpty()) { return false; }
-    const float Values[] = { BaseStats.MaxHealth, BaseStats.MaxStamina, BaseStats.MoveSpeed, BaseStats.Damage,
+    const float Values[] = { BaseStats.MaxHealth, BaseStats.HealthRegenerationPerSecond, BaseStats.MaxStamina, BaseStats.MoveSpeed, BaseStats.Damage,
         BaseStats.BasicAttackDamageMultiplier, BaseStats.AttackInterval, BaseStats.CritChance, BaseStats.CritMultiplier, BaseStats.AreaMultiplier,
         BaseStats.CooldownMultiplier, BaseStats.ExecuteDamageMultiplier, BaseStats.KillHeal, BaseStats.DodgeHeal,
         BaseStats.DodgeCostMultiplier, BaseStats.ExperienceMultiplier, BaseStats.PickupRadiusMultiplier,

@@ -10,7 +10,16 @@ bool FRogueScarcityLootTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Ordinary defaults follow scarcity policy"),Defaults->LootChance,RogueLootScarcity::OrdinaryGearChance);
     TestEqual(TEXT("Elite defaults follow scarcity policy"),Defaults->EliteLootChance,RogueLootScarcity::EliteGearChance);
     TestEqual(TEXT("Chest defaults follow scarcity policy"),Defaults->ChestGearChance,RogueLootScarcity::ChestGearChance);
-    TestEqual(TEXT("Hearts are rarer"),Defaults->HeartDropChance,RogueLootScarcity::HeartChance);
+    TestEqual(TEXT("Hearts follow the equalized recovery drop policy"),Defaults->HeartDropChance,RogueLootScarcity::HeartChance);
+    TestEqual(TEXT("Unmodified magnets and hearts are equally likely"),Defaults->MagnetDropChance,Defaults->HeartDropChance);
+    TestTrue(TEXT("Combined ordinary recovery pickup budget is preserved"),FMath::IsNearlyEqual(Defaults->HeartDropChance+Defaults->MagnetDropChance,.0014f));
+    for(bool bMajor:{false,true})for(float Density:{1.f,1.5f,3.f})
+    {
+        const float Heart=RogueLootScarcity::RecoveryDropChance(Defaults->HeartDropChance,bMajor,Density);
+        const float Magnet=RogueLootScarcity::RecoveryDropChance(Defaults->MagnetDropChance,bMajor,Density);
+        TestEqual(TEXT("Both drop types share elite and density treatment"),Magnet,Heart);
+        TestTrue(TEXT("Existing magnet investment remains a real bonus"),FMath::IsNearlyEqual(RogueLootScarcity::RecoveryDropChance(Defaults->MagnetDropChance,bMajor,Density,1.3f),Magnet*1.3f));
+    }
     TestEqual(TEXT("Heart restoration amount is unchanged"),Defaults->HeartHealingFraction,.15f);
     for(float Density:{1.f,1.1f,1.5f,2.f})
         TestTrue(TEXT("Higher enemy cadence retains the same expected random loot"),FMath::IsNearlyEqual(RogueLootScarcity::DensityAdjusted(Defaults->LootChance,Density)*Density,Defaults->LootChance));

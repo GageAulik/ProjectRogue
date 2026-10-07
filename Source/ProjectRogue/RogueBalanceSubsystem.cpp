@@ -43,6 +43,7 @@ TSharedRef<FJsonObject> BalanceStats(const FRogueStats& Stats)
     const auto Result=MakeShared<FJsonObject>();
 #define BALANCE_STAT(Field) Result->SetNumberField(TEXT(#Field),Stats.Field)
     BALANCE_STAT(MaxHealth); BALANCE_STAT(MaxStamina); BALANCE_STAT(MoveSpeed);
+    BALANCE_STAT(HealthRegenerationPerSecond);
     BALANCE_STAT(MovementBaseSpeed); BALANCE_STAT(MovementBonus); BALANCE_STAT(MovementTemporaryBonus); BALANCE_STAT(MovementPenalty);
     BALANCE_STAT(Damage); BALANCE_STAT(BasicAttackDamageMultiplier); BALANCE_STAT(AttackInterval);
     BALANCE_STAT(CritChance); BALANCE_STAT(CritMultiplier); BALANCE_STAT(AreaMultiplier);

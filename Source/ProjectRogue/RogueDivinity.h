@@ -164,6 +164,11 @@ public:
     const FRoguePowerAscensionRuntime& GetAscensionRuntime() const { return AscensionRuntime; }
     FRoguePowerAscensionRuntime& GetAscensionRuntime() { return AscensionRuntime; }
     int32 GetDivineSparkCount() const { return DivineSparkCount; }
+    int32 GetUnfundedEvolutionPowerCount() const;
+    bool CanCollectDivineSpark(int64 RewardId) const;
+    void RefreshDivineSparkAvailability();
+    void RefreshDivineSparkPresentation();
+    bool IsEvolutionChoiceRequired() const { return bEvolutionChoiceRequired; }
     bool TryAscend(FName EvolutionId);
     void StartDivineSpark();
     bool CollectDivineSpark(int64 RewardId,ARoguePickup* Collector);
@@ -227,6 +232,7 @@ private:
     TArray<FString> EvolutionNotices;
     float EvolutionNoticeRemaining=0.f;
     int32 DivineSparkCount=0;
+    bool bEvolutionChoiceRequired=false;
     struct FDivineSparkRecord
     {
         int64 Id=0;
@@ -253,6 +259,7 @@ private:
     friend class FRoguePowerAscensionWorldTest;
     friend class FRogueCausewaySparksTest;
     friend class FRogueAscensionCompanionTest;
+    friend class FRogueHoundAscensionRecoveryTest;
     friend class FRogueOverdriveCompanionTest;
     friend class FRogueAscensionDeliveryTest;
     friend class FRogueAscensionUnleashedTest;

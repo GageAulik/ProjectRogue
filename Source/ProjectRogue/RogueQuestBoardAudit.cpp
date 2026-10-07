@@ -25,11 +25,15 @@
 namespace RogueBoardReview
 {
 constexpr int32 SceneCount=15,PassCount=3;
-int32 Width(int32 Pass){return Pass==0?1920:1280;}
-int32 Height(int32 Pass){return Pass==0?1080:Pass==1?720:960;}
-float Reading(int32 Pass){return Pass==0?1.f:1.35f;}
+bool PressureReview(){return FParse::Param(FCommandLine::Get(),TEXT("RoguePressureQuestReview"));}
+int32 ReviewScenes(){return PressureReview()?2:SceneCount;}
+int32 ReviewPasses(){return PressureReview()?2:PassCount;}
+int32 Width(int32 Pass){return Pass==0?1920:PressureReview()?1600:1280;}
+int32 Height(int32 Pass){return Pass==0?1080:PressureReview()?900:Pass==1?720:960;}
+float Reading(int32 Pass){return PressureReview()?1.f:Pass==0?1.f:1.35f;}
 const TCHAR* Name(int32 Scene)
 {
+    if(PressureReview())return Scene==0?TEXT("Mastery-Paging"):TEXT("Causeway-No-Paging");
     const TCHAR* Names[]={TEXT("01-Fresh"),TEXT("02-First-Completion"),TEXT("03-Partial-Progress"),TEXT("04-Complete"),
         TEXT("05-Hidden-Completion"),TEXT("06-Hecate-Branches"),TEXT("07-Keiana-Complete"),TEXT("08-Mastery-Branches"),TEXT("09-Dunes-Branches"),
         TEXT("10-Undiscovered-Detail"),TEXT("11-Keyboard-Focus"),TEXT("12-Expanded-Chapters-First"),
@@ -102,8 +106,8 @@ void URogueQuestBoardAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
         for(int32 I=0;I<4;++I)HUD->QuestAuditCategories.Add({FName(*FString::Printf(TEXT("Audit.Chapter%d"),I+4)),I+10,
             ERogueQuestCategoryGroup::Chapter,I+4,FString::Printf(TEXT("Chapter %s"),Numerals[I]),FString::Printf(TEXT("Chapter %s"),Numerals[I]),NAME_None});
     }
-    const int32 Category=Scene==12?10:Scene==13?13:Scene==14?1:Scene==5||Scene==10?2:Scene==6?4:Scene==7?5:Scene==8?6:0;
-    const int32 BoardIndex=Scene==7?FMath::Min(1,RogueQuests::BoardCount(Category)-1):0;
+    const int32 Category=PressureReview()?(Scene==0?5:7):Scene==12?10:Scene==13?13:Scene==14?1:Scene==5||Scene==10?2:Scene==6?4:Scene==7?5:Scene==8?6:0;
+    const int32 BoardIndex=Scene==7||(PressureReview()&&Scene==0)?FMath::Min(1,RogueQuests::BoardCount(Category)-1):0;
     const auto* Board=RogueQuests::Board(Category,BoardIndex);
     if(!Board&&Scene>=11)Board=RogueQuests::Board(0);
     if(!Board){Check(false,TEXT("Requested logical board exists"));Finish();return;}
@@ -166,6 +170,10 @@ void URogueQuestBoardAudit::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
         }
     }
     Check((HUD->GetHitBoxWithName(TEXT("QuestPreviousChapters"))!=nullptr)==Navigation.bPrevious&&(HUD->GetHitBoxWithName(TEXT("QuestNextChapters"))!=nullptr)==Navigation.bNext,TEXT("Overflow arrows expose only reachable chapter windows"));
+    const bool Paging=RogueQuestNavigation::AllowsBoardPaging(HUD->QuestCategories(),HUD->QuestCategory);
+    Check((HUD->GetHitBoxWithName(TEXT("QuestPreviousPage"))!=nullptr)==(Paging&&HUD->QuestPage>0)&&
+        (HUD->GetHitBoxWithName(TEXT("QuestNextPage"))!=nullptr)==(Paging&&HUD->QuestPage+1<RogueQuests::BoardCount(HUD->QuestCategory)),
+        TEXT("Only Mastery exposes board-page hitboxes, with correct boundaries"));
     if(!Board)
     {
         Check(Scene==12||Scene==13,TEXT("Only temporary future chapter fixtures have no board"));
@@ -202,7 +210,7 @@ void URogueQuestBoardAudit::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
 void URogueQuestBoardAudit::Finish()
 {
     using namespace RogueBoardReview;if(bFinished)return;bFinished=true;
-    Check(Shots.Num()==SceneCount*PassCount,TEXT("Every progression and expanded navigation scene captured at 1080p, enlarged 720p and enlarged 4:3"));
+    Check(Shots.Num()==ReviewScenes()*ReviewPasses(),PressureReview()?TEXT("Mastery and Causeway captured at 1920x1080 and 1600x900"):TEXT("Every progression and expanded navigation scene captured at 1080p, enlarged 720p and enlarged 4:3"));
     for(int32 I=0;I<Shots.Num();++I)Check(PngSize(Folder/Shots[I])==ExpectedSizes[I],TEXT("PNG dimensions match requested viewport: ")+Shots[I]);
     for(const auto& Pair:ProtectedFiles){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*Pair.Key)&&Bytes==Pair.Value,TEXT("Player file unchanged: ")+Pair.Key);}
     for(const auto& Path:AbsentFiles)Check(!IFileManager::Get().FileExists(*Path),TEXT("No absent preference file created: ")+Path);
@@ -246,6 +254,19 @@ void URogueQuestBoardAudit::Tick(float DeltaTime)
         Check(HUD->GetHitBoxAtCoordinates(Pixel,true)==Node&&HUD->UpdateAndDispatchHitBoxClickEvents(Pixel,IE_Pressed),TEXT("Actual screen-coordinate click selects a rendered tile"));
         HUD->UpdateAndDispatchHitBoxClickEvents(Pixel,IE_Released);
     }
+    // The same guarded action is called by mouse hits, PageUp/PageDown and
+    // controller triggers. Hidden or stale actions cannot page other categories.
+    const int32 OriginalPage=HUD->QuestPage;
+    const bool Paging=RogueQuestNavigation::AllowsBoardPaging(HUD->QuestCategories(),HUD->QuestCategory);
+    for(int32 Direction:{-1,1})
+    {
+        HUD->QuestPage=OriginalPage;HUD->RefreshQuestBoard(Game->Progression);
+        const int32 Next=OriginalPage+Direction;
+        const bool Allowed=Paging&&Next>=0&&Next<RogueQuests::BoardCount(HUD->QuestCategory);
+        Check(HUD->HandleQuestClick(Direction<0?TEXT("QuestPreviousPage"):TEXT("QuestNextPage"),Game->Progression)==Allowed&&HUD->QuestPage==(Allowed?Next:OriginalPage),
+            TEXT("Mouse, keyboard and controller board action guard permits only valid Mastery pages"));
+    }
+    HUD->QuestPage=OriginalPage;HUD->RefreshQuestBoard(Game->Progression);
     // Exercise production category click dispatch and the exact helper shared by Q/E and shoulders.
     const auto Navigation=RogueQuestNavigation::Layout(HUD->QuestCategories(),HUD->QuestCategory,HUD->QuestChapterFirst,HUD->ReadingScale);
     if(Navigation.bNext||Navigation.bPrevious)
@@ -275,6 +296,6 @@ void URogueQuestBoardAudit::Tick(float DeltaTime)
     const int32 BeforeInvalid=HUD->QuestCategory;
     Check(!HUD->HandleQuestClick(TEXT("QuestCategory_99999999999999999999"),Game->Progression)&&HUD->QuestCategory==BeforeInvalid,TEXT("Overflowing action cannot select a partial category key"));
     Check(QuestStateText(Game->Progression->GetQuestState())==PreparedQuestState,TEXT("Navigation leaves all saved starters, tile positions and quest receipts unchanged"));
-    if(++Scene>=SceneCount){Scene=0;if(++Pass>=PassCount){Finish();return;}}
+    if(++Scene>=ReviewScenes()){Scene=0;if(++Pass>=ReviewPasses()){Finish();return;}}
     bPrepared=false;
 }

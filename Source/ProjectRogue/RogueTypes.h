@@ -52,6 +52,7 @@ struct PROJECTROGUE_API FRogueStats
     static constexpr float CombatHealingFactor = 1.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MaxHealth = 100.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite) float HealthRegenerationPerSecond = 0.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MaxStamina = 100.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite) float MoveSpeed = 420.f;
     // Derived runtime budget, rebuilt from the character baseline on every stat refresh.

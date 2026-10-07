@@ -21,6 +21,12 @@ const TArray<FRogueQuestCategoryDefinition>& Categories()
 const FRogueQuestCategoryDefinition* Find(const TArray<FRogueQuestCategoryDefinition>& Definitions,int32 CategoryIndex)
 {return Definitions.FindByPredicate([CategoryIndex](const auto& D){return D.CategoryIndex==CategoryIndex;});}
 
+bool AllowsBoardPaging(const TArray<FRogueQuestCategoryDefinition>& Definitions,int32 CategoryIndex)
+{
+    const auto* Category=Find(Definitions,CategoryIndex);
+    return Category&&Category->Group==ERogueQuestCategoryGroup::Mastery;
+}
+
 TArray<int32> Ordered(const TArray<FRogueQuestCategoryDefinition>& Definitions,bool ChaptersOnly)
 {
     TArray<FRogueQuestCategoryDefinition> Sorted;

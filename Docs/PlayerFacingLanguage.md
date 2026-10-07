@@ -1,5 +1,41 @@
 # Player-facing naming and wording
 
+## Required Evolution choices and Causeway pressure — October 7, 2026
+
+Divine Sparks stay shielded until their guardians are defeated and an owned,
+unevolved power has earned three committed improvements. Already available
+Sparks reserve eligible targets; do not promise extra pickups without another
+eligible power. Initial power acquisition and deferred Legendary-only powers
+do not qualify. The yellow offscreen marker remains visible while sealed.
+
+Collecting an available Spark immediately opens **Choose an Evolution** and
+pauses combat. The player must choose a valid power and Evolution to resume;
+there is no cancel, close or defer action. Switching between eligible powers
+is allowed. This supersedes all earlier early-banking and cancellation wording.
+
+**Honed Edge** and **Wide Arc** improve damage and reach respectively without
+improving basic attack timing, including rarity increases. These two choices
+are explicit exceptions to automatic purchase cadence. **Measured Cuts** and
+other intentional attack-speed upgrades retain their effects.
+
+Projectile **Ricochet** retains five additional percentage points of damage
+per jump while owned, with an 80% ceiling. Preserve the Hoplite's every-third-
+attack thrown spear. **Fallen Hoplite** gains +0.5 Life regeneration per second
+above his prior innate baseline; other characters do not inherit this benefit.
+
+Hearts and magnets have equal base drop chances, both 0.07% per ordinary enemy,
+and share the same elite and enemy-density adjustments. Magnet-specific talent
+bonuses still improve magnet drops. Heart restoration remains 15% Maximum Life.
+Do not promise equal observed counts in a short run or with magnet bonuses.
+
+Achievement board-page arrows belong only to **Mastery**. Character/chapter tabs
+and future chapter-tab overflow remain separate navigation.
+
+Chapter III's ordinary population and arrivals increase through the run, with
+more coverage near legal bridge edges. Its additional health growth does not
+increase speed or contact damage. Preserve the thirty-minute boss and finite
+objective rewards on the infinite bridge.
+
 ## Automatic playtest reports — October 6, 2026
 
 Before the menu on first launch, show **Playtest data & game analytics** with
@@ -54,8 +90,8 @@ Its authored discoveries and rewards remain finite.
 
 Divine Sparks appear only in Chapters II and III: one in the Dunes and two in
 the Causeway. Each is sealed until its five guardians are defeated. Reaching a
-sealed vessel is not collection. The unlocked Spark may still be banked before
-a power has earned its three improvements. Chapter I must not direct players
+sealed vessel is not collection. The October 7 eligibility shield and required
+choice supersede early banking. Chapter I must not direct players
 to find a Spark or show an actionable Evolution panel.
 
 Bird Swarm and Stone Ward retain their attacks, counts and Evolution behavior.
@@ -169,9 +205,10 @@ banked, or direct the player to Powers when one is available. Show the chosen
 Evolution's name afterward; do not invent Rank 4 or replace rarity labels.
 
 **Divine Spark** is a separate collectible spent to choose one major
-transformation. Collecting it early banks it. The Powers overview action is
-**Evolve a Power**. Cancelling spends nothing; ordinary upgrades remain distinct
-from Evolutions. The existing cards and rank displays retain their layout.
+transformation. The October 7 rules require eligibility before collection and
+an immediate mandatory choice afterward. The Powers overview action is
+**Evolve a Power**; ordinary upgrades remain distinct from Evolutions.
+The existing cards and rank displays retain their layout.
 
 Only the nine Legendary-only, single-rank parent powers are deferred in this
 release. An ordinary power of Legendary rarity can still evolve. Do not

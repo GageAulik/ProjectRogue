@@ -55,6 +55,9 @@ public:
     void InitializeOdynLightning();
     void InitializePowerScroll(int64 RewardId);
     void InitializeDivineSpark(int64 RewardId);
+    void SetDivineSparkShielded(bool bShielded);
+    bool IsDivineSparkShielded() const { return bSparkShielded; }
+    UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> DivineSparkShield;
     static bool GetOdynIconUV(FVector2D& Min,FVector2D& Size);
     bool IsConsumed() const { return bConsumed; }
     void AttractGlobally();
@@ -66,6 +69,10 @@ private:
     friend class URoguePowerScrolls;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> EquipmentBeamMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> DivineSparkShieldMaterial;
+    bool bSparkShielded=false;
+    float SparkShieldDropRemaining=0.f;
+    void UpdateDivineSparkShield();
     bool bMagnetized = false;
     bool bGlobalMagnet = false;
     bool bConsumed = false;

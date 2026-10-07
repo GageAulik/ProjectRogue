@@ -111,10 +111,13 @@ void ARogueGameMode::TickCausewayDirector(float Dt)
     }
     // Boss arrival moderates fresh support without erasing living enemies or earned rewards.
     const float Difficulty=FMath::Clamp(RunDifficulty.OrdinarySpawnRateMultiplier,1.f,3.f);
-    const float Interval=RunTime>=RunDuration?2.8f:RogueCausewaySchedule::Interval(RunTime)/Difficulty;
+    const float Interval=RunTime>=RunDuration?2.8f:RogueCausewaySchedule::Interval(RunTime,bCausewayPressureEnabled)/Difficulty;
     SpawnCountdown=FMath::Min(SpawnCountdown,Interval)-FMath::Max(0.f,Dt);
     if(SpawnCountdown>0.f)return;
-    SpawnCountdown=Interval;const int32 Count=RunTime>=RunDuration?1:RogueCausewaySchedule::Group(RunTime);
+    // Preserve fractional cadence at ordinary frame rates without accumulating
+    // missed waves after a hitch. Every director tick still emits at most one group.
+    const float Overshoot=bCausewayPressureEnabled&&RunTime<RunDuration&&Dt<=Interval&&SpawnCountdown>-Interval?SpawnCountdown:0.f;
+    SpawnCountdown=Interval+Overshoot;const int32 Count=RunTime>=RunDuration?1:RogueCausewaySchedule::Group(RunTime);
     const int32 Limit=RunTime>=RunDuration?FMath::Min(24,GetEnemyPopulationLimit()):GetEnemyPopulationLimit();
     for(int32 I=0;I<Count&&GetOrdinaryEnemyPopulationCount()<Limit;++I)
     {

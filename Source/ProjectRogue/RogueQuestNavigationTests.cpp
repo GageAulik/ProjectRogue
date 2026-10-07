@@ -30,6 +30,9 @@ bool FRogueQuestCategoryIdentityTest::RunTest(const FString& Parameters)
     TSet<FName> Ids;TSet<int32> Keys;
     for(const auto& D:Definitions)
     {
+        TestEqual(TEXT("Board paging is available only for Mastery"),AllowsBoardPaging(Definitions,D.CategoryIndex),D.Group==ERogueQuestCategoryGroup::Mastery);
+        if(D.Group!=ERogueQuestCategoryGroup::Mastery)
+            TestEqual(TEXT("Character and chapter achievements stay reachable on their single board"),RogueQuests::BoardCount(D.CategoryIndex),1);
         TestTrue(TEXT("Metadata identities and catalog keys are unique"),!D.Id.IsNone()&&!Ids.Contains(D.Id)&&!Keys.Contains(D.CategoryIndex));
         Ids.Add(D.Id);Keys.Add(D.CategoryIndex);
         TestTrue(TEXT("Every shipped category has its established logical boards"),RogueQuests::BoardCount(D.CategoryIndex)>0);

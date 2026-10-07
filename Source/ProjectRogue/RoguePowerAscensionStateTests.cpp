@@ -6,6 +6,7 @@
 #include "RogueEnemy.h"
 #include "RogueArena.h"
 #include "RoguePickup.h"
+#include "RogueHUD.h"
 #include "RogueProgression.h"
 #include "RoguePowerScrolls.h"
 #include "RogueExpedition.h"
@@ -148,13 +149,38 @@ bool FRoguePowerAscensionWorldTest::RunTest(const FString& Parameters)
     const FVector Shift(24000,-16000,0);D->ApplyDivineSparkWorldOffset(Shift,true);W.Hero->ApplyWorldOffset(Shift,true);Pickup->ApplyWorldOffset(Shift,true);
     FVector Shifted;D->GetDivineSparkMarker(Shifted);TestTrue(TEXT("Marker respects engine world rebase"),Shifted.Equals(Position+Shift,.01));
     W.Hero->SetActorLocation(Pickup->GetActorLocation());
-    TestTrue(TEXT("Early Spark can be collected without eligible powers"),Pickup->TryCollect());
+    TestFalse(TEXT("An unsealed Spark still rejects a player with no eligible power"),Pickup->TryCollect());
+    TestTrue(TEXT("Ineligible reward remains shielded and marked"),Pickup->IsDivineSparkShielded()&&D->GetDivineSparkMarker(Shifted));
+    TestEqual(TEXT("Rejected collection awards no currency"),D->GetDivineSparkCount(),0);
+    W.Give(TEXT("MoonScythe"));D->EvolutionImprovements.Add(TEXT("MoonScythe"),2);
+    D->RecordEvolutionImprovement(TEXT("MoonScythe"),1);
+    TestFalse(TEXT("Third improvement drops the eligibility shield immediately"),Pickup->IsDivineSparkShielded());
+    D->DivineSparkCount=1;D->RefreshDivineSparkAvailability();
+    TestTrue(TEXT("Already funded eligible power restores the shield"),Pickup->IsDivineSparkShielded());
+    TestFalse(TEXT("Legacy banked currency cannot claim a surplus Spark"),Pickup->TryCollect());
+    D->DivineSparkCount=0;D->RefreshDivineSparkAvailability();
+    TestFalse(TEXT("Unfunded eligibility drops the shield again"),Pickup->IsDivineSparkShielded());
+    TestTrue(TEXT("Eligible Spark collects"),Pickup->TryCollect());
     TestFalse(TEXT("Collected Spark cannot be collected twice"),Pickup->TryCollect());
     TestFalse(TEXT("Collected Spark marker is removed"),D->GetDivineSparkMarker(Shifted));
-    TestEqual(TEXT("Early collection is banked"),D->GetDivineSparkCount(),1);
-    TestTrue(TEXT("Early collection never opens an empty choice screen"),M->Phase==ERoguePhase::Playing);
+    TestEqual(TEXT("Choice holds exactly one unspent Spark"),D->GetDivineSparkCount(),1);
+    TestTrue(TEXT("Pickup immediately pauses in the mandatory Evolution choice"),M->Phase==ERoguePhase::Paused&&M->bRunOverviewOpen&&D->IsEvolutionChoiceRequired());
+    auto* HUD=W.World->SpawnActor<ARogueHUD>();
+    for(int32 Attempt=0;Attempt<3;++Attempt)
+    {
+        M->TogglePause();M->ToggleRunOverview();HUD->NavigateRunOverviewBack();
+        HUD->NotifyHitBoxClick(TEXT("EvolutionBack"));HUD->NotifyHitBoxClick(TEXT("CloseOverview"));
+        HUD->NotifyHitBoxClick(TEXT("Resume"));HUD->NotifyHitBoxClick(TEXT("OverviewTab1"));
+        TestFalse(TEXT("Invalid selection is not a dismissal"),D->TryAscend(TEXT("Missing.Evolution")));
+        TestTrue(TEXT("Escape, Tab, stale clicks and invalid choices cannot resume or spend"),M->Phase==ERoguePhase::Paused&&M->bRunOverviewOpen&&D->IsEvolutionChoiceRequired()&&D->GetDivineSparkCount()==1);
+    }
+    const auto Branches=RoguePowerAscension::ForParent(TEXT("MoonScythe"));
+    TestTrue(TEXT("One valid choice resolves the mandatory transaction"),D->TryAscend(Branches[0]->Id));
+    TestTrue(TEXT("Successful choice immediately returns to gameplay"),M->Phase==ERoguePhase::Playing&&!M->bRunOverviewOpen&&!D->IsEvolutionChoiceRequired());
+    TestEqual(TEXT("Successful choice spends exactly one Spark"),D->GetDivineSparkCount(),0);
+    TestFalse(TEXT("Repeated choice cannot spend again"),D->TryAscend(Branches[0]->Id));
     TestEqual(TEXT("Six power-acquisition rewards remain separate"),M->PowerScrolls->GetRecordCount(),6);
-    TestEqual(TEXT("Spark acquired no power"),D->GetAcquiredPowerCount(),0);
+    TestEqual(TEXT("Spark adds no independent power beyond the owned eligible parent"),D->GetAcquiredPowerCount(),1);
     D->TickDivineSpark(1.f);TestNull(TEXT("Consumed Spark does not respawn"),D->GetDivineSparkActor());
     D->Reset();W.Hero->SetActorLocation(FVector::ZeroVector);D->StartDivineSpark();
     TestEqual(TEXT("New run clears banked Spark"),D->GetDivineSparkCount(),0);

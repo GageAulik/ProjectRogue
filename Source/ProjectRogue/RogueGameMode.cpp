@@ -827,6 +827,7 @@ void ARogueGameMode::ReturnToPreparation()
 
 void ARogueGameMode::TogglePause()
 {
+    if (Divinity && Divinity->IsEvolutionChoiceRequired()) return;
     if (bRunOverviewOpen) { ToggleRunOverview(); return; }
     if (Phase == ERoguePhase::Playing) Phase = ERoguePhase::Paused;
     else if (Phase == ERoguePhase::Paused) Phase = ERoguePhase::Playing;
@@ -834,6 +835,7 @@ void ARogueGameMode::TogglePause()
 
 void ARogueGameMode::ToggleRunOverview()
 {
+    if (Divinity && Divinity->IsEvolutionChoiceRequired()) return;
     if (bRunOverviewOpen)
     {
         if(auto* PC=UGameplayStatics::GetPlayerController(this,0))
@@ -979,7 +981,7 @@ int32 ARogueGameMode::GetEnemyPopulationLimit() const
 {
     const float LatePressure=IsAshenDunes()&&bDunesLatePressureEnabled&&RunTime<RunDuration?
         RogueMaps::DunesLateDensityMultiplier(RunTime):1.f;
-    const int32 MapLimit=IsMourningCauseway()?FMath::RoundToInt(MaximumEnemies*RogueCausewaySchedule::Density(RunTime)):IsAshenDunes()?FMath::RoundToInt(MaximumEnemies*RogueMaps::Density(RunTime)*LatePressure):MaximumEnemies;
+    const int32 MapLimit=IsMourningCauseway()?FMath::RoundToInt(MaximumEnemies*RogueCausewaySchedule::Density(RunTime,bCausewayPressureEnabled)):IsAshenDunes()?FMath::RoundToInt(MaximumEnemies*RogueMaps::Density(RunTime)*LatePressure):MaximumEnemies;
     return RogueEncounterDirector::PopulationLimit(MapLimit,RunDifficulty.OrdinarySpawnRateMultiplier);
 }
 
@@ -1090,7 +1092,8 @@ void ARogueGameMode::BeginEnemySeparationProfile(bool bFullScan)
 {
     // Measurement and the exact old-loop comparison are opt-in audit tools only.
     if(FApp::IsUnattended()&&(FParse::Param(FCommandLine::Get(),TEXT("RogueSiegeAudit"))||
-        FParse::Param(FCommandLine::Get(),TEXT("RogueDunesLateAudit"))))EnemySeparation.ConfigureProfiling(bFullScan);
+        FParse::Param(FCommandLine::Get(),TEXT("RogueDunesLateAudit"))||
+        FParse::Param(FCommandLine::Get(),TEXT("RogueCausewayPressureAudit"))))EnemySeparation.ConfigureProfiling(bFullScan);
 }
 
 ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
@@ -1128,12 +1131,42 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
         if(!Arena)return nullptr;
         const FVector H=Arena->ToLogicalPosition(Hero->GetActorLocation());bool Found=false;
         const float FirstSide=RunRandom.RandRange(0,1)==0?-1.f:1.f;
+        const float SpriteWidth=EnemyArchetypes.IsValidIndex(Kind)?EnemyArchetypes[Kind].SpriteWidth:110.f;
+        const float Padding=FMath::Max(180.f,SpriteWidth*1.25f);
+        const float HalfWidth=Width*.5f,HalfHeight=HalfWidth/RogueEnemyFormations::ViewAspect(this);
+        const float FirstAngle=bCausewayPressureEnabled?RunRandom.FRandRange(0.f,360.f):0.f;
+        const int32 EdgeOffset=bCausewayPressureEnabled?RunRandom.RandRange(0,2):0;
         for(int32 Attempt=0;Attempt<24;++Attempt)
         {
             const float Sign=(Attempt%2==0?1.f:-1.f)*FirstSide;
-            const FVector Logical=RogueCausewayWorld::ClampToWalkable(H+FVector(Sign*RunRandom.FRandRange(1400.f,1900.f),RunRandom.FRandRange(-750.f,750.f),0),SpawnRadius);
+            FVector Logical;
+            if(!bCausewayPressureEnabled||!Hero->Camera)
+                Logical=RogueCausewayWorld::ClampToWalkable(H+FVector(Sign*RunRandom.FRandRange(1400.f,1900.f),RunRandom.FRandRange(-750.f,750.f),0),SpawnRadius);
+            else if((Attempt+EdgeOffset)%3==2)
+            {
+                // Explicit edge candidates cover the whole local deck/court,
+                // rather than a player-relative strip. Reject illegal candidates
+                // instead of projecting a crowd onto one wall or broken corner.
+                const float Reach=FMath::Max(1900.f,Width*1.5f);
+                const double X=H.X+RunRandom.FRandRange(-Reach,Reach);
+                const double Rail=RogueCausewayWorld::HalfWidthAt(X)-SpawnRadius-6.f;
+                Logical=FVector(X,Sign*(Rail-RunRandom.FRandRange(0.f,120.f)),0);
+            }
+            else
+            {
+                // Golden-angle retries cover the reachable projected perimeter,
+                // including the lateral approaches that the old +/-X lanes missed.
+                const FVector Direction=FVector::ForwardVector.RotateAngleAxis(FirstAngle+Attempt*137.50776f,FVector::UpVector);
+                const float Across=FMath::Abs(FVector::DotProduct(Direction,Hero->Camera->GetRightVector()));
+                const float Up=FMath::Abs(FVector::DotProduct(Direction,Hero->Camera->GetUpVector()));
+                const float Edge=FMath::Min(Across>.001f?(HalfWidth+Padding)/Across:BIG_NUMBER,
+                    Up>.001f?(HalfHeight+Padding)/Up:BIG_NUMBER);
+                Logical=H+Direction*(Edge+RunRandom.FRandRange(60.f,140.f));
+            }
             const FVector Candidate=Arena->ToLocalPosition(Logical);
-            if(!FRoguePursuit::IsOutsideView(Hero,Candidate,180.f)||!ARogueArena::IsPositionClear(Candidate,SpawnRadius,this))continue;
+            if(!RogueCausewayWorld::IsWalkable(Logical,SpawnRadius+(bCausewayPressureEnabled?6.f:0.f))||
+                !FRoguePursuit::IsOutsideView(Hero,Candidate,bCausewayPressureEnabled?Padding:180.f)||
+                !ARogueArena::IsPositionClear(Candidate,SpawnRadius,this))continue;
             SpawnLocation=Candidate;Found=true;break;
         }
         if(!Found)return nullptr;
@@ -1200,7 +1233,8 @@ ARogueEnemy* ARogueGameMode::SpawnEnemy(int32 Kind, const FVector* Location)
     {
         const float StageSeconds=IsAshenDunes()||IsMourningCauseway()?RunTime/FMath::Max(5.f,RunDuration)*900.f:RunTime;
         Enemy->Initialize(Kind, (1.f + StageSeconds / 650.f) * EnemyHealthMultiplier*(IsMourningCauseway()?RogueCausewaySchedule::Health(RunTime):1.f));
-        if(IsMourningCauseway()&&!Location&&ScheduledSpawnAllocation==0)DunesLateRewardFactors.Add(Enemy,RogueCausewaySchedule::Density(RunTime));
+        if(IsMourningCauseway()&&!Location&&ScheduledSpawnAllocation==0)DunesLateRewardFactors.Add(Enemy,
+            RunTime>=RunDuration?1.f:RogueCausewaySchedule::RewardDensity(RunTime,bCausewayPressureEnabled));
         if(bLateAmbient)
         {
             DunesLateRewardFactors.Add(Enemy,GetDunesLateSpawnRewardFactor());
@@ -1337,11 +1371,11 @@ void ARogueGameMode::EnemyDefeated(ARogueEnemy* Enemy)
     }
     if (!bBoss)
     {
-        if (RunRandom.FRand() < RogueLootScarcity::DensityAdjusted(HeartDropChance * (bMajor ? RogueLootScarcity::EliteHeartMultiplier : 1.f),
-            bMajor?RunDifficulty.EliteFrequencyMultiplier:OrdinaryRewardDensity))
+        const float RecoveryDensity=bMajor?RunDifficulty.EliteFrequencyMultiplier:OrdinaryRewardDensity;
+        if (RunRandom.FRand() < RogueLootScarcity::RecoveryDropChance(HeartDropChance,bMajor,RecoveryDensity))
             if (ARoguePickup* Drop = GetWorld()->SpawnActor<ARoguePickup>(Enemy->GetActorLocation()+FVector(-30,0,0),FRotator::ZeroRotator)) Drop->InitializeHeart(HeartHealingFraction);
         const float MagnetMultiplier = Hero ? Hero->Stats.MagnetDropMultiplier : 1.f;
-        if (RunRandom.FRand() < MagnetDropChance * MagnetMultiplier * (bMajor ? 10.f : 1.f))
+        if (RunRandom.FRand() < RogueLootScarcity::RecoveryDropChance(MagnetDropChance,bMajor,RecoveryDensity,MagnetMultiplier))
             if (ARoguePickup* Drop = GetWorld()->SpawnActor<ARoguePickup>(Enemy->GetActorLocation()+FVector(30,30,0),FRotator::ZeroRotator)) Drop->InitializeMagnet();
         // A separate stream preserves gear/boon rolls. No bolt can seed another
         // bolt, and the opening lesson cannot grant a natural screen clear.

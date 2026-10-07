@@ -20,6 +20,9 @@
 #include "RogueAudio.h"
 #include "RogueHUD.h"
 #include "RoguePickup.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "RogueDivineSparkArt.h"
 #include "RogueMaps.h"
 #include "Camera/CameraComponent.h"
@@ -256,6 +259,13 @@ void URogueAscensionAudit::PrepareUI(ARogueGameMode* Game)
             for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(Hero->GetActorLocation(),true);
             D->TickDivineSpark(1.f);
             Check(D->GetDivineSparkActor()!=nullptr,TEXT("Actual Spark actor appears on reachable terrain"));
+            auto* Spark=D->GetDivineSparkActor();
+            auto* Shell=Spark?Spark->DivineSparkShield.Get():nullptr;
+            Check(Spark&&Spark->IsDivineSparkShielded()&&Shell&&Shell->IsRegistered()&&Shell->IsVisible()&&Shell->GetStaticMesh()&&Shell->GetMaterial(0),
+                TEXT("Ineligible Spark owns a registered visible shield mesh and player-bubble material"));
+            if(Shell)UE_LOG(LogTemp,Display,TEXT("ROGUE SPARK SHELL visible=%d registered=%d mesh=%s material=%s scale=%s location=%s"),
+                Shell->IsVisible(),Shell->IsRegistered(),*GetNameSafe(Shell->GetStaticMesh()),*GetNameSafe(Shell->GetMaterial(0)),
+                *Shell->GetComponentScale().ToString(),*Shell->GetComponentLocation().ToString());
         }
         CurrentShot=FString::Printf(TEXT("UI-%d-SparkWorld.png"),Resolution==0?1920:1600);
     }
@@ -275,20 +285,45 @@ void URogueAscensionAudit::PrepareUI(ARogueGameMode* Game)
     }
     else if(UIStage==3)
     {
-        D->EvolutionNotices.Reset();D->DivineSparkCount=1;Game->bRunOverviewOpen=true;Game->Phase=ERoguePhase::Paused;HUD->ResetRunOverview();
-        CurrentShot=FString::Printf(TEXT("UI-%d-EligibleOverview.png"),Resolution==0?1920:1600);
+        Game->Phase=ERoguePhase::Playing;D->EvolutionNotices.Reset();
+        FVector P;D->GetDivineSparkMarker(P);Hero->SetActorLocation(P-Side*160.f);
+        for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(Hero->GetActorLocation(),true);
+        D->RefreshDivineSparkPresentation();
+        const auto Guards=Game->Enemies;
+        for(ARogueEnemy* E:Guards)if(IsValid(E)&&D->IsDivineSparkGuard(E))
+            for(int32 Hit=0;Hit<3&&!E->bDead;++Hit)E->TakeHit(E->MaxHealth*1000.f,false);
+        if(auto* Spark=D->GetDivineSparkActor())
+        {Spark->Tick(.4f);Check(!Spark->IsDivineSparkShielded(),TEXT("Guard defeat plus three upgrades drops the actual world shield"));}
+        D->EvolutionNotices.Reset();Game->AnnouncementRemaining=0.f;
+        CurrentShot=FString::Printf(TEXT("UI-%d-SparkShieldDropped.png"),Resolution==0?1920:1600);
     }
     else if(UIStage==4)
+    {
+        if(auto* Spark=D->GetDivineSparkActor())
+        {Hero->SetActorLocation(Spark->GetActorLocation());Check(Spark->TryCollect(),TEXT("UI fixture uses genuine eligible pickup"));}
+        Check(D->IsEvolutionChoiceRequired()&&Game->bRunOverviewOpen&&Game->Phase==ERoguePhase::Paused,TEXT("Pickup immediately opens mandatory selection"));
+        Game->ToggleRunOverview();Game->TogglePause();HUD->NavigateRunOverviewBack();
+        Check(D->IsEvolutionChoiceRequired()&&Game->Phase==ERoguePhase::Paused,TEXT("Back and pause cannot dismiss the required selection"));
+        CurrentShot=FString::Printf(TEXT("UI-%d-MandatoryEvolution.png"),Resolution==0?1920:1600);
+    }
+    else if(UIStage==5)
     {
         for(FName Id:{FName(TEXT("Thunderbolt")),FName(TEXT("BirdSwarm")),FName(TEXT("StoneWard")),FName(TEXT("Thornlash")),FName(TEXT("AlphaPack"))})
         {Game->BoonRanks[D->FindPower(Id)]=1;D->EvolutionImprovements.Add(Id,3);}
         HUD->NotifyHitBoxClick(TEXT("OpenEvolution"));
         CurrentShot=FString::Printf(TEXT("UI-%d-AllSixEligible.png"),Resolution==0?1920:1600);
     }
-    else
+    else if(UIStage==6)
     {
         HUD->NotifyHitBoxClick(TEXT("EvolutionParent.MoonScythe"));
         CurrentShot=FString::Printf(TEXT("UI-%d-BranchChoice.png"),Resolution==0?1920:1600);
+    }
+    else
+    {
+        HUD->NotifyHitBoxClick(FName(*(TEXT("EvolutionSelect.")+RoguePowerAscension::ForParent(TEXT("MoonScythe"))[0]->Id.ToString())));
+        Check(!D->IsEvolutionChoiceRequired()&&!Game->bRunOverviewOpen&&Game->Phase==ERoguePhase::Playing&&D->GetDivineSparkCount()==0,
+            TEXT("Valid selection spends once and resumes immediately"));
+        CurrentShot=FString::Printf(TEXT("UI-%d-EvolutionCommitted.png"),Resolution==0?1920:1600);
     }
     HUD->bShowHUD=true;PC->SetMouseLocation(4,4);FreezeActors();bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
 }
@@ -297,7 +332,7 @@ void URogueAscensionAudit::Finish()
     using namespace RogueAscensionReview;if(bFinished)return;bFinished=true;
     Check(UIOnly()||ClipReports.Num()==Selected.Num(),TEXT("Every requested Evolution clip completed"));
     Check(UIOnly()||Shots.Num()==Selected.Num()*CaptureFrames(),TEXT("Every requested sampled gameplay frame was captured"));
-    Check(UIShots.Num()==12,TEXT("Spark, notice, overview and selection captured at both resolutions"));
+    Check(UIShots.Num()==16,TEXT("Spark, notice, overview and selection captured at both resolutions"));
     for(const auto& Pair:ProtectedFiles){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*Pair.Key)&&Bytes==Pair.Value,TEXT("Player file unchanged: ")+Pair.Key);}
     for(const auto& Path:AbsentFiles)Check(!IFileManager::Get().FileExists(*Path),TEXT("No absent preferences created: ")+Path);
     for(const auto& Root:ProtectedRoots)
@@ -348,6 +383,13 @@ void URogueAscensionAudit::Tick(float DeltaTime)
 #endif
         bool bArtReady=SparkCaptureTexture&&SparkCaptureTexture->GetResource()&&SparkCaptureMaterial&&
             SparkCaptureMaterial->IsComplete()&&!SparkCaptureMaterial->IsCompiling()&&!bTextureCompiling;
+        if(UIStage==1)
+        {
+            auto* Spark=Game->Divinity->GetDivineSparkActor();
+            auto* Shell=Spark?Spark->DivineSparkShield.Get():nullptr;
+            auto* Material=Shell?Shell->GetMaterial(0):nullptr;
+            bArtReady&=Material&&Material->IsComplete()&&!Material->IsCompiling();
+        }
         if(!bArtReady)
         {
             const FString State=FString::Printf(TEXT("Spark readiness: texture=%d resource=%d texture_compiling=%d material=%d material_complete=%d material_compiling=%d"),
@@ -374,7 +416,7 @@ void URogueAscensionAudit::Tick(float DeltaTime)
     {if(Now-ShotAt<5)return;Check(false,TEXT("Screenshot not written: ")+CurrentShot);Finish();return;}
     if(bUI)
     {
-        if(++UIStage>=6){UIStage=0;if(++Resolution>=2){Finish();return;}}
+        if(++UIStage>=8){UIStage=0;if(++Resolution>=2){Finish();return;}}
         bPrepared=false;return;
     }
     if(++Frame>=CaptureFrames())

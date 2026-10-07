@@ -415,9 +415,9 @@ FString URogueDivinity::DescribeAt(int32 I,int32 Rank,ERogueRarity Q) const
     case 30:return FString::Printf(TEXT("Marked targets take +%.0f%% damage for 4s"),100*FMath::Min(.6f,.1f+.04f*V));
     case 31:
         if(bMelee&&Mode->Hero->GetActiveWeapon()==ERogueWeapon::Spear)
-            return FString::Printf(TEXT("Every third basic attack throws a spear: +%d jumps; damage kept per jump +%.0f%%, up to 75%%. Extra spears share these jumps."),Rank,1.5f*V);
-        return bMelee?FString::Printf(TEXT("Attack speed +%d%%; basic attack damage +%.0f%%"),6*Rank,1.5f*V):FString::Printf(TEXT("Chain jumps +%d; damage kept per chain +%.0f%%, up to 75%%"),Rank,1.5f*V);
-    case 32:return bMelee?FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% basic attack damage"),5*V,2.5f*V):FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% projectile speed; +%.0f jump distance; +%.0f%% damage kept per jump, up to 75%%"),5*V,10*V,45*V,2.5f*V);
+            return FString::Printf(TEXT("Every third basic attack throws a spear: +%d jumps; damage kept per jump +%.0f%%, up to 80%%. Extra spears share these jumps."),Rank,5.f+1.5f*V);
+        return bMelee?FString::Printf(TEXT("Attack speed +%d%%; basic attack damage +%.0f%%"),6*Rank,1.5f*V):FString::Printf(TEXT("Chain jumps +%d; damage kept per chain +%.0f%%, up to 80%%"),Rank,5.f+1.5f*V);
+    case 32:return bMelee?FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% basic attack damage"),5*V,2.5f*V):FString::Printf(TEXT("+%.0f%% basic attack range; +%.0f%% projectile speed; +%.0f jump distance; +%.0f%% damage kept per jump, up to %d%%"),5*V,10*V,45*V,2.5f*V,GetRank(TEXT("Ricochet"))>0?80:75);
     case 33:
     {
         const float SecondaryDamage=100.f*RogueWeaponBalance::SecondaryDamage(V);

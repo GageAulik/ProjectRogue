@@ -733,6 +733,7 @@ void ARogueHero::Tick(float DeltaSeconds)
         bAttackPending = false;
     }
     if (!bPlaying && !bWalkingSanctuary) return;
+    if(bPlaying)RestoreLife(Stats.HealthRegenerationPerSecond*FMath::Max(0.f,DeltaSeconds),TEXT("Character.Regeneration"));
     if(bPlaying)for(auto It=HealingCooldowns.CreateIterator();It;++It)
     {
         It.Value()-=FMath::Max(0.f,DeltaSeconds);
@@ -904,7 +905,8 @@ void ARogueHero::FireWeapon()
     FRogueProjectileOptions Options;
     Options.ChainCount = Stats.ChainCount;
     Options.ChainRange = Stats.ChainRange;
-    Options.ChainRetention = FMath::Min(.75f, Stats.ChainDamageRetention);
+    const bool bRicochetProjectile=WeaponType!=ERogueWeapon::Sword&&Mode->Divinity&&Mode->Divinity->GetRank(TEXT("Ricochet"))>0;
+    Options.ChainRetention = FMath::Min(bRicochetProjectile?.80f:.75f, Stats.ChainDamageRetention);
     if (Mode->Divinity) Mode->Divinity->ConfigurePrimaryProjectile(Options);
     if (SignatureAbility == TEXT("Windborne") && WeaponType == ERogueWeapon::Bow && VolleyCount % 3 == 0) ++Options.ChainCount;
     if (bFleetReady) Options.ChainCount += 2;

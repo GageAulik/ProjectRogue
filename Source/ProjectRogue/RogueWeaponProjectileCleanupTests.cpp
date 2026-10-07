@@ -103,7 +103,7 @@ bool FRogueSpearProjectileCleanupTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("The real thrown projectile consumes exactly the earned Ricochet jumps"),Spear->GetCompletedChainCount(),Rank);
         for(int32 Index=1;Index<Victims.Num();++Index)
         {
-            const float Expected=Index<=Rank?1000.f-100.f*FMath::Pow(.75f,float(Index)):1000.f;
+            const float Expected=Index<=Rank?1000.f-100.f*FMath::Pow(.80f,float(Index)):1000.f;
             TestTrue(FString::Printf(TEXT("Ricochet rank %d victim %d respects distinct targets and per-jump damage retention"),Rank,Index),FMath::IsNearlyEqual(Victims[Index]->Health,Expected,.001f));
         }
         TestTrue(TEXT("Exhausting Ricochet destroys the spear without repeated impacts"),Spear->IsActorBeingDestroyed());
@@ -129,9 +129,9 @@ bool FRogueSpearProjectileCleanupTest::RunTest(const FString& Parameters)
         FMath::IsNearlyEqual(Echo->Damage,50.f,.001f)&&Echo->Options.bSecondaryWeaponHit&&!Echo->Options.bAllowProcs&&
         Echo->Options.ChainCount==0&&Echo->Options.SplitCount==0&&!Echo->Options.WeaponVolley.IsValid());
     for(int32 Step=0;Step<50&&!Primary->IsActorBeingDestroyed();++Step)Primary->Tick(.02f);
-    TestTrue(TEXT("The primary spends the one available ricochet on the off-axis victim"),Budget.IsValid()&&Budget->RemainingChains==0&&FMath::IsNearlyEqual(ChainVictim->Health,925.f,.001f));
+    TestTrue(TEXT("The primary spends the one available ricochet on the off-axis victim"),Budget.IsValid()&&Budget->RemainingChains==0&&FMath::IsNearlyEqual(ChainVictim->Health,920.f,.001f));
     for(int32 Step=0;Step<50&&!Echo->IsActorBeingDestroyed();++Step)Echo->Tick(.02f);
-    TestEqual(TEXT("The Echo cannot duplicate the root projectile's Ricochet"),ChainVictim->Health,925.f);
+    TestEqual(TEXT("The Echo cannot duplicate the root projectile's Ricochet"),ChainVictim->Health,920.f);
     TestEqual(TEXT("The root and its one Echo retain their intended direct damage"),Near->Health,850.f);
     TestTrue(TEXT("Only primary impacts consume the shared on-hit target ledger"),Budget.IsValid()&&Budget->ProcTargets.Num()==2);
     TestEqual(TEXT("The damage-only Echo completes no jumps"),Echo->GetCompletedChainCount(),0);

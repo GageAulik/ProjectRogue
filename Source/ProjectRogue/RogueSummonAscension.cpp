@@ -17,9 +17,24 @@
 int32 ARogueSummon::GetAscensionBranch() const
 {return Mode&&Mode->Divinity?Mode->Divinity->GetAscensionBranch(Spec.SourceId):0;}
 
+void ARogueSummon::SynchronizeAscensionNavigation()
+{
+    const int32 NewBranch=GetAscensionBranch();
+    if(NewBranch!=KnownAscensionBranch)
+    {
+        // The transformation changes attack reach and travel. A route or rejected
+        // prey cached before the choice must not strand the new body until expiry.
+        KnownAscensionBranch=NewBranch;Route.Reset();UnreachableTarget.Reset();
+        TargetRemaining=RouteRemaining=RejectRemaining=StuckRemaining=0.f;
+        if(!Target.IsValid()||Target->bDead){Target.Reset();WindupRemaining=0.f;}
+        AscensionVisualPrevious=GetActorLocation();
+    }
+}
+
 void ARogueSummon::ClearAscension()
 {
     ClearAscensionVisuals();AscensionVisualPrevious=GetActorLocation();
+    KnownAscensionBranch=GetAscensionBranch();
     AscensionAttackCount=AscensionPhase=AscensionBranch=0;AscensionAge=AscensionDuration=AscensionAnimationAge=0.f;
     AscensionCapturedDamage=0.f;AscensionCapturedStatus=FRogueStatusPayload();
     AscensionHits.Reset();AscensionPieceHits.Reset();AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();AscensionEchoes.Reset();AscensionPrey.Reset();
@@ -405,7 +420,14 @@ bool ARogueSummon::TickAscension(float Dt)
         {SweepAscension(Position,Position,Spec.AttackRange*1.2f,Damage,7);ARogueVFXSystem::PlayPower(this,Parent,Position,Spec.AttackRange*1.2f);}
     }
     SetActorLocation(Position);
-    if(T>=1.f){AscensionPhase=0;AscensionHits.Reset();AscensionPieceHits.Reset();AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();ClearAscensionVisuals();}
+    if(T>=1.f)
+    {
+        AscensionPhase=0;AscensionHits.Reset();AscensionPieceHits.Reset();AscensionTargets.Reset();AscensionTargetActors.Reset();AscensionPiecePositions.Reset();ClearAscensionVisuals();
+        // Captured movement invalidates the old route origin. Reacquire a dead
+        // target immediately instead of waiting on a timer frozen during flight.
+        Route.Reset();RouteRemaining=TargetRemaining=0.f;
+        if(!Target.IsValid()||Target->bDead)Target.Reset();
+    }
     return true;
 }
 

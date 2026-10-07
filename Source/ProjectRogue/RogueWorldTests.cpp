@@ -529,8 +529,8 @@ bool FRogueDropFrequencyTest::RunTest(const FString& Parameters)
     // These design targets deliberately do not read the production constants:
     // accidentally reverting a default must fail even if its helper agrees.
     TestTrue(TEXT("Regular enemy gear follows the 0.1875 percent scarcity target within four standard deviations"),InBinomialBounds(Gear,OrdinaryKills,.001875));
-    TestTrue(TEXT("Hearts follow the 0.02 percent scarcity target within four standard deviations"),InBinomialBounds(Hearts,OrdinaryKills,.0002));
-    TestTrue(TEXT("Magnet frequency retains its independent 0.12 percent target"),InBinomialBounds(Magnets,OrdinaryKills,.0012));
+    TestTrue(TEXT("Hearts follow the equalized 0.07 percent target within four standard deviations"),InBinomialBounds(Hearts,OrdinaryKills,.0007));
+    TestTrue(TEXT("Magnets follow the equalized 0.07 percent target within four standard deviations"),InBinomialBounds(Magnets,OrdinaryKills,.0007));
     TestEqual(TEXT("Scarcity preserves the existing 15 percent Maximum Life heart restoration"),GetDefault<ARogueGameMode>()->HeartHealingFraction,.15f);
     const int32 BeforeEliteGear=Gear;
     Enemy->Kind=4;

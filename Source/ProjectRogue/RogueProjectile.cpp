@@ -545,7 +545,9 @@ ARogueProjectile* ARogueProjectile::SpawnMoonScythe(UWorld* World,FVector Positi
 void ARogueProjectile::ConfigureOptions(const FRogueProjectileOptions& InOptions)
 {
     Options = InOptions;
-    if (Options.WeaponVolley) Options.ChainRetention = FMath::Min(.75f, Options.ChainRetention);
+    // Ricochet supplies its owned-only retention bonus in the hero stats; the
+    // projectile must preserve that value without granting the bonus again.
+    if (Options.WeaponVolley) Options.ChainRetention = FMath::Min(.80f, Options.ChainRetention);
     if(Options.bOverrideDamageType)SetDamageType(Options.DamageType);
     if(Options.StatusPayload.Effect!=ERogueStatusEffect::None)SetStatusPayload(Options.StatusPayload);
     Options.ChainCount = FMath::Clamp(Options.ChainCount,0,8);

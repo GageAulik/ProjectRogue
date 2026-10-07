@@ -30,7 +30,7 @@ void ARogueHUD::ClearRunOverviewFocus()
 
 void ARogueHUD::ResetRunOverview()
 {
-    bEvolutionSelectionOpen=false;SelectedEvolutionParent=NAME_None;
+    bEvolutionSelectionOpen=false;SelectedEvolutionParent=NAME_None;EvolutionFocus=0;bEvolutionKeyboardFocus=false;
     ClearRunOverviewFocus();
     RunOverviewTab=OverviewParentTab=OverviewSchool=OverviewPowerPage=0;
 }
@@ -45,6 +45,8 @@ void ARogueHUD::SetRunOverviewTab(int32 Tab)
 
 bool ARogueHUD::NavigateRunOverviewBack()
 {
+    if(auto* Game=Mode();Game&&Game->Divinity&&Game->Divinity->IsEvolutionChoiceRequired())
+    {SelectedEvolutionParent=NAME_None;bEvolutionSelectionOpen=true;return true;}
     if(bEvolutionSelectionOpen)
     {
         if(!SelectedEvolutionParent.IsNone())SelectedEvolutionParent=NAME_None;
@@ -62,6 +64,7 @@ bool ARogueHUD::NavigateRunOverviewBack()
 
 void ARogueHUD::DrawRunOverview(ARogueGameMode* Game,URogueProgression* Progression)
 {
+    if(Game->Divinity&&Game->Divinity->IsEvolutionChoiceRequired())bEvolutionSelectionOpen=true;
     if(bEvolutionSelectionOpen){DrawEvolutionChoices(Game);return;}
     if (RunOverviewTab==2 && Progression) { DrawTalents(Progression); return; }
     using namespace RogueOverviewUI;

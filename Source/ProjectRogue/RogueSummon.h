@@ -54,6 +54,7 @@ private:
     friend class FRogueSummonReleaseLifecycleTest;
     friend class FRogueGroundEvolutionTest;
     friend class FRogueAscensionCompanionTest;
+    friend class FRogueHoundAscensionRecoveryTest;
     friend class FRogueOverdriveCompanionTest;
     friend class FRogueFullAuditFastSummonEchoTest;
     friend class FRogueFullAuditEchoLifecycleTest;
@@ -101,6 +102,7 @@ private:
     bool ReleaseAscensionAttack();
     bool TickAscension(float Dt);
     void UpdateAscensionPresentation(float Dt);
+    void SynchronizeAscensionNavigation();
     void ClearAscension();
     void ClearAscensionVisuals();
     FName AscensionVisualKey(int32 Index) const;
@@ -109,7 +111,7 @@ private:
     float AscensionCoverage() const;
     float AscensionDamage() const;
     float AscensionRange() const;
-    int32 AscensionAttackCount=0,AscensionPhase=0,AscensionBranch=0;
+    int32 AscensionAttackCount=0,AscensionPhase=0,AscensionBranch=0,KnownAscensionBranch=0;
     float AscensionAge=0.f,AscensionDuration=0.f,AscensionAnimationAge=0.f,AscensionCapturedDamage=0.f;
     FRogueStatusPayload AscensionCapturedStatus;
     FVector AscensionOrigin=FVector::ZeroVector,AscensionDestination=FVector::ZeroVector,AscensionPrevious=FVector::ZeroVector;

@@ -64,6 +64,7 @@ TSharedRef<FJsonObject> BuildJson(const FRogueTelemetryBuild& Build)
         const auto& S = Build.Stats;
 #define ROGUE_TELEMETRY_STAT(Key, Member) Number(*Stats, TEXT(Key), S.Member)
         ROGUE_TELEMETRY_STAT("max_health", MaxHealth); ROGUE_TELEMETRY_STAT("max_stamina", MaxStamina); ROGUE_TELEMETRY_STAT("move_speed", MoveSpeed);
+        ROGUE_TELEMETRY_STAT("health_regeneration_per_second", HealthRegenerationPerSecond);
         ROGUE_TELEMETRY_STAT("damage", Damage); ROGUE_TELEMETRY_STAT("basic_attack_damage_multiplier", BasicAttackDamageMultiplier);
         ROGUE_TELEMETRY_STAT("attack_interval", AttackInterval); ROGUE_TELEMETRY_STAT("crit_chance", CritChance); ROGUE_TELEMETRY_STAT("crit_multiplier", CritMultiplier);
         ROGUE_TELEMETRY_STAT("area_multiplier", AreaMultiplier); ROGUE_TELEMETRY_STAT("primary_attack_range_multiplier", PrimaryAttackRangeMultiplier);

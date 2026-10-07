@@ -27,7 +27,13 @@ struct FWorld
         auto* GI=NewObject<UGameInstance>(GEngine);C.OwningGameInstance=GI;World->SetGameInstance(GI);
         World->GetWorldSettings()->DefaultGameMode=ARogueGameMode::StaticClass();World->SetGameMode(FURL());M=World->GetAuthGameMode<ARogueGameMode>();
         auto* Hero=World->SpawnActor<ARogueHero>();World->InitializeActorsForPlay(FURL());World->BeginPlay();M->Hero=Hero;
-        M->Progression=URogueProgression::CreateTransientProfile(GI);M->StartRun();Reset();
+        M->Progression=URogueProgression::CreateTransientProfile(GI);M->StartRun();
+        // These delivery/rebase cases operate on an empty plane. The automatic
+        // Shores arena would sample unrelated seeded terrain after the synthetic
+        // coordinate shift (which deliberately does not rebase an arena).
+        // The terrain cases below create their own explicit sanctuary fixture.
+        for(TActorIterator<ARogueArena> It(World);It;++It)It->Destroy();
+        Reset();
     }
     ~FWorld(){World->EndPlay(EEndPlayReason::Quit);World->DestroyWorld(false);GEngine->DestroyWorldContext(World);}
     void Reset()

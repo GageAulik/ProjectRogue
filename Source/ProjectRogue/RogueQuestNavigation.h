@@ -34,6 +34,7 @@ namespace RogueQuestNavigation
 {
     const TArray<FRogueQuestCategoryDefinition>& Categories();
     const FRogueQuestCategoryDefinition* Find(const TArray<FRogueQuestCategoryDefinition>& Definitions,int32 CategoryIndex);
+    bool AllowsBoardPaging(const TArray<FRogueQuestCategoryDefinition>& Definitions,int32 CategoryIndex);
     TArray<int32> Ordered(const TArray<FRogueQuestCategoryDefinition>& Definitions,bool ChaptersOnly=false);
     int32 Step(const TArray<FRogueQuestCategoryDefinition>& Definitions,int32 Current,int32 Direction);
     FName Action(int32 CategoryIndex);

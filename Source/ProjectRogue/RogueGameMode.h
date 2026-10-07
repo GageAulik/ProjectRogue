@@ -53,6 +53,7 @@ public:
     bool bArtPreview = false;
     // Non-saved opt-out for paired automated baseline measurements only.
     bool bDunesLatePressureEnabled = true;
+    bool bCausewayPressureEnabled = true;
     UPROPERTY(BlueprintReadOnly) float RunTime = 0.f;
     UPROPERTY(BlueprintReadOnly) FName SelectedMapId = TEXT("ShoresOfStyx");
     UPROPERTY(BlueprintReadOnly) FName ActiveMapId = TEXT("ShoresOfStyx");
@@ -83,8 +84,8 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float LootChance = RogueLootScarcity::OrdinaryGearChance;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float EliteLootChance = RogueLootScarcity::EliteGearChance;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float ChestGearChance = RogueLootScarcity::ChestGearChance;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float HeartDropChance = 0.0002f;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float MagnetDropChance = 0.0012f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float HeartDropChance = RogueLootScarcity::HeartChance;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float MagnetDropChance = RogueLootScarcity::MagnetChance;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float HeartHealingFraction = 0.15f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Drops") float OdynLightningDropChance = 0.0001f;
     // Indices 0..12 retain the existing roster; 13 is Shield Skeleton and 14 is Whirl Bat.
@@ -183,6 +184,8 @@ public:
 private:
     friend class FRogueFullAuditRootedPopulationTest;
     friend class FRogueCausewayScheduleTest;
+    friend class FRogueCausewayPressureTest;
+    friend class URogueCausewayPressureAudit;
     friend class URogueCausewayVisualAudit;
     void TickCausewayDirector(float DeltaSeconds);
     bool SpawnCausewayChampion(int32 Index);

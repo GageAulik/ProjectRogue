@@ -71,6 +71,9 @@ void URogueDivinity::ApplyStats(FRogueStats& S) const
     ApplyWeaponUpgrades(S);
     if(Mode&&Mode->Hero)S.AttackInterval*=GetPowerTempoMultiplier(GetWeaponPowerId(Mode->Hero->GetActiveWeapon()));
     const bool bMelee=Mode && Mode->Hero && Mode->Hero->IsMeleeWeapon();
+    const bool bRicochet=GetRank(TEXT("Ricochet"))>0;
+    const float RicochetRetentionBonus=bRicochet?.05f:0.f;
+    const float RicochetRetentionLimit=bRicochet?.80f:.75f;
     S.PrimaryAttackRangeMultiplier=FMath::Clamp(S.PrimaryAttackRangeMultiplier+.20f*GetValue(TEXT("TitansReach"))+.05f*GetValue(TEXT("Farsight")),.25f,5.f);
     S.SummonDamageMultiplier+=.08f*GetValue(TEXT("PackBond"));
     S.SummonAttackSpeedMultiplier+=.04f*GetValue(TEXT("PackBond"));
@@ -99,7 +102,7 @@ void URogueDivinity::ApplyStats(FRogueStats& S) const
         if(bSpear)
         {
             S.ChainCount=FMath::Min(8,S.ChainCount+GetRank(TEXT("Ricochet")));
-            S.ChainDamageRetention=FMath::Min(.75f,S.ChainDamageRetention+.015f*GetValue(TEXT("Ricochet")));
+            S.ChainDamageRetention=FMath::Min(RicochetRetentionLimit,S.ChainDamageRetention+.015f*GetValue(TEXT("Ricochet"))+RicochetRetentionBonus);
         }
         else S.AttackInterval/=1.f+.06f*GetRank(TEXT("Ricochet"));
         S.BasicAttackDamageMultiplier*=1.f+(bSpear?0.f:.015f*GetValue(TEXT("Ricochet")))+.025f*GetValue(TEXT("Farsight"));
@@ -108,7 +111,7 @@ void URogueDivinity::ApplyStats(FRogueStats& S) const
     {
         S.ChainCount=FMath::Min(8,S.ChainCount+GetRank(TEXT("Ricochet")));
         S.ChainRange=FMath::Min(900.f,S.ChainRange+45.f*GetValue(TEXT("Farsight")));
-        S.ChainDamageRetention=FMath::Min(.75f,S.ChainDamageRetention+.025f*GetValue(TEXT("Farsight"))+.015f*GetValue(TEXT("Ricochet")));
+        S.ChainDamageRetention=FMath::Min(RicochetRetentionLimit,S.ChainDamageRetention+.025f*GetValue(TEXT("Farsight"))+.015f*GetValue(TEXT("Ricochet"))+RicochetRetentionBonus);
     }
     S.SummonDamageMultiplier+=.10f*GetValue(TEXT("GravePact"));
     S.SummonAttackSpeedMultiplier+=.03f*GetValue(TEXT("GravePact"));

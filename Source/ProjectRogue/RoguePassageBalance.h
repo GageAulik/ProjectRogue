@@ -43,6 +43,8 @@ inline float HealthGrowth(FName Map,float Progress)
     // Gentle opening; late cohorts become tougher without changing their
     // movement, attacks, rewards or the health of an already living enemy.
     const float Late=Map==TEXT("MourningCauseway")?1.2f:Map==TEXT("AshenDunes")?.85f:.6f;
-    return 1.f+Late*FMath::Pow(FMath::Clamp(Progress,0.f,1.f),1.5f);
+    const float P=FMath::Clamp(Progress,0.f,1.f);
+    const float CausewayHealth=Map==TEXT("MourningCauseway")?1.f+.2f*P*P*(3.f-2.f*P):1.f;
+    return (1.f+Late*FMath::Pow(P,1.5f))*CausewayHealth;
 }
 }

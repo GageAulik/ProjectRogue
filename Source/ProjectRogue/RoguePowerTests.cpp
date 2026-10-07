@@ -321,13 +321,13 @@ bool FRogueUnlimitedMeleeRewardsTest::RunTest(const FString& Parameters)
                 TestTrue(TEXT("The basic-only multiplier is consumed once by actual combat stats"),FMath::IsNearlyEqual(M->Hero->GetCombatStats().Damage,
                     ARogueHero::ApplyWeaponProfile(Stats,M->Hero->GetActiveWeapon()).Damage*Stats.BasicAttackDamageMultiplier,.001f));
                 TestTrue(TEXT("Only Sword converts Ricochet to six percent attack speed per rank"),FMath::IsNearlyEqual(Stats.AttackInterval,bSpear?.9f:.9f/(1.f+.06f*Rank),.001f));
-                TestTrue(TEXT("Spear receives real Ricochet jumps; Sword keeps its existing projectile budgets"),Stats.ChainCount==(bSpear?2+Rank:2)&&Stats.ChainRange==450.f&&FMath::IsNearlyEqual(Stats.ChainDamageRetention,bSpear?FMath::Min(.75f,.6f+.015f*Value):.6f,.001f)&&Options.SpeedMultiplier==1.f);
+                TestTrue(TEXT("Spear receives real Ricochet jumps; Sword keeps its existing projectile budgets"),Stats.ChainCount==(bSpear?2+Rank:2)&&Stats.ChainRange==450.f&&FMath::IsNearlyEqual(Stats.ChainDamageRetention,bSpear?FMath::Min(.80f,.65f+.015f*Value):.6f,.001f)&&Options.SpeedMultiplier==1.f);
                 const FString RicochetText=D->DescribePower(D->FindPower(TEXT("Ricochet")));
                 TestTrue(TEXT("Ricochet wording reflects the active weapon's actual behavior"),bSpear?RicochetText.Contains(TEXT("every third basic attack"))&&RicochetText.Contains(TEXT("jumps"))&&!RicochetText.Contains(TEXT("Attack speed")):RicochetText.Contains(TEXT("Attack speed")));
             }
             else
             {
-                TestTrue(TEXT("Ranged powers retain original jump, range and damage-retention scaling"),Stats.ChainCount==2+Rank&&FMath::IsNearlyEqual(Stats.ChainRange,450.f+45.f*Value,.001f)&&FMath::IsNearlyEqual(Stats.ChainDamageRetention,FMath::Min(.75f,.6f+.04f*Value),.001f));
+                TestTrue(TEXT("Ranged powers retain jump and range scaling with the owned Ricochet retention buff"),Stats.ChainCount==2+Rank&&FMath::IsNearlyEqual(Stats.ChainRange,450.f+45.f*Value,.001f)&&FMath::IsNearlyEqual(Stats.ChainDamageRetention,FMath::Min(.80f,.65f+.04f*Value),.001f));
                 TestTrue(TEXT("Ranged powers retain flight speed and gain no melee damage or speed conversion"),FMath::IsNearlyEqual(Options.SpeedMultiplier,1.f+.10f*Value,.001f)&&Stats.Damage==100.f&&Stats.AttackInterval==.9f);
             }
         }

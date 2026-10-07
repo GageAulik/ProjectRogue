@@ -62,8 +62,6 @@ inline bool Build(ARogueGameMode* M,FName Parent,RogueEvolutionMaxAudit::FBuildR
     M->RunCharacterId=P->GetActiveCharacterId();M->Level=Input->GetIntegerField(TEXT("run_level"));
     M->BoonRanks.Init(0,D->GetDefinitions().Num());M->BoonRarities.Init(ERogueRarity::Common,D->GetDefinitions().Num());
     D->Reset();M->Hero->ResetForRun();M->Phase=ERoguePhase::Playing;
-    if(!RogueEvolutionMaxAudit::BankSpark(M,Out.Error))return Fail(Out.Error);
-    M->Hero->ResetForRun(); // The real guard fight must not seed timed item/kill effects.
     TArray<TSharedPtr<FJsonValue>> Receipts,Masteries;
     const auto& Entries=Input->GetArrayField(TEXT("powers"));int32 Remaining=0;
     TSet<FName> PowerIds;

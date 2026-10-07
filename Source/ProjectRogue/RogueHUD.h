@@ -42,6 +42,7 @@ public:
     void ResetRunOverview();
     void SetRunOverviewTab(int32 Tab);
     bool NavigateRunOverviewBack();
+    bool HandleEvolutionInput();
     void ClearRunOverviewFocus();
     bool HasAllUIArt() const
     {
@@ -221,6 +222,8 @@ private:
     int32 RunOverviewTab = 0;
     bool bEvolutionSelectionOpen=false;
     FName SelectedEvolutionParent;
+    int32 EvolutionFocus=0;
+    bool bEvolutionKeyboardFocus=false;
     int32 OverviewParentTab = 0;
     int32 OverviewSchool = 0;
     int32 OverviewPowerPage = 0;

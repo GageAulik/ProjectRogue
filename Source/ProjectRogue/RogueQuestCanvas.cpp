@@ -63,7 +63,8 @@ void ARogueHUD::RefreshQuestBoard(URogueProgression* Progression)
     if(!Progression)return;
     if(!RogueQuestNavigation::Find(QuestCategories(),QuestCategory))QuestCategory=RogueQuestNavigation::Step(QuestCategories(),INDEX_NONE,1);
     QuestChapterFirst=RogueQuestNavigation::Layout(QuestCategories(),QuestCategory,QuestChapterFirst,ReadingScale).ChapterFirst;
-    QuestPage=FMath::Clamp(QuestPage,0,FMath::Max(0,RogueQuests::BoardCount(QuestCategory)-1));
+    QuestPage=RogueQuestNavigation::AllowsBoardPaging(QuestCategories(),QuestCategory)?
+        FMath::Clamp(QuestPage,0,FMath::Max(0,RogueQuests::BoardCount(QuestCategory)-1)):0;
     const auto* Board=RogueQuests::Board(QuestCategory,QuestPage);
     if(!Board){SelectedQuest=FocusedQuest=HoveredQuest=NAME_None;return;}
     if(!Board->QuestIds.Contains(SelectedQuest))
@@ -121,8 +122,11 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     const auto& IDs=Board->QuestIds;const auto& State=Progression->GetQuestState();
     const int32 Pages=RogueQuests::BoardCount(QuestCategory);
 
-    Button(TEXT("QuestPreviousPage"),TEXT("<"),108,276,36,31,QuestPage>0);
-    Button(TEXT("QuestNextPage"),TEXT(">"),591,276,36,31,QuestPage+1<Pages);
+    if(RogueQuestNavigation::AllowsBoardPaging(QuestCategories(),QuestCategory))
+    {
+        Button(TEXT("QuestPreviousPage"),TEXT("<"),108,276,36,31,QuestPage>0);
+        Button(TEXT("QuestNextPage"),TEXT(">"),591,276,36,31,QuestPage+1<Pages);
+    }
     Label(Board->Title,365,274,16,Ivory,421,true,31,true);
     int32 BoardCompleted=0;for(FName Id:IDs)BoardCompleted+=RogueQuests::IsCompleted(State,Id)?1:0;
     Label(Pages>1?FString::Printf(TEXT("Board %d of %d  /  %d of %d complete"),QuestPage+1,Pages,BoardCompleted,IDs.Num()):
@@ -256,6 +260,7 @@ bool ARogueHUD::HandleQuestClick(const FString& Name,URogueProgression* Progress
     const auto& IDs=Board->QuestIds;
     if(Name==TEXT("QuestPreviousPage")||Name==TEXT("QuestNextPage"))
     {
+        if(!RogueQuestNavigation::AllowsBoardPaging(QuestCategories(),QuestCategory))return false;
         const int32 Next=QuestPage+(Name==TEXT("QuestNextPage")?1:-1);
         if(Next<0||Next>=RogueQuests::BoardCount(QuestCategory))return false;
         QuestPage=Next;SelectedQuest=FocusedQuest=HoveredQuest=NAME_None;
@@ -296,7 +301,7 @@ bool ARogueHUD::HandleQuestInput(float DeltaTime)
         StepQuestCategory(CategoryStep,Progression);
         bQuestKeyboardFocus=true;QuestLastPointer=Pointer;FRogueAudio::Play(this,TEXT("Menu"));return true;
     }
-    if(BoardStep)
+    if(BoardStep&&RogueQuestNavigation::AllowsBoardPaging(QuestCategories(),QuestCategory))
     {
         if(HandleQuestClick(BoardStep>0?TEXT("QuestNextPage"):TEXT("QuestPreviousPage"),Progression))FRogueAudio::Play(this,TEXT("Menu"));
         bQuestKeyboardFocus=true;QuestLastPointer=Pointer;return true;

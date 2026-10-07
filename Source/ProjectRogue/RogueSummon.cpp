@@ -113,6 +113,7 @@ void ARogueSummon::RefreshStats(const FRogueSummonRequest& Request)
         // request supplies the next attack, without rewriting hits in flight.
     }
     Spec = Next; BaseSpec = Request;
+    SynchronizeAscensionNavigation();
     RefreshWolfPresentation();
 }
 
@@ -414,6 +415,7 @@ void ARogueSummon::TickCombatStep(float DeltaSeconds)
     if (!bActive || !Mode->Hero) return;
     Remaining -= DeltaSeconds;
     if (Remaining <= 0.f) { BeginDeath(); return; }
+    SynchronizeAscensionNavigation();
     TickEvolutionEcho(DeltaSeconds);
     if(Mode->Phase!=ERoguePhase::Playing)return;
     AttackRemaining=FMath::Max(-DeltaSeconds,AttackRemaining-DeltaSeconds);
@@ -422,7 +424,13 @@ void ARogueSummon::TickCombatStep(float DeltaSeconds)
     if (WindupRemaining > 0.f)
     {
         WindupRemaining -= DeltaSeconds;
-        if (WindupRemaining <= 0.f) ReleaseAttack();
+        if (WindupRemaining <= 0.f)
+        {
+            ReleaseAttack();
+            // Committed motion owns this substep. Normal steering must not move
+            // the actor again using the cached pre-pounce route.
+            if(AscensionPhase)return;
+        }
     }
     if(WindupRemaining<=0.f&&(!Target.IsValid()||Target->bDead||FVector::DistSquared2D(Target->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(900.f)))
         if(TargetRemaining<=0.f) {Target=AcquireTarget();TargetRemaining=.55f+(SlotIndex%4)*.06f;Route.Reset();RouteRemaining=0.f;}
@@ -442,7 +450,14 @@ void ARogueSummon::TickCombatStep(float DeltaSeconds)
             const FVector Side=FVector::CrossProduct(FVector::UpVector,Forward);
             Goal-=Forward*(Spec.AttackRange*.8f);Goal+=Side*((SlotIndex%3-1)*46.f);
         }
-        if (Range <= AscensionRange() + Target->CollisionRadius &&
+        const bool bHound=Spec.SourceId==TEXT("AlphaPack")&&GetAscensionBranch()>0;
+        // Hounds keep closing while their next pounce recharges instead of
+        // waiting motionless at the new long attack range. Moon Hunt's two
+        // ordinary bites also need bite range, not its third-attack rush range.
+        const bool bOrdinaryBite=bHound&&GetAscensionBranch()==2&&(EvolutionAttackCount+1)%3!=0;
+        const float ReadyRange=(bHound&&(AttackRemaining>0.f||bOrdinaryBite))?Spec.AttackRange:AscensionRange();
+        const bool bTravelClear=!bHound||RogueSummonNavigation::ClearSegment(GetActorLocation(),Target->GetActorLocation(),GetCollisionRadius(),this);
+        if (Range <= ReadyRange + Target->CollisionRadius && bTravelClear &&
             (Spec.Kind==ERogueSummonKind::Ghost||
              (Spec.Kind==ERogueSummonKind::SkeletonArcher?
               RogueSummonNavigation::ClearSegment(GetActorLocation(),Target->GetActorLocation(),3.f,this,false):

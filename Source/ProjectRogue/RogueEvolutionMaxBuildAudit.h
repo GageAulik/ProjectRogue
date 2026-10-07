@@ -101,8 +101,8 @@ inline bool ValidateCatalog(FString& Error,TSharedPtr<FJsonObject>* Manifest=nul
     if(Manifest)*Manifest=Report;return Error.IsEmpty();
 }
 
-// Collect before ownership is installed so streaming the pickup cannot advance
-// any measured attack clock. Both base and evolved cases bank the same reward.
+// Collect only after real purchases establish eligibility. Refresh just the
+// objective presentation, without advancing any measured attack clock.
 inline bool BankSpark(ARogueGameMode* Game,FString& Error)
 {
     if(!Game||!Game->Divinity||!Game->Hero||!Game->PowerScrolls)
@@ -116,7 +116,7 @@ inline bool BankSpark(ARogueGameMode* Game,FString& Error)
     D->StartDivineSpark();FVector Marker;
     if(!D->GetDivineSparkMarker(Marker)){Error=TEXT("Real Divine Spark placement failed.");return false;}
     const FVector Previous=Game->Hero->GetActorLocation();const auto PreviousPhase=Game->Phase;
-    Game->Hero->SetActorLocation(Marker);Game->Phase=ERoguePhase::Playing;D->Tick(.21f);
+    Game->Hero->SetActorLocation(Marker);Game->Phase=ERoguePhase::Playing;D->RefreshDivineSparkPresentation();
     const auto Defenders=Game->Enemies;
     for(ARogueEnemy* Enemy:Defenders)if(IsValid(Enemy)&&D->IsDivineSparkGuard(Enemy)&&!Enemy->bDead)
     {
@@ -127,7 +127,7 @@ inline bool BankSpark(ARogueGameMode* Game,FString& Error)
     auto* Pickup=D->GetDivineSparkActor();
     const bool Collected=Pickup&&D->CollectDivineSpark(D->GetDivineSparkRewardId(),Pickup);
     if(Collected)Pickup->Destroy();
-    Game->Hero->SetActorLocation(Previous);Game->Phase=PreviousPhase;
+    Game->Hero->SetActorLocation(Previous);if(!Collected)Game->Phase=PreviousPhase;
     if(!Collected||D->GetDivineSparkCount()!=1){Error=TEXT("Real Divine Spark actor collection was rejected.");return false;}
     return true;
 }
@@ -137,10 +137,11 @@ inline bool Ascend(ARogueGameMode* Game,FName Evolution,FString& Error)
     Error.Reset();
     if(!Game||!Game->Progression||Game->Progression->IsPersistentProfile()||!Game->Divinity)
     {Error=TEXT("Evolution audit requires a detached transient profile.");return false;}
+    if(Game->Divinity->GetDivineSparkCount()==0&&!BankSpark(Game,Error))return false;
     const auto PreviousPhase=Game->Phase;const bool PreviousOverview=Game->bRunOverviewOpen;
     Game->Phase=ERoguePhase::Paused;Game->bRunOverviewOpen=true;
     const bool Accepted=Game->Divinity->TryAscend(Evolution);
-    Game->Phase=PreviousPhase;Game->bRunOverviewOpen=PreviousOverview;
+    if(!Accepted){Game->Phase=PreviousPhase;Game->bRunOverviewOpen=PreviousOverview;}
     if(!Accepted)Error=TEXT("TryAscend rejected the earned Spark/upgrade fixture: ")+Evolution.ToString();
     return Accepted;
 }
@@ -212,9 +213,8 @@ inline bool Build(ARogueGameMode* Game,FName Parent,bool Breadth,FBuildResult& O
         TEXT("Deterministic offered cards; normal eligibility and AcquireChoice; highest legal rarity on each rank purchase; no intermediate rarity promotions"));
     Manifest->SetNumberField(TEXT("repeatable_total_purchases"),RepeatablePurchaseLimit);
     Manifest->SetStringField(TEXT("attribution_policy"),TEXT("Only the focal parent enters focal damage. Basic weapon, prerequisite armies and passive summons are separate supporting sources."));
-    if(!BankSpark(Game,Out.Error))return Fail(Out.Error);
     Manifest->SetNumberField(TEXT("banked_sparks_before_evolution"),D->GetDivineSparkCount());
-    Manifest->SetStringField(TEXT("spark_acquisition"),TEXT("Actual placed actor collected through CollectDivineSpark before purchases; hero position restored"));
+    Manifest->SetStringField(TEXT("spark_acquisition"),TEXT("Collection deferred to Ascend after real purchases; base controls never collect; actual guardian clear and pickup transaction before measured combat"));
 
     TMap<FName,FString> Roles,Reasons;TMap<FName,int32> Targets;
     const auto Add=[&](FName Id,const TCHAR* Role,const TCHAR* Reason,int32 Limit=INDEX_NONE)

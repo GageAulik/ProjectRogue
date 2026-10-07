@@ -622,6 +622,7 @@ void URogueProgression::Initialize(FSubsystemCollectionBase& Collection)
         FParse::Param(FCommandLine::Get(), TEXT("RogueSanctuaryAudit")) ||
         FParse::Param(FCommandLine::Get(), TEXT("RogueDunesVisualAudit")) ||
         FParse::Param(FCommandLine::Get(), TEXT("RogueDunesLateAudit")) ||
+        FParse::Param(FCommandLine::Get(), TEXT("RogueCausewayPressureAudit")) ||
         FParse::Param(FCommandLine::Get(), TEXT("RogueShieldPincerVisualAudit")) ||
         CommandLine.Contains(TEXT("Automation"), ESearchCase::IgnoreCase) ||
         CommandLine.Contains(TEXT("RogueSmoke"), ESearchCase::IgnoreCase);
@@ -1550,6 +1551,9 @@ FRogueStats URogueProgression::CalculateStatsForLoadout(const TArray<int32>& Boo
     // Retained call signature for UI/combat integration; run effects belong to the power component.
     (void)BoonRanks;
     FRogueStats Stats = GetCharacterDefinition()->BaseStats;
+    // Gate the innate benefit by stable character identity, not the shared
+    // definition constructor that Hecate, Atalanta and Keiana also inherit.
+    if(GetCharacterDefinition()->CharacterId==TEXT("FallenHoplite"))Stats.HealthRegenerationPerSecond+=.5f;
     const FRogueItem* Weapon = OverrideItem && OverrideItem->Slot == ERogueSlot::Weapon ? OverrideItem : GetEquippedItem(ERogueSlot::Weapon);
     const ERogueWeapon WeaponType = Weapon ? Weapon->WeaponType : GetCharacterDefinition()->PrimaryWeapon;
     float Bonuses[RogueProgression::AffixCount] = {};

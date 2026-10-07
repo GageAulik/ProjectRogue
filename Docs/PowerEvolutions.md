@@ -1,6 +1,7 @@
 # Power Evolutions
 
-Current source rules, October 6, 2026: the
+Current source rules, October 7, 2026: Spark collection requires an eligible
+unfunded power and immediately starts a mandatory Evolution choice. The
 [fractional Ascension coverage ledger](Fractional-AscensionCoverage.md) defines
 damage for all 58 Evolution branches. Every transformed damage event derives
 from its corresponding current unevolved parent component at 10%, replacing
@@ -102,7 +103,7 @@ thirty-minute boss and champion-earned Scroll locations remain unchanged.
 The reward is sealed by five local guardians. The Dunes roster is a Bronze
 Guardian, two Bronze Sentinels and two Ember Lamias. Each Causeway chalice has
 an Oathbreaker Captain, a Grave Cantor, two Oathbound Hoplites and a Winged Keres.
-Defeat all five to collect the Spark. The encounters reserve their own actors,
+Defeat all five and earn Evolution eligibility to collect the Spark. The encounters reserve their own actors,
 retry failed spawns, never award Power Scrolls, and do not wait for scheduled
 elites, formations or bosses. Unslain guards retain their health and logical
 positions across streaming. Guards lured beyond their home area physically walk
@@ -116,10 +117,18 @@ as Power Scrolls, with its own silhouette and yellow outline. It enters the
 same marker separation calculation rather than competing through a second
 independent placement system. Collection removes its marker.
 
-Collection banks a Spark and does not spend it. A player with no eligible power
-keeps the Spark and receives the three-upgrade explanation instead of an empty
-choice screen. Pickup bonuses, magnets and final-encounter gathering cannot
-collect it remotely. The six Power Scroll opportunities remain unchanged.
+An unavailable Spark remains shielded in the world. Three committed improvements
+to an owned, unevolved, supported power satisfy its eligibility requirement;
+already held Sparks reserve eligible powers. When eligibility and guardian
+completion both permit collection, its shield drops. This updates as choices
+are committed, including after evolving the last eligible power.
+
+Collection immediately opens the Evolution choice and pauses combat. The player
+must select a valid power and branch before play resumes; there is no close,
+cancel or deferral route. The collected Spark is spent exactly once with the
+successful Evolution. Invalid selections spend nothing and keep the choice open.
+Pickup bonuses, magnets and final-encounter gathering cannot collect Sparks
+remotely. The six Power Scroll opportunities remain unchanged.
 
 The durable record owns identity, logical destination and collection state.
 Nearby pickup actors are disposable presentations: unloading and recreating
@@ -149,11 +158,14 @@ level-up choices and other menus. Each power announces eligibility once per
 run. Unrelated combat announcements cannot replace it. The notice is temporary;
 the eligibility label in the build overview remains available afterward.
 
-The Powers overview shows the banked Spark count and **Evolve a Power** action.
-Without a Spark or eligible power, the action is disabled. Selection first
+The Powers overview shows the available Spark count and **Evolve a Power** action.
+Without a Spark or eligible power, the action is disabled. Collection opens the
+required choice immediately. Selection first
 shows every eligible owned power (up to all six), then that power's two branch
 cards. The chosen branch is committed with its payment in one transaction.
-Back returns to the preceding selection page; cancellation spends nothing.
+Switching eligible powers is allowed within the choice. Back, Escape, controller
+cancel and overview/pause shortcuts cannot dismiss a required choice. Successful
+commit closes that choice and resumes combat.
 
 Evolution preserves the same independent-power slot, ownership, rank, rarity
 and acquired upgrades. No Rank 4 is created. Ordinary upgrades can still be

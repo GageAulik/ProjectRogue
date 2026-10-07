@@ -42,6 +42,9 @@ FName URogueDivinity::ResolveCadenceParent(FName Id) const
 
 double URogueDivinity::GetCadencePurchaseGain(FName Id,int32 NextRank,ERogueRarity NextRarity) const
 {
+    // These sword upgrades invest only in their stated damage or reach. Keep
+    // this guard shared by previews, rank purchases and rarity-only promotions.
+    if(Id==TEXT("Sword.HonedEdge")||Id==TEXT("Sword.WideArc"))return 0.;
     const FName Parent=ResolveCadenceParent(Id);
     if(Parent.IsNone()||NextRank<=0||int(NextRarity)>int(ERogueRarity::Legendary))return 0.;
     const int32 OldRank=GetRank(Id);

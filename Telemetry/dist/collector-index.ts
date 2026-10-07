@@ -55,7 +55,7 @@ function validateReport(p) {
   if (p.machine.tester_label !== undefined) str(p.machine.tester_label, 'machine.tester_label', 64, true);
   const r = p.run; obj(r, 'run'); need(UUID.test(r.run_id), 'run.run_id');
   id(r.map_id, 'run.map_id'); id(r.character_id, 'run.character_id');
-  need(['victory','defeat'].includes(r.outcome), 'run.outcome');
+  need(['victory','defeat','retreated'].includes(r.outcome), 'run.outcome');
   num(r.duration_seconds, 'run.duration_seconds', 86400);
   need(typeof r.completed_utc === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(r.completed_utc) && Number.isFinite(Date.parse(r.completed_utc)) && new Date(r.completed_utc).toISOString().slice(0,19)===r.completed_utc.slice(0,19), 'run.completed_utc');
   if (r.seed !== null) { num(r.seed, 'run.seed', 9007199254740991, -2147483648); need(Number.isInteger(r.seed), 'run.seed'); }
@@ -103,6 +103,8 @@ const displayId = id => id === 'StyxWolf' ? 'Keiana' : id;
 const cohort = r => [r.build_version,r.map_id,r.character_id,r.difficulty,r.run_kind];
 const cohortKey = r => JSON.stringify(cohort(r));
 const selectionKinds = new Set(['upgrade_selected','evolution_selected']);
+const victoryRate = rows => ratio(rows.filter(r=>r.outcome==='victory').length,rows.filter(r=>r.outcome==='victory'||r.outcome==='defeat').length);
+const outcomeCounts = rows => [rows.filter(r=>r.outcome==='defeat').length,rows.filter(r=>r.outcome==='retreated').length,rows.filter(r=>r.outcome==='victory'||r.outcome==='defeat').length];
 function summarizeReport(p, receivedAt, rawFileId) {
   const r=p.run;
   const sourceGroups=group(p.combat_windows,w=>w.source_id);

@@ -4,7 +4,9 @@
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
 #include "RogueAudio.h"
+#include "RogueTelemetrySubsystem.h"
 #include "Engine/Canvas.h"
+#include "Engine/GameInstance.h"
 #include "HAL/PlatformApplicationMisc.h"
 
 namespace RogueResults
@@ -151,6 +153,9 @@ void ARogueHUD::DrawResults(ARogueGameMode* Game)
     Button(TEXT("ResultsPrev"),TEXT("PREVIOUS"),183,712,183,39,ResultsPage>0);
     Label(FString::Printf(TEXT("%d / %d"),ResultsPage+1,PageCount),720,717,15,Muted,350,true,29);
     Button(TEXT("ResultsNext"),TEXT("NEXT"),1074,712,183,39,ResultsPage+1<PageCount);
+    const auto* Instance=GetGameInstance();
+    const auto* Telemetry=Instance?Instance->GetSubsystem<URogueTelemetrySubsystem>():nullptr;
+    if(Telemetry) Label(Telemetry->GetStatusText(),720,751,11,Muted,1065,true,22);
     Button(TEXT("CopyRunReport"),bReportCopied?TEXT("REPORT COPIED"):TEXT("COPY PLAYTEST REPORT"),183,773,446,47,true,false);
     Button(TEXT("Return"),TEXT("RETURN TO SANCTUARY [ENTER]"),651,773,606,47,true,true);
     const bool bSaveFailed=Profile()&&!Profile()->LastSaveSucceeded;

@@ -10,14 +10,17 @@ existing valid sharing choices; do not silently enable sharing after an update.
 While preferences load, show a loading state instead of exposing the menu.
 
 Use **Playtest data** and **Share reports** for the optional reporting setting.
-Sharing applies to runs started with it enabled and uploads after defeat or
-victory. Do not promise uploads on retreat, during a run, or while sharing is
-off. Explain that reports include the build, progression, combat, timing, a
+Sharing applies to runs started with it enabled. Uploads start immediately after
+the completed report is saved on defeat, victory or **End Descent** (retreat).
+Network delivery and the spreadsheet's refresh are separate; do not promise
+instant spreadsheet updates, uploads during an unfinished run, crash recovery,
+or transmission while sharing is off. Explain that reports include the build, progression, combat, timing, a
 random installation ID, operating system, CPU, graphics card and memory. This
 identifies an installation and its hardware, not a verified person or unique
 physical computer across reinstalls. The recipients are the developer's
 Supabase database and Google balance spreadsheet. Status text must distinguish
-local recording, queued reports, accepted reports and unconfigured hosting.
+local recording, queued reports, active uploads, accepted reports and invalid or
+unconfigured hosting. Show delivery status on the results screen as well as in Settings.
 Restoring audio/display defaults must not silently enable data sharing.
 
 ## Fractional Evolutions and combat pacing — October 6, 2026

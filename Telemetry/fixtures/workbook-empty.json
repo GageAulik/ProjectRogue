@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-06T23:01:02.363Z",
+  "generated_at": "2026-10-07T04:51:59.260Z",
   "mode": "setup_pending",
   "notes": [
     "PostgreSQL is the detailed source of truth.",
@@ -16,16 +16,19 @@
         "Character",
         "Difficulty",
         "Run kind",
-        "Runs",
+        "Ended runs",
         "Installations",
         "Victories",
-        "Victory rate",
+        "Victory rate (victory/defeat only)",
         "Median duration seconds",
         "Median run level",
         "Median damage / run second",
         "Median damage taken",
         "Median healing",
-        "Damage samples"
+        "Damage samples",
+        "Defeats",
+        "Retreated",
+        "Victory/defeat samples"
       ],
       "rows": [],
       "column_types": []
@@ -39,9 +42,9 @@
         "Difficulty",
         "Run kind",
         "Source ID",
-        "Runs with recorded source",
+        "Ended runs with recorded source",
         "Victories",
-        "Victory rate",
+        "Victory rate (victory/defeat only)",
         "Total Life damage",
         "Hits",
         "Damage / run second",
@@ -50,7 +53,10 @@
         "Active-time samples",
         "Casts (measured only)",
         "Cast samples",
-        "Unknown attribution damage"
+        "Unknown attribution damage",
+        "Defeats",
+        "Retreated",
+        "Victory/defeat samples"
       ],
       "rows": [],
       "column_types": []
@@ -66,13 +72,16 @@
         "Kind",
         "Stable ID",
         "Selections",
-        "Runs",
-        "Victory rate with selection",
+        "Ended runs",
+        "Victory rate with selection (victory/defeat only)",
         "Median selection seconds",
         "Before window damage / second",
         "After window damage / second",
         "Paired samples",
-        "Interpretation"
+        "Interpretation",
+        "Defeats",
+        "Retreated",
+        "Victory/defeat samples"
       ],
       "rows": [],
       "column_types": []
@@ -89,11 +98,14 @@
         "Stable ID",
         "Rank / item level",
         "Rarity",
-        "Runs",
-        "Victory rate with choice",
+        "Ended runs",
+        "Victory rate with choice (victory/defeat only)",
         "Median duration seconds",
         "Median run damage / second",
-        "Interpretation"
+        "Interpretation",
+        "Defeats",
+        "Retreated",
+        "Victory/defeat samples"
       ],
       "rows": [],
       "column_types": []
@@ -143,14 +155,20 @@
         "Run kind",
         "Earlier version",
         "Later version",
-        "Earlier runs",
-        "Later runs",
-        "Earlier victory rate",
-        "Later victory rate",
+        "Earlier ended runs",
+        "Later ended runs",
+        "Earlier victory rate (victory/defeat only)",
+        "Later victory rate (victory/defeat only)",
         "Victory rate difference",
         "Earlier median damage / second",
         "Later median damage / second",
-        "Interpretation"
+        "Interpretation",
+        "Earlier defeats",
+        "Earlier retreated",
+        "Earlier victory/defeat samples",
+        "Later defeats",
+        "Later retreated",
+        "Later victory/defeat samples"
       ],
       "rows": [],
       "column_types": []
@@ -170,13 +188,28 @@
         ],
         [
           "Generated UTC",
-          "2026-10-06T23:01:02.363Z",
+          "2026-10-07T04:51:59.260Z",
           "Template created; collection and scheduled refresh not yet verified"
         ],
         [
           "Run kind",
           "human",
           "Human, development and simulation are never pooled"
+        ],
+        [
+          "Outcome policy",
+          "Victory / defeat / retreated",
+          "Manual retreat ends a round and is stored separately; hard crashes and process kills may not finalize a report"
+        ],
+        [
+          "Victory-rate denominator",
+          "Victories + defeats only",
+          "Retreated rounds are excluded; a retreat-only cohort has a blank victory rate, not zero"
+        ],
+        [
+          "Other metric samples",
+          "All selected ended rounds",
+          "Damage/duration medians and paired-window samples include retreated rounds; inspect outcome counts"
         ],
         [
           "Lookback days",

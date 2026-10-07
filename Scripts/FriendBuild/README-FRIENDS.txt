@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.26.1-consent - October 6, 2026
+Windows 64-bit early playtest - 0.26.2-delivery - October 7, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -19,14 +19,17 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.26.0: OPTIONAL PLAYTEST REPORTS
+NEW IN 0.26.2: IMMEDIATE RUN REPORT UPLOADS
 On first launch, choose I accept or I decline on the Playtest data & game
 analytics screen before the menu. Either choice lets you play, and the game
 remembers your decision. Existing sharing choices are kept when updating.
 You can change the choice in Settings > Playtest data before starting your
 next expedition. Sharing remains off until you accept.
-Eligible runs send a report after defeat or victory. Retreating or closing the
-game does not submit that unfinished run. Offline reports retry later while
+Eligible runs start uploading as soon as the report is saved after defeat,
+victory or End Descent. The results screen shows upload status. The collector
+address issue in earlier builds is fixed, and pending reports retry on startup.
+Closing the game during an unfinished run does not submit it.
+Offline reports retry later while
 the game is open outside an expedition. Turning sharing off removes unsent
 uploads; local reports and already submitted reports remain.
 
@@ -34,6 +37,7 @@ Reports include the game version, gear, talents, powers, upgrades, combat
 results and timing, plus a random installation ID, operating system, CPU,
 graphics card and memory. Reports go to the developer's Supabase database and
 Google balance spreadsheet. You do not need a Google or Supabase login.
+The spreadsheet refreshes every five minutes; server acceptance comes first.
 
 ALSO INCLUDED: EVOLUTION BALANCE AND CAUSEWAY PACING
 Evolved attacks now grow directly with their parent power, with much lower

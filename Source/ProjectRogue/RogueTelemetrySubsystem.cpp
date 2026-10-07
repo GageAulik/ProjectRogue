@@ -187,6 +187,23 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
     GConfig->GetBool(TEXT("RogueTelemetry"), TEXT("AllowLocalhostHttp"), bAllowLocalhostHttp, GGameIni);
     GConfig->GetString(TEXT("RogueTelemetry"), TEXT("SourceCommit"), SourceCommit, GGameIni);
     GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), BuildVersion, GGameIni);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RogueTelemetryDeliveryAudit")))
+    {
+        FString AuditEndpoint, AuditUserDirectory;
+        const bool bExplicitEndpoint = FParse::Value(FCommandLine::Get(), TEXT("RogueTelemetryAuditEndpoint="), AuditEndpoint);
+        const bool bIsolated = FParse::Value(FCommandLine::Get(), TEXT("UserDir="), AuditUserDirectory)
+            && !AuditUserDirectory.IsEmpty()
+            && FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()),
+                FPaths::ConvertRelativePathToFull(AuditUserDirectory));
+        AuditEndpoint.TrimStartAndEndInline();
+        bLocalDeliveryAudit = bIsolated && bExplicitEndpoint && AuditEndpoint.StartsWith(TEXT("http://"))
+            && RogueTelemetry::IsAllowedEndpoint(AuditEndpoint, true);
+        // A malformed audit launch must never inherit the real collector or real player preferences.
+        EndpointUrl = bLocalDeliveryAudit ? AuditEndpoint : FString();
+        bAllowLocalhostHttp = bLocalDeliveryAudit;
+    }
+#endif
     Storage = MakeShared<FRogueTelemetryStorage, ESPMode::ThreadSafe>();
     const FString Directory = RootDirectory;
     const FString RevisionPath = FPaths::ConvertRelativePathToFull(FString(FPlatformProcess::BaseDir()) / TEXT("../../../SOURCE-REVISION.json"));
@@ -198,6 +215,7 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
         if (Revision.Len() < 7 || Revision.Len() > 64) Revision.Reset();
         else for (TCHAR Character : Revision) if (!FChar::IsHexDigit(Character)) { Revision.Reset(); break; }
         const FSharingPreferences Preferences = DecodeSharingPreferences(ReadJson(Directory / TEXT("preferences.json"), 4096));
+        const auto PreviousDelivery = ReadJson(Directory / TEXT("delivery-status.json"), 8192);
         if (IFileManager::Get().FileSize(*(Directory / TEXT("installation-id.txt"))) <= 128)
             FFileHelper::LoadFileToString(Id, *(Directory / TEXT("installation-id.txt")));
         Id.TrimStartAndEndInline();
@@ -239,7 +257,7 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
                 if (!bValid || !Loaded.Add(MoveTemp(Report))) IFileManager::Get().Delete(*Path, false, true);
             }
         }
-        AsyncTask(ENamedThreads::GameThread, [WeakThis, Preferences, Id, Revision, Loaded = MoveTemp(Loaded)]() mutable
+        AsyncTask(ENamedThreads::GameThread, [WeakThis, Preferences, Id, Revision, PreviousDelivery, Loaded = MoveTemp(Loaded)]() mutable
         {
             if (auto* Self = WeakThis.Get(); Self && Self->bInitialized)
             {
@@ -253,7 +271,26 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
                 if (!Self->bLabelChanged) Self->TesterLabel = Preferences.TesterLabel.Left(64);
                 if (Self->bDecisionMade && Self->bSharingEnabled && Self->ConsentGeneration == 0) Self->Queue = MoveTemp(Loaded);
                 Self->bLoaded = true;
+                if (PreviousDelivery && Self->Queue.All().IsEmpty() && Self->bSharingEnabled)
+                {
+                    FString PreviousState, PreviousId;
+                    if (PreviousDelivery->TryGetStringField(TEXT("state"), PreviousState)
+                        && (PreviousState == TEXT("accepted") || PreviousState == TEXT("duplicate") || PreviousState == TEXT("rejected") || PreviousState == TEXT("exhausted"))
+                        && PreviousDelivery->TryGetStringField(TEXT("report_id"), PreviousId) && RogueTelemetry::IsReportId(PreviousId))
+                    {
+                        Self->DeliveryState = PreviousState; Self->DeliveryReportId = PreviousId;
+                        double Attempts = 0, HttpCode = 0;
+                        PreviousDelivery->TryGetNumberField(TEXT("attempts"), Attempts);
+                        PreviousDelivery->TryGetNumberField(TEXT("http_code"), HttpCode);
+                        Self->DeliveryAttempts = FMath::IsFinite(Attempts) ? static_cast<int32>(FMath::Clamp(Attempts, 0., double(RogueTelemetry::MaxAttempts))) : 0;
+                        Self->DeliveryHttpCode = FMath::IsFinite(HttpCode) ? static_cast<int32>(FMath::Clamp(HttpCode, 0., 599.)) : 0;
+                    }
+                }
+                if (!Self->Queue.All().IsEmpty())
+                    Self->SetDeliveryState(TEXT("queued"), Self->Queue.All()[0].Id, 0, Self->Queue.All()[0].Attempts);
+                else if (Self->DeliveryState == TEXT("loading")) Self->SetDeliveryState(TEXT("ready"));
                 if (Self->bPreferenceChanged || Self->bLabelChanged) Self->PersistPreferences(!Self->bSharingEnabled);
+                Self->TryDispatchPending();
             }
         });
     });
@@ -283,6 +320,76 @@ bool URogueTelemetrySubsystem::IsGameplayActive() const
     return false;
 }
 
+FString URogueTelemetrySubsystem::GetDispatchBlocker() const
+{
+    if (!bInitialized || !bLoaded) return TEXT("loading");
+    if (!bDecisionMade) return TEXT("no_decision");
+    if (!bSharingEnabled) return TEXT("disabled");
+    if (bAutomatedSession && !bLocalDeliveryAudit) return TEXT("automated_session");
+    if (IsGameplayActive()) return TEXT("gameplay_active");
+    if (EndpointUrl.IsEmpty()) return TEXT("endpoint_missing");
+    if (!RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return TEXT("endpoint_invalid");
+    if (Request) return TEXT("request_active");
+    if (!PreparingRequestId.IsEmpty()) return TEXT("preparing");
+    return FString();
+}
+
+TSharedPtr<FJsonObject> URogueTelemetrySubsystem::BuildDeliveryDiagnostics() const
+{
+    const auto Json = MakeShared<FJsonObject>();
+    Json->SetNumberField(TEXT("schema_version"), 1);
+    Json->SetStringField(TEXT("state"), DeliveryState);
+    Json->SetStringField(TEXT("dispatch_blocker"), GetDispatchBlocker());
+    Json->SetStringField(TEXT("report_id"), DeliveryReportId);
+    Json->SetNumberField(TEXT("attempts"), DeliveryAttempts);
+    Json->SetNumberField(TEXT("http_code"), DeliveryHttpCode);
+    Json->SetStringField(TEXT("updated_utc"), DeliveryUpdatedUtc);
+    Json->SetBoolField(TEXT("preferences_loaded"), bLoaded);
+    Json->SetBoolField(TEXT("decision_made"), bDecisionMade);
+    Json->SetBoolField(TEXT("sharing_enabled"), bSharingEnabled);
+    Json->SetBoolField(TEXT("automated_session"), bAutomatedSession);
+    Json->SetBoolField(TEXT("local_delivery_audit"), bLocalDeliveryAudit);
+    Json->SetBoolField(TEXT("endpoint_configured"), !EndpointUrl.IsEmpty());
+    Json->SetBoolField(TEXT("endpoint_valid"), RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp));
+    Json->SetNumberField(TEXT("pending_reports"), Queue.All().Num());
+    const auto* Pending = Queue.Find(DeliveryReportId);
+    Json->SetNumberField(TEXT("next_attempt_utc"), Pending ? Pending->NextAttemptUtc : 0.);
+    return Json;
+}
+
+void URogueTelemetrySubsystem::PersistDeliveryDiagnostics()
+{
+    if (!Storage) return;
+    const auto Json = BuildDeliveryDiagnostics();
+    Json->RemoveField(TEXT("updated_utc"));
+    const FString Fingerprint = JsonString(Json.ToSharedRef());
+    if (Fingerprint == LastDiagnosticsFingerprint) return; // Tick may inspect gates every frame; disk writes only follow state changes.
+    LastDiagnosticsFingerprint = Fingerprint;
+    DeliveryUpdatedUtc = FDateTime::UtcNow().ToIso8601();
+    Json->SetStringField(TEXT("updated_utc"), DeliveryUpdatedUtc);
+    const FString Path = RootDirectory / TEXT("delivery-status.json"), Body = JsonString(Json.ToSharedRef());
+    Storage->Enqueue(TEXT("delivery-status"), [Path, Body]() { AtomicWrite(Path, Body); });
+}
+
+void URogueTelemetrySubsystem::SetDeliveryState(const FString& State, const FString& ReportId, int32 HttpCode, int32 Attempts)
+{
+    DeliveryState = State;
+    if (!ReportId.IsEmpty()) DeliveryReportId = ReportId;
+    DeliveryHttpCode = HttpCode;
+    if (Attempts >= 0) DeliveryAttempts = Attempts;
+    else if (const auto* Pending = Queue.Find(DeliveryReportId)) DeliveryAttempts = Pending->Attempts;
+    if (State == TEXT("saving")) LastStatus = TEXT("Saving completed run report...");
+    else if (State == TEXT("queued") || State == TEXT("preparing")) LastStatus = TEXT("Report saved locally; waiting to share.");
+    else if (State == TEXT("sending")) LastStatus = TEXT("Sharing completed run report...");
+    else if (State == TEXT("accepted") || State == TEXT("duplicate")) LastStatus = TEXT("Completed run report shared successfully.");
+    else if (State == TEXT("retry_wait")) LastStatus = TEXT("Report saved locally; sharing will retry automatically.");
+    else if (State == TEXT("rejected")) LastStatus = TEXT("Report saved locally; the collector did not accept it.");
+    else if (State == TEXT("exhausted")) LastStatus = TEXT("Report saved locally; sharing stopped after repeated failures.");
+    else if (State == TEXT("storage_error")) LastStatus = TEXT("Could not save the report for sharing. Check available disk space.");
+    else if (State == TEXT("ready") || State == TEXT("disabled")) LastStatus.Reset();
+    PersistDeliveryDiagnostics();
+}
+
 void URogueTelemetrySubsystem::CancelRequest()
 {
     ++RequestSerial;
@@ -309,6 +416,7 @@ void URogueTelemetrySubsystem::SetSharingEnabled(bool bEnabled)
     if (!bEnabled) Queue.Reset();
     LastStatus.Reset();
     PersistPreferences(!bEnabled);
+    SetDeliveryState(bEnabled ? TEXT("ready") : TEXT("disabled"));
 }
 
 void URogueTelemetrySubsystem::SetTesterLabel(const FString& Label)
@@ -366,13 +474,13 @@ void URogueTelemetrySubsystem::BeginRun(const FGuid& RunId)
 
 void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& Report, const FString& RunKind)
 {
-    if (!bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || !Report || !EligibleRunId.IsValid()) return;
+    if (!bLoaded || !bDecisionMade || !bSharingEnabled || (bAutomatedSession && !bLocalDeliveryAudit) || !Report || !EligibleRunId.IsValid()) return;
     const TSharedPtr<FJsonObject>* Run = nullptr;
     FString Id, Outcome;
     if (!Report->TryGetObjectField(TEXT("run"), Run) || !(*Run)->TryGetStringField(TEXT("run_id"), Id)
         || Id != EligibleRunId.ToString(EGuidFormats::DigitsWithHyphensLower)
         || !(*Run)->TryGetStringField(TEXT("outcome"), Outcome)
-        || (Outcome != TEXT("death") && Outcome != TEXT("victory") && Outcome != TEXT("defeat"))) return;
+        || (Outcome != TEXT("death") && Outcome != TEXT("victory") && Outcome != TEXT("defeat") && Outcome != TEXT("retreated"))) return;
     EligibleRunId.Invalidate(); // End callbacks are idempotent, even after the queue entry has been uploaded.
     if (InstallationId.IsEmpty()) { LastStatus = TEXT("Report sharing could not save its installation identifier."); return; }
 
@@ -392,6 +500,7 @@ void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& 
 #if WITH_EDITOR
     else if (GetWorld() && GetWorld()->WorldType == EWorldType::PIE) Kind = TEXT("development");
 #endif
+    if (bLocalDeliveryAudit) Kind = TEXT("simulation");
     Packet->SetStringField(TEXT("run_kind"), Kind);
     const auto Consent = MakeShared<FJsonObject>();
     Consent->SetBoolField(TEXT("enabled"), true);
@@ -399,12 +508,22 @@ void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& 
     Packet->SetObjectField(TEXT("consent"), Consent);
     const auto Machine = MakeShared<FJsonObject>();
     Machine->SetStringField(TEXT("installation_id"), InstallationId);
-    FString OS, OSVersion;
-    FPlatformMisc::GetOSVersions(OS, OSVersion);
-    Machine->SetStringField(TEXT("os"), (OS + TEXT(" ") + OSVersion).TrimStartAndEnd().Left(256));
-    Machine->SetStringField(TEXT("cpu"), FPlatformMisc::GetCPUBrand().Left(256));
-    Machine->SetStringField(TEXT("gpu"), FPlatformMisc::GetPrimaryGPUBrand().Left(256));
-    Machine->SetNumberField(TEXT("ram_mb"), static_cast<double>(FPlatformMemory::GetConstants().TotalPhysical / (1024 * 1024)));
+    if (bLocalDeliveryAudit)
+    {
+        Machine->SetStringField(TEXT("os"), TEXT("Local delivery audit"));
+        Machine->SetStringField(TEXT("cpu"), TEXT("Synthetic test CPU"));
+        Machine->SetStringField(TEXT("gpu"), TEXT("Synthetic test GPU"));
+        Machine->SetNumberField(TEXT("ram_mb"), 1024);
+    }
+    else
+    {
+        FString OS, OSVersion;
+        FPlatformMisc::GetOSVersions(OS, OSVersion);
+        Machine->SetStringField(TEXT("os"), (OS + TEXT(" ") + OSVersion).TrimStartAndEnd().Left(256));
+        Machine->SetStringField(TEXT("cpu"), FPlatformMisc::GetCPUBrand().Left(256));
+        Machine->SetStringField(TEXT("gpu"), FPlatformMisc::GetPrimaryGPUBrand().Left(256));
+        Machine->SetNumberField(TEXT("ram_mb"), static_cast<double>(FPlatformMemory::GetConstants().TotalPhysical / (1024 * 1024)));
+    }
     if (!TesterLabel.IsEmpty()) Machine->SetStringField(TEXT("tester_label"), TesterLabel);
     Packet->SetObjectField(TEXT("machine"), Machine);
     RogueTelemetry::FPendingReport Pending;
@@ -417,21 +536,25 @@ void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& 
         const bool bTooLarge = Pending.Bytes() > RogueTelemetry::MaxReportBytes;
         const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
         const uint32 Generation = ConsentGeneration;
-        const bool bQueued = Storage->Enqueue(TEXT("export-") + Id, [Path, Body = MoveTemp(Pending.Body), WeakThis, Generation, bTooLarge]()
+        const bool bQueued = Storage->Enqueue(TEXT("export-") + Id, [Path, Id, Body = MoveTemp(Pending.Body), WeakThis, Generation, bTooLarge]()
         {
             const bool bSaved = AtomicWrite(Path, Body);
-            AsyncTask(ENamedThreads::GameThread, [WeakThis, Generation, bTooLarge, bSaved]()
+            AsyncTask(ENamedThreads::GameThread, [WeakThis, Id, Generation, bTooLarge, bSaved]()
             {
                 if (auto* Self = WeakThis.Get(); Self && Self->bInitialized && Self->ConsentGeneration == Generation)
+                {
+                    Self->SetDeliveryState(bSaved ? TEXT("local_only") : TEXT("storage_error"), Id, 0, 0);
                     Self->LastStatus = !bSaved ? TEXT("Could not save the report. Check available disk space.")
                         : bTooLarge ? TEXT("Report saved locally; it is too large to share automatically.")
                         : TEXT("Report saved locally; the sharing queue is full.");
+                }
             });
         });
+        SetDeliveryState(bQueued ? TEXT("saving") : TEXT("storage_error"), Id, 0, 0);
         LastStatus = bQueued ? TEXT("Saving completed run report locally...") : TEXT("Report storage is busy. This report was not saved.");
         return;
     }
-    LastStatus = TEXT("Saving completed run report...");
+    SetDeliveryState(TEXT("saving"), Id, 0, 0);
     PersistReport(Pending, true, false);
 }
 
@@ -452,17 +575,22 @@ void URogueTelemetrySubsystem::PersistReport(const RogueTelemetry::FPendingRepor
         {
             if (auto* Self = WeakThis.Get(); Self && Self->bInitialized && Generation == Self->ConsentGeneration)
             {
-                if (bPrepareRequest && Self->PreparingRequestId == Id) Self->PreparingRequestId.Reset();
+                const bool bContinuePreparedRequest = bPrepareRequest && Self->PreparingRequestId == Id;
+                if (bContinuePreparedRequest) Self->PreparingRequestId.Reset();
                 if (!bSaved)
                 {
                     Self->Queue.Remove(Id);
-                    Self->LastStatus = TEXT("Could not save the report for sharing. Check available disk space.");
+                    Self->SetDeliveryState(TEXT("storage_error"), Id);
                 }
                 else if (auto* Pending = Self->Queue.Find(Id))
                 {
                     Pending->bSaved = true;
-                    if (bPrepareRequest) Self->ReadyRequestId = Id;
-                    Self->LastStatus = TEXT("Report saved locally; waiting to share.");
+                    if (bContinuePreparedRequest) Self->ReadyRequestId = Id;
+                    const bool bRetryWaiting = Pending->NextAttemptUtc > FDateTime::UtcNow().ToUnixTimestamp() && !bContinuePreparedRequest;
+                    Self->SetDeliveryState(bRetryWaiting ? TEXT("retry_wait") : TEXT("queued"), Id,
+                        bRetryWaiting && Self->DeliveryReportId == Id ? Self->DeliveryHttpCode : 0);
+                    // The durable save is the dispatch boundary; no extra gameplay frame or polling delay is required.
+                    Self->TryDispatchPending();
                 }
             }
         });
@@ -471,7 +599,7 @@ void URogueTelemetrySubsystem::PersistReport(const RogueTelemetry::FPendingRepor
     {
         if (PreparingRequestId == Id) PreparingRequestId.Reset();
         Queue.Remove(Id);
-        LastStatus = TEXT("Report sharing is busy. This report was not queued.");
+        SetDeliveryState(TEXT("storage_error"), Id);
     }
 }
 
@@ -485,8 +613,12 @@ void URogueTelemetrySubsystem::RemovePending(const FString& Id)
 
 void URogueTelemetrySubsystem::Tick(float DeltaTime)
 {
-    if (!bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || IsGameplayActive() || Request || !PreparingRequestId.IsEmpty()
-        || !RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return;
+    TryDispatchPending();
+}
+
+void URogueTelemetrySubsystem::TryDispatchPending()
+{
+    if (!GetDispatchBlocker().IsEmpty()) { PersistDeliveryDiagnostics(); return; }
     if (!ReadyRequestId.IsEmpty())
     {
         const FString Id = MoveTemp(ReadyRequestId);
@@ -500,9 +632,9 @@ void URogueTelemetrySubsystem::Tick(float DeltaTime)
         if (!Candidate.bSaved || Candidate.NextAttemptUtc > Now) continue;
         if (Candidate.Attempts >= RogueTelemetry::MaxAttempts)
         {
-            const FString Id = Candidate.Id;
+            const FString Id = Candidate.Id; const int32 Attempts = Candidate.Attempts;
             RemovePending(Id);
-            LastStatus = TEXT("Report saved locally; sharing stopped after repeated failures.");
+            SetDeliveryState(TEXT("exhausted"), Id, 0, Attempts);
             return;
         }
         auto* Pending = Queue.Find(Candidate.Id);
@@ -510,15 +642,17 @@ void URogueTelemetrySubsystem::Tick(float DeltaTime)
         Pending->NextAttemptUtc = Now + RogueTelemetry::RetrySeconds(Pending->Attempts, FGuid::NewGuid().A);
         Pending->bSaved = false;
         PreparingRequestId = Pending->Id;
+        SetDeliveryState(TEXT("preparing"), Pending->Id);
         PersistReport(*Pending, false, true); // Persist the attempt before any request leaves the process.
         return;
     }
+    PersistDeliveryDiagnostics();
 }
 
 void URogueTelemetrySubsystem::StartRequest(const FString& Id)
 {
     const auto* Pending = Queue.Find(Id);
-    if (!Pending || !bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || IsGameplayActive()) return;
+    if (!Pending || !GetDispatchBlocker().IsEmpty()) { PersistDeliveryDiagnostics(); return; }
     Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(EndpointUrl);
     Request->SetVerb(TEXT("POST"));
@@ -550,15 +684,17 @@ void URogueTelemetrySubsystem::StartRequest(const FString& Id)
             Result = bRetryable ? RogueTelemetry::EResponse::Retry : RogueTelemetry::EResponse::Rejected;
         if (Result == RogueTelemetry::EResponse::Acknowledged)
         {
+            const int32 Attempts = Pending->Attempts;
             Self->RemovePending(Id);
-            Self->LastStatus = TEXT("Completed run report shared successfully.");
+            Self->SetDeliveryState(Status, Id, Code, Attempts);
+            Self->TryDispatchPending();
         }
         else if (Result == RogueTelemetry::EResponse::Rejected || Pending->Attempts >= RogueTelemetry::MaxAttempts)
         {
+            const int32 Attempts = Pending->Attempts;
             Self->RemovePending(Id);
-            Self->LastStatus = Result == RogueTelemetry::EResponse::Rejected
-                ? TEXT("Report saved locally; the collector did not accept it.")
-                : TEXT("Report saved locally; sharing stopped after repeated failures.");
+            Self->SetDeliveryState(Result == RogueTelemetry::EResponse::Rejected ? TEXT("rejected") : TEXT("exhausted"), Id, Code, Attempts);
+            Self->TryDispatchPending();
         }
         else
         {
@@ -570,16 +706,19 @@ void URogueTelemetrySubsystem::StartRequest(const FString& Id)
                 Pending->NextAttemptUtc = FMath::Max(Pending->NextAttemptUtc,
                     Now + FMath::Min(RetryAfter, 3600.));
             Pending->bSaved = false;
+            Self->SetDeliveryState(TEXT("retry_wait"), Id, Code);
             Self->PersistReport(*Pending, false, false);
-            Self->LastStatus = TEXT("Report saved locally; sharing will retry later.");
         }
     });
-    LastStatus = TEXT("Sharing completed run report...");
+    SetDeliveryState(TEXT("sending"), Id);
     if (!Request->ProcessRequest())
     {
         // Engines may dispatch the completion callback immediately on failure.
-        if (Request) { Request->OnProcessRequestComplete().Unbind(); Request.Reset(); }
-        LastStatus = TEXT("Report saved locally; sharing will retry later.");
+        if (Request && RequestSerial == Serial)
+        {
+            Request->OnProcessRequestComplete().Unbind(); Request.Reset();
+            SetDeliveryState(TEXT("retry_wait"), Id);
+        }
     }
 }
 
@@ -588,15 +727,18 @@ FString URogueTelemetrySubsystem::GetStatusText() const
     if (!bLoaded) return TEXT("Loading report sharing preferences...");
     if (!bDecisionMade) return TEXT("Choose whether to share completed run reports.");
     if (!bSharingEnabled) return LastStatus.IsEmpty() ? TEXT("Sharing is off. Pending uploads are removed; local reports remain.") : LastStatus;
-    if (bAutomatedSession) return TEXT("Sharing preferences are isolated for this automated session. No reports are sent.");
+    if (bAutomatedSession && !bLocalDeliveryAudit) return TEXT("Sharing preferences are isolated for this automated session. No reports are sent.");
     if (EndpointUrl.IsEmpty()) return TEXT("Sharing is on, but the collector is not configured. Reports stay local.");
     if (!RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return TEXT("Sharing is on, but the collector address is invalid. Reports stay local.");
     if (IsGameplayActive()) return EligibleRunId.IsValid()
-        ? TEXT("Sharing is on. This run can be shared after defeat or victory.")
+        ? TEXT("Sharing is on. This run will be shared when it ends.")
         : TEXT("Sharing is on for your next run.");
     if (!LastStatus.IsEmpty()) return LastStatus;
     if (!Queue.All().IsEmpty()) return FString::Printf(TEXT("%d completed run reports waiting to share."), Queue.All().Num());
-    return TEXT("Sharing is on. Completed runs will be shared after defeat or victory.");
+    if (DeliveryState == TEXT("accepted") || DeliveryState == TEXT("duplicate")) return TEXT("Completed run report shared successfully.");
+    if (DeliveryState == TEXT("rejected")) return TEXT("Report saved locally; the collector did not accept it.");
+    if (DeliveryState == TEXT("exhausted")) return TEXT("Report saved locally; sharing stopped after repeated failures.");
+    return TEXT("Sharing is on. Reports are sent as soon as each run ends.");
 }
 
 #if WITH_DEV_AUTOMATION_TESTS

@@ -1,6 +1,27 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "RogueTelemetryQueue.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTelemetryConfigTest, "ProjectRogue.Telemetry.CollectorConfiguration", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRogueTelemetryConfigTest::RunTest(const FString& Parameters)
+{
+    FString Path = FPaths::ProjectConfigDir() / TEXT("DefaultGame.ini");
+    FParse::Value(FCommandLine::Get(), TEXT("RogueTelemetryPackagedConfig="), Path);
+    FString Contents, Endpoint;
+    if (!TestTrue(TEXT("Actual project or extracted package configuration is readable"), FFileHelper::LoadFileToString(Contents, *Path))) return false;
+    FConfigFile Parsed;
+    Parsed.ProcessInputFileContents(Contents, Path);
+    TestTrue(TEXT("Unreal reads the collector configuration"), Parsed.GetString(TEXT("RogueTelemetry"), TEXT("EndpointUrl"), Endpoint));
+    TestEqual(TEXT("Unreal preserves the complete collector URL"), Endpoint,
+        FString(TEXT("https://rbvheftzuwvfojtgrzyv.supabase.co/functions/v1/collect-run")));
+    TestTrue(TEXT("Parsed Shipping collector passes the upload policy"), RogueTelemetry::IsAllowedEndpoint(Endpoint, false));
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTelemetryQueueTest, "ProjectRogue.Telemetry.QueueBoundsAndDeduplication", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRogueTelemetryQueueTest::RunTest(const FString& Parameters)

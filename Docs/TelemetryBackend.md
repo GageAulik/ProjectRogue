@@ -1,10 +1,11 @@
 # Telemetry backend and balance workbook
 
 The deployment is Supabase/PostgreSQL. Google Sheets is a bounded analysis view.
-The game posts only completed victory/defeat reports to a public write-only
+The game posts finalized victory, defeat, and manually retreated rounds to a public write-only
 Edge Function. It has no database, admin, Google, or export credential. Opted-out
-play does not call this pipeline. Quit/abandon/crash sessions are not completion
-reports. Machine and run claims are client supplied and unverified; this is
+play does not call this pipeline. Normal **End Descent** finalization uses the
+existing `retreated` outcome, separately from defeat. Abrupt process kills and
+crashes cannot guarantee finalization or immediate delivery. Machine and run claims are client supplied and unverified; this is
 playtest evidence, not authentication or anti-cheat.
 
 ## Files and current verification
@@ -21,6 +22,16 @@ playtest evidence, not authentication or anti-cheat.
 - `Telemetry/fixtures/workbook-empty.json`: setup-pending workbook layout.
   `workbook-demo.json` contains labelled synthetic examples, never player evidence.
 - `Telemetry/tests/database-smoke.sql`: rollback-only real database verification.
+- `Telemetry/tests/database-retreated-verify.sql`: read-only production outcome
+  and permissions verification; no report inserts or ingestion calls.
+
+On 2026-10-07 the additive retreat migration and both generated function bundles
+were deployed. All six production metadata checks passed, including the three
+allowed outcomes, RLS, and blocked client-role access. The scheduled workbook
+refresh published the new ended-run and separate defeat/retreat counts. Its
+observed human cohort contained one defeat and no retreats; live retreat
+ingestion was not exercised. Hash-linked deployment evidence is in
+`Saved/Validation/TelemetryDelivery-20261007/LiveDeploymentVerification.json`.
 
 Run `node --test tests/*.test.mjs`, `node scripts/demo.mjs`, and
 `node scripts/bundle.mjs` from `Telemetry` with Node 20+. The HTTP integration
@@ -34,20 +45,34 @@ SQL smoke check against PostgreSQL. No third-party package is needed.
 1. In the intended Supabase project SQL Editor, execute the single migration.
    It creates new objects and should be applied once. Keep `telemetry` out of
    the project's exposed Data API schemas. Do not add anonymous RLS policies.
-2. Execute `Telemetry/tests/database-smoke.sql`. It checks client-role denial,
+   Then apply `202610070001_retreated_runs.sql` to allow the schema-1 `retreated`
+   outcome. On an existing deployment, apply only this new migration; do not
+   reapply or modify the original schema migration. It preserves the installed
+   ingestion transaction and permissions, and widens only its outcome guard
+   and the run-table constraint. The optional matching rollback script refuses
+   to run if retreat data exists, preserving those reports.
+2. In a test database, execute `Telemetry/tests/database-smoke.sql`. It checks client-role denial,
    one accepted run, exact duplicate, conflict preservation, child rows, and
    rollback after a child-insert failure. The outer transaction rolls everything
-   back, so no synthetic rows remain. Success must be verified before release.
+   back, so no synthetic rows remain.
+   Also run `tests/database-retreated-smoke.sql` after the new migration to
+   verify retreat acceptance, distinct storage, deduplication and rollback.
+   For the existing production deployment, run
+   `tests/database-retreated-verify.sql` instead. All six metadata checks must
+   return true; this verifies the installed outcome guard, validated constraint,
+   RLS and effective privileges without inserting even temporary test reports.
 3. Create an Edge Function named `collect-run`, paste `dist/collector-index.ts`,
    disable JWT verification and deploy. The function uses server-provided
    `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` only inside the function.
 4. The game endpoint is
    `https://PROJECT_REF.supabase.co/functions/v1/collect-run`.
    Send JSON with Content-Type `application/json`; no game API key is needed.
-5. Verify a consented **simulation** sample, the same retry, and a changed report
+5. In a test deployment, verify a consented **simulation** sample, the same retry, and a changed report
    return 201 accepted, 200 duplicate, and 409 conflict. Inspect stored numeric
    values, normalized row counts and the original digest. Keep test cohorts out
-   of human analysis. Use private SQL to remove test rows if desired.
+   of human analysis. Production updates use the read-only checks above and
+   the next scheduled workbook refresh; do not insert synthetic production rows
+   as part of this verification.
 
 CLI alternative from `Telemetry`: link the approved project with the Supabase
 CLI, run `supabase db push`, and deploy `collect-run` and `dashboard-data` with
@@ -97,6 +122,8 @@ remains the database and collector.
 
 ## Data contract and safe retries
 
+Schema 1 accepts `victory`, `defeat`, and `retreated`. Existing victory/defeat
+reports remain compatible; retreat never rewrites or relabels those reports.
 Schema 1 uses lowercase 36-character UUIDs for `report_id`,
 `machine.installation_id`, and `run.run_id`. The client normally sets report ID
 equal to run ID. A stable random installation UUID distinguishes installations;
@@ -129,8 +156,11 @@ not proof of who produced the contents.
 - Other HTTP 200 contents are not a valid upload acknowledgment.
 
 The game must require the matching report ID in the successful JSON response
-before deleting an immutable queued report. Only terminal death/victory queues a
-report. Optional metrics use null when unknown; the workbook emits blank cells,
+before deleting an immutable queued report. A normal round end (victory, defeat,
+or manual retreat) queues a consented report. Immediate dispatch means the
+client starts an asynchronous request after the report is durably saved; an
+offline connection, quota or service failure can still require a later retry.
+Optional metrics use null when unknown; the workbook emits blank cells,
 not invented zeros. Damage means actual Life damage. Shield damage, overkill,
 casts, active time, and critical hits remain separate where measured.
 
@@ -178,6 +208,14 @@ recorded source window, not pick rate: a selected source producing no window may
 be absent. Damage/run-second is contribution across the whole run. Active DPS
 and casts stay blank without actual measurements. Never label these metrics
 cast frequency or actual uptime if the client did not record those clocks.
+
+Retreated rounds remain a distinct outcome in the database and Run Explorer.
+Aggregate tabs show separate defeat and retreat counts plus victory/defeat
+sample counts. Victory rates divide victories by **victories + defeats only**;
+retreats do not count as deaths or as combat-result samples. Retreat-only cohorts
+and their patch rate differences stay blank. Counts of ended rounds and other
+descriptive damage/duration metrics include retreats; Data Health states these
+denominators. Build/map/character/difficulty/run-kind cohort separation is unchanged.
 
 Only `upgrade_selected` and `evolution_selected` count as committed selections;
 displayed offers do not. Initial Power Scroll acquisition is distinguished from

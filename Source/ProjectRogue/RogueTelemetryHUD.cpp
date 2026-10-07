@@ -26,7 +26,7 @@ void ARogueHUD::DrawStartupTelemetryPrompt()
     Panel(150,95,1140,720,true);
     Label(TEXT("PLAYTEST DATA & GAME ANALYTICS"),720,150,28,Ivory,970,true,65,true);
     Label(TEXT("Help shape Chronicles of Styx"),720,223,18,Gold,970,true,42);
-    Label(TEXT("Share completed run results to help us balance the game. Reports are sent after defeat or victory."),240,294,16,Ivory,960,false,72);
+    Label(TEXT("Share run results to help us balance the game. Uploads start when a run ends: defeat, victory or End Descent."),240,294,16,Ivory,960,false,72);
     Label(TEXT("Includes game version, gear, talents, powers, upgrades, combat results and their timing."),240,383,16,Muted,960,false,65);
     Label(TEXT("Also includes a random installation ID, operating system, CPU, graphics card and memory."),240,459,16,Muted,960,false,65);
     Label(TEXT("Sent to the developer's Supabase database and Google balance spreadsheet. You can change your choice in Settings > Playtest data."),240,535,16,Muted,960,false,88);
@@ -94,7 +94,7 @@ void ARogueHUD::DrawTelemetrySettings()
     Label(TEXT("Help us balance Chronicles of Styx."),280,262,14,Muted,887,false,38);
     Button(TEXT("TogglePlaytestData"),Enabled?TEXT("SHARE REPORTS: ON"):TEXT("SHARE REPORTS: OFF"),185,325,440,48,Telemetry!=nullptr,Enabled);
     Label(Telemetry?Telemetry->GetStatusText():TEXT("Reporting is unavailable."),185,394,15,Ivory,1040,false,58);
-    Label(TEXT("When enabled before a run, a report is sent after defeat or victory."),185,475,15,Ivory,1040,false,58);
+    Label(TEXT("When enabled before a run, uploads start when it ends: defeat, victory or End Descent."),185,475,15,Ivory,1040,false,58);
     Label(TEXT("Reports include your build, upgrades, combat results and their timing."),185,543,14,Muted,1040,false,54);
     Label(TEXT("A random installation ID, operating system, CPU, graphics card and memory identify the computer used."),185,604,14,Muted,1040,false,70);
     Label(TEXT("Reports go to the developer's Supabase database and Google balance spreadsheet. Offline reports retry later. Turning sharing off removes unsent uploads."),185,682,13,Muted,1040,false,72);

@@ -22,4 +22,5 @@ test('reduced dashboard-paste collector preserves exact ingestion and summary be
   assert.deepEqual(stored.summary,summarizeReport(report,stored.summary.received_at,null));
   report.run.damage=99;assert.equal((await handler(request(report))).status,409);
   assert.equal(stored.p.run.damage,720);
+  const retreat=fixture(2);retreat.run.outcome='retreated';assert.equal((await handler(request(retreat))).status,201);assert.equal((await handler(request(retreat))).status,200);assert.equal([...store.runs.values()][1].summary.outcome,'retreated');
 });

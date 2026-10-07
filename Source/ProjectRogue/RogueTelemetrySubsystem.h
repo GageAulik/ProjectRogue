@@ -30,6 +30,8 @@ public:
     bool IsStartupConsentPending() const { return bRequireStartupDecision && (!bLoaded || !bDecisionMade); }
     void SetSharingEnabled(bool bEnabled);
     FString GetStatusText() const;
+    /** Local diagnostics contain delivery metadata only, never report contents or machine details. */
+    TSharedPtr<FJsonObject> BuildDeliveryDiagnostics() const;
     FString GetTesterLabel() const { return TesterLabel; }
     void SetTesterLabel(const FString& Label);
     void BeginRun(const FGuid& RunId);
@@ -45,16 +47,23 @@ private:
     bool bLabelChanged = false;
     bool bAllowLocalhostHttp = false;
     bool bAutomatedSession = false;
+    bool bLocalDeliveryAudit = false;
     uint32 ConsentGeneration = 0;
     uint32 RequestSerial = 0;
     FString RootDirectory, EndpointUrl, InstallationId, TesterLabel, SourceCommit, BuildVersion;
     FString LastStatus, ReadyRequestId, PreparingRequestId;
+    FString DeliveryState = TEXT("loading"), DeliveryReportId, DeliveryUpdatedUtc, LastDiagnosticsFingerprint;
+    int32 DeliveryAttempts = 0, DeliveryHttpCode = 0;
     FGuid EligibleRunId;
     RogueTelemetry::FQueue Queue;
     TSharedPtr<IHttpRequest, ESPMode::ThreadSafe> Request;
     TSharedPtr<FRogueTelemetryStorage, ESPMode::ThreadSafe> Storage;
 
     bool IsGameplayActive() const;
+    FString GetDispatchBlocker() const;
+    void TryDispatchPending();
+    void SetDeliveryState(const FString& State, const FString& ReportId = FString(), int32 HttpCode = 0, int32 Attempts = -1);
+    void PersistDeliveryDiagnostics();
     void CancelRequest();
     void PersistPreferences(bool bPurgePending);
     void PersistReport(const RogueTelemetry::FPendingReport& Report, bool bExport, bool bPrepareRequest);

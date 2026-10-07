@@ -54,7 +54,7 @@ export function validateReport(p) {
   if (p.machine.tester_label !== undefined) str(p.machine.tester_label, 'machine.tester_label', 64, true);
   const r = p.run; obj(r, 'run'); need(UUID.test(r.run_id), 'run.run_id');
   id(r.map_id, 'run.map_id'); id(r.character_id, 'run.character_id');
-  need(['victory','defeat'].includes(r.outcome), 'run.outcome');
+  need(['victory','defeat','retreated'].includes(r.outcome), 'run.outcome');
   num(r.duration_seconds, 'run.duration_seconds', 86400);
   need(typeof r.completed_utc === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(r.completed_utc) && Number.isFinite(Date.parse(r.completed_utc)) && new Date(r.completed_utc).toISOString().slice(0,19)===r.completed_utc.slice(0,19), 'run.completed_utc');
   if (r.seed !== null) { num(r.seed, 'run.seed', 9007199254740991, -2147483648); need(Number.isInteger(r.seed), 'run.seed'); }

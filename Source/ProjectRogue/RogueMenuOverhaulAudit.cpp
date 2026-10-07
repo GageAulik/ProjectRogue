@@ -40,9 +40,31 @@ namespace RogueMenuAudit
         PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftMouseButton,Event,Event==IE_Released?0.f:1.f));
         const TArray<UInputComponent*> Empty;PC->PlayerInput->ProcessInputStack(Empty,.016f,false);
     }
+    void KeyButton(APlayerController* PC,const FKey& Key,EInputEvent Event)
+    {
+        if(!PC||!PC->PlayerInput)return;
+        PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(Key,Event,Event==IE_Released?0.f:1.f));
+        const TArray<UInputComponent*> Empty;PC->PlayerInput->ProcessInputStack(Empty,.016f,false);
+    }
+    FString ConsentDirectory()
+    {
+        FString Directory=FPaths::ProjectSavedDir()/TEXT("Telemetry");
+#if !UE_BUILD_SHIPPING
+        Directory/=TEXT("Development");
+#endif
+        return Directory/TEXT("Automation");
+    }
+    bool ReadConsent(bool& Enabled,bool& DecisionMade)
+    {
+        FString Text;TSharedPtr<FJsonObject> Preferences;
+        return FFileHelper::LoadFileToString(Text,*(ConsentDirectory()/TEXT("preferences.json")))
+            &&FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Preferences)&&Preferences.IsValid()
+            &&Preferences->TryGetBoolField(TEXT("enabled"),Enabled)
+            &&Preferences->TryGetBoolField(TEXT("decision_made"),DecisionMade);
+    }
 }
 bool URogueMenuOverhaulAudit::ShouldCreateSubsystem(UObject* Outer) const
-{return Super::ShouldCreateSubsystem(Outer)&&FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueMenuOverhaulAudit"));}
+{return Super::ShouldCreateSubsystem(Outer)&&FApp::IsUnattended()&&(FParse::Param(FCommandLine::Get(),TEXT("RogueMenuOverhaulAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueTelemetryConsentAudit")));}
 bool URogueMenuOverhaulAudit::DoesSupportWorldType(EWorldType::Type Type) const{return Type==EWorldType::Game;}
 void URogueMenuOverhaulAudit::Check(bool Passed,const FString& Description)
 {Checks.Add(FString(Passed?TEXT("PASS "):TEXT("FAIL "))+Description);if(!Passed)++Failures;UE_LOG(LogTemp,Display,TEXT("ROGUE MENU AUDIT %s: %s"),Passed?TEXT("PASS"):TEXT("FAIL"),*Description);}
@@ -83,6 +105,147 @@ void URogueMenuOverhaulAudit::Finish()
     FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE MENU AUDIT COMPLETE checks=%d failures=%d saved=%d"),Checks.Num(),Failures,Saved);
     FPlatformMisc::RequestExitWithStatus(false,Failures||!Saved?1:0);
 }
+void URogueMenuOverhaulAudit::TickStartupConsent(ARogueGameMode* G,ARogueHUD* H,APlayerController* PC,URogueSettings* S,double Now)
+{
+    auto* Telemetry=GetWorld()->GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>();
+    if(!Telemetry){Check(false,TEXT("Startup consent subsystem exists"));Finish();return;}
+    if(Stage==0)
+    {
+        if(Now-Started<4||!Telemetry->AreSharingPreferencesLoaded())return;
+        Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Validation/MenuOverhaul"));
+        FString Label;if(FParse::Value(FCommandLine::Get(),TEXT("RogueMenuLabel="),Label))Folder/=FPaths::MakeValidFileName(Label);
+        IFileManager::Get().MakeDirectory(*Folder,true);
+        FString UserDirectory,Choice;
+        const bool Isolated=FParse::Value(FCommandLine::Get(),TEXT("UserDir="),UserDirectory)&&!UserDirectory.IsEmpty()
+            &&FPaths::IsUnderDirectory(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()),FPaths::ConvertRelativePathToFull(UserDirectory));
+        Check(Isolated&&!G->Progression->IsPersistentProfile(),TEXT("Startup consent audit uses an explicit isolated user directory and transient player profile"));
+        const bool ValidChoice=FParse::Value(FCommandLine::Get(),TEXT("RogueConsentChoice="),Choice)
+            &&(Choice==TEXT("accept")||Choice==TEXT("decline"));
+        Check(ValidChoice,TEXT("Startup consent audit declares accept or decline"));
+        if(!Isolated||G->Progression->IsPersistentProfile()||!ValidChoice){Finish();return;}
+        bConsentAccept=Choice==TEXT("accept");bConsentExpectSaved=FParse::Param(FCommandLine::Get(),TEXT("RogueConsentExpectSaved"));
+        FParse::Value(FCommandLine::Get(),TEXT("RogueMenuScale="),ReadingScale);ReadingScale=FMath::Clamp(ReadingScale,1.f,1.35f);
+        S->SetInterfaceScale(ReadingScale);
+        ConsentCharacter=G->Progression->GetActiveCharacterId();ConsentExperience=G->Progression->GetCharacterExperience();ConsentObols=G->Progression->Obols;
+        for(const auto& Item:G->Progression->Inventory)ConsentInventory.Add(Item.Id);
+        ConsentEquipped=G->Progression->Equipped;ConsentTalents=G->Progression->TalentRanks;
+        // This branch never seeds currency, changes characters, awards XP or starts a run.
+        G->SetActorTickEnabled(false);G->Hero->SetActorTickEnabled(false);PC->SetActorTickEnabled(false);
+        Stage=bConsentExpectSaved?210:200;StageStarted=Now;return;
+    }
+    if(Now-StageStarted<.75)return;
+    if(Stage==200)
+    {
+        if(!Shot(H,TEXT("01-Startup-Consent.png")))return;
+        Check(Telemetry->AreSharingPreferencesLoaded()&&!Telemetry->HasSharingDecision()&&!Telemetry->IsSharingEnabled(),TEXT("Fresh preferences require a decision and do not enable sharing"));
+        Check(H->IsStartupTelemetryPromptOpen()&&H->IsStartupTelemetryInputBlocked()&&G->Phase==ERoguePhase::Preparation&&G->bInSanctuary,
+            TEXT("Fresh startup prompt gates the preparation screen"));
+        Check(!H->GetHitBoxWithName(TEXT("Start"))&&!H->GetHitBoxWithName(TEXT("Tab3"))&&!H->GetHitBoxWithName(TEXT("OpenPlaytestData")),
+            TEXT("Startup prompt exposes no underlying menu controls"));
+        const auto MatchesBounds=[this,H](FName Id,FVector2D Origin)
+        {
+            const auto* Hit=H->GetHitBoxWithName(Id);if(!Hit||!Hit->ConsumesInput())return false;
+            for(FVector2D Offset:{FVector2D(1,1),FVector2D(429,1),FVector2D(1,61),FVector2D(429,61),FVector2D(215,31)})
+                if(!Hit->Contains(Pixel(Origin+Offset)))return false;
+            for(FVector2D Offset:{FVector2D(-1,31),FVector2D(431,31),FVector2D(215,-1),FVector2D(215,63)})
+                if(Hit->Contains(Pixel(Origin+Offset)))return false;
+            const auto* Center=H->GetHitBoxAtCoordinates(Pixel(Origin+FVector2D(215,31)),true);
+            return Center&&Center->GetName()==Id;
+        };
+        Check(MatchesBounds(TEXT("StartupTelemetryAccept"),FVector2D(240,690))&&MatchesBounds(TEXT("StartupTelemetryDecline"),FVector2D(770,690)),
+            TEXT("Accept and decline have equal accessible 430 by 62 rendered click regions"));
+        if(!H->IsStartupTelemetryPromptOpen()||Telemetry->HasSharingDecision()){Finish();return;}
+        Advance();return;
+    }
+    if(Stage==201)
+    {
+        for(const FKey Key:{EKeys::Enter,EKeys::Escape})
+        {
+            RogueMenuAudit::KeyButton(PC,Key,IE_Pressed);
+            Check(PC->WasInputKeyJustPressed(Key),TEXT("Simulated startup key reaches player input: ")+Key.ToString());
+            Check(H->HandleStartupTelemetryInput()&&H->IsStartupTelemetryPromptOpen()&&!Telemetry->HasSharingDecision(),
+                TEXT("Unfocused startup key does not choose consent: ")+Key.ToString());
+            RogueMenuAudit::KeyButton(PC,Key,IE_Released);H->HandleStartupTelemetryInput();
+        }
+        const bool MenuBefore=G->bSanctuaryMenuOpen;const int32 TabBefore=H->GetPreparationTab();
+        const FVector2D Empty=Pixel(FVector2D(40,40));
+        Check(!H->UpdateAndDispatchHitBoxClickEvents(Empty,IE_Pressed),TEXT("Unrelated background click has no actionable target"));
+        H->UpdateAndDispatchHitBoxClickEvents(Empty,IE_Released);
+        H->NotifyHitBoxClick(TEXT("Tab3"));H->NotifyHitBoxClick(TEXT("OpenPlaytestData"));H->NotifyHitBoxClick(TEXT("Start"));
+        Check(H->IsStartupTelemetryPromptOpen()&&!Telemetry->HasSharingDecision()&&G->bSanctuaryMenuOpen==MenuBefore&&H->GetPreparationTab()==TabBefore,
+            TEXT("Unrelated and stale menu callbacks cannot bypass startup consent"));
+        G->StartRun();
+        Check(G->Phase==ERoguePhase::Preparation&&G->bInSanctuary&&G->RunTime==0.f&&H->IsStartupTelemetryPromptOpen(),TEXT("Direct StartRun is blocked before a consent decision"));
+        if(G->Phase!=ERoguePhase::Preparation||!H->IsStartupTelemetryPromptOpen()){Finish();return;}
+        Advance();return;
+    }
+    if(Stage==202)
+    {
+        if(!Shot(H,TEXT("02-Startup-Consent-Blocked-Input.png")))return;
+        RogueMenuAudit::MouseButton(PC,IE_Pressed);
+        Click(H,bConsentAccept?TEXT("StartupTelemetryAccept"):TEXT("StartupTelemetryDecline"),FVector2D(bConsentAccept?455:985,721));
+        Check(Telemetry->HasSharingDecision()&&Telemetry->IsSharingEnabled()==bConsentAccept&&!H->IsStartupTelemetryPromptOpen(),TEXT("Explicit rendered choice commits the requested sharing decision and dismisses the prompt"));
+        H->NotifyHitBoxClick(TEXT("Start"));
+        Check(H->IsStartupTelemetryInputBlocked()&&G->Phase==ERoguePhase::Preparation,TEXT("The decision click cannot also activate the underlying menu"));
+        Advance();return;
+    }
+    if(Stage==203)
+    {
+        H->HandleStartupTelemetryInput();
+        Check(H->IsStartupTelemetryInputBlocked()&&G->Phase==ERoguePhase::Preparation,TEXT("Held decision click stays blocked on a later frame"));
+        RogueMenuAudit::MouseButton(PC,IE_Released);H->HandleStartupTelemetryInput();Advance();return;
+    }
+    if(Stage==204)
+    {
+        Check(!H->IsStartupTelemetryInputBlocked(),TEXT("Releasing the decision click restores normal menu input"));
+        bool Enabled=false,DecisionMade=false;
+        const bool Saved=RogueMenuAudit::ReadConsent(Enabled,DecisionMade)&&DecisionMade&&Enabled==bConsentAccept;
+        if(!Saved&&Now-StageStarted<10)return;
+        Check(Saved,TEXT("Explicit sharing choice and decision_made are saved to isolated preferences"));
+        if(!Saved){Finish();return;}
+        Advance();return;
+    }
+    if(Stage==210)
+    {
+        if(!Shot(H,TEXT("01-Startup-Consent-Restart.png")))return;
+        Check(Telemetry->AreSharingPreferencesLoaded()&&Telemetry->HasSharingDecision()&&Telemetry->IsSharingEnabled()==bConsentAccept,
+            TEXT("Restart loads the explicit saved sharing decision"));
+        Check(!H->IsStartupTelemetryPromptOpen()&&!H->IsStartupTelemetryInputBlocked()&&!H->GetHitBoxWithName(TEXT("StartupTelemetryAccept"))&&!H->GetHitBoxWithName(TEXT("StartupTelemetryDecline")),
+            TEXT("Restart does not prompt again after either saved choice"));
+        bool Enabled=false,DecisionMade=false;
+        Check(RogueMenuAudit::ReadConsent(Enabled,DecisionMade)&&DecisionMade&&Enabled==bConsentAccept,TEXT("Restart preserves enabled and decision_made on disk"));
+        if(H->IsStartupTelemetryPromptOpen()||!Telemetry->HasSharingDecision()){Finish();return;}
+        G->OpenSanctuaryMenu(0);Stage=205;StageStarted=Now;return;
+    }
+    if(Stage==205)
+    {
+        if(!Shot(H,TEXT("03-Consent-Embark-Menu.png")))return;
+        Check(G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&H->GetPreparationTab()==0&&H->GetHitBoxWithName(TEXT("Start")),TEXT("Normal embark menu is available after the explicit decision"));
+        Click(H,TEXT("Tab3"),FVector2D(895,142));Advance();return;
+    }
+    if(Stage==206)
+    {
+        Check(H->GetPreparationTab()==3&&!H->IsStartupTelemetryPromptOpen(),TEXT("Rendered menu navigation works after startup consent"));
+        if(!Shot(H,TEXT("04-Consent-Settings.png")))return;
+        Click(H,TEXT("OpenPlaytestData"),FVector2D(675,790));Advance();return;
+    }
+    if(Stage==207)
+    {
+        if(!Shot(H,TEXT("05-Consent-Saved-Choice.png")))return;
+        Check(H->GetHitBoxWithName(TEXT("TogglePlaytestData"))&&Telemetry->HasSharingDecision()&&Telemetry->IsSharingEnabled()==bConsentAccept,
+            TEXT("Playtest settings expose the saved choice without changing it"));
+        Check(!bConsentAccept||Telemetry->GetStatusText().Contains(TEXT("No reports are sent")),TEXT("Automated consent audit keeps accepted sharing network-suppressed"));
+        TArray<FString> Payloads;
+        IFileManager::Get().FindFilesRecursive(Payloads,*(RogueMenuAudit::ConsentDirectory()/TEXT("Pending")),TEXT("*.json"),true,false,false);
+        IFileManager::Get().FindFilesRecursive(Payloads,*(RogueMenuAudit::ConsentDirectory()/TEXT("Reports")),TEXT("*.json"),true,false,false);
+        Check(Payloads.IsEmpty(),TEXT("Consent and menu audit create no queued or exported run reports"));
+        TArray<FGuid> Inventory;for(const auto& Item:G->Progression->Inventory)Inventory.Add(Item.Id);
+        Check(G->Progression->GetActiveCharacterId()==ConsentCharacter&&G->Progression->GetCharacterExperience()==ConsentExperience&&G->Progression->Obols==ConsentObols
+            &&Inventory==ConsentInventory&&G->Progression->Equipped==ConsentEquipped&&G->Progression->TalentRanks==ConsentTalents&&G->Phase==ERoguePhase::Preparation&&G->RunTime==0.f,
+            TEXT("Consent audit preserves character, experience, currency, inventory IDs, equipment and talents without starting a run"));
+        Finish();return;
+    }
+}
 void URogueMenuOverhaulAudit::Tick(float DeltaTime)
 {
     if(Finished)return;const double Now=FPlatformTime::Seconds();if(!Started)Started=Now;
@@ -90,6 +253,7 @@ void URogueMenuOverhaulAudit::Tick(float DeltaTime)
     auto* G=GetWorld()->GetAuthGameMode<ARogueGameMode>();auto* PC=UGameplayStatics::GetPlayerController(this,0);
     auto* H=PC?Cast<ARogueHUD>(PC->GetHUD()):nullptr;auto* S=GetWorld()->GetGameInstance()->GetSubsystem<URogueSettings>();
     if(!G||!PC||!H||!S||!G->Progression||!G->Hero)return;
+    if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelemetryConsentAudit"))){TickStartupConsent(G,H,PC,S,Now);return;}
     if(Stage>0)FRogueAudio::Tick(this,DeltaTime);
     if(Stage==0)
     {

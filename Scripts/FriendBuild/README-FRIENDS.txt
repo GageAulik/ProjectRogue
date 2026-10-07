@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.26.0-reports - October 6, 2026
+Windows 64-bit early playtest - 0.26.1-consent - October 6, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -20,8 +20,11 @@ Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
 NEW IN 0.26.0: OPTIONAL PLAYTEST REPORTS
-Open Settings, choose Playtest data, and turn Share reports on before starting
-an expedition to help us balance the game. Sharing is off by default.
+On first launch, choose I accept or I decline on the Playtest data & game
+analytics screen before the menu. Either choice lets you play, and the game
+remembers your decision. Existing sharing choices are kept when updating.
+You can change the choice in Settings > Playtest data before starting your
+next expedition. Sharing remains off until you accept.
 Eligible runs send a report after defeat or victory. Retreating or closing the
 game does not submit that unfinished run. Offline reports retry later while
 the game is open outside an expedition. Turning sharing off removes unsent

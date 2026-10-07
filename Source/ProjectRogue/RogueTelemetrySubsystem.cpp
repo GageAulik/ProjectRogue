@@ -25,6 +25,42 @@
 namespace
 {
     using namespace RogueTelemetry;
+    struct FSharingPreferences
+    {
+        bool bDecisionMade = false;
+        bool bEnabled = false;
+        FString TesterLabel;
+    };
+
+    FSharingPreferences DecodeSharingPreferences(const TSharedPtr<FJsonObject>& Json)
+    {
+        FSharingPreferences Result;
+        // Missing, unknown-version or malformed preferences require a fresh choice.
+        if (!Json || !Json->HasTypedField<EJson::Number>(TEXT("consent_version"))
+            || Json->GetNumberField(TEXT("consent_version")) != 1
+            || !Json->HasTypedField<EJson::Boolean>(TEXT("enabled"))) return Result;
+        if (Json->HasField(TEXT("decision_made")))
+        {
+            if (!Json->HasTypedField<EJson::Boolean>(TEXT("decision_made"))
+                || !Json->GetBoolField(TEXT("decision_made"))) return Result;
+        }
+        // A valid pre-prompt version-1 enabled value records a prior explicit setting.
+        Result.bDecisionMade = true;
+        Result.bEnabled = Json->GetBoolField(TEXT("enabled"));
+        Json->TryGetStringField(TEXT("tester_label"), Result.TesterLabel);
+        return Result;
+    }
+
+    TSharedRef<FJsonObject> SharingPreferencesJson(bool bEnabled, bool bDecisionMade, const FString& TesterLabel)
+    {
+        const auto Json = MakeShared<FJsonObject>();
+        Json->SetNumberField(TEXT("consent_version"), 1);
+        Json->SetBoolField(TEXT("decision_made"), bDecisionMade);
+        Json->SetBoolField(TEXT("enabled"), bEnabled && bDecisionMade);
+        Json->SetStringField(TEXT("tester_label"), TesterLabel);
+        return Json;
+    }
+
     FString JsonString(const TSharedRef<FJsonObject>& Object)
     {
         FString Result;
@@ -140,7 +176,9 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
         || FParse::Param(FCommandLine::Get(), TEXT("RogueBalance"))
         || FParse::Param(FCommandLine::Get(), TEXT("RogueArtPreview"))
         || FString(FCommandLine::Get()).Contains(TEXT("Audit"));
+    bRequireStartupDecision = !bAutomatedSession;
 #if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("RogueTelemetryConsentAudit"))) bRequireStartupDecision = true;
     RootDirectory /= TEXT("Development");
 #endif
     if (bAutomatedSession) RootDirectory /= TEXT("Automation");
@@ -155,18 +193,11 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
     const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
     Storage->Enqueue(TEXT("initialize"), [Directory, RevisionPath, WeakThis]()
     {
-        bool bEnabled = false;
-        FString Label, Id, Revision;
+        FString Id, Revision;
         if (const auto Manifest = ReadJson(RevisionPath, 64 * 1024)) Manifest->TryGetStringField(TEXT("source_commit"), Revision);
         if (Revision.Len() < 7 || Revision.Len() > 64) Revision.Reset();
         else for (TCHAR Character : Revision) if (!FChar::IsHexDigit(Character)) { Revision.Reset(); break; }
-        if (const auto Preferences = ReadJson(Directory / TEXT("preferences.json"), 4096))
-        {
-            double Version = 0;
-            if (Preferences->TryGetNumberField(TEXT("consent_version"), Version) && Version == 1)
-                Preferences->TryGetBoolField(TEXT("enabled"), bEnabled);
-            Preferences->TryGetStringField(TEXT("tester_label"), Label);
-        }
+        const FSharingPreferences Preferences = DecodeSharingPreferences(ReadJson(Directory / TEXT("preferences.json"), 4096));
         if (IFileManager::Get().FileSize(*(Directory / TEXT("installation-id.txt"))) <= 128)
             FFileHelper::LoadFileToString(Id, *(Directory / TEXT("installation-id.txt")));
         Id.TrimStartAndEndInline();
@@ -176,7 +207,7 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
             if (!AtomicWrite(Directory / TEXT("installation-id.txt"), Id)) Id.Reset();
         }
         RogueTelemetry::FQueue Loaded;
-        if (!bEnabled) PurgePending(Directory);
+        if (!Preferences.bDecisionMade || !Preferences.bEnabled) PurgePending(Directory);
         else
         {
             TArray<FString> Files;
@@ -208,15 +239,19 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
                 if (!bValid || !Loaded.Add(MoveTemp(Report))) IFileManager::Get().Delete(*Path, false, true);
             }
         }
-        AsyncTask(ENamedThreads::GameThread, [WeakThis, bEnabled, Label, Id, Revision, Loaded = MoveTemp(Loaded)]() mutable
+        AsyncTask(ENamedThreads::GameThread, [WeakThis, Preferences, Id, Revision, Loaded = MoveTemp(Loaded)]() mutable
         {
             if (auto* Self = WeakThis.Get(); Self && Self->bInitialized)
             {
                 Self->InstallationId = Id;
                 if (!Revision.IsEmpty()) Self->SourceCommit = Revision;
-                if (!Self->bPreferenceChanged) Self->bSharingEnabled = bEnabled;
-                if (!Self->bLabelChanged) Self->TesterLabel = Label.Left(64);
-                if (Self->bSharingEnabled && Self->ConsentGeneration == 0) Self->Queue = MoveTemp(Loaded);
+                if (!Self->bPreferenceChanged)
+                {
+                    Self->bDecisionMade = Preferences.bDecisionMade;
+                    Self->bSharingEnabled = Preferences.bEnabled;
+                }
+                if (!Self->bLabelChanged) Self->TesterLabel = Preferences.TesterLabel.Left(64);
+                if (Self->bDecisionMade && Self->bSharingEnabled && Self->ConsentGeneration == 0) Self->Queue = MoveTemp(Loaded);
                 Self->bLoaded = true;
                 if (Self->bPreferenceChanged || Self->bLabelChanged) Self->PersistPreferences(!Self->bSharingEnabled);
             }
@@ -263,8 +298,9 @@ void URogueTelemetrySubsystem::CancelRequest()
 
 void URogueTelemetrySubsystem::SetSharingEnabled(bool bEnabled)
 {
-    if ((bLoaded || bPreferenceChanged) && bSharingEnabled == bEnabled) return;
+    if (bDecisionMade && (bLoaded || bPreferenceChanged) && bSharingEnabled == bEnabled) return;
     bPreferenceChanged = true;
+    bDecisionMade = true;
     bSharingEnabled = bEnabled;
     ++ConsentGeneration;
     if (Storage) Storage->ConsentEpoch.Store(ConsentGeneration);
@@ -293,10 +329,7 @@ void URogueTelemetrySubsystem::PersistPreferences(bool bPurgePending)
     if (!Storage) return;
     const auto State = Storage;
     const FString Directory = RootDirectory;
-    const auto Json = MakeShared<FJsonObject>();
-    Json->SetNumberField(TEXT("consent_version"), 1);
-    Json->SetBoolField(TEXT("enabled"), bSharingEnabled);
-    Json->SetStringField(TEXT("tester_label"), TesterLabel);
+    const auto Json = SharingPreferencesJson(bSharingEnabled, bDecisionMade, TesterLabel);
     {
         FScopeLock Lock(&State->Mutex);
         State->PreferencesJson = JsonString(Json);
@@ -328,12 +361,12 @@ void URogueTelemetrySubsystem::PersistPreferences(bool bPurgePending)
 void URogueTelemetrySubsystem::BeginRun(const FGuid& RunId)
 {
     CancelRequest();
-    EligibleRunId = bLoaded && bSharingEnabled ? RunId : FGuid();
+    EligibleRunId = bLoaded && bDecisionMade && bSharingEnabled ? RunId : FGuid();
 }
 
 void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& Report, const FString& RunKind)
 {
-    if (!bLoaded || !bSharingEnabled || bAutomatedSession || !Report || !EligibleRunId.IsValid()) return;
+    if (!bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || !Report || !EligibleRunId.IsValid()) return;
     const TSharedPtr<FJsonObject>* Run = nullptr;
     FString Id, Outcome;
     if (!Report->TryGetObjectField(TEXT("run"), Run) || !(*Run)->TryGetStringField(TEXT("run_id"), Id)
@@ -452,7 +485,7 @@ void URogueTelemetrySubsystem::RemovePending(const FString& Id)
 
 void URogueTelemetrySubsystem::Tick(float DeltaTime)
 {
-    if (!bLoaded || !bSharingEnabled || bAutomatedSession || IsGameplayActive() || Request || !PreparingRequestId.IsEmpty()
+    if (!bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || IsGameplayActive() || Request || !PreparingRequestId.IsEmpty()
         || !RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return;
     if (!ReadyRequestId.IsEmpty())
     {
@@ -485,7 +518,7 @@ void URogueTelemetrySubsystem::Tick(float DeltaTime)
 void URogueTelemetrySubsystem::StartRequest(const FString& Id)
 {
     const auto* Pending = Queue.Find(Id);
-    if (!Pending || !bSharingEnabled || IsGameplayActive()) return;
+    if (!Pending || !bLoaded || !bDecisionMade || !bSharingEnabled || bAutomatedSession || IsGameplayActive()) return;
     Request = FHttpModule::Get().CreateRequest();
     Request->SetURL(EndpointUrl);
     Request->SetVerb(TEXT("POST"));
@@ -553,6 +586,7 @@ void URogueTelemetrySubsystem::StartRequest(const FString& Id)
 FString URogueTelemetrySubsystem::GetStatusText() const
 {
     if (!bLoaded) return TEXT("Loading report sharing preferences...");
+    if (!bDecisionMade) return TEXT("Choose whether to share completed run reports.");
     if (!bSharingEnabled) return LastStatus.IsEmpty() ? TEXT("Sharing is off. Pending uploads are removed; local reports remain.") : LastStatus;
     if (bAutomatedSession) return TEXT("Sharing preferences are isolated for this automated session. No reports are sent.");
     if (EndpointUrl.IsEmpty()) return TEXT("Sharing is on, but the collector is not configured. Reports stay local.");
@@ -564,3 +598,74 @@ FString URogueTelemetrySubsystem::GetStatusText() const
     if (!Queue.All().IsEmpty()) return FString::Printf(TEXT("%d completed run reports waiting to share."), Queue.All().Num());
     return TEXT("Sharing is on. Completed runs will be shared after defeat or victory.");
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueTelemetryStartupConsentTest, "ProjectRogue.Telemetry.StartupConsentPersistence", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FRogueTelemetryStartupConsentTest::RunTest(const FString& Parameters)
+{
+    const FString Directory = FPaths::ProjectSavedDir() / TEXT("Automation")
+        / (TEXT("TelemetryConsent-") + FGuid::NewGuid().ToString(EGuidFormats::Digits));
+    const FString Path = Directory / TEXT("preferences.json");
+    const auto Read = [&]() { return DecodeSharingPreferences(ReadJson(Path, 4096)); };
+    const auto RoundTrip = [&](const TSharedRef<FJsonObject>& Json)
+    {
+        TestTrue(TEXT("Production atomic preference write succeeds"), AtomicWrite(Path, JsonString(Json)));
+        return Read();
+    };
+
+    auto Result = Read();
+    TestFalse(TEXT("Missing preferences have no saved decision"), Result.bDecisionMade);
+    TestFalse(TEXT("No saved preferences never imply consent"), Result.bEnabled);
+
+    auto* Instance = NewObject<UGameInstance>();
+    auto* Subsystem = NewObject<URogueTelemetrySubsystem>(Instance);
+    TestFalse(TEXT("Preference loading is explicit"), Subsystem->AreSharingPreferencesLoaded());
+    TestTrue(TEXT("A fresh normal session gates startup while loading"), Subsystem->IsStartupConsentPending());
+    TestFalse(TEXT("A fresh session has no implied decline"), Subsystem->HasSharingDecision());
+    Subsystem->SetSharingEnabled(false);
+    TestTrue(TEXT("Choosing decline records a decision even when sharing defaults off"), Subsystem->HasSharingDecision());
+    TestFalse(TEXT("Declining keeps sharing off"), Subsystem->IsSharingEnabled());
+    TestTrue(TEXT("Choosing early cannot bypass asynchronous loading"), Subsystem->IsStartupConsentPending());
+    Result = RoundTrip(SharingPreferencesJson(Subsystem->IsSharingEnabled(), Subsystem->HasSharingDecision(), FString()));
+    TestTrue(TEXT("Explicit decline survives disk reload as a decision"), Result.bDecisionMade);
+    TestFalse(TEXT("Explicit decline survives disk reload with sharing off"), Result.bEnabled);
+
+    Result = RoundTrip(SharingPreferencesJson(true, true, TEXT("Test installation")));
+    TestTrue(TEXT("Explicit acceptance survives disk reload"), Result.bDecisionMade && Result.bEnabled);
+    TestEqual(TEXT("Optional label remains separate from the decision"), Result.TesterLabel, FString(TEXT("Test installation")));
+
+    const auto Legacy = MakeShared<FJsonObject>();
+    Legacy->SetNumberField(TEXT("consent_version"), 1);
+    Legacy->SetBoolField(TEXT("enabled"), false);
+    Result = RoundTrip(Legacy);
+    TestTrue(TEXT("Legacy version-1 decline remains an explicit decision"), Result.bDecisionMade && !Result.bEnabled);
+    Legacy->SetBoolField(TEXT("enabled"), true);
+    Result = RoundTrip(Legacy);
+    TestTrue(TEXT("Legacy version-1 acceptance is preserved"), Result.bDecisionMade && Result.bEnabled);
+
+    const auto Undecided = SharingPreferencesJson(true, false, FString());
+    Undecided->SetBoolField(TEXT("enabled"), true);
+    Result = RoundTrip(Undecided);
+    TestTrue(TEXT("An explicit undecided marker cannot enable transmission"), !Result.bDecisionMade && !Result.bEnabled);
+    Undecided->SetStringField(TEXT("decision_made"), TEXT("true"));
+    Result = RoundTrip(Undecided);
+    TestTrue(TEXT("A malformed decision marker requires a fresh choice"), !Result.bDecisionMade && !Result.bEnabled);
+    Legacy->SetStringField(TEXT("enabled"), TEXT("true"));
+    Result = RoundTrip(Legacy);
+    TestTrue(TEXT("A malformed legacy enabled value cannot imply consent"), !Result.bDecisionMade && !Result.bEnabled);
+    Legacy->SetBoolField(TEXT("enabled"), true);
+    Legacy->SetNumberField(TEXT("consent_version"), 2);
+    Result = RoundTrip(Legacy);
+    TestTrue(TEXT("Unknown consent versions require a fresh choice"), !Result.bDecisionMade && !Result.bEnabled);
+    TestTrue(TEXT("Corrupt preference fixture written"), AtomicWrite(Path, TEXT("{broken JSON")));
+    Result = Read();
+    TestTrue(TEXT("Corrupt preference files safely require a fresh choice"), !Result.bDecisionMade && !Result.bEnabled);
+
+    IFileManager::Get().Delete(*Path, false, true);
+    IFileManager::Get().Delete(*(Path + TEXT(".tmp")), false, true);
+    IFileManager::Get().DeleteDirectory(*Directory, false, false);
+    return true;
+}
+#endif

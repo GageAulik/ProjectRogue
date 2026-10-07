@@ -33,6 +33,9 @@ public:
     virtual void DrawHUD() override;
     virtual void NotifyHitBoxClick(FName BoxName) override;
     virtual void NotifyHitBoxRelease(FName BoxName) override;
+    bool IsStartupTelemetryPromptOpen() const;
+    bool IsStartupTelemetryInputBlocked() const;
+    bool HandleStartupTelemetryInput();
     void SetPreparationTab(int32 Tab);
     int32 GetPreparationTab() const { return PreparationTab; }
     int32 GetRunOverviewTab() const { return RunOverviewTab; }
@@ -334,6 +337,11 @@ private:
     void DrawSanctuary(ARogueGameMode* Game);
     void DrawSettings(bool bFromPause = false);
     void DrawTelemetrySettings();
+    void DrawStartupTelemetryPrompt();
+    bool HandleStartupTelemetryClick(FName Id);
+    int32 StartupTelemetryFocus = INDEX_NONE;
+    bool bStartupTelemetryInputDrain = false;
+    uint64 StartupTelemetryDecisionFrame = MAX_uint64;
     void HandleSettingsDrag();
     bool HandleSettingClick(FName Id);
     void SetSettingFromPointer(FName Id);

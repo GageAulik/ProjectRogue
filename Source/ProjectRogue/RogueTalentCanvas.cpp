@@ -178,6 +178,7 @@ void ARogueHUD::HandleTalentClick(const FString& Id,URogueProgression* Progressi
 
 void ARogueHUD::NotifyHitBoxRelease(FName BoxName)
 {
+    if (IsStartupTelemetryInputBlocked()) { PendingTalentPurchase=INDEX_NONE; return; }
     Super::NotifyHitBoxRelease(BoxName);
     const int32 Requested=PendingTalentPurchase;
     PendingTalentPurchase=INDEX_NONE;

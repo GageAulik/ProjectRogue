@@ -25,6 +25,9 @@ public:
     virtual UWorld* GetTickableGameObjectWorld() const override;
 
     bool IsSharingEnabled() const { return bSharingEnabled; }
+    bool AreSharingPreferencesLoaded() const { return bLoaded; }
+    bool HasSharingDecision() const { return bDecisionMade; }
+    bool IsStartupConsentPending() const { return bRequireStartupDecision && (!bLoaded || !bDecisionMade); }
     void SetSharingEnabled(bool bEnabled);
     FString GetStatusText() const;
     FString GetTesterLabel() const { return TesterLabel; }
@@ -36,6 +39,8 @@ private:
     bool bInitialized = false;
     bool bLoaded = false;
     bool bSharingEnabled = false;
+    bool bDecisionMade = false;
+    bool bRequireStartupDecision = true;
     bool bPreferenceChanged = false;
     bool bLabelChanged = false;
     bool bAllowLocalhostHttp = false;

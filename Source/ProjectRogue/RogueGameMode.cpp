@@ -731,6 +731,8 @@ void ARogueGameMode::ClearRunActors()
 
 void ARogueGameMode::StartRun()
 {
+    if (const auto* Instance = GetGameInstance())
+        if (const auto* Telemetry = Instance->GetSubsystem<URogueTelemetrySubsystem>(); Telemetry && Telemetry->IsStartupConsentPending()) return;
     if (Phase == ERoguePhase::Playing || Phase == ERoguePhase::ChoosingBoon || Phase == ERoguePhase::Paused || Phase == ERoguePhase::Interacting) return;
     if (ARogueHero* ControlledHero = Cast<ARogueHero>(UGameplayStatics::GetPlayerPawn(this, 0))) Hero = ControlledHero;
     if (!Hero || !Progression) return;

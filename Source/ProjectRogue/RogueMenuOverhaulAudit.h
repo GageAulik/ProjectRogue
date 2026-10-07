@@ -3,6 +3,9 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "RogueMenuOverhaulAudit.generated.h"
 class ARogueHUD;
+class ARogueGameMode;
+class APlayerController;
+class URogueSettings;
 UCLASS()
 class PROJECTROGUE_API URogueMenuOverhaulAudit : public UTickableWorldSubsystem
 {
@@ -19,6 +22,13 @@ private:
     FString Folder;
     TArray<FString> Checks,Shots;
     float ReadingScale=1;
+    bool bConsentAccept=false,bConsentExpectSaved=false;
+    int32 ConsentObols=0;
+    int64 ConsentExperience=0;
+    FName ConsentCharacter;
+    TArray<FGuid> ConsentInventory,ConsentEquipped;
+    TArray<int32> ConsentTalents;
+    void TickStartupConsent(ARogueGameMode* Game,ARogueHUD* HUD,APlayerController* Controller,URogueSettings* Settings,double Now);
     void Check(bool Passed,const FString& Description);
     void Advance();
     bool Shot(ARogueHUD* HUD,const FString& Name);

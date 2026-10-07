@@ -181,6 +181,11 @@ void ARogueHUD::DrawHUD()
     float MouseX = -1000.f, MouseY = -1000.f;
     if (PlayerOwner && PlayerOwner->GetMousePosition(MouseX, MouseY)) Pointer = (FVector2D(MouseX, MouseY) - UIOrigin) / UIScale;
     else Pointer = FVector2D(-1000.f, -1000.f);
+    if (IsStartupTelemetryPromptOpen())
+    {
+        DrawStartupTelemetryPrompt();
+        return;
+    }
     HandleSettingsDrag();
     BeginKeywordFrame();
     ON_SCOPE_EXIT {EndKeywordFrame();DrawKeywordInspector();DrawSalvageOverlay();};
@@ -545,6 +550,7 @@ void ARogueHUD::DrawPause()
 }
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
+    if (HandleStartupTelemetryClick(BoxName)) return;
     if(bSalvageClickDrain) return;
     if(ConfirmSalvageItemId.IsValid()) { HandleSalvageClick(BoxName.ToString()); return; }
     if(HandleKeywordClick(BoxName))return;

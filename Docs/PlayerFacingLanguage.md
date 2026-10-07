@@ -2,6 +2,13 @@
 
 ## Automatic playtest reports — October 6, 2026
 
+Before the menu on first launch, show **Playtest data & game analytics** with
+equally prominent **I accept** and **I decline** choices. Neither choice is
+preselected; both allow play. Explain what is shared, where it goes and how to
+change the decision in Settings. Remember acceptance and refusal. Preserve
+existing valid sharing choices; do not silently enable sharing after an update.
+While preferences load, show a loading state instead of exposing the menu.
+
 Use **Playtest data** and **Share reports** for the optional reporting setting.
 Sharing applies to runs started with it enabled and uploads after defeat or
 victory. Do not promise uploads on retreat, during a run, or while sharing is

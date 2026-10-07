@@ -6,6 +6,7 @@
 #include "RogueHUD.h"
 #include "RogueAudio.h"
 #include "RogueSettings.h"
+#include "RogueTelemetrySubsystem.h"
 #include "RogueProgression.h"
 #include "RogueWorldInteraction.h"
 #include "Camera/CameraComponent.h"
@@ -70,9 +71,16 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     Super::PlayerTick(DeltaTime);
     ARogueGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ARogueGameMode>() : nullptr;
     if (!Game) return;
+    ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
+    const auto* Telemetry = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
+    if ((RogueHUD && RogueHUD->HandleStartupTelemetryInput()) || (Telemetry && Telemetry->IsStartupConsentPending()))
+    {
+        if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+        bShowMouseCursor = true;
+        return;
+    }
     if(auto* Preview=GetWorld()->GetSubsystem<URogueArtPreviewSubsystem>())
     {Preview->HandleInput(this,DeltaTime);return;}
-    ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
     // Tab always closes the overview, even while an ALT definition is held.
     if(Game->bRunOverviewOpen&&WasInputKeyJustPressed(EKeys::Tab))
     {

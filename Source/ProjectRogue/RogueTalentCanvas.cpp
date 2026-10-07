@@ -5,6 +5,7 @@
 #include "RogueCharacterDefinition.h"
 #include "RogueHero.h"
 #include "RogueTalentLinks.h"
+#include "RogueSelectionStyle.h"
 #include "CanvasItem.h"
 #include "Engine/Texture2D.h"
 #include "Engine/Canvas.h"
@@ -14,9 +15,9 @@
 
 namespace RogueTalentUI
 {
-    const FLinearColor Ivory(.93f, .86f, .69f, 1.f);
-    const FLinearColor Muted(.50f, .54f, .46f, 1.f);
-    const FLinearColor Gold(.83f, .58f, .25f, 1.f);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory;
+    const FLinearColor Muted=RogueSelectionStyle::Muted;
+    const FLinearColor Gold=RogueSelectionStyle::Gold;
     const FLinearColor Teal(.16f, .65f, .51f, 1.f);
     const FVector2D HalfNode(30.f, 30.f);
     const FBox2D View(FVector2D(480.f, 218.f), FVector2D(960.f, 829.f));
@@ -270,7 +271,6 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
         Button(TEXT("TalentsNextHero"),TEXT(">"),943,98,42,37,!Progression->HasAnyPendingReroll());
     }
     Label(FString::Printf(TEXT("Talent points: %d/%d"),Progression->GetAvailableTalentPoints(),Progression->GetEarnedTalentPoints()),720,148,17,Gold,490,true,32,true);
-    Label(ReadOnly?TEXT("Inspect your path"):TEXT("Click a talent to spend 1 point"),720,187,11,Muted,450,true,24);
     Button(ReadOnly?TEXT("OverviewBack"):TEXT("CloseSanctuary"),ReadOnly?TEXT("BACK  [ESC]"):TEXT("BACK  [TAB]"),62,833,215,40);
     if(ReadOnly) Button(TEXT("CloseOverview"),TEXT("RETURN TO RUN  [TAB]"),1094,833,284,40);
     Button(TEXT("TreeFit"),TEXT("FIT TREE"),62,782,158,35);
@@ -280,7 +280,6 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
         Label(TEXT("Your latest save failed. Progress is held this session."),720,857,12,Gold,770,true,27);
     else if(!ReadOnly&&Progression->HasAnyPendingReroll())
         Button(TEXT("ResumeForge"),TEXT("FORGE CHOICE WAITING / REVIEW"),445,850,550,35,true,true);
-    else Label(TEXT("Hold ALT to inspect keywords"),720,858,11,Muted,450,true,24);
     if(Canvas&&Canvas->Canvas)
     {
         Canvas->Canvas->Flush_GameThread(true);
@@ -339,21 +338,8 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
         const FLinearColor Edge=Maxed?Learned:Rank>0?Gold:CanBuy?Available:Locked;
         const float Size=B.X-A.X;
         const float Z=TalentZoom;
-        const FLinearColor Stone=FMath::Lerp(Edge,FLinearColor(.30f,.29f,.25f,1),.38f);
-        const FLinearColor Highlight=FMath::Lerp(Edge,Focus?Ivory:FLinearColor(.76f,.72f,.59f,1),Focus?.72f:.40f);
-        const FLinearColor Shadow=FMath::Lerp(Stone,FLinearColor(.025f,.030f,.029f,1),.70f);
-        const FLinearColor Recess(.006f,.012f,.017f,1);
-        // One substantial stone setting with clipped corners and lit bevels.
-        // These filled facets replace the thin concentric rectangular outlines.
-        PixelRect(A.X+3*Z,A.Y,Size-6*Z,Size,Shadow);
-        PixelRect(A.X,A.Y+3*Z,Size,Size-6*Z,Shadow);
-        PixelRect(A.X+3*Z,A.Y+Z,Size-6*Z,Size-3*Z,Stone);
-        PixelRect(A.X+Z,A.Y+3*Z,Size-3*Z,Size-6*Z,Stone);
-        PixelRect(A.X+4*Z,A.Y+Z,Size-8*Z,3*Z,Highlight);
-        PixelRect(A.X+Z,A.Y+4*Z,3*Z,Size-8*Z,Highlight);
-        PixelRect(B.X-4*Z,A.Y+4*Z,3*Z,Size-7*Z,Shadow);
-        PixelRect(A.X+4*Z,B.Y-4*Z,Size-7*Z,3*Z,Shadow);
-        PixelRect(A.X+5*Z,A.Y+5*Z,Size-10*Z,Size-10*Z,Recess);
+        const FLinearColor Shadow=RogueSelectionStyle::Shadow,Recess=RogueSelectionStyle::Recess;
+        SelectionFrame(A.X,A.Y,Size,Size,Hover&&!bTalentDragging,Focus,true,Edge,3.f*Z);
         // Keep every locked icon visible, including atlas rows unsupported by
         // older muted-material variants. Borders and rank badges carry state.
         TalentIcon(Index,A.X+6*Z,A.Y+6*Z,Size-12*Z,Rank>0||CanBuy?FLinearColor::White:FLinearColor(.53f,.57f,.58f,1),0.f);

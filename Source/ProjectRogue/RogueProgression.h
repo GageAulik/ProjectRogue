@@ -242,6 +242,7 @@ private:
     friend class FRogueSharedInventoryMigrationTest;
     friend class FRogueQuestPersistenceTest;
     friend class URogueQuestBoardAudit;
+    friend class URogueUnifiedUIAuditSubsystem;
     friend class URogueQuestMasteryAudit;
     friend class FRogueAshenProgressionTest;
     friend class FRogueCausewaySavedBoardsTest;

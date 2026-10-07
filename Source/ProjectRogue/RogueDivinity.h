@@ -266,6 +266,7 @@ private:
     friend class FRogueThornAscensionBudgetTest;
     friend class FRogueAscensionBalanceTest;
     friend class URogueAscensionAudit;
+    friend class URogueUnifiedUIAuditSubsystem;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
     UPROPERTY(Transient) TWeakObjectPtr<ARogueSpiritFlock> SpiritFlock;
     UPROPERTY(Transient) TWeakObjectPtr<ARogueRimeWardVisual> RimeWardVisual;
@@ -416,7 +417,7 @@ private:
         FVector PathStart=FVector::ZeroVector,PathEnd=FVector::ZeroVector;
         bool bSwept=false;
     };
-    struct FCinderPatch { FName VisualKey; FVector Origin=FVector::ZeroVector; float Age=0.f,Duration=0.f,Radius=0.f; };
+    struct FCinderPatch { FName VisualKey; FVector Origin=FVector::ZeroVector; float Age=0.f,Duration=0.f,Radius=0.f,VisualDistance=0.f; };
     TArray<FCinderPatch> CinderPatches;
     TMap<TWeakObjectPtr<ARogueEnemy>,float> CinderExposure;
     FVector CinderLastPosition=FVector::ZeroVector;
@@ -465,6 +466,7 @@ private:
     friend class FRogueUndertowTest;
     friend class FRoguePowerEchoTest;
     friend class FRogueMasteryMotionTest;
+    friend class FRogueRoadPresentationTest;
     friend class FRoguePowerMotionTest;
     friend class URoguePowerMotionAudit;
 };

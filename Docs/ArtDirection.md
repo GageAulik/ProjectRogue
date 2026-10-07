@@ -1,5 +1,60 @@
 # Art direction
 
+## Unified selection and non-summon effects polish — October 7, 2026
+
+The original ornate UI artwork is the approved baseline. The October 7 flat
+rectangular selection frames were rejected and must not become the shared style.
+Talents, Power acquisition, ordinary upgrades and Evolution choices share the
+existing painted Greek frames, complete `BlessingNeutral`/`BlessingHover` cards,
+diamond icons, laurel header and original Button/StonePanel settings, including
+hover, press, focus, disabled and selected treatments. Preserve semantic
+rank/cost/effect details and the original card aspect and overhanging diamond.
+Full-screen menu scenery uses aspect-preserving cover like the talent backdrop;
+the safe content canvas is separate from background placement. Avoid broad gray
+washes over already subdued artwork. Readability comes from local reading
+surfaces and deliberate typography. Original choice paintings contain black
+backing; their modal uses matching black so the full silhouette is preserved.
+Original reference-game art is not imported.
+
+The new adult-drapery talent backdrop keeps its original Greek temple composition,
+faces, lighting and quiet center, with fuller adult bust/hip silhouettes and more
+revealing opaque Greek cloth. Sources and prompts remain archived. Its native
+grid remains 480×300, enlarged crisply to the existing 1440×900 presentation;
+this does not raise equipment, Power icon or combat sprite detail budgets.
+
+Destination previews are captured from each actual production map, with the HUD,
+player and combat actors hidden. Each of the three Greek portal pictures depicts
+a different chapter and is individually clickable. Never divide one map panorama
+into three apparent choices. Additional chapters occupy further pages of three;
+selection, keyboard cycling and locked prerequisites remain clear. There are no
+loadout statistics or character portraits.
+Retain the original capture and a coarse, nearest-sampled production derivative.
+
+The original cursor uses small ivory/bronze clusters, a crisp dark outline,
+consistent hotspot, contextual hover and a held grasp. Cursor/audio behavior
+uses real hit regions rather than decorative backgrounds.
+Choice cards and their painted heading share the same horizontal center; preserve
+the right-hand action column instead of centering the banner independently.
+
+Road of Phlegethon uses a low connected molten river with dark cooled edges,
+moving molten centers and distinct traveling surges. No repeated upright Phoenix
+body per damage pulse. All other non-summon effects receive the same readability
+review, including temporary birds/guardians/phoenixes and Funeral Rites. Maintain
+true alpha, native budgets, phase-correct impacts, preserved damage and clear
+hostile warnings. Reduced optional effects must retain essential attack cues.
+The original code-native `M_MoltenRiver`, `M_PowerThread` and `M_PowerContour`
+materials live under `/Game/Art/SpellEffects`; their complete source is in
+`Scripts/import_power_presentation.py`. The river samples six-world-unit cells,
+up to 64 live capsules on one union surface, with 130-unit-per-second currents
+and a 9 Hz visual clock. Threads use a 64-by-8 grid and contours a 64-by-64 grid.
+Existing Evolution form sources, crops and their 48-pixel grids remain intact.
+Stone Ward keeps its six orbiting monoliths at readable display sizes; repeated
+contact fragments coalesce into grounded fracture contours. Coincident Lightning
+links and compact electrical impacts share bounded visual representatives.
+These display limits never discard targets, contacts or earned damage.
+This is the current pixel presentation, not completion of the historical full
+illustrated overhaul.
+
 ## Divine Spark eligibility shield — October 7, 2026
 
 Unavailable Divine Sparks use a yellow/gold variant of the existing coarse

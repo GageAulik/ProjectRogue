@@ -1,4 +1,4 @@
-param([string]$Label='Ascension01',[string]$Power='',[ValidateRange(0,2)][int]$Branch=0,[switch]$UIOnly,[switch]$Boss,[switch]$Invested,[switch]$Reduced,[switch]$AllowConcurrentAudits,[ValidateSet(4,12)][int]$CaptureFPS=4)
+param([string]$Label='Ascension01',[string]$Power='',[ValidateRange(0,2)][int]$Branch=0,[switch]$UIOnly,[switch]$Boss,[switch]$Invested,[switch]$Reduced,[switch]$Catalog,[switch]$Compact,[switch]$RoadStress,[switch]$AllowConcurrentAudits,[ValidateSet(4,12)][int]$CaptureFPS=4)
 $ErrorActionPreference='Stop'
 $project='B:/Rogue/ProjectRogue'
 $editor='B:/Unreal Engine/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
@@ -27,7 +27,10 @@ if($Boss){$arguments+='-RogueAscensionBoss'}
 if($Invested){$arguments+='-RogueAscensionInvested'}
 if($Reduced){$arguments+='-RogueAscensionReduced'}
 if($UIOnly){$arguments+='-RogueAscensionUIOnly'}
+if($Catalog){$arguments+='-RogueAscensionCatalog'}
+if($Compact){$arguments+='-RogueAscensionCompact'}
+if($RoadStress){$arguments+='-RogueAscensionRoadStress'}
 $process=Start-Process -FilePath $editor -ArgumentList $arguments -PassThru -WindowStyle Hidden
-$record=[pscustomobject]@{Pid=$process.Id;Label=$Label;Power=$Power;Branch=$Branch;UIOnly=[bool]$UIOnly;Boss=[bool]$Boss;Invested=[bool]$Invested;Reduced=[bool]$Reduced;UserDir=$userDir;Log=$log;Executable=$editor;CaptureFPS=$CaptureFPS;SimulationHz=60;Report=$userDir+'/Saved/Validation/Ascension/'+$Label+'/Report.json'}
+$record=[pscustomobject]@{Pid=$process.Id;Label=$Label;Power=$Power;Branch=$Branch;UIOnly=[bool]$UIOnly;Boss=[bool]$Boss;Invested=[bool]$Invested;Reduced=[bool]$Reduced;Catalog=[bool]$Catalog;Compact=[bool]$Compact;RoadStress=[bool]$RoadStress;UserDir=$userDir;Log=$log;Executable=$editor;CaptureFPS=$CaptureFPS;SimulationHz=60;Report=$userDir+'/Saved/Validation/Ascension/'+$Label+'/Report.json'}
 $record|ConvertTo-Json|Set-Content -LiteralPath ($validation+'/'+$Label+'-Process.json')
 $record|ConvertTo-Json

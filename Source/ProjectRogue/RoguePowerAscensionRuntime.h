@@ -39,7 +39,7 @@ private:
         float Start=0.f,Duration=.4f,Radius=30.f,ParentDamageRatio=1.f,Height=0.f,Arc=0.f,Angle=0.f;
         // Group preserves named-upgrade phases; HitGroup identifies a contact
         // phase. Thornlash paths share a phase so crossings cannot multiply it.
-        int32 Group=0,HitGroup=0,RequiredHitGroup=INDEX_NONE;
+        int32 Group=0,HitGroup=0,RequiredHitGroup=INDEX_NONE,VisualSlot=INDEX_NONE;
         EPath Path=EPath::Point;
         bool bFollowHero=false,bLink=false,bHarmless=false,bDelivered=false,bReturn=false,bSecondary=false,bCanEcho=true;
         bool bSeek=false,bEndpointOnly=false,bLockOnRelease=false,bReleased=false;

@@ -15,7 +15,7 @@ void ExpandAshenCatalog(TArray<FRogueQuestDefinition>& Entries)
     auto& First=Add(TEXT("Ashen.Talos"),TEXT("The Bronze Heart Falls"),TEXT("Defeat Talos in the Ashen Dunes."),M::TalosVictories,1,TEXT("Boss"),30);
     First.bRequireFinished=true;First.bInitiallyRevealed=true;
     struct FHero {const TCHAR* Suffix;const TCHAR* Id;const TCHAR* Name;const TCHAR* Icon;};
-    const FHero Heroes[]={{TEXT("Hoplite"),TEXT("FallenHoplite"),TEXT("the Fallen Hoplite"),TEXT("SpearIcon")},
+    const FHero Heroes[]={{TEXT("Hoplite"),TEXT("FallenHoplite"),TEXT("the Hoplite"),TEXT("SpearIcon")},
         {TEXT("Hecate"),TEXT("Hecate"),TEXT("Hecate"),TEXT("StaffIcon")},
         {TEXT("Atalanta"),TEXT("Atalanta"),TEXT("Atalanta"),TEXT("BowIcon")},
         {TEXT("Keiana"),TEXT("StyxWolf"),TEXT("Keiana"),TEXT("Hound")}};

@@ -20,6 +20,7 @@ struct FRogueAudioDiagnostics
     uint64 DroppedEvents=0,PreemptedVoices=0,PendingProtectedEvents=0;
     int32 ActiveEffectVoices=0,EffectVoiceHighWater=0,ActiveWarnings=0,LoadedSamples=0;
     float CombatGain=1.f;
+    uint64 UIHoverEvents=0,UIClickEvents=0,UIUndoEvents=0;
 };
 
 /** Immediate sampled effects and independent original XP notes; no replay queue. */

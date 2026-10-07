@@ -438,7 +438,7 @@ const TArray<FRogueTalentDefinition>& URogueProgression::GetTalents()
         // Authored placements are fixed per character; -1 is a deliberate arrow cell.
         // Local indices retain each talent's stable ID, icon cell and gameplay effects.
         const int32 Layouts[4][8][5]={
-            { // Fallen Hoplite
+            { // Hoplite
                 {0,2,24,13,15},
                 {-1,3,5,16,25},
                 {9,4,6,12,26},

@@ -7,7 +7,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--results', type=Path, nargs='+', required=True)
 p.add_argument('--output', type=Path, required=True)
 a = p.parse_args()
-names = {'FallenHoplite': 'Fallen Hoplite', 'Hecate': 'Hecate', 'Atalanta': 'Atalanta', 'StyxWolf': 'Keiana'}
+names = {'FallenHoplite': 'Hoplite', 'Hecate': 'Hecate', 'Atalanta': 'Atalanta', 'StyxWolf': 'Keiana'}
 rows, failures, issues, starts = [], [], [], {}
 for path in a.results:
     cases = json.loads(path.read_text(encoding='utf-8-sig'))

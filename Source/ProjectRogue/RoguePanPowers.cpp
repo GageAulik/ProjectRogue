@@ -343,7 +343,10 @@ void URogueDivinity::TickPan(float Dt)
         Stone.Position=PositionAt(1.f);
         const bool Monolith=GetAscensionBranch(TEXT("StoneWard"))==2;
         ARogueVFXSystem::SetPanPersistent(Mode,StoneVisualKey(I),3,Stone.Position,FVector2D(HitRadius*2.4f),!Monolith,0,.95f);
-        ARogueVFXSystem::SetAscensionPersistent(Mode,FName(*FString::Printf(TEXT("PanMonolith%d"),I)),RogueAscensionArt::EForm::Monolith,Stone.Position,FVector2D(HitRadius*2.4f,HitRadius*3.f),Stone.Position-Center,Monolith,FMath::Fmod(StoneOrbitAngle/90.f,1.f));
+        // Hit radius keeps its earned scaling; the six authored silhouettes
+        // remain readable around the hero instead of becoming a solid wall.
+        const FVector2D MonolithSize(FMath::Clamp(HitRadius*2.4f,65.f,105.f),FMath::Clamp(HitRadius*3.f,90.f,140.f));
+        ARogueVFXSystem::SetAscensionPersistent(Mode,FName(*FString::Printf(TEXT("PanMonolith%d"),I)),RogueAscensionArt::EForm::Monolith,Stone.Position,MonolithSize,Stone.Position-Center,Monolith,FMath::Fmod(StoneOrbitAngle/90.f,1.f),.82f);
     }
     StonePreviousCenter=Center;
     StonePreviousTargets=MoveTemp(CurrentTargets);

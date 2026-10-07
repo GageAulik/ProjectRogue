@@ -7,6 +7,7 @@
 #include "RogueDivinity.h"
 #include "RoguePowerAscension.h"
 #include "RoguePowerUpgrades.h"
+#include "RoguePowerEvolution.h"
 #include "RoguePowerScrolls.h"
 #include "RogueExpedition.h"
 #include "RogueSettings.h"
@@ -23,6 +24,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/Material.h"
+#include "MaterialShared.h"
 #include "RogueDivineSparkArt.h"
 #include "RogueMaps.h"
 #include "Camera/CameraComponent.h"
@@ -41,6 +44,7 @@
 #include "HAL/PlatformMisc.h"
 #include "HAL/FileManager.h"
 #include "UnrealClient.h"
+#include "UObject/StrongObjectPtr.h"
 
 namespace RogueAscensionReview
 {
@@ -49,7 +53,7 @@ int32 CaptureFPS()
     int32 Rate=4;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionCaptureFPS="),Rate);
     return Rate==12?12:4;
 }
-int32 CaptureFrames(){return CaptureFPS()*5+1;}
+int32 CaptureFrames(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionCompact"))?3:CaptureFPS()*5+1;}
 constexpr float TargetLife=10000000.f;
 FString AscensionJson(FString Value)
 {
@@ -62,6 +66,52 @@ bool BossScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionBo
 bool InvestedScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionInvested"));}
 bool ReducedScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionReduced"));}
 bool UIOnly(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionUIOnly"));}
+bool CatalogScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionCatalog"));}
+bool CompactScene(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionCompact"));}
+bool RoadStress(){return FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionRoadStress"));}
+struct FPresentationMaterials
+{
+    TArray<TStrongObjectPtr<UMaterialInterface>> Materials;
+    double LoadedAt=FPlatformTime::Seconds();bool bLogged=false;
+    FPresentationMaterials()
+    {
+        for(const TCHAR* Path:{TEXT("/Game/Art/SpellEffects/M_MoltenRiver.M_MoltenRiver"),TEXT("/Game/Art/SpellEffects/M_PowerThread.M_PowerThread"),TEXT("/Game/Art/SpellEffects/M_PowerContour.M_PowerContour")})
+        {
+            auto* Material=LoadObject<UMaterialInterface>(nullptr,Path);Materials.Emplace(Material);
+#if WITH_EDITOR
+            // UE's on-demand shader path can load an incomplete map without
+            // queuing compilation until draw demand. The readiness gate runs
+            // before that first draw, so explicitly queue these audit shaders.
+            if(auto* Base=Cast<UMaterial>(Material);Base&&!Base->IsComplete()&&!Base->IsCompiling())
+            {FMaterialUpdateContext Update;Update.AddMaterial(Base);Base->ForceRecompileForRendering(EMaterialShaderPrecompileMode::Background);}
+#endif
+        }
+    }
+    bool Ready() const
+    {for(const auto& Material:Materials)if(!Material.IsValid()||!Material->IsComplete()||Material->IsCompiling())return false;return true;}
+    FString State() const
+    {
+        TArray<FString> States;for(const auto& Material:Materials)States.Add(FString::Printf(TEXT("%s loaded=%d complete=%d compiling=%d"),
+            Material.IsValid()?*Material->GetName():TEXT("missing material"),Material.IsValid(),Material.IsValid()&&Material->IsComplete(),Material.IsValid()&&Material->IsCompiling()));
+        return FString::Join(States,TEXT("; "));
+    }
+};
+FPresentationMaterials& PresentationMaterials(){static FPresentationMaterials Resident;return Resident;}
+bool Companion(FName Id)
+{return Id==TEXT("AsphodelLegion")||Id==TEXT("ShadesOfStyx")||Id==TEXT("OssuaryArchers")||Id==TEXT("GraveCaptain")||Id==TEXT("SoulHarvest")||Id==TEXT("AlphaPack")||Id==TEXT("ArmyOfForgotten")||Id==TEXT("ProcessionOfStyx");}
+const RoguePowerAscension::FDefinition* CaptureDefinition(FName Id)
+{
+    if(const auto* Evolution=RoguePowerAscension::Find(Id))return Evolution;
+    if(!CatalogScene())return nullptr;
+    static const TArray<RoguePowerAscension::FDefinition> Parents=[]
+    {
+        TArray<RoguePowerAscension::FDefinition> Out;
+        for(const auto& P:URogueDivinity::GetDefinitions())if(URogueDivinity::GetCategory(P.Id)==ERoguePowerCategory::Power&&!Companion(P.Id))
+        {auto& D=Out.AddDefaulted_GetRef();D.Id=D.ParentId=P.Id;D.Name=P.Name;D.Description=P.Description;}
+        return Out;
+    }();
+    return Parents.FindByPredicate([Id](const auto& D){return D.Id==Id;});
+}
 }
 bool URogueAscensionAudit::ShouldCreateSubsystem(UObject* Outer) const
 {return Super::ShouldCreateSubsystem(Outer)&&FApp::IsUnattended()&&FParse::Param(FCommandLine::Get(),TEXT("RogueAscensionAudit"));}
@@ -114,7 +164,7 @@ bool URogueAscensionAudit::FindFixtureGround(ARogueGameMode* Game)
 }
 void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
 {
-    using namespace RogueAscensionReview;const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);
+    using namespace RogueAscensionReview;const auto* Definition=CaptureDefinition(Selected[Clip]);
     if(!Definition){Check(false,TEXT("Requested branch exists"));Finish();return;}
     auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
     Game->Progression=URogueProgression::CreateTransientProfile(GetWorld()->GetGameInstance());Game->Progression->SelectCharacter(TEXT("Hecate"));
@@ -126,9 +176,12 @@ void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
     Hero->Sprite->SetWorldFacing(Aim);Game->Level=20;Game->RunTime=480.f;
     Game->BoonRanks[D->FindPower(Definition->ParentId)]=1;
     // Isolated visual fixture seeds earned eligibility; state automation exercises purchases.
-    D->EvolutionImprovements.Add(Definition->ParentId,3);D->DivineSparkCount=1;
-    Game->bRunOverviewOpen=true;Game->Phase=ERoguePhase::Paused;
-    Check(D->TryAscend(Definition->Id),TEXT("Real selection transaction commits: ")+Definition->Id.ToString());
+    if(Definition->Branch)
+    {
+        D->EvolutionImprovements.Add(Definition->ParentId,3);D->DivineSparkCount=1;
+        Game->bRunOverviewOpen=true;Game->Phase=ERoguePhase::Paused;
+        Check(D->TryAscend(Definition->Id),TEXT("Real selection transaction commits: ")+Definition->Id.ToString());
+    }
     Game->bRunOverviewOpen=false;Game->Phase=ERoguePhase::Playing;D->EvolutionNotices.Reset();
     const auto Give=[&](FName Id,int32 Rank=1){const int32 Index=D->FindPower(Id);if(Index!=INDEX_NONE)Game->BoonRanks[Index]=Rank;};
     if(Definition->ParentId==TEXT("MoonScythe"))
@@ -137,13 +190,37 @@ void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
     if(Definition->ParentId==TEXT("Thunderbolt"))Give(TEXT("Stormchain"),2);
     if(InvestedScene())
     {
-        for(const auto& Upgrade:RoguePowerUpgrades::GetDefinitions())if(Upgrade.ParentId==Definition->ParentId)
+        if(Definition->ParentId==TEXT("FuneralRites"))
         {
-            for(int32 Rank=0;Rank<Upgrade.MaxRank;++Rank)
-            {
-                Game->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices();Game->BoonChoices={D->FindPower(Upgrade.Id)};
-                Game->BoonChoiceRarities={ERogueRarity::Rare};Check(D->AcquireChoice(0),TEXT("Actual invested purchase: ")+Upgrade.Id.ToString());
-            }
+            // Funeral Rites requires supporting summon ownership even when
+            // its parent rank is already seeded. Acquire a real compatible
+            // support Power through the production scroll transaction. Keep
+            // this soul reserve dormant so its damage/art cannot contaminate
+            // the isolated Funeral Rites presentation capture.
+            const int32 Support=D->FindPower(TEXT("SoulHarvest"));
+            Game->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices(ERogueChoiceSource::PowerScroll);
+            Game->BoonChoices={Support};Game->BoonChoiceRarities={ERogueRarity::Common};
+            Check(D->AcquireChoice(0),TEXT("Actual supporting summon ownership for invested Funeral Rites: SoulHarvest"));
+            D->Souls=D->SoulKills=0;D->Timers.Add(TEXT("PassiveSoul"),1000.f);
+        }
+        const auto Buy=[&](int32 Index)
+        {
+            const ERogueRarity Quality=RoguePowerEvolution::Find(D->GetDefinitions()[Index].Id)?ERogueRarity::Common:ERogueRarity::Legendary;
+            Game->Phase=ERoguePhase::ChoosingBoon;D->GenerateChoices();Game->BoonChoices={Index};Game->BoonChoiceRarities={Quality};
+            const bool Acquired=D->AcquireChoice(0);Check(Acquired,TEXT("Actual invested purchase: ")+D->GetDefinitions()[Index].Id.ToString());return Acquired;
+        };
+        const int32 ParentIndex=D->FindPower(Definition->ParentId);const auto& Parent=D->GetDefinitions()[ParentIndex];
+        if(!Parent.bLegendaryOnly)
+            while(D->GetRank(Parent.Id)<Parent.MaxRank)if(!Buy(ParentIndex))break;
+        Game->BoonRarities[ParentIndex]=ERogueRarity::Legendary;
+        // Preserve exclusions and mastery gates. Repeatable legal tracks receive
+        // five purchases; record actual owned ranks rather than claiming every
+        // mutually exclusive specialization can coexist.
+        for(int32 Pass=0;Pass<2;++Pass)for(int32 Index=0;Index<D->GetDefinitions().Num();++Index)
+        {
+            const auto& Upgrade=D->GetDefinitions()[Index];if(D->GetPowerParent(Upgrade.Id)!=Parent.Id)continue;
+            const int32 Limit=Upgrade.MaxRank>0?Upgrade.MaxRank:5;
+            while(D->GetRank(Upgrade.Id)<Limit&&D->IsEligible(Index))if(!Buy(Index))break;
         }
         Game->Phase=ERoguePhase::Playing;D->EvolutionNotices.Reset();
     }
@@ -169,26 +246,52 @@ void URogueAscensionAudit::Prepare(ARogueGameMode* Game)
     TargetOrigins.Reset();for(auto E:Targets)TargetOrigins.Add(E->GetActorLocation());
     if(Definition->ParentId==TEXT("SoulHarvest"))D->Souls=12;
     D->Tick(.001f);if(!InvestedScene())D->Timers.Add(Definition->ParentId,1000.f);
-    if(Definition->ParentId==TEXT("IonSparks")||Definition->ParentId==TEXT("SearingBrand")||Definition->ParentId==TEXT("Retaliation")||Definition->ParentId==TEXT("FuneralRites"))D->Timers.Add(Definition->ParentId,0.f);
+    if(Definition->ParentId==TEXT("IonSparks")||Definition->ParentId==TEXT("SearingBrand")||Definition->ParentId==TEXT("Retaliation")||Definition->ParentId==TEXT("FuneralRites")||Definition->ParentId==TEXT("WrathOfAres"))D->Timers.Add(Definition->ParentId,0.f);
+    if(RoadStress()&&Definition->ParentId==TEXT("CinderTrail"))
+    {
+        // Presentation stress, deliberately separate from legal movement/build
+        // evidence: 64 overlapping capsules with a short captured expiry.
+        D->CinderPatches.Reset();D->bCinderTracking=true;D->CinderLastPosition=Hero->GetActorLocation();
+        const auto Profile=D->GetCinderTrailProfile();float Along=0.f;
+        for(int32 I=0;I<64;++I)
+        {
+            const FVector At=Origin+Aim.RotateAngleAxis(I*1080.f/63.f,FVector::UpVector)*145.f;
+            if(I)Along+=FVector::Dist2D(D->CinderPatches.Last().Origin,At);
+            auto& Patch=D->CinderPatches.AddDefaulted_GetRef();Patch.Origin=At;Patch.VisualKey=FName(*FString::Printf(TEXT("RoadStress%d"),I));
+            Patch.Radius=Profile.Radius;Patch.Duration=4.2f;Patch.VisualDistance=Along;
+        }
+        D->TickCinderTrail(0.f);
+    }
     ARogueVFXSystem::Get(this)->Tick(.001f);Sample(Game);FreezeActors();
     bPrepared=true;bShot=false;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
+    if(CompactScene())Advance(Game);
 }
 void URogueAscensionAudit::Advance(ARogueGameMode* Game)
 {
-    const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);if(!Definition)return;
+    const auto* Definition=RogueAscensionReview::CaptureDefinition(Selected[Clip]);if(!Definition)return;
     const FName Id=Definition->ParentId;auto* D=Game->Divinity.Get();auto* Hero=Game->Hero.Get();
-    for(int32 Step=0;Step<60/RogueAscensionReview::CaptureFPS();++Step)
+    const bool Triggered=Id==TEXT("IonSparks")||Id==TEXT("Retaliation")||Id==TEXT("Riptide")||Id==TEXT("DivineReprisal")||Id==TEXT("FuneralRites")||Id==TEXT("WildHunt")||Id==TEXT("WrathOfAres")||Id==TEXT("UnbrokenOath");
+    const float Samples[]={Id==TEXT("SearingBrand")?1.3f:Triggered?.25f:.1f,1.7f,4.8f};
+    const int32 Steps=RogueAscensionReview::CompactScene()?FMath::Max(0,FMath::RoundToInt((Samples[FMath::Clamp(Frame,0,2)]-SimulationTime)*60.f)):60/RogueAscensionReview::CaptureFPS();
+    for(int32 Step=0;Step<Steps;++Step)
     {
         constexpr float Dt=1.f/60.f;SimulationTime+=Dt;
         if(Id==TEXT("CinderTrail")||Id==TEXT("MoonScythe"))
-            Hero->SetActorLocation(ARogueArena::ResolveMovement(Hero->GetActorLocation(),Origin+(Id==TEXT("CinderTrail")?Aim*170.f:Side*85.f)*FMath::Sin(SimulationTime),24.f,this));
+        {
+            const float MoveTime=RogueAscensionReview::RoadStress()?FMath::Min(2.2f,SimulationTime):SimulationTime;
+            const FVector Desired=Id==TEXT("CinderTrail")?Origin+Aim*(FMath::Sin(MoveTime)*170.f)+Side*(FMath::Sin(MoveTime*2.f)*65.f):Origin+Side*85.f*FMath::Sin(MoveTime);
+            Hero->SetActorLocation(ARogueArena::ResolveMovement(Hero->GetActorLocation(),Desired,24.f,this));
+            if(RogueAscensionReview::RoadStress())D->CinderLastPosition=Hero->GetActorLocation();
+        }
         if(!bTriggered&&SimulationTime>=(Id==TEXT("SearingBrand")?1.2f:.2f))
         {
             bTriggered=true;auto* Target=Targets.IsEmpty()?nullptr:Targets[0].Get();
             if((Id==TEXT("IonSparks")||Id==TEXT("SearingBrand"))&&Target)D->OnPrimaryHit(Target,100.f,true);
-            else if(Id==TEXT("Riptide")||Id==TEXT("DivineReprisal"))D->OnPrimaryVolley(Aim,60);
+            else if(Id==TEXT("Riptide")||Id==TEXT("DivineReprisal")||Id==TEXT("WildHunt"))D->OnPrimaryVolley(Aim,60);
             else if(Id==TEXT("Retaliation"))D->OnHeroDamaged(1.f);
             else if(Id==TEXT("FuneralRites")&&Target)D->OnEnemyKilled(Target->GetActorLocation(),false,false,true);
+            else if(Id==TEXT("WrathOfAres")&&Target)D->OnEnemyKilled(Target->GetActorLocation(),true,false,false);
+            else if(Id==TEXT("UnbrokenOath")){Hero->Health=Hero->Stats.MaxHealth*.1f;D->Timers.Add(Id,0.f);}
         }
         for(int32 I=0;I<Targets.Num();++I)if(auto* E=Targets[I].Get();IsValid(E)&&!E->bDead)
             E->SetActorLocation(ARogueArena::ResolveMovement(E->GetActorLocation(),TargetOrigins[I]+Side*(FMath::Sin(SimulationTime*1.3f+I)*45.f),E->CollisionRadius,this));
@@ -221,9 +324,9 @@ void URogueAscensionAudit::Sample(ARogueGameMode* Game)
 void URogueAscensionAudit::FinishClip(ARogueGameMode* Game)
 {
     using namespace RogueAscensionReview;Sample(Game);const auto& Runtime=Game->Divinity->GetAscensionRuntime();
-    const auto* Definition=RoguePowerAscension::Find(Selected[Clip]);
+    const auto* Definition=CaptureDefinition(Selected[Clip]);
     const bool Delivered=Damage>0.f;Check(Delivered,TEXT("Recorded actual enemy damage: ")+ClipName(Selected[Clip]));
-    Check(Runtime.GetCommittedCastCount()>0||MaxSummonAttacks>0||MaxProjectiles>0,
+    Check((Definition->Branch==0&&Delivered)||Runtime.GetCommittedCastCount()>0||MaxSummonAttacks>0||MaxProjectiles>0,
         TEXT("Observed transformed cast, projectile or summon attack: ")+ClipName(Selected[Clip]));
     ClipReports.Add(FString::Printf(TEXT("{\"id\":%s,\"parent\":%s,\"branch\":%d,\"frames\":%d,\"seconds\":%.4f,\"actual_damage\":%.4f,\"casts\":%d,\"hits\":%d,\"summon_attacks\":%d,\"max_projectiles\":%d,\"max_projectile_travel\":%.4f,\"vfx_frame_changes\":%d,\"frame_observations\":%s}"),
         *AscensionJson(Selected[Clip].ToString()),*AscensionJson(Definition->ParentId.ToString()),Definition->Branch,Frame,SimulationTime,Damage,
@@ -332,14 +435,14 @@ void URogueAscensionAudit::Finish()
     using namespace RogueAscensionReview;if(bFinished)return;bFinished=true;
     Check(UIOnly()||ClipReports.Num()==Selected.Num(),TEXT("Every requested Evolution clip completed"));
     Check(UIOnly()||Shots.Num()==Selected.Num()*CaptureFrames(),TEXT("Every requested sampled gameplay frame was captured"));
-    Check(UIShots.Num()==16,TEXT("Spark, notice, overview and selection captured at both resolutions"));
+    Check(CatalogScene()||RoadStress()||UIShots.Num()==16,TEXT("Requested UI or catalog capture scope completed"));
     for(const auto& Pair:ProtectedFiles){TArray<uint8> Bytes;Check(FFileHelper::LoadFileToArray(Bytes,*Pair.Key)&&Bytes==Pair.Value,TEXT("Player file unchanged: ")+Pair.Key);}
     for(const auto& Path:AbsentFiles)Check(!IFileManager::Get().FileExists(*Path),TEXT("No absent preferences created: ")+Path);
     for(const auto& Root:ProtectedRoots)
     {TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/TEXT("SaveGames")),TEXT("*.sav"),true,false);for(const auto& File:Files)Check(ProtectedFiles.Contains(File),TEXT("No player save created: ")+File);}
     TArray<FString> QuotedChecks,QuotedUI;for(const auto& Entry:Checks)QuotedChecks.Add(AscensionJson(Entry));for(const auto& Entry:UIShots)QuotedUI.Add(AscensionJson(Entry));
-    const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"capture_fps\":%d,\"simulation_hz\":60,\"camera_width\":%.4f,\"fixture\":\"Transient rank-one powers with seeded earned eligibility, real Evolution transaction, controlled high-Life moving targets selected by command-line scene, fixed-step production attacks. Triggered powers receive their real critical/volley/damage/kill callback. Moon Scythe owns two Lunar Volley upgrades and Return Flight. Not acquisition, balance or human-playtest evidence.\",\"checks\":%s,\"clips\":%s,\"ui_shots\":%s}"),
-        *AscensionJson(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,CaptureFPS(),CameraWidth,*Array(QuotedChecks),*Array(ClipReports),*Array(QuotedUI));
+    const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"capture_fps\":%d,\"simulation_hz\":60,\"camera_width\":%.4f,\"catalog_scene\":%s,\"compact_samples\":%s,\"invested_scene\":%s,\"reduced_effects\":%s,\"road_overlap_stress\":%s,\"fixture\":\"Transient parent powers, seeded earned eligibility for real Evolution transactions, controlled high-Life moving targets, fixed-step production attacks and real trigger callbacks. Invested uses maximum parent rank/rarity and legal compatible upgrades, five purchases for repeatable tracks; exclusions/mastery gates remain. Invested Funeral Rites actually acquires supporting SoulHarvest ownership and holds its passive soul reserve dormant to isolate Funeral Rites damage and art. Compact captures sample initial release, 1.7s and 4.8s, not uniform video. Road stress seeds 64 synthetic overlapping live patches expiring at 4.2s and suppresses new painting; movement turns then stops at 2.2s. Not acquisition, balance or human-playtest evidence.\",\"checks\":%s,\"clips\":%s,\"ui_shots\":%s}"),
+        *AscensionJson(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,CaptureFPS(),CameraWidth,CatalogScene()?TEXT("true"):TEXT("false"),CompactScene()?TEXT("true"):TEXT("false"),InvestedScene()?TEXT("true"):TEXT("false"),ReducedScene()?TEXT("true"):TEXT("false"),RoadStress()?TEXT("true"):TEXT("false"),*Array(QuotedChecks),*Array(ClipReports),*Array(QuotedUI));
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION AUDIT COMPLETE checks=%d failures=%d saved=%d"),Checks.Num(),Failures,Saved);
     FPlatformMisc::RequestExitWithStatus(false,Failures||!Saved?1:0);
@@ -357,7 +460,9 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Validation/Ascension")/FPaths::MakeValidFileName(Label));IFileManager::Get().MakeDirectory(*Folder,true);
         FString Filter;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionOnly="),Filter,false);int32 Branch=0;FParse::Value(FCommandLine::Get(),TEXT("RogueAscensionBranch="),Branch);
         TArray<FString> Parents;Filter.ParseIntoArray(Parents,TEXT(","),true);
-        for(const auto& Definition:RoguePowerAscension::GetDefinitions())if((Parents.IsEmpty()||Parents.Contains(Definition.ParentId.ToString()))&&(!Branch||Definition.Branch==Branch))Selected.Add(Definition.Id);
+        if(CatalogScene()&&!Branch)for(const auto& P:URogueDivinity::GetDefinitions())
+            if(URogueDivinity::GetCategory(P.Id)==ERoguePowerCategory::Power&&!Companion(P.Id)&&(Parents.IsEmpty()||Parents.Contains(P.Id.ToString())))Selected.Add(P.Id);
+        for(const auto& Definition:RoguePowerAscension::GetDefinitions())if((Parents.IsEmpty()||Parents.Contains(Definition.ParentId.ToString()))&&(!Branch||Definition.Branch==Branch)&&(!CatalogScene()||!Companion(Definition.ParentId)))Selected.Add(Definition.Id);
         Check(!Selected.IsEmpty(),TEXT("Power/branch filter resolves real Evolutions"));
         ProtectPlayerFiles();Check(!Game->Progression->IsPersistentProfile()&&!Settings->bPersistent,TEXT("Detached profile and preferences before capture"));
         if(Selected.IsEmpty()||Game->Progression->IsPersistentProfile()||Settings->bPersistent){Finish();return;}
@@ -372,6 +477,20 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         Check(FMath::IsNearlyEqual(CameraWidth,RogueWorldProjection::CameraWidthFromPreference(Settings->CameraWidth),.01f),TEXT("Normal gameplay zoom retained"));
         const bool Clear=FindFixtureGround(Game);Check(Clear,TEXT("Production terrain supplies reachable dense target positions"));
         if(!Clear){Finish();return;}bUI=UIOnly();FreezeActors();return;
+    }
+    if(!bUI&&(CatalogScene()||CompactScene()||RoadStress()))
+    {
+        // Compact sampling advances production simulation rapidly. Keep the
+        // three native materials resident and wait for their real shader maps
+        // before even preparing the first release, rather than photographing
+        // fallback materials and calling a missing effect visually approved.
+        auto& Art=PresentationMaterials();
+        if(!Art.Ready())
+        {
+            if(!Art.bLogged){UE_LOG(LogTemp,Display,TEXT("ROGUE ASCENSION waiting for native material shader maps: %s"),*Art.State());Art.bLogged=true;}
+            if(Now-Art.LoadedAt<60.f)return;
+            Check(false,TEXT("Native presentation materials load and finish shader compilation within 60 seconds: ")+Art.State());Finish();return;
+        }
     }
     if(!bPrepared){if(bUI)PrepareUI(Game);else Prepare(Game);return;}
     if(GFrameCounter<=PreparedFrame+(bUI||Frame==0?2:0)||Now-PreparedAt<(bUI||Frame==0?.4:.025))return;
@@ -406,8 +525,9 @@ void URogueAscensionAudit::Tick(float DeltaTime)
         else
         {
             CurrentShot=FString::Printf(TEXT("%s-%04d.png"),*ClipName(Selected[Clip]),Frame);Shots.Add(CurrentShot);Sample(Game);
-            FrameReports.Add(FString::Printf(TEXT("{\"frame\":%d,\"time\":%.5f,\"damage\":%.5f,\"hits\":%d,\"summon_attacks\":%d,\"travel\":%.4f}"),
-                Frame,SimulationTime,Damage,Game->Divinity->GetAscensionRuntime().GetDeliveredHitCount(),MaxSummonAttacks,MaxTravel));
+            const auto* V=ARogueVFXSystem::Get(this,false);const auto River=V?V->GetMoltenRiverSnapshot():FRogueMoltenRiverSnapshot();
+            FrameReports.Add(FString::Printf(TEXT("{\"frame\":%d,\"time\":%.5f,\"damage\":%.5f,\"hits\":%d,\"summon_attacks\":%d,\"travel\":%.4f,\"active_vfx\":%d,\"molten_nodes\":%d,\"molten_visual_age\":%.4f}"),
+                Frame,SimulationTime,Damage,Game->Divinity->GetAscensionRuntime().GetDeliveredHitCount(),MaxSummonAttacks,MaxTravel,V?V->GetSnapshot().ActiveCount+(River.bVisible?1:0):0,River.Nodes,River.VisualAge));
         }
         FScreenshotRequest::RequestScreenshot(Folder/CurrentShot,false,false,false,FIntRect(),true);bShot=true;ShotAt=Now;return;
     }
@@ -421,7 +541,7 @@ void URogueAscensionAudit::Tick(float DeltaTime)
     }
     if(++Frame>=CaptureFrames())
     {
-        FinishClip(Game);if(++Clip>=Selected.Num())bUI=true;bPrepared=false;return;
+        FinishClip(Game);if(++Clip>=Selected.Num()){if(CatalogScene()||RoadStress()){Finish();return;}bUI=true;}bPrepared=false;return;
     }
     Advance(Game);
 }

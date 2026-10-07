@@ -4,6 +4,7 @@
 #include "RogueWorldInteraction.h"
 #include "RogueEnemy.h"
 #include "RogueDivinity.h"
+#include "RogueSelectionStyle.h"
 #include "Engine/Canvas.h"
 
 void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
@@ -21,13 +22,13 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     if(FootPixel.X<0 || FootPixel.Y<0 || FootPixel.X>Canvas->SizeX || FootPixel.Y>Canvas->SizeY) return;
     const FVector2D Anchor=(AnchorPixel-UIOrigin)/UIScale;
     const FString Key=ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
-    const FString Action=TEXT("[")+Key+TEXT("]  ")+Prompt.Action;
+    const FString Action=Prompt.Action;
     float NameSize=15.f,ActionSize=14.f;
     constexpr float Padding=16.f,MinimumWidth=230.f,MaximumWidth=380.f;
     while(NameSize>10.f && MeasureLabel(Prompt.ObjectName,NameSize,true)>MaximumWidth-Padding*2.f) NameSize-=.5f;
     while(ActionSize>10.f && MeasureLabel(Action,ActionSize)>MaximumWidth-Padding*2.f) ActionSize-=.5f;
     const float NameHeight=MeasureLineHeight(NameSize,true),ActionHeight=MeasureLineHeight(ActionSize);
-    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),MeasureLabel(Action,ActionSize))+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
+    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),MeasureLabel(Action,ActionSize)+42.f)+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
     const float Height=NameHeight+ActionHeight+28.f;
     const bool bPlaying=Game->Phase==ERoguePhase::Playing;
     const float SafeTop=bPlaying?18.f:90.f,SafeBottom=bPlaying?882.f:832.f;
@@ -82,8 +83,10 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     const float X=Position.X,Y=Position.Y;
     // A compact dark center and the existing thin stone frame preserve contrast
     // against marble and spell flashes without adding another screen-wide footer.
-    Rect(X+3.f,Y+3.f,Width-6.f,Height-6.f,FLinearColor(.008f,.011f,.010f,.96f));
-    ArtFrame(TEXT("StonePanel"),96.f,7.f,X,Y,Width,Height,FLinearColor(1.05f,1.f,.88f,1.f));
-    Label(Prompt.ObjectName,X+Width*.5f,Y+11.f,NameSize,FLinearColor(.94f,.88f,.74f),Width-Padding*2.f,true,NameHeight+1.f,true);
-    Label(Action,X+Width*.5f,Y+NameHeight+16.f,ActionSize,FLinearColor(.95f,.72f,.35f),Width-Padding*2.f,true,ActionHeight+1.f);
+    SelectionFrame(X,Y,Width,Height,false,false,true,RogueSelectionStyle::Bronze,3.f);
+    Label(Prompt.ObjectName,X+Width*.5f,Y+10.f,NameSize,RogueSelectionStyle::Ivory,Width-Padding*2.f,true,NameHeight+1.f,true);
+    const float ActionY=Y+NameHeight+14.f;
+    SelectionFrame(X+Padding,ActionY,27.f,ActionHeight+3.f,false,false,true,RogueSelectionStyle::Gold,2.f);
+    Label(Key,X+Padding+13.5f,ActionY,11.f,RogueSelectionStyle::Gold,24.f,true,ActionHeight+2.f);
+    Label(Action,X+Padding+38.f,ActionY,ActionSize,RogueSelectionStyle::Muted,Width-Padding*2.f-38.f,false,ActionHeight+1.f);
 }

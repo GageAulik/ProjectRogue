@@ -284,6 +284,8 @@ void ARogueVFXSystem::Tick(float Dt)
     const auto* Mode=GetWorld()?GetWorld()->GetAuthGameMode<ARogueGameMode>():nullptr;
     if(Mode && (Mode->Phase==ERoguePhase::Preparation || Mode->Phase==ERoguePhase::Victory || Mode->Phase==ERoguePhase::Defeat)) { Reset(); return; }
     if(Mode && Mode->Phase!=ERoguePhase::Playing) return;
+    if(!MoltenRiverNodes.IsEmpty())
+    {MoltenVisualAge+=FMath::Max(0.f,Dt);UpdateMoltenRiver(Strength);}
     for(int32 I=0;I<Effects.Num();++I)
     {
         FEffect& E=Effects[I]; if(!E.bActive) continue;
@@ -295,9 +297,10 @@ void ARogueVFXSystem::Tick(float Dt)
         if(!Visible(Position,E.Size)) { ++Counters.Culled; Release(I); continue; }
         if(E.MasteryCell>=0) { UpdateMastery(I,Strength); continue; }
         if(E.AscensionForm>=0) { UpdateAscension(I,Strength); continue; }
+        if(E.bPowerThread||E.bPowerContour) { UpdatePowerGeometry(I,Strength); continue; }
         const float T=E.PersistentId.IsNone()?Time/E.Duration:0.f;
         const bool bEarth=E.VisualId==TEXT("Earthsplitter");
-        const int32 Frame=E.FixedFrame>=0?E.FixedFrame:(bEarth||E.CustomCell>=4)?FMath::Clamp(FMath::FloorToInt(T*4.f),0,3):E.CustomCell>=0?0:E.bLoop?FMath::FloorToInt(Time*16.f)%8:FMath::Clamp(FMath::FloorToInt(T*8.f),0,7);
+        const int32 Frame=E.FixedFrame>=0?E.FixedFrame:(bEarth||E.CustomCell>=4)?FMath::Clamp(FMath::FloorToInt(T*4.f),0,3):E.CustomCell>=0?0:E.bLoop?FMath::FloorToInt(Time*8.f)%8:FMath::Clamp(FMath::FloorToInt(T*8.f),0,7);
         URogueArtSpriteComponent* Sprite=Sprites[I];
         FVector2D UV,UVSize; GetFrameRegion(E.School,E.Row,Frame,UV,UVSize);
         if(E.CustomCell>=0) RogueCombatArt::Region(E.CustomCell+(E.CustomCell>=4?Frame:0),UV,UVSize);
@@ -318,9 +321,20 @@ void ARogueVFXSystem::Tick(float Dt)
         Sprite->SetVisibility(Sprite->GetArtTexture()!=nullptr);
     }
 }
-void ARogueVFXSystem::Reset() { for(int32 I=0;I<Effects.Num();++I) if(Effects[I].bActive) Release(I); }
+void ARogueVFXSystem::Reset()
+{
+    for(int32 I=0;I<Effects.Num();++I)if(Effects[I].bActive)Release(I);
+    MoltenRiverNodes.Reset();MoltenVisualAge=0.f;MoltenLogicalOffset=FVector::ZeroVector;
+    if(MoltenRiver)MoltenRiver->SetVisibility(false);
+}
 void ARogueVFXSystem::ApplyWorldOffset(const FVector& Offset,bool bWorldShift)
-{ Super::ApplyWorldOffset(Offset,bWorldShift); for(FEffect& E:Effects) if(E.bActive) {E.Origin+=Offset;E.VineStart+=Offset;E.VineEnd+=Offset;E.VineVisibleStart+=Offset;E.VineVisibleEnd+=Offset;} }
+{
+    Super::ApplyWorldOffset(Offset,bWorldShift);
+    for(FEffect& E:Effects)if(E.bActive){E.Origin+=Offset;E.VineStart+=Offset;E.VineEnd+=Offset;E.VineVisibleStart+=Offset;E.VineVisibleEnd+=Offset;}
+    for(auto& Node:MoltenRiverNodes){Node.From+=Offset;Node.To+=Offset;}
+    MoltenCenter+=Offset;MoltenLogicalOffset-=Offset;
+    if(!MoltenRiverNodes.IsEmpty())UpdateMoltenRiver(ARogueHero::EffectsStrength(this));
+}
 void ARogueVFXSystem::EndPlay(const EEndPlayReason::Type Reason)
 { Reset(); WorldRenderers.Remove(GetWorld()); Super::EndPlay(Reason); }
 FRogueVFXSnapshot ARogueVFXSystem::GetSnapshot() const
@@ -450,7 +464,19 @@ void ARogueVFXSystem::UpdateThornVine(int32 Index,float Strength)
 }
 void ARogueVFXSystem::StoneShatter(const UObject* Context,FVector Position,float Diameter)
 {
-    if(auto* V=Get(Context)) V->Emit(ERogueVFXSchool::Pan,3,Position,FVector2D(Diameter),.42f,false,0,1,1);
+    auto* V=Get(Context);if(!V)return;
+    int32 Fragments=0;
+    for(const auto& Other:V->Effects)if(Other.bActive&&Other.VisualId==TEXT("StoneWard.Contact"))
+    {
+        ++Fragments;
+        // Adjacent physical contacts share one small breaking-stone accent;
+        // the real orbit contacts have already delivered their earned damage.
+        if(Other.Origin.Equals(Position,38.f)){++V->Counters.Culled;return;}
+    }
+    if(Fragments>=12){++V->Counters.Culled;return;}
+    const float DisplayDiameter=FMath::Clamp(Diameter*.22f,30.f,48.f);
+    const int32 Index=V->Emit(ERogueVFXSchool::Pan,3,Position,FVector2D(DisplayDiameter),.32f,false,0,.8f,1.f,0,FVector::ZeroVector,0,nullptr,.68f);
+    if(Index!=INDEX_NONE)V->Effects[Index].VisualId=TEXT("StoneWard.Contact");
 }
 void ARogueVFXSystem::SetPanPersistent(const UObject* Context,FName Key,int32 Row,FVector Position,FVector2D Size,bool bVisible,int32 FixedFrame,float Opacity)
 {
@@ -476,12 +502,22 @@ void ARogueVFXSystem::SetPowerPersistent(const UObject* Context,FName Key,FName 
     if(!bVisible||ARogueHero::EffectsStrength(Context)<=0.f||!V->Visible(Position,Size))
     {if(Index!=INDEX_NONE)V->Release(Index);return;}
     const auto School=SchoolForPower(PowerId);
+    if(Row==1&&(PowerId==TEXT("Thunderbolt")||PowerId==TEXT("IonSparks")))
+    {
+        int32 Endpoints=0;bool Duplicate=false;
+        for(int32 I=0;I<V->Effects.Num();++I)
+        {
+            const auto& Other=V->Effects[I];if(I==Index||!Other.bActive||Other.VisualId!=PowerId||Other.Row!=1||Other.bPowerThread||Other.bPowerContour)continue;
+            ++Endpoints;Duplicate|=Other.Origin.Equals(Position,28.f);
+        }
+        if(Duplicate||(Index==INDEX_NONE&&Endpoints>=24)){if(Index!=INDEX_NONE)V->Release(Index);++V->Counters.Culled;return;}
+    }
     // A stage may reuse its key for a new renderer. Reacquire the pooled sprite
     // so the prior atlas, material and renderer flags cannot survive the switch.
     if(Index!=INDEX_NONE)
     {
         const auto& Previous=V->Effects[Index];
-        if(Previous.AscensionForm!=INDEX_NONE||Previous.bThornVine||Previous.MasteryCell!=INDEX_NONE||Previous.CustomCell!=INDEX_NONE||Previous.School!=School||Previous.Row!=Row)
+        if(Previous.AscensionForm!=INDEX_NONE||Previous.bThornVine||Previous.bPowerThread||Previous.bPowerContour||Previous.MasteryCell!=INDEX_NONE||Previous.CustomCell!=INDEX_NONE||Previous.School!=School||Previous.Row!=Row)
         {V->Release(Index);Index=INDEX_NONE;}
     }
     if(Index==INDEX_NONE)
@@ -601,8 +637,8 @@ void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float 
     switch(Style)
     {
     case ERogueVFXStyle::Bolt:
-        V->Emit(School,0,P+FVector(0,0,130),FVector2D(285,52),.25f,false,90,1,1);
-        V->Emit(School,1,P,FVector2D(D,D),.35f,false,0,.7f,1.1f);
+        V->Emit(School,0,P+FVector(0,0,120),FVector2D(245,38),.25f,false,90,1,1,0,FVector::ZeroVector,0,nullptr,.84f);
+        V->Emit(School,1,P,FVector2D(FMath::Min(150.f,D)),.32f,false,0,.7f,1.05f,0,FVector::ZeroVector,0,nullptr,.74f);
         if(bLegend) V->Emit(School,0,P+FVector(26,0,115),FVector2D(250,38),.24f,false,105,1,1,0,FVector::ZeroVector,.08f);
         break;
     case ERogueVFXStyle::Arc:
@@ -612,30 +648,30 @@ void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float 
         V->Emit(School,1,P,FVector2D(D,D),.28f,false,A,.8f,1.05f);
         break;
     case ERogueVFXStyle::Field:
-        V->Emit(School,2,P,FVector2D(D,D),bLegend?1.2f:.8f,true,0,.9f,1,Id==TEXT("StaticField")?20.f:0.f,FVector::ZeroVector,0,nullptr,.48f,true);
-        for(int I=0;I<4;++I)
+        V->EmitContour(Id,P,R,bLegend?1.0f:.7f,.55f,.9f,1.f);
+        for(int I=0;I<2;++I)
         {
-            const float Around=RogueRotation::CounterClockwise(I*90.f);
+            const float Around=RogueRotation::CounterClockwise(I*180.f);
             const FVector Offset=FVector(R*.55f,0,0).RotateAngleAxis(Around+22.f,FVector::UpVector);
-            V->Emit(School,Id==TEXT("Deluge")?0:3,P+Offset,FVector2D(R*.65f,R*.5f),.65f,true,Around,.7f,1.1f,0,FVector::ZeroVector,I*.035f,nullptr,.65f);
+            V->Emit(School,Id==TEXT("Deluge")?0:3,P+Offset,FVector2D(FMath::Min(115.f,R*.65f),FMath::Min(95.f,R*.5f)),.65f,true,Around,.8f,1.f,0,FVector::ZeroVector,I*.035f,nullptr,.65f);
         }
         break;
     case ERogueVFXStyle::Shards:
-        V->Emit(School,2,P,FVector2D(D,D),.52f,true,0,.75f,1,0,FVector::ZeroVector,0,nullptr,.5f);
+        V->EmitContour(Id,P,R,.50f,.55f,.65f,1.f);
         for(int I=0;I<6;++I)
         {
             const FVector Out=FVector::ForwardVector.RotateAngleAxis(I*60.f+A,FVector::UpVector);
-            V->Emit(School,0,P+Out*R*.2f,FVector2D(R*.8f,R*.22f),.4f,true,I*60.f+A,.7f,1,0,Out*R*1.2f);
+            V->Emit(School,0,P+Out*R*.2f,FVector2D(FMath::Min(125.f,R*.8f),FMath::Min(38.f,R*.22f)),.4f,true,I*60.f+A,.7f,1,0,Out*R*1.2f,0,nullptr,.75f);
         }
         break;
     case ERogueVFXStyle::Wave:
-        V->Emit(School,2,P,FVector2D(D,D),.58f,true,A,.65f,1,0,FVector::ZeroVector,0,nullptr,.55f);
-        for(int I=-1;I<=1;++I) V->Emit(School,0,P+Direction.RotateAngleAxis(90,FVector::UpVector)*I*R*.3f,FVector2D(D*.85f,R*.4f),.42f,true,A,.65f,1,0,Direction*R*.2f,FMath::Abs(I)*.035f);
+        V->EmitContour(Id,P,R,.58f,.58f,.65f,1.f);
+        for(int I=-1;I<=1;++I) V->Emit(School,0,P+Direction.RotateAngleAxis(90,FVector::UpVector)*I*R*.3f,FVector2D(FMath::Min(235.f,D*.85f),FMath::Min(90.f,R*.4f)),.42f,true,A,.8f,1,0,Direction*R*.2f,FMath::Abs(I)*.035f,nullptr,.72f);
         break;
     case ERogueVFXStyle::Vortex:
         if(Id==TEXT("Undertow"))
         {
-            V->Emit(School,2,P,FVector2D(D,D),.75f,true,0,.55f,1.f,-70,FVector::ZeroVector,0,nullptr,.65f);
+            V->EmitContour(Id,P,R,.75f,.58f,.55f,1.f);
             // Preserve the full ground pulse without stretching upright foam
             // into a screen-high column. The square source cells keep their
             // aspect ratio; three small crests travel out across the water.
@@ -648,8 +684,8 @@ void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float 
         }
         else
         {
-            V->Emit(School,2,P,FVector2D(D,D),.75f,true,0,1.f,.55f,-70,FVector::ZeroVector,0,nullptr,.65f);
-            for(int I=0;I<3;++I) V->Emit(School,3,P,FVector2D(D*.8f,D*.8f),.68f,true,RogueRotation::CounterClockwise(I*120.f),1.f,.3f,-140,FVector::ZeroVector,I*.035f,nullptr,.4f);
+            V->EmitContour(Id,P,R,.75f,.58f,1.f,.55f);
+            for(int I=0;I<3;++I) V->Emit(School,3,P,FVector2D(FMath::Min(180.f,D*.8f)),.68f,true,RogueRotation::CounterClockwise(I*120.f),1.f,.6f,-55,FVector::ZeroVector,I*.035f,nullptr,.45f);
         }
         break;
     case ERogueVFXStyle::Shield:
@@ -676,8 +712,8 @@ void ARogueVFXSystem::PlayPower(const UObject* Context,FName Id,FVector P,float 
         if(Id==TEXT("GlacialTrail")||Id==TEXT("Riptide")) V->Emit(School,2,P,FVector2D(D,D),.5f,true,A,.8f,1,0,FVector::ZeroVector,0,nullptr,.45f);
         break;
     case ERogueVFXStyle::Time:
-        V->Emit(School,2,P,FVector2D(D,D),.9f,true,0,1,1,30,FVector::ZeroVector,0,nullptr,.45f,true);
-        V->Emit(School,3,P,FVector2D(D*.85f,D*.85f),.9f,true,90,1,.8f,-45,FVector::ZeroVector,0,nullptr,.4f,true);
+        V->EmitContour(Id,P,R,.9f,.58f,.92f,1.f);
+        V->Emit(School,2,P,FVector2D(95.f,125.f),.9f,false,0,.9f,1.f,0,FVector::ZeroVector,0,nullptr,.72f,true);
         break;
     }
 }

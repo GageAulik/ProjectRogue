@@ -1,0 +1,32 @@
+{
+  "provenance": {
+    "tool": "built-in image_gen",
+    "prompt": "ArtSource/AscensionMenus/UnifiedTree-AdultDrapery-Prompt.txt",
+    "edit_target": "ArtSource/AscensionMenus/UnifiedTree-Source.png",
+    "original_hashes": {
+      "UnifiedTree-Source.png": "c0a1f7328cf8486ac1232ec8c878b017d54ae8e7831ce343ee287b472c9c9293",
+      "AscensionTreeScene.png": "a1947b9353a34e587f3acc2d762a2f64b824d8d289e2891bcea5150b62c6c9de",
+      "UnifiedTree-AdultDrapery-Source.png": "314eda710bf8c81614f69075c3d171599619a4c54dc066ffcf3804c831f8eb30"
+    },
+    "generated_source_size": [
+      1585,
+      992
+    ]
+  },
+  "textures": [
+    {
+      "name": "AscensionTreeSceneAdultDrapery",
+      "source": "ArtSource/AscensionMenus/AscensionTreeSceneAdultDrapery.png",
+      "asset": "/Game/Art/AscensionMenus/T_AscensionTreeSceneAdultDrapery",
+      "native_size": [
+        480,
+        300
+      ],
+      "presentation_size": [
+        1440,
+        900
+      ],
+      "source_sha256": "bdeb495650db75e0a8f70a5ded857e2838afcea5e6b4df534889f8426d070407"
+    }
+  ]
+}

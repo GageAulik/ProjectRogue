@@ -35,6 +35,7 @@ private:
     friend class URogueCrossroadsAudit;
     friend class URogueQuestMasteryAudit;
     friend class URogueQuestBoardAudit;
+    friend class URogueUnifiedUIAuditSubsystem;
     friend class URoguePowerMotionAudit;
     friend class URogueAscensionAudit;
     friend class URogueFormationAudit;
@@ -44,6 +45,7 @@ private:
     friend class URogueCombatWavesAuditSubsystem;
     friend class FRogueAudioPreferencesTest;
     friend class FRogueCombatTextPreferencesTest;
+    friend class FRogueRoadPresentationTest;
     bool bPersistent = false;
     FString PreferencesPath;
     void Load();

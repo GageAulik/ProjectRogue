@@ -39,7 +39,7 @@ const TArray<FRogueQuestBoardDefinition>& Boards()
         static const FShape Shapes[]={
             {TEXT("Board.ChapterI"),TEXT("Shores of Styx"),0,-1,
                 {TEXT(".#####."),TEXT("#######"),TEXT("#######"),TEXT("#######"),TEXT("#######"),TEXT("#######"),TEXT(".#####.")}},
-            {TEXT("Board.Hoplite"),TEXT("Fallen Hoplite — Story"),1,-1,
+            {TEXT("Board.Hoplite"),TEXT("Hoplite — Story"),1,-1,
                 {TEXT("...#..."),TEXT("...#..."),TEXT("..###.."),TEXT(".#####."),TEXT("...#..."),TEXT("...#..."),TEXT(".......")}},
             {TEXT("Board.Hecate"),TEXT("Hecate — Story"),2,-1,
                 {TEXT(".#...#."),TEXT(".##.##."),TEXT("..###.."),TEXT("...#..."),TEXT("...#..."),TEXT("...#..."),TEXT(".......")}},

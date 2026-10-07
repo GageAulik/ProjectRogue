@@ -2,6 +2,7 @@
 #include "RogueSettings.h"
 #include "RogueGameMode.h"
 #include "RogueAudio.h"
+#include "RogueSelectionStyle.h"
 #include "RogueTelemetrySubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Canvas.h"
@@ -10,7 +11,7 @@
 
 namespace RogueOptionsUI
 {
-    const FLinearColor Ivory(.93f,.88f,.77f,1),Gold(.86f,.66f,.31f,1),Muted(.57f,.60f,.56f,1);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory,Gold=RogueSelectionStyle::Gold,Muted=RogueSelectionStyle::Muted;
     constexpr float TrackX=858.f,TrackWidth=300.f;
     const FName Keys[]={TEXT("MasterVolume"),TEXT("SoundEffects"),TEXT("CameraZoom"),TEXT("InterfaceText"),TEXT("ImpactFlashes"),TEXT("CameraShake")};
     float Fraction(const URogueSettings* P,int32 Index)
@@ -52,10 +53,11 @@ void ARogueHUD::DrawSettings(bool bFromPause)
         Label(Names[I],185,Y,16,Ivory,450,false,27);
         Label(Details[I],185,Y+28,11,Muted,587,false,23);
         const float TrackY=Y+17;
-        ArtFrame(TEXT("Button"),24,7,TrackX,TrackY,TrackWidth,16,FLinearColor(.65f,.65f,.55f,1));
+        const bool Hover=FBox2D(FVector2D(TrackX-9,Y+3),FVector2D(TrackX+TrackWidth+9,Y+48)).IsInsideOrOn(Pointer);
+        SelectionFrame(TrackX,TrackY,TrackWidth,16,Hover,FocusedSetting==Id,true,RogueSelectionStyle::Bronze,2.f);
         Rect(TrackX+4,TrackY+5,(TrackWidth-8)*FractionValue,6,FLinearColor(.58f,.39f,.12f,1));
         const float ThumbX=TrackX+4+(TrackWidth-8)*FractionValue;
-        ArtFrame(TEXT("Button"),24,5,ThumbX-8,TrackY-7,16,30,FocusedSetting==Id?FLinearColor(1.6f,1.3f,.7f,1):FLinearColor(1.3f,1.1f,.75f,1));
+        SelectionFrame(ThumbX-8,TrackY-7,16,30,Hover,FocusedSetting==Id,true,RogueSelectionStyle::Gold,2.f);
         AddHitBox(UIOrigin+FVector2D(TrackX-9,Y+3)*UIScale,FVector2D(TrackWidth+18,45)*UIScale,FName(*(TEXT("Slider_")+Id.ToString())),true);
         const FString Value=I==2?FString::Printf(TEXT("%.2fx"),1800.f/P->CameraWidth):I==3?FString::Printf(TEXT("%.0f%%"),P->InterfaceScale*100):FString::Printf(TEXT("%.0f%%"),FractionValue*100);
         Label(Value,1210,Y+12,17,Ivory,90,true,31);

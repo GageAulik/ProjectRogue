@@ -3,6 +3,7 @@
 #include "RogueGameMode.h"
 #include "RogueProgression.h"
 #include "RogueQuestLayout.h"
+#include "RogueSelectionStyle.h"
 #include "RogueQuests.h"
 #include "RogueSpriteComponent.h"
 #include "Engine/Texture2D.h"
@@ -14,8 +15,8 @@
 
 namespace RogueQuestUI
 {
-const FLinearColor Ivory(.94f,.89f,.78f,1),Muted(.62f,.65f,.67f,1),Gold(.94f,.73f,.34f,1),Green(.48f,.84f,.65f,1);
-const FLinearColor Focus(.45f,.80f,.91f,1);
+const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,
+    Gold=RogueSelectionStyle::Gold,Green=RogueSelectionStyle::Success;
 FName Suggestion(const FRogueQuestSaveData& State,const TArray<FName>& IDs)
 {
     FName Best;double Fraction=-1;
@@ -83,11 +84,7 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     if(!Pointer.Equals(QuestLastPointer,.5f))bQuestKeyboardFocus=false;
     QuestLastPointer=Pointer;HoveredQuest=NAME_None;
     const auto Navigation=RogueQuestNavigation::Layout(QuestCategories(),QuestCategory,QuestChapterFirst,ReadingScale);
-    Label(TEXT("Characters and Mastery"),80,167,12,Muted,800,false,23);
-    Label(Navigation.ChapterCount>Navigation.ChapterCapacity?
-        FString::Printf(TEXT("Chapters  /  %d–%d of %d"),Navigation.ChapterFirst+1,FMath::Min(Navigation.ChapterFirst+Navigation.ChapterCapacity,Navigation.ChapterCount),Navigation.ChapterCount):TEXT("Chapters"),
-        940,167,12,Muted,418,false,23);
-    Line(925,175,925,235,FLinearColor(.45f,.37f,.23f,.8f),1);
+    Line(925,197,925,233,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.65f),1);
     for(const auto& Tab:Navigation.Tabs)
     {
         const auto* Category=RogueQuestNavigation::Find(QuestCategories(),Tab.CategoryIndex);
@@ -96,8 +93,11 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     }
     const auto ChapterButton=[&](FName Id,const TCHAR* Text,const FBox2D& Bounds,bool Enabled)
     {const auto At=Bounds.Min,Size=Bounds.GetSize();Button(Id,Text,At.X,At.Y,Size.X,Size.Y,Enabled);};
-    ChapterButton(TEXT("QuestPreviousChapters"),TEXT("<"),Navigation.PreviousBounds,Navigation.bPrevious);
-    ChapterButton(TEXT("QuestNextChapters"),TEXT(">"),Navigation.NextBounds,Navigation.bNext);
+    if(Navigation.ChapterCount>Navigation.ChapterCapacity)
+    {
+        ChapterButton(TEXT("QuestPreviousChapters"),TEXT("<"),Navigation.PreviousBounds,Navigation.bPrevious);
+        ChapterButton(TEXT("QuestNextChapters"),TEXT(">"),Navigation.NextBounds,Navigation.bNext);
+    }
     if(UIArt.FindRef(TEXT("QuestBoardBackground")))
         ArtRegion(TEXT("QuestBoardBackground"),FVector2D::ZeroVector,FVector2D(1,1),72,249,1296,578);
     else {Panel(72,249,560,578);Panel(650,249,718,578);}
@@ -107,9 +107,18 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     const auto DrawFooter=[&]()
     {
         const auto& State=Progression->GetQuestState();
-        Rect(365,814,710,29,FLinearColor(.015f,.022f,.019f,.94f));
-        Label(FString::Printf(TEXT("Completed Quests: %d of %d"),RogueQuests::CompletedCount(State),RogueQuests::Catalog().Num()),610,815,16,Ivory,455,true,27,true);
-        Label(TEXT("(")+RogueQuests::GetExperienceBonusText(State)+TEXT(")"),935,815,16,Green,235,true,27,true);
+        const FString Count=FString::Printf(TEXT("Completed Quests: %d of %d"),RogueQuests::CompletedCount(State),RogueQuests::Catalog().Num());
+        const FString Bonus=TEXT("(")+RogueQuests::GetExperienceBonusText(State)+TEXT(")");
+        float TextSize=15.f;
+        while(TextSize>11.f&&(MeasureLabel(Count,TextSize,true)+MeasureLabel(Bonus,TextSize,true)>720.f||MeasureLineHeight(TextSize,true)>28.f))TextSize-=.5f;
+        const float CountWidth=MeasureLabel(Count,TextSize,true)+4.f,BonusWidth=MeasureLabel(Bonus,TextSize,true)+4.f;
+        const float Width=48.f+CountWidth+16.f+BonusWidth,Left=(1440.f-Width)*.5f;
+        // A compact laurel seal belongs to the board's lower trim; leave its
+        // artwork visible instead of adding another detached rectangular panel.
+        Ornament(15,Left,808,38,38,Gold);
+        Line(Left+48,841,Left+Width,841,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.65f),1);
+        Label(Count,Left+48,814,TextSize,Ivory,CountWidth,false,29,true);
+        Label(Bonus,Left+48+CountWidth+16,814,TextSize,Green,BonusWidth,false,29,true);
     };
     const auto* Board=RogueQuests::Board(QuestCategory,QuestPage);
     if(!Board)
@@ -179,7 +188,8 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         const bool Hovered=Bounds.IsInsideOrOn(Pointer);
         const bool Focused=bQuestKeyboardFocus&&View.Id==FocusedQuest;
         if(Hovered)HoveredQuest=View.Id;
-        PixelIconFrame(At.X,At.Y,RogueQuestLayout::TileSize,View.bCompleted);
+        SelectionFrame(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,
+            Hovered,Selected||Focused,true,View.bCompleted?Gold:RogueSelectionStyle::Bronze);
         if(!View.bRevealed)
         {
             Rect(At.X+5,At.Y+5,51,51,FLinearColor(.009f,.013f,.016f,.85f));
@@ -187,20 +197,20 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         DrawQuestIcon(View,At.X+6,At.Y+6,49);
         if(View.bCompleted)
         {
-            Rect(At.X+43,At.Y+43,14,14,FLinearColor(.03f,.12f,.08f,1));
-            Line(At.X+45,At.Y+49,At.X+49,At.Y+53,Green,2);Line(At.X+49,At.Y+53,At.X+55,At.Y+45,Green,2);
+            Ornament(15,At.X+42,At.Y+42,18,18,Gold);
+            Line(At.X+46,At.Y+49,At.X+49,At.Y+52,Ivory,2);Line(At.X+49,At.Y+52,At.X+54,At.Y+46,Ivory,2);
         }
         else if(View.bRevealed&&View.Progress>0)
             Rect(At.X+7,At.Y+54,47*FMath::Clamp(float(View.Progress)/FMath::Max<int64>(1,View.Target),0.f,1.f),2,Muted);
-        if(Selected)Border(At.X-1,At.Y-1,63,63,Gold,2);
-        if(Hovered)Border(At.X+3,At.Y+3,55,55,Ivory,1);
         if(Focused)
         {
+            // Keyboard focus remains distinct from the selected quest's painted
+            // frame, including when the pointer still rests on another node.
             for(int32 Corner=0;Corner<4;++Corner)
             {
                 const float X=At.X+(Corner%2?62.f:-1.f),Y=At.Y+(Corner/2?62.f:-1.f);
-                Line(X,Y,X+(Corner%2?-10.f:10.f),Y,Focus,3);
-                Line(X,Y,X,Y+(Corner/2?-10.f:10.f),Focus,3);
+                Line(X,Y,X+(Corner%2?-10.f:10.f),Y,Ivory,2);
+                Line(X,Y,X,Y+(Corner/2?-10.f:10.f),Ivory,2);
             }
         }
         AddHitBox(UIOrigin+Bounds.Min*UIScale,Bounds.GetSize()*UIScale,FName(*(TEXT("QuestNode_")+View.Id.ToString())),true,2);
@@ -216,7 +226,8 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     else Label(BoardCompleted==IDs.Num()?TEXT("Every quest on this board is complete."):TEXT("Complete nearby quests to discover more."),116,787,11,BoardCompleted==IDs.Num()?Green:Muted,501,false,24);
 
     const auto Selected=RogueQuests::Present(State,SelectedQuest);
-    PixelIconFrame(962,287,76,Selected.bCompleted);DrawQuestIcon(Selected,970,295,60);
+    SelectionFrame(962,287,76,76,false,false,true,Selected.bCompleted?Gold:RogueSelectionStyle::Bronze);
+    DrawQuestIcon(Selected,970,295,60);
     Label(Selected.Title,998,377,25,Ivory,610,true,65,true);
     if(!Selected.bRevealed)
     {

@@ -1,6 +1,7 @@
 #include "RogueHUD.h"
 #include "RogueGameMode.h"
 #include "RogueWorldInteraction.h"
+#include "RogueBackdropLayout.h"
 #include "Engine/Canvas.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -19,10 +20,10 @@ void ARogueHUD::DrawMenuBackdrop(int32 Theme)
                 MenuSceneMaterials.Add(M);
             }
     }
+    const FBox2D Cover=RogueBackdropLayout::Cover(FVector2D(Canvas->SizeX,Canvas->SizeY),FVector2D(320,200));
     if(MenuSceneMaterials.IsValidIndex(MenuTheme))
-        DrawMaterial(MenuSceneMaterials[MenuTheme],UIOrigin.X,UIOrigin.Y,1440*UIScale,900*UIScale,0,0,1,1);
-    else ArtRegion(TEXT("MenuAtlas"),FVector2D(MenuTheme%2*.5f,MenuTheme/2*.25f),FVector2D(.5f,.25f),0,0,1440,900);
-    Rect(0,0,1440,900,FLinearColor(.002f,.006f,.012f,.12f));
+        DrawMaterial(MenuSceneMaterials[MenuTheme],Cover.Min.X,Cover.Min.Y,Cover.GetSize().X,Cover.GetSize().Y,0,0,1,1);
+    else DrawBackdropArtCover(TEXT("MenuAtlas"),FVector2D(MenuTheme%2*.5f,MenuTheme/2*.25f),FVector2D(.5f,.25f));
 }
 
 void ARogueHUD::DrawFruitInteraction(ARogueGameMode* Game)

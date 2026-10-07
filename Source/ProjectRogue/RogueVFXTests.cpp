@@ -94,9 +94,11 @@ bool FRogueVFXTest::RunTest(const FString& Parameters)
     ARogueVFXSystem::PlayPower(W.World,TEXT("StaticField"),FVector::ZeroVector,150.f);
     V->Tick(.03f); const auto First=V->GetSnapshot();
     TestTrue(TEXT("Field consists of multiple active authored pieces"),First.ActiveCount>1);
-    const FVector2D UV=V->Sprites[0]->GetUVMin();
+    const int32 AnimatedAtlas=V->Effects.IndexOfByPredicate([](const auto& E){return E.bActive&&!E.bPowerContour&&!E.bPowerThread;});
+    if(!TestTrue(TEXT("The native boundary retains an authored animated field layer"),AnimatedAtlas!=INDEX_NONE))return false;
+    const FVector2D UV=V->Sprites[AnimatedAtlas]->GetUVMin();
     V->Tick(.16f);
-    TestTrue(TEXT("Atlas frame changes over time"),V->Sprites[0]->GetUVMin()!=UV);
+    TestTrue(TEXT("The actual authored field atlas advances over time"),V->Sprites[AnimatedAtlas]->GetUVMin()!=UV);
     TestEqual(TEXT("Purely visual playback cannot damage the hero"),W.Mode->Hero->Health,Health);
     W.Mode->Phase=ERoguePhase::Paused;
     const auto Paused=V->GetSnapshot(); const float FrozenAge=V->Effects[0].Age;

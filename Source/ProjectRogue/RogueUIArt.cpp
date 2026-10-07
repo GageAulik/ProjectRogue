@@ -3,6 +3,8 @@
 #include "RogueDivinity.h"
 #include "RogueAnimationProfile.h"
 #include "RogueScarcityItemArt.h"
+#include "RogueBackdropLayout.h"
+#include "RogueDestinationLayout.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
@@ -46,7 +48,16 @@ void ARogueHUD::LoadUIArt()
         FName(TEXT("MenuBanish")),FName(TEXT("MenuLock")),FName(TEXT("MenuCrest")),FName(TEXT("AscensionTreeScene"))})
     {
         const FString Path=FString::Printf(TEXT("/Game/Art/AscensionMenus/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
-        if(UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,*Path)) UIArt.Add(Name,Texture);
+        UTexture2D* Texture=Name==TEXT("AscensionTreeScene")?
+            LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/AscensionMenus/T_AscensionTreeSceneAdultDrapery.T_AscensionTreeSceneAdultDrapery")):nullptr;
+        if(!Texture)Texture=LoadObject<UTexture2D>(nullptr,*Path);
+        if(Texture) UIArt.Add(Name,Texture);
+    }
+    for(const auto& Destination:RogueDestinationLayout::Catalog())
+    {
+        const FName Name=Destination.Art;
+        const FString Path=FString::Printf(TEXT("/Game/Art/DestinationUI/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
+        if(auto* Texture=LoadObject<UTexture2D>(nullptr,*Path))UIArt.Add(Name,Texture);
     }
     for(FName Name:{FName(TEXT("PanIcons")),FName(TEXT("CombatPortraits"))})
     {
@@ -246,6 +257,15 @@ bool ARogueHUD::SampledMasteryIcon(int32 Cell,float X,float Y,float Size,FLinear
     DrawMaterial(Instance,UIOrigin.X+X*UIScale,UIOrigin.Y+Y*UIScale,Size*UIScale,Size*UIScale,0,0,1,1);
     RecordPath(true,TEXT("atlas and shaders ready"));
     return true;
+}
+
+void ARogueHUD::DrawBackdropArtCover(FName Name,FVector2D UV,FVector2D UVSize)
+{
+    if(!Canvas||UIScale<=0)return;
+    const auto* Texture=UIArt.FindRef(Name).Get();if(!Texture)return;
+    const FBox2D Cover=RogueBackdropLayout::Cover(FVector2D(Canvas->SizeX,Canvas->SizeY),FVector2D(Texture->GetSizeX()*UVSize.X,Texture->GetSizeY()*UVSize.Y));
+    const FVector2D At=(Cover.Min-UIOrigin)/UIScale,Size=Cover.GetSize()/UIScale;
+    ArtRegion(Name,UV,UVSize,At.X,At.Y,Size.X,Size.Y);
 }
 
 void ARogueHUD::PowerIcon(int32 Index,float X,float Y,float Size,FLinearColor Tint)

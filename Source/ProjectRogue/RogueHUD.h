@@ -28,6 +28,7 @@ class PROJECTROGUE_API ARogueHUD : public AHUD
     friend class URogueHostVisualAudit;
     friend class URogueScarcityVisualAudit;
     friend class URogueRefinementPickupAudit;
+    friend class URogueUnifiedUIAuditSubsystem;
 
 public:
     virtual void DrawHUD() override;
@@ -37,6 +38,10 @@ public:
     bool IsStartupTelemetryInputBlocked() const;
     bool HandleStartupTelemetryInput();
     void SetPreparationTab(int32 Tab);
+    FName GetDestinationPreviewMapId() const { return DestinationPreviewMap; }
+    void StepDestination(int32 Direction);
+    bool HandleDestinationInput();
+    void HandlePointerFeedback();
     int32 GetPreparationTab() const { return PreparationTab; }
     int32 GetRunOverviewTab() const { return RunOverviewTab; }
     void ResetRunOverview();
@@ -99,6 +104,10 @@ private:
     int32 MenuTheme=INDEX_NONE;
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> MenuSceneMaterials;
     void DrawMenuBackdrop(int32 Theme);
+    void DrawBackdropArtCover(FName Name,FVector2D UV=FVector2D::ZeroVector,FVector2D UVSize=FVector2D(1,1));
+    FName DestinationPreviewMap=NAME_None;
+    FName DestinationPreviousArt=NAME_None;
+    double DestinationChangedAt=0;
     void DrawFruitInteraction(ARogueGameMode* Game);
     void DrawScarcityArtAudit();
     void DrawSanctuaryDealer(URogueProgression*);
@@ -336,6 +345,21 @@ private:
     void Button(FName Id, const FString& Value, float X, float Y, float W, float H, bool bEnabled = true, bool bPrimary = false);
     void Bar(float X, float Y, float W, float H, float Ratio, FLinearColor Color);
     void Panel(float X, float Y, float W, float H, bool bHighlight = false);
+    void SelectionFrame(float X,float Y,float W,float H,bool bHover=false,bool bSelected=false,bool bEnabled=true,
+        FLinearColor Accent=FLinearColor(.70f,.48f,.23f,1),float Bevel=3.f,bool bFill=true);
+    void SelectionPowerIcon(int32 Index,float X,float Y,float Size,bool bHover=false,bool bSelected=false,FLinearColor Accent=FLinearColor(.70f,.48f,.23f,1));
+    void SelectionChoiceHeader(const FString& Title,const FString& Detail=FString());
+    void DrawCustomCursor();
+    FName CursorHitAt(FVector2D ScreenPosition) const;
+    bool IsCursorUndoTarget(FName Hit) const;
+    FName CursorHover=NAME_None;
+    FVector2D CursorLastPosition=FVector2D(-1000,-1000);
+    bool bCursorHoverPrimed=false;
+    // Transient visual review only; production always uses the real pointer.
+    int32 CursorAuditState=0;
+    FVector2D CursorAuditPosition=FVector2D::ZeroVector;
+    int32 CursorDrawState=0;
+    uint64 CursorDrawFrame=0;
     void DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression);
     void DrawSanctuary(ARogueGameMode* Game);
     void DrawSettings(bool bFromPause = false);

@@ -1,5 +1,33 @@
 # Player-facing naming and wording
 
+## Unified selection and Hoplite display name — October 7, 2026
+
+Use **Hoplite** as the playable soldier's display name throughout current menus,
+quest descriptions, tooltips and generated reports. `FallenHoplite` remains the
+stable character/save identity. Historical patch notes keep their original copy.
+
+Talents, Powers, ordinary upgrades and Evolutions share the original ornate
+Greek UI artwork as their baseline, with matching typography, focus, press and
+disabled treatments. The provisional flat rectangular frames are superseded.
+Their distinct ranks, costs, requirements and current/next effects remain clear.
+Use quiet ivory for body text, bronze/gold for actions and green for gains;
+remove detached explanatory labels rather than stripping useful information.
+World interaction prompts pair the object name with a compact input glyph and
+one action. Map selection depicts three distinct, individually selectable
+destination pictures and their names, with previous, next, Difficulty, Back and
+Enter controls. Locked entry still explains its
+actual prerequisite, and a pending Forge choice must be resolved before entry.
+Completed quests use an integrated laurel/reward treatment; their XP bonus
+retains quarter-percent precision and its existing account-wide run-XP meaning.
+
+Cursor feedback follows actual available actions. Hover ticks occur on entry,
+left-click feedback is immediate, and right-click has a distinct tone. Do not
+advertise new refund rules or add delayed sound playback during this polish.
+
+Road of Phlegethon's molten river and visual surges share a readable, independent
+animation clock. Visual aggregation never removes earned attacks or changes the
+current fractional Evolution damage rules or ordinary upgrade benefits.
+
 ## Required Evolution choices and Causeway pressure — October 7, 2026
 
 Divine Sparks stay shielded until their guardians are defeated and an owned,
@@ -20,7 +48,7 @@ other intentional attack-speed upgrades retain their effects.
 
 Projectile **Ricochet** retains five additional percentage points of damage
 per jump while owned, with an 80% ceiling. Preserve the Hoplite's every-third-
-attack thrown spear. **Fallen Hoplite** gains +0.5 Life regeneration per second
+attack thrown spear. **Hoplite** gains +0.5 Life regeneration per second
 above his prior innate baseline; other characters do not inherit this benefit.
 
 Hearts and magnets have equal base drop chances, both 0.07% per ordinary enemy,
@@ -78,7 +106,7 @@ amplified Evolution damage that the implementation no longer supplies.
 Mourning Idols pursue the player and unleash a warned radial blast. They no
 longer grant a damage blessing. Fixed progression discoveries on the Causeway
 are three times their former distance along the bridge; timed champion rewards
-remain separate. Basic weapon attack rates are halved except Fallen Hoplite's,
+remain separate. Basic weapon attack rates are halved except Hoplite's,
 which is reduced by one quarter. Describe attack rate and interval accurately:
 these changes mean doubled intervals, or four-thirds intervals for the Hoplite.
 

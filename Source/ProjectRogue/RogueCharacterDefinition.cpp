@@ -4,7 +4,7 @@
 
 URogueCharacterDefinition::URogueCharacterDefinition()
 {
-    DisplayName = FText::FromString(TEXT("Fallen Hoplite"));
+    DisplayName = FText::FromString(TEXT("Hoplite"));
     Description = FText::FromString(TEXT("A bronze-clad warrior seeking a path out of the Underworld. Innate Life regeneration +0.5 per second."));
     BaseStats.BasicAttackDamageMultiplier = .56f;
     const auto Add = [this](FName Base, const TCHAR* Name, bool bEquip)

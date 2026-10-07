@@ -10,7 +10,7 @@ void ARogueHUD::DrawScarcityArtAudit()
     Label(TEXT("Existing helm reference"),155,78,15,Muted,250,true,30);
     Label(TEXT("New items: 32 / 64 / 48-unit display sizes; matching 32px detail budget"),875,78,15,Muted,1050,true,30);
     const FName Helms[]={TEXT("CorinthianHelm"),TEXT("OracleHood"),TEXT("LaurelCirclet"),TEXT("WolfguardHelm")};
-    const TCHAR* Heroes[]={TEXT("Fallen Hoplite"),TEXT("Hecate"),TEXT("Atalanta"),TEXT("Keiana")};
+    const TCHAR* Heroes[]={TEXT("Hoplite"),TEXT("Hecate"),TEXT("Atalanta"),TEXT("Keiana")};
     const auto& Items=RogueScarcityItems::Catalog();
     for(int32 Row=0;Row<4;++Row)
     {

@@ -53,6 +53,9 @@ namespace RogueSound
         uint64 Sampled=0,Fallback=0,ImmediateRequested=0,ImmediateStarted=0;
         float CombatGain=1.f;
         double LastMixAt=0;
+        double LastPointerFeedbackAt=-1.;
+        uint64 ClickFeedbackFrame=MAX_uint64,UndoFeedbackFrame=MAX_uint64;
+        uint64 UIHoverEvents=0,UIClickEvents=0,UIUndoEvents=0;
         float SlotGains[FRogueAudioSchedule::MaxVoices]={};
     };
     // UObjects are held by the registered per-instance owner, never this map.
@@ -145,7 +148,19 @@ namespace RogueSound
 
     bool Define(FName Cue, FDefinition& Result)
     {
-        if (Cue == TEXT("Menu"))
+        if(Cue==TEXT("UIHover"))
+        {
+            Result={.036f,.105f,0.f,.035f,{{0.f,.029f,1960.f,1260.f,.32f,7.f}}};
+        }
+        else if(Cue==TEXT("UIClick"))
+        {
+            Result={.055f,.145f,0.f,.06f,{{0.f,.044f,840.f,360.f,.38f,6.f},{0.f,.030f,1680.f,1120.f,.10f,7.f}}};
+        }
+        else if(Cue==TEXT("UIUndo"))
+        {
+            Result={.066f,.135f,0.f,.035f,{{0.f,.057f,510.f,220.f,.35f,6.f},{.010f,.038f,760.f,380.f,.12f,7.f}}};
+        }
+        else if (Cue == TEXT("Menu"))
         {
             Result = { .09f, .13f, .12f, 0.f,
                 { {0.f, .07f, 659.25f, 659.25f, .42f, 4.f}, {.018f, .065f, 987.77f, 987.77f, .18f, 5.f} } };
@@ -463,6 +478,8 @@ bool FRogueAudio::GetCuePolicy(FName Cue,FRogueAudioPolicy& Out)
     Out.Priority=Out.bWarning?(Name.StartsWith(TEXT("Warden"))?120:Name.StartsWith(TEXT("Asterion"))?110:100):
         Out.bPreserveEvents?80:Out.bCombat?20:50;
     Out.MaxConcurrent=Out.bCombat?2:1;
+    if(Cue==TEXT("UIHover")||Cue==TEXT("UIClick")||Cue==TEXT("UIUndo"))
+    {Out.bImmediate=true;Out.Cooldown=0.f;Out.MaxConcurrent=MAX_int32;Out.Priority=75;}
     if(Out.bPreserveEvents){Out.bImmediate=true;Out.Cooldown=0.f;Out.MaxConcurrent=MAX_int32;}
     if(Cue==TEXT("Defeat")||Cue==TEXT("Victory"))Out.Priority=130;
     if(Cue==TEXT("RimeWardShatter"))Out.Priority=85;
@@ -490,6 +507,16 @@ void FRogueAudio::Play(const UObject* WorldContext, FName Cue)
     }
     Cue=RogueSound::Canonical(Cue);
     auto& Scene=RogueSound::SceneFor(Instance);if(!RogueSound::Prepare(Scene,Cue))return;
+    const bool PointerFeedback=Cue==TEXT("UIClick")||Cue==TEXT("UIUndo");
+    if(PointerFeedback)
+    {
+        // HUD dispatch and controller polling can observe the same press.
+        // The press is one sound, and the old action cue must not double it.
+        uint64& FeedbackFrame=Cue==TEXT("UIClick")?Scene.ClickFeedbackFrame:Scene.UndoFeedbackFrame;
+        if(FeedbackFrame==GFrameCounter)return;
+        FeedbackFrame=GFrameCounter;Scene.LastPointerFeedbackAt=FPlatformTime::Seconds();
+    }
+    if(Cue==TEXT("Menu")&&FPlatformTime::Seconds()-Scene.LastPointerFeedbackAt<.14)return;
     FRogueAudioPolicy Policy;GetCuePolicy(Cue,Policy);
     if(Policy.bImmediate)
     {
@@ -498,7 +525,12 @@ void FRogueAudio::Play(const UObject* WorldContext, FName Cue)
         FRogueAudioSchedule::Variation(Cue,Source.Sequences.FindOrAdd(Cue)++,0,Variant,Pitch);
         ++Scene.ImmediateRequested;
         if(RogueSound::StartPickup(World,Instance,Source,Cue,Entry.PCM,Entry.Definition.Duration,Entry.Definition.Volume,Pitch))
-        {++Scene.ImmediateStarted;++Scene.Fallback;}
+        {
+            ++Scene.ImmediateStarted;++Scene.Fallback;
+            if(Cue==TEXT("UIHover"))++Scene.UIHoverEvents;
+            if(Cue==TEXT("UIClick"))++Scene.UIClickEvents;
+            if(Cue==TEXT("UIUndo"))++Scene.UIUndoEvents;
+        }
         return;
     }
     const double Now=FPlatformTime::Seconds();Scene.Schedule.Request(Cue,Now);RogueSound::Flush(Scene,World,Now);
@@ -589,6 +621,7 @@ FRogueAudioDiagnostics FRogueAudio::GetDiagnostics(const UObject* WorldContext)
     const auto* Scene=World&&World->GetGameInstance()?RogueSound::Cache.Find(World->GetGameInstance()):nullptr;
     if(!Scene)return Result;
     Result.RequestedEvents=Scene->Schedule.RequestedCount+Scene->ImmediateRequested;Result.StartedEvents=Scene->Schedule.StartedCount+Scene->ImmediateStarted;
+    Result.UIHoverEvents=Scene->UIHoverEvents;Result.UIClickEvents=Scene->UIClickEvents;Result.UIUndoEvents=Scene->UIUndoEvents;
     Result.SampledEvents=Scene->Sampled;Result.FallbackEvents=Scene->Fallback;
     Result.DroppedEvents=Scene->Schedule.DroppedCount;Result.PreemptedVoices=Scene->Schedule.PreemptedCount;
     Result.PendingProtectedEvents=Scene->Schedule.ProtectedPendingCount();Result.ActiveEffectVoices=Scene->Schedule.ActiveCount();
@@ -599,7 +632,7 @@ FRogueAudioDiagnostics FRogueAudio::GetDiagnostics(const UObject* WorldContext)
 
 TArray<FName> FRogueAudio::GetSupportedCues()
 {
-    return {TEXT("Menu"),TEXT("Embark"),TEXT("Spear"),TEXT("Sword"),TEXT("MeleeImpact"),TEXT("SwordImpact"),TEXT("SpearImpact"),
+    return {TEXT("Menu"),TEXT("UIHover"),TEXT("UIClick"),TEXT("UIUndo"),TEXT("Embark"),TEXT("Spear"),TEXT("Sword"),TEXT("MeleeImpact"),TEXT("SwordImpact"),TEXT("SpearImpact"),
         TEXT("ArrowImpact"),TEXT("ArcaneImpact"),TEXT("Bow"),TEXT("Staff"),TEXT("WolfBite"),TEXT("EarthsplitterImpact"),TEXT("Packwarden"),
         TEXT("Blink"),TEXT("Hex"),TEXT("Forge"),TEXT("Hit"),TEXT("EnemyDeath"),TEXT("Loot"),TEXT("Health"),TEXT("Magnet"),TEXT("Interact"),
         TEXT("LevelUp"),TEXT("Dodge"),TEXT("Defeat"),TEXT("Victory"),TEXT("XP"),

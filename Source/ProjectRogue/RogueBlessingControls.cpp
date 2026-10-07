@@ -70,8 +70,11 @@ void ARogueHUD::DrawBlessingActions(ARogueGameMode* Game)
         const bool Enabled=Reason.IsEmpty(),Armed=ArmedGiftAction==D.Id;
         const bool Hover=Pointer.X>=X&&Pointer.X<=X+W&&Pointer.Y>=Y&&Pointer.Y<=Y+95;
         FLinearColor Accent=RogueBlessingUI::Color(D.Id);if(!Enabled) Accent*=.42f;Accent.A=1.f;
-        Rect(X,Y,W,95,FLinearColor(.014f,.018f,.017f,1));
-        Border(X,Y,W,95,Armed||Hover?Accent:FLinearColor(.23f,.24f,.20f,1),Armed?1.5f:.8f);
+        FLinearColor FrameTint=!Enabled?FLinearColor(.38f,.39f,.39f,.9f):Hover?FLinearColor(1.25f,1.13f,.84f,1):
+            Armed?FLinearColor(1.1f,1.f,.74f,1):FLinearColor::White;
+        if(Enabled&&Hover&&PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton))
+            FrameTint=FrameTint*FLinearColor(.86f,.86f,.86f,1.f);
+        ArtFrame(TEXT("Button"),24,10,X,Y,W,95,FrameTint);
         BeginKeywordSource(FName(*(TEXT("BlessingAction_")+D.Id.ToString())),D.Name,
             FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+155)),D.Description);
         BlessingActionIcon(D.Id,X+16,Y+18,37,Accent);

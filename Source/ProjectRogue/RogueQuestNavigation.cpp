@@ -6,7 +6,7 @@ const TArray<FRogueQuestCategoryDefinition>& Categories()
 {
     using G=ERogueQuestCategoryGroup;
     static const TArray<FRogueQuestCategoryDefinition> Definitions={
-        {TEXT("Story.FallenHoplite"),1,G::Character,0,TEXT("Fallen Hoplite"),TEXT("The Fallen Hoplite"),TEXT("FallenHoplite")},
+        {TEXT("Story.FallenHoplite"),1,G::Character,0,TEXT("Hoplite"),TEXT("The Hoplite"),TEXT("FallenHoplite")},
         {TEXT("Story.Hecate"),2,G::Character,1,TEXT("Hecate"),TEXT("Hecate"),TEXT("Hecate")},
         {TEXT("Story.Atalanta"),3,G::Character,2,TEXT("Atalanta"),TEXT("Atalanta"),TEXT("Atalanta")},
         {TEXT("Story.StyxWolf"),4,G::Character,3,TEXT("Keiana"),TEXT("Keiana"),TEXT("StyxWolf")},

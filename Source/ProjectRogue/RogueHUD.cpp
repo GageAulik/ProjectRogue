@@ -2,6 +2,8 @@
 #include "RogueNumberFormatting.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueBlessingLayout.h"
+#include "RogueSelectionStyle.h"
+#include "RogueDestinationLayout.h"
 #include "RogueArtPreviewSubsystem.h"
 #include "RoguePlayerController.h"
 #include "RogueGameMode.h"
@@ -36,10 +38,10 @@ namespace RogueUI
     const FLinearColor Ink(.012f, .018f, .018f, .96f);
     const FLinearColor Panel(.027f, .035f, .032f, .98f);
     const FLinearColor Raised(.058f, .063f, .047f, 1.f);
-    const FLinearColor Ivory(.93f, .86f, .69f, 1.f);
-    const FLinearColor Muted(.50f, .54f, .46f, 1.f);
-    const FLinearColor Bronze(.43f, .27f, .105f, 1.f);
-    const FLinearColor Gold(.83f, .58f, .25f, 1.f);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory;
+    const FLinearColor Muted=RogueSelectionStyle::Muted;
+    const FLinearColor Bronze=RogueSelectionStyle::Bronze;
+    const FLinearColor Gold=RogueSelectionStyle::Gold;
     const FLinearColor Teal(.16f, .65f, .51f, 1.f);
     const FLinearColor Red(.79f, .23f, .23f, 1.f);
     const FLinearColor Rule(.16f, .22f, .23f, 1.f);
@@ -82,6 +84,7 @@ void ARogueHUD::SetPreparationTab(int32 Tab)
     CancelGearDrag();
     ResetSalvageMode();
     if(NewTab==5 && PreparationTab!=5) ForgeTab=0;
+    if(NewTab==0&&PreparationTab!=0)DestinationPreviewMap=NAME_None;
     PreparationTab = NewTab;
     SanctuaryUpgradeStatus.Reset();
     if(NewTab==7&&Profile()&&UpgradeCharacterId.IsNone()) UpgradeCharacterId=Profile()->GetActiveCharacterId();
@@ -114,8 +117,7 @@ void ARogueHUD::Border(float X, float Y, float W, float H, FLinearColor Color, f
 void ARogueHUD::Button(FName Id, const FString& Value, float X, float Y, float W, float H, bool bEnabled, bool bPrimary)
 {
     const bool bHover = bEnabled && Pointer.X >= X && Pointer.X <= X + W && Pointer.Y >= Y && Pointer.Y <= Y + H;
-    const FLinearColor Tint=!bEnabled?FLinearColor(.38f,.39f,.39f,.9f):bHover?FLinearColor(1.25f,1.13f,.84f,1):bPrimary?FLinearColor(1.1f,1.f,.74f,1):FLinearColor::White;
-    ArtFrame(TEXT("Button"),24,10,X,Y,W,H,Tint);
+    SelectionFrame(X,Y,W,H,bHover,bPrimary,bEnabled,RogueSelectionStyle::Bronze,2.5f);
     const float HorizontalPadding=FMath::Clamp(W*.075f,12.f,22.f);
     const float VerticalPadding=FMath::Clamp(H*.16f,5.f,8.f);
     const float InnerWidth=FMath::Max(12.f,W-HorizontalPadding*2.f);
@@ -141,7 +143,7 @@ void ARogueHUD::Bar(float X, float Y, float W, float H, float Ratio, FLinearColo
 
 void ARogueHUD::Panel(float X,float Y,float W,float H,bool bHighlight)
 {
-    ArtFrame(TEXT("StonePanel"),96,20,X,Y,W,H,bHighlight?FLinearColor(1.08f,1.02f,.89f,1):FLinearColor::White);
+    SelectionFrame(X,Y,W,H,false,bHighlight,true,RogueSelectionStyle::Bronze,4.f);
 }
 
 void ARogueHUD::DrawCornerOrnament(float X,float Y,float W,float H)
@@ -181,6 +183,7 @@ void ARogueHUD::DrawHUD()
     float MouseX = -1000.f, MouseY = -1000.f;
     if (PlayerOwner && PlayerOwner->GetMousePosition(MouseX, MouseY)) Pointer = (FVector2D(MouseX, MouseY) - UIOrigin) / UIScale;
     else Pointer = FVector2D(-1000.f, -1000.f);
+    ON_SCOPE_EXIT {DrawCustomCursor();};
     if (IsStartupTelemetryPromptOpen())
     {
         DrawStartupTelemetryPrompt();
@@ -228,11 +231,12 @@ void ARogueHUD::DrawHUD()
 void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression)
 {
     if (PreparationTab==2 && Progression) { DrawTalents(Progression); return; }
+    if (PreparationTab==0 && Progression) { DrawEmbark(Game,Progression); return; }
     DrawRect(FLinearColor(.006f,.011f,.010f,(PreparationTab==1||PreparationTab==5)?.36f:PreparationTab==0?.42f:.72f),0,0,Canvas->SizeX,Canvas->SizeY);
     const int32 Themes[]={3,1,4,4,4,1,0,2,7,5};
     DrawMenuBackdrop(Themes[FMath::Clamp(PreparationTab,0,9)]);
-    ArtFrame(TEXT("StonePanel"),96,14,72,38,1296,138,FLinearColor(1.08f,1.02f,.89f,1));
-    Ornament(0,642,20,156,70);
+    Panel(72,38,1296,138,true);
+
     const bool bUpgradeMenu=PreparationTab>=6;
     Label(PreparationTab==6?TEXT("DIFFICULTY"):PreparationTab==7?TEXT("BLESSING UPGRADES"):PreparationTab==8?TEXT("SHADY DEALER"):PreparationTab==9?TEXT("QUESTS"):TEXT("CHRONICLES OF STYX"),102,60,28,RogueUI::Ivory,830,false,43,true);
     const URogueCharacterDefinition* Character=Progression?Progression->GetCharacterDefinition():nullptr;
@@ -260,11 +264,10 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
     if (bPending && (PreparationTab!=5 || !EquipmentView() || !EquipmentView()->HasPendingReroll()))
         Button(TEXT("ResumeForge"),TEXT("A FORGE CHOICE IS WAITING  —  REVIEW OLD / NEW ROLL"),312,840,816,34,true,true);
     else if(Progression->LastSaveSucceeded&&PreparationTab==9)
-        Label(TEXT("Arrows / D-pad: Focus     Enter / A: Select     Q,E / LB,RB: Category     PgUp,PgDn / LT,RT: Board     Esc / B: Back"),720,851,12,RogueUI::Muted,1210,true,25);
+        Label(TEXT("Arrows / D-pad: Focus     Enter / A: Select     Q,E / LB,RB: Category     Esc / B: Back"),720,851,11,RogueUI::Muted,1210,true,25);
     else if(Progression->LastSaveSucceeded&&(PreparationTab==1||PreparationTab==2||PreparationTab==5||bUpgradeMenu))
         Label(TEXT("Hold ALT to inspect dotted-underlined terms."),720,851,13,RogueUI::Gold,1210,true,25);
-    else Label(Progression->LastSaveSucceeded?TEXT("Your character, equipment and talents are saved between descents."):
-        TEXT("Progress is held this session; the latest disk save failed."),720,851,12,Progression->LastSaveSucceeded?RogueUI::Muted:RogueUI::Gold,1210,true,25);
+    else if(!Progression->LastSaveSucceeded)Label(TEXT("Progress is held this session; the latest disk save failed."),720,851,12,RogueUI::Gold,1210,true,25);
 }
 void ARogueHUD::Icon(FName Name, float X, float Y, float Size, FLinearColor Tint)
 {
@@ -333,71 +336,12 @@ void ARogueHUD::DrawSanctuary(ARogueGameMode* Game)
     }
 }
 
-void ARogueHUD::DrawEmbark(ARogueGameMode* Game, URogueProgression* Progression)
-{
-    Panel(72,192,804,623,true);
-    const FName Selected=Game?Game->SelectedMapId:FName(TEXT("ShoresOfStyx"));
-    const bool Desert=Selected==TEXT("AshenDunes"),Causeway=Selected==TEXT("MourningCauseway");
-    struct FMapTab {const TCHAR* Id;const TCHAR* Label;};
-    const FMapTab Maps[]={{TEXT("ShoresOfStyx"),TEXT("I  /  SHORES OF STYX")},{TEXT("AshenDunes"),TEXT("II  /  ASHEN DUNES")},{TEXT("MourningCauseway"),TEXT("III  /  MOURNING CAUSEWAY")}};
-    for(int32 Index=0;Index<UE_ARRAY_COUNT(Maps);++Index)
-    {
-        const auto& Map=Maps[Index];const bool Unlocked=Progression->IsExpeditionUnlocked(Map.Id);
-        Button(FName(*(FString(TEXT("Expedition_"))+Map.Id)),FString(Map.Label)+(Unlocked?TEXT(""):TEXT("  [LOCKED]")),104,207+Index*42,740,36,Unlocked,Selected==Map.Id);
-    }
-    Label(Causeway?TEXT("THE MOURNING CAUSEWAY"):Desert?TEXT("THE ASHEN DUNES"):TEXT("THE SHORES OF STYX"),102,345,32,RogueUI::Ivory,740,false,59,true);
-    Meander(104,409,733,RogueUI::Bronze);
-    Label(Causeway?TEXT("A road above the abyss. Oathbound dead. A final audience with the judge."):Desert?TEXT("Buried temples. Bronze guardians. A harder passage beneath the burning sky."):TEXT("Broken temples. Restless dead. One passage through the Underworld."),104,430,21,RogueUI::Ivory,727,false,78);
-    const FString Chapter=Causeway?TEXT("Chapter III  /  The road to judgment"):Desert?
-        (Progression->IsExpeditionUnlocked(TEXT("MourningCauseway"))?TEXT("Chapter II  /  Stronger enemies and new discoveries"):TEXT("Defeat Talos to unlock the Mourning Causeway.")):
-        (Progression->IsExpeditionUnlocked(TEXT("AshenDunes"))?TEXT("Chapter I  /  The first descent"):TEXT("Defeat the Stygian Warden to unlock the Ashen Dunes."));
-    Label(Chapter,104,513,14,RogueUI::Gold,727,false,36);
-    const float Minutes=Causeway?30.f:Desert?20.f:15.f;
-    Label(FString::Printf(TEXT("%.0f MINUTES"),Minutes),104,563,26,RogueUI::Gold,328,false,43,true);
-    Label(TEXT("Survive the rising horde"),104,606,16,RogueUI::Muted,340,false,48);
-    Label(TEXT("ONE GUARDIAN"),492,563,26,RogueUI::Gold,350,false,43,true);
-    Label(Causeway?TEXT("Face Aeacus at the final bell"):Desert?TEXT("Face Talos, the Last Sentinel"):TEXT("Defeat the Stygian Warden"),492,606,16,RogueUI::Muted,341,false,48);
-    Label(Causeway?TEXT("Seek six Power Scrolls, two Divine Sparks and memorial flames along the ancient road."):Desert?TEXT("Seek six Power Scrolls, guarded treasuries and broken obelisks. The final guardian arrives at twenty minutes."):TEXT("Collect experience, divine boons and rare equipment. Explore shrines and trials beyond the beaten path."),104,668,17,RogueUI::Ivory,727,false,62);
-    Button(TEXT("Start"),Progression->HasAnyPendingReroll()?TEXT("RESOLVE YOUR FORGE CHOICE FIRST"):TEXT("BEGIN THE DESCENT  [ENTER]"),104,748,740,45,!Progression->HasAnyPendingReroll(),true);
-    Panel(900,192,468,623);
-    const URogueCharacterDefinition* Character=Progression->GetCharacterDefinition();
-    const FString CharacterHeading=Character?FString::Printf(TEXT("%s · Level %d"),*Character->DisplayName.ToString(),Progression->GetCharacterLevel(Character->CharacterId)):TEXT("Your character");
-    float CharacterHeadingSize=23.f;
-    while(CharacterHeadingSize>16.f&&MeasureLabel(CharacterHeading,CharacterHeadingSize,true)>416.f)CharacterHeadingSize-=.5f;
-    Label(CharacterHeading,926,220,CharacterHeadingSize,RogueUI::Ivory,416,false,47,true);
-    CharacterPortrait(Character?Character->CharacterId:TEXT("Hoplite"),1000,280,266,236);
-    const FRogueItem* Weapon=Progression->GetEquippedItem(ERogueSlot::Weapon);
-    const FRogueStats Stats=ARogueHero::ApplyWeaponProfile(Progression->CalculateStats({}),Weapon?Weapon->WeaponType:ERogueWeapon::Spear,Progression->GetActiveCharacterId());
-    struct FSummary {const TCHAR* Name; FString Value;};
-    const FSummary Rows[]={
-        {TEXT("Basic attack damage"),RogueNumberFormatting::Whole(Stats.Damage*Stats.BasicAttackDamageMultiplier)}, {TEXT("Maximum health"),RogueUI::StatNumber(Stats.MaxHealth)},
-        {TEXT("Stamina"),RogueUI::StatNumber(Stats.MaxStamina)}, {TEXT("Critical chance"),FString::Printf(TEXT("%.0f%%"),Stats.CritChance*100)},
-        {(Progression->GetPrimaryWeapon()==ERogueWeapon::Spear||Progression->GetPrimaryWeapon()==ERogueWeapon::Sword)?TEXT("Attack interval"):TEXT("Projectiles"),(Progression->GetPrimaryWeapon()==ERogueWeapon::Spear||Progression->GetPrimaryWeapon()==ERogueWeapon::Sword)?FString::Printf(TEXT("%.2fs"),Stats.AttackInterval):FString::FromInt(Stats.ProjectileCount)}};
-    for(int32 I=0;I<UE_ARRAY_COUNT(Rows);++I)
-    {
-        const float Y=537+I*42.f; Label(Rows[I].Name,926,Y,17,RogueUI::Muted,300,false,29);
-        Label(Rows[I].Value,1284,Y,19,RogueUI::Ivory,112,true,30);
-        if(I<4) Meander(926,Y+34,410,RogueUI::Bronze);
-    }
-    Label(TEXT("WASD move  /  SPACE dodge  /  B aim mode"),1134,771,12,RogueUI::Muted,409,true,27);
-}
-
 void ARogueHUD::DrawBoons(ARogueGameMode* Game)
 {
-    // These original card paintings include a black backing. A matching modal
-    // backdrop keeps their complete silhouettes visible without cropping them.
+    // Retain the original card paintings and their complete black backing.
     DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Canvas->SizeY);
-    // Complete final laurel header bounds, with a small black safety margin.
-    // Its red title well is nativeY240..384; the lower well isY416..476.
-    ArtRegion(TEXT("BlessingHeader"),FVector2D(24.f/2171.f,140.f/724.f),FVector2D(2124.f/2171.f,368.f/724.f),
-        340,5,760,760.f*368.f/2124.f);
-    float HeadingSize=27.f;
-    while(HeadingSize>12.f&&(MeasureLineHeight(HeadingSize,true)>40.f||MeasureLabel(TEXT("Echoes of Olympus"),HeadingSize,true)>500.f)) HeadingSize-=.5f;
-    Label(TEXT("Echoes of Olympus"),720,67.f-MeasureLineHeight(HeadingSize,true)*.5f,HeadingSize,RogueUI::Ivory,500,true,40,true);
-    float SubtitleSize=12.f;
-    while(SubtitleSize>8.f&&(MeasureLineHeight(SubtitleSize,true)>26.f||MeasureLabel(TEXT("CHOOSE A BLESSING"),SubtitleSize,true)>260.f)) SubtitleSize-=.5f;
     const bool bScroll=Game->ActivePowerScrollId!=0;
-    Label(bScroll?TEXT("CHOOSE A POWER"):TEXT("CHOOSE AN UPGRADE"),720,114.f-MeasureLineHeight(SubtitleSize,true)*.5f,SubtitleSize,RogueUI::Ivory,260,true,26,true);
+    SelectionChoiceHeader(bScroll?TEXT("Choose a Power"):TEXT("Choose an Upgrade"));
 
     const auto& Definitions=URogueProgression::GetBoons();
     const int32 Count=FMath::Min(3,Game->BoonChoices.Num());
@@ -410,7 +354,7 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         if(RogueBlessingLayout::CardBounds(Choice,Count).IsInsideOrOn(Pointer)) GiftHover=Choice;
 
     // The same acquisition category is shown by choices and owned build details.
-    const FLinearColor BodyColor(.86f,.85f,.80f,1),QuietColor(.59f,.60f,.58f,1),NextColor(.48f,.73f,.51f,1);
+    const FLinearColor BodyColor=RogueSelectionStyle::Ivory,QuietColor=RogueSelectionStyle::Muted,NextColor=RogueSelectionStyle::Success;
 
     for(int32 Choice=0;Choice<Count;++Choice)
     {
@@ -424,13 +368,9 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         const ERogueRarity Rarity=Game->BoonChoiceRarities.IsValidIndex(Choice)?Game->BoonChoiceRarities[Choice]:ERogueRarity::Common;
         const FLinearColor Quality=Rarity==ERogueRarity::Common?RogueUI::Ivory:URogueProgression::RarityColor(Rarity);
         const bool bFocused=bGiftKeyboardFocus?GiftFocus==Choice:GiftHover==Choice;
-        // Native 948x1659 is exactly4:7, matching404x707. Draw one complete
-        // painting, including the overhanging diamond, with uniform scale.
-        // Both states share pixel geometry; tint makes focus clear without an art jump.
-        ArtRegion(bFocused?TEXT("BlessingHover"):TEXT("BlessingNeutral"),FVector2D::ZeroVector,FVector2D(1,1),Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,
-            bFocused?FLinearColor(1.30f,1.16f,.90f,1.f):FLinearColor(.78f,.78f,.78f,1.f));
-        DiamondPowerIcon(Boon.IconIndex,X+153,188,98);
-        Label(Boon.Name,X+202,326,23,Quality,288,true,54);
+        SelectionFrame(Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,GiftHover==Choice,bFocused,true,Quality,4.f);
+        SelectionPowerIcon(Boon.IconIndex,X+153,188,98,GiftHover==Choice,bFocused,Quality);
+        Label(Boon.Name,X+202,326,23,Quality,288,true,54,true);
         const int32 CurrentRank=Game->BoonRank(Index);
         const int32 NextRank=Game->Divinity?Game->Divinity->GetNextRank(Index):CurrentRank;
         const FString RankText=!Boon.bRepeatable&&CurrentRank>=Boon.MaxRank?FString::Printf(TEXT("Rank %d  /  Max rank"),CurrentRank):
@@ -438,7 +378,7 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         Label(RankText,X+202,384,13,BodyColor,288,true,25);
         Label(URogueProgression::RarityName(Rarity),X+202,414,16,Quality,288,true,28);
         Label(CategoryLabel,X+202,450,14,QuietColor,288,true,28);
-        Rect(X+58,491,288,1,FLinearColor(.23f,.20f,.16f,1));
+        Rect(X+58,491,288,1,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.5f));
 
         // Keep all authoritative descriptions and current/next values. Measure
         // the three paragraphs together so one body size fits the writing area.
@@ -550,6 +490,8 @@ void ARogueHUD::DrawPause()
 }
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
+    if(PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton)&&RogueSelectionStyle::IsActionableHit(BoxName))
+        FRogueAudio::Play(this,TEXT("UIClick"));
     if (HandleStartupTelemetryClick(BoxName)) return;
     if(bSalvageClickDrain) return;
     if(ConfirmSalvageItemId.IsValid()) { HandleSalvageClick(BoxName.ToString()); return; }
@@ -621,11 +563,20 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
         URogueProgression* Progression = Profile();
         if (Id == TEXT("CloseSanctuary")) { ResetSalvageMode(); Game->CloseSanctuaryMenu(); ConfirmSalvage = INDEX_NONE; bConfirmRespec = false; }
         else if (Id.StartsWith(TEXT("Tab"))) SetPreparationTab(FCString::Atoi(*Id.Mid(3)));
+        else if (PreparationTab==0&&(Id==TEXT("DestinationPrev")||Id==TEXT("DestinationNext")))
+        { StepDestination(Id==TEXT("DestinationPrev")?-1:1); }
         else if (PreparationTab==0&&Id.StartsWith(TEXT("Expedition_")))
         {
-            if(Game->SelectExpedition(FName(*Id.Mid(11))))FRogueAudio::Play(this,TEXT("Menu"));
+            const FName Destination(*Id.Mid(11));
+            if(RogueDestinationLayout::Catalog().ContainsByPredicate([Destination](const auto& Entry){return Entry.Id==Destination;}))
+            {
+                DestinationPreviewMap=Destination;
+                // Locked portraits remain inspectable; only unlocked maps can
+                // become the expedition used by Enter.
+                if(Progression&&Progression->IsExpeditionUnlocked(Destination))Game->SelectExpedition(Destination);
+            }
         }
-        else if (Id == TEXT("Start") && Progression && PreparationTab == 0 && !Progression->HasAnyPendingReroll())
+        else if (Id == TEXT("Start") && Progression && PreparationTab == 0 && !Progression->HasAnyPendingReroll() && (DestinationPreviewMap.IsNone() || Progression->IsExpeditionUnlocked(DestinationPreviewMap)))
         {
             bPauseSettings = false;
             Game->StartRun();

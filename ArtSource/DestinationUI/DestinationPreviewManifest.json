@@ -1,0 +1,53 @@
+{
+  "provenance": "Actual production maps captured with gameplay actors and HUD hidden; normal camera and deterministic seed. No third-party art.",
+  "textures": [
+    {
+      "name": "DestinationShores",
+      "original": "ArtSource/DestinationUI/DestinationShores-Source.png",
+      "original_sha256": "c05444e279f51e91268c6bb24ab61dff3b6317f72b9628ce78f2553c250287ae",
+      "source": "ArtSource/DestinationUI/DestinationShores.png",
+      "native_grid": [
+        480,
+        270
+      ],
+      "presentation_size": [
+        1440,
+        810
+      ],
+      "asset": "/Game/Art/DestinationUI/T_DestinationShores",
+      "source_sha256": "6fef1cd0c9a63196b4edb50f179bf1aba0369a01edf12ff977c41ef292c58075"
+    },
+    {
+      "name": "DestinationDunes",
+      "original": "ArtSource/DestinationUI/DestinationDunes-Source.png",
+      "original_sha256": "356675a3810148f8cbbd8d28d6388d102c76d116be073c8e2fdcd7d8a1b4b864",
+      "source": "ArtSource/DestinationUI/DestinationDunes.png",
+      "native_grid": [
+        480,
+        270
+      ],
+      "presentation_size": [
+        1440,
+        810
+      ],
+      "asset": "/Game/Art/DestinationUI/T_DestinationDunes",
+      "source_sha256": "48fb4c517b5a7a49d576537cb8f32c84b99a3274238022d162abaa48c805b062"
+    },
+    {
+      "name": "DestinationCauseway",
+      "original": "ArtSource/DestinationUI/DestinationCauseway-Source.png",
+      "original_sha256": "4978c71fe757d0915e5f896035220a20e3b5ca219fd538d93b2a2f67b43286e4",
+      "source": "ArtSource/DestinationUI/DestinationCauseway.png",
+      "native_grid": [
+        480,
+        270
+      ],
+      "presentation_size": [
+        1440,
+        810
+      ],
+      "asset": "/Game/Art/DestinationUI/T_DestinationCauseway",
+      "source_sha256": "1fcbf2ef5111d57eb42711a0a9c5c2b60b58b744c73ec59a15c9a9334adb0f75"
+    }
+  ]
+}

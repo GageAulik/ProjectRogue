@@ -7,6 +7,8 @@
 class URogueArtSpriteComponent;
 class UTexture2D;
 class UMaterialInterface;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
 enum class ERogueWeapon : uint8;
 namespace RogueAscensionArt { enum class EForm : uint8; }
 
@@ -49,6 +51,21 @@ struct FRogueVFXSnapshot
     int32 CapacityDrops = 0;
     int32 DisabledDrops = 0;
     int32 FrameChanges = 0;
+};
+
+/** Presentation-only capsules. One union surface prevents alpha stacking at turns. */
+struct FRogueMoltenRiverNode
+{
+    FVector From=FVector::ZeroVector,To=FVector::ZeroVector;
+    float Radius=1.f,Age=0.f,Lifetime=1.f,DistanceAlong=0.f;
+};
+struct FRogueMoltenRiverSnapshot
+{
+    int32 Nodes=0;
+    float VisualAge=0.f;
+    bool bVisible=false;
+    FVector Center=FVector::ZeroVector;
+    FVector2D Extent=FVector2D::ZeroVector;
 };
 
 /** One transient renderer per world. It cannot deal damage or create gameplay actors. */
@@ -101,6 +118,10 @@ public:
     static void SetAscensionPersistent(const UObject* Context,FName Key,RogueAscensionArt::EForm Form,FVector Position,FVector2D Size,FVector Direction,bool bActive,float NormalizedAge,float Opacity=.85f);
     static UTexture2D* MasteryEffectTexture();
     static void SetMasteryPersistent(const UObject* Context,FName Key,FName PowerId,FVector Position,float Radius,FVector Direction,bool bVisible,float Progress=1.f);
+    static void SetMoltenRiver(const UObject* Context,const TArray<FRogueMoltenRiverNode>& Nodes);
+    static void SetPowerLinkPersistent(const UObject* Context,FName Key,FName PowerId,FVector Start,FVector End,float Width,bool bActive,float Opacity=.85f);
+    static void SetPowerContourPersistent(const UObject* Context,FName Key,FName PowerId,FVector Center,float Radius,float Width,bool bActive,float Progress,float Opacity=.75f);
+    FRogueMoltenRiverSnapshot GetMoltenRiverSnapshot() const;
     void Reset();
     FRogueVFXSnapshot GetSnapshot() const;
     bool HasAllSchoolArt() const;
@@ -128,6 +149,8 @@ private:
         int32 AscensionForm = INDEX_NONE;
         float AscensionProgress = 0.f;
         bool bAscensionMirror = false;
+        bool bPowerThread = false,bPowerContour = false;
+        float ContourWidth=10.f;
         float MasteryProgress = 0.f;
         float Age = 0.f;
         float Delay = 0.f;
@@ -150,6 +173,13 @@ private:
     };
     UPROPERTY(Transient) TArray<TObjectPtr<URogueArtSpriteComponent>> Sprites;
     UPROPERTY(Transient) TArray<TObjectPtr<UTexture2D>> Textures;
+    UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> MoltenRiver;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> MoltenRiverMaterial;
+    TArray<FRogueMoltenRiverNode> MoltenRiverNodes;
+    FVector MoltenLogicalOffset=FVector::ZeroVector;
+    FVector MoltenCenter=FVector::ZeroVector;
+    FVector2D MoltenExtent=FVector2D::ZeroVector;
+    float MoltenVisualAge=0.f;
     TArray<FEffect> Effects;
     FRogueVFXSnapshot Counters;
     // Spin accepts a magnitude; the emitter enforces screen counterclockwise.
@@ -163,4 +193,7 @@ private:
     void UpdateMastery(int32 Index,float Strength);
     void UpdateThornVine(int32 Index,float Strength);
     void UpdateAscension(int32 Index,float Strength);
+    void UpdateMoltenRiver(float Strength);
+    void UpdatePowerGeometry(int32 Index,float Strength);
+    int32 EmitContour(FName PowerId,FVector Center,float Radius,float Duration,float Opacity,float StartScale=.75f,float EndScale=1.f);
 };

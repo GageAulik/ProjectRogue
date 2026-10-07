@@ -3,10 +3,11 @@
 #include "RogueGameMode.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueEquipmentArtRegions.h"
+#include "RogueSelectionStyle.h"
 
 namespace RogueEquipmentUI
 {
-    const FLinearColor Ivory(.93f,.86f,.69f,1), Muted(.54f,.56f,.50f,1), Gold(.83f,.58f,.25f,1);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
     const FLinearColor Teal(.23f,.8f,.47f,1), Red(.88f,.25f,.22f,1);
 }
 
@@ -56,14 +57,14 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
     for(int32 Cell=0;Cell<RogueGearLayout::PerPage;++Cell)
     {
         const FBox2D B=RogueGearLayout::Cell(Cell); const FVector2D P=B.Min;
-        Rect(P.X,P.Y,74,74,FLinearColor(.008f,.012f,.014f,.94f));
-        ArtFrame(TEXT("Button"),24,7,P.X,P.Y,74,74,FLinearColor(.39f,.39f,.37f,1));
+        SelectionFrame(P.X,P.Y,74,74,false,false,true,RogueSelectionStyle::Bronze*.38f,3.f);
         const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell; if(!Visible.IsValidIndex(Position)) continue;
         const int32 Index=Visible[Position]; const FRogueItem& Item=View->Inventory[Index];
         const bool bCompatible=IsSalvageOpen()?Profile()->GetSalvageItemReason(Item.Id).IsEmpty():View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
         Icon(URogueProgression::GetItemIconName(Item),P.X+6,P.Y+6,62,bCompatible?FLinearColor::White:FLinearColor(.17f,.17f,.17f,.70f));
         Border(P.X+2,P.Y+2,70,70,bCompatible?URogueProgression::RarityColor(Item.Rarity)*.68f:Muted*.22f,1.2f);
-        if(bHover||SelectedItemId==Item.Id) Border(P.X-1,P.Y-1,76,76,bHover?Gold:Ivory,1.5f);
+        SelectionFrame(P.X,P.Y,74,74,bHover,SelectedItemId==Item.Id,true,
+            bCompatible?URogueProgression::RarityColor(Item.Rarity):Muted,3.f,false);
         if(View->IsItemEquipped(Index))
         { Rect(P.X+5,P.Y+48,20,23,FLinearColor(0,0,0,.88f)); Label(TEXT("E"),P.X+15,P.Y+48,10,Teal,18,true,23); }
         if(Item.bFavorite) Label(TEXT("*"),P.X+9,P.Y+2,16,Gold,16,true,22);
@@ -126,7 +127,7 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
     {
         const FBox2D B=RogueGearLayout::Slot(S); const FVector2D P=B.Min;
         const FRogueItem* Item=View->GetEquippedItemAtSlot(S); const bool bHover=RogueGearLayout::Contains(B,Pointer);
-        Rect(P.X,P.Y,72,72,FLinearColor(.006f,.01f,.012f,.94f)); ArtFrame(TEXT("Button"),24,8,P.X,P.Y,72,72);
+        SelectionFrame(P.X,P.Y,72,72,bHover,false,true,RogueSelectionStyle::Bronze,3.f);
         if(Item) Icon(URogueProgression::GetItemIconName(*Item),P.X+4,P.Y+4,64);
         else if(S==8) Icon(TEXT("CorinthianHelm"),P.X+10,P.Y+10,52,FLinearColor(.35f,.35f,.35f,.65f));
         else EquipmentSymbol(S>=6?8:S+2,P.X+10,P.Y+10,52,52,FLinearColor(.45f,.45f,.42f,.8f));
@@ -137,7 +138,7 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
             if(View->CanEquipItem(Index,S)) Frame=Teal; else if(bHover) Frame=Red;
         }
         else if(bHover) Frame=Gold;
-        Border(P.X+2,P.Y+2,68,68,Frame,1.4f);
+        SelectionFrame(P.X,P.Y,72,72,bHover,false,true,Frame,3.f,false);
         if(Item&&Item->bLocked) EquipmentSymbol(9,P.X+47,P.Y+47,22,22);
         Label(URogueProgression::EquipmentSlotName(S),P.X+36,P.Y+75,10,S>=6&&RingReplacementSlot==S?Gold:Muted,91,true,22);
         const FName Hit(*FString::Printf(TEXT("GearSlot%d"),S));

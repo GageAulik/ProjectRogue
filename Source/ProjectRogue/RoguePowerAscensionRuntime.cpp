@@ -354,7 +354,7 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
     {
         C.bFinish=false;
         if(A)
-        {const int32 Count=D->CinderPatches.Num();if(Count==1)Disc(TEXT("Phoenix"),D->CinderPatches[0].Origin,0.f,R,0);for(int32 I=1;I<Count;++I){auto& P=Add(EPath::Line,TEXT("Phoenix"),D->CinderPatches[I-1].Origin,D->CinderPatches[I].Origin,I*.015f,.18f,R*.85f,0);P.Height=5.f;}}
+        {const int32 Count=D->CinderPatches.Num();if(Count==1)Disc(NAME_None,D->CinderPatches[0].Origin,0.f,R,0);for(int32 I=1;I<Count;++I){auto& P=Add(EPath::Line,NAME_None,D->CinderPatches[I-1].Origin,D->CinderPatches[I].Origin,I*.015f,.18f,R*.85f,0);P.Height=5.f;}}
         else for(int32 I=0;I<(Candidates.IsEmpty()?0:4+FMath::Min(4,D->CinderPatches.Num()));++I)
         {const FVector Start=D->CinderPatches.IsEmpty()?C.Origin:D->CinderPatches[I%D->CinderPatches.Num()].Origin;auto& P=Add(EPath::Tracking,TEXT("Phoenix"),Start,Point(I,R*3.f),I*.05f,.7f,38.f*Area,0);Seek(P,I);}
     }
@@ -382,8 +382,8 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
             {
                 const FVector Goal=Point(Beat%FMath::Max(1,Candidates.Num()),R*1.5f);
                 const FVector At=ClearEndpoint(D->Mode.Get(),Before,Before+(Goal-Before).GetClampedToMaxSize2D(130.f));
-                Add(EPath::Line,TEXT("BloomWalker"),Before,At,.3f+Beat*PulseInterval,PulseInterval,R*FMath::Clamp((Beat*PulseInterval+.3f)/Growth,.25f,1.f),Beat);
-                auto& Spore=Add(EPath::Tracking,TEXT("BloomWalker"),At,Point(Beat,R),.3f+Beat*PulseInterval,.28f,40.f*Area,100+Beat);Seek(Spore,Beat);
+                Add(EPath::Line,TEXT("BloomWalker"),Before,At,.3f+Beat*PulseInterval,PulseInterval,R*FMath::Clamp((Beat*PulseInterval+.3f)/Growth,.25f,1.f),Beat).VisualSlot=0;
+                auto& Spore=Add(EPath::Tracking,NAME_None,At,Point(Beat,R),.3f+Beat*PulseInterval,.28f,40.f*Area,100+Beat);Seek(Spore,Beat);
                 Before=At;
             }
         }
@@ -393,7 +393,7 @@ void FRoguePowerAscensionRuntime::Build(URogueDivinity* D,FCast& C,ARogueEnemy* 
             {
                 const FVector At=ClearEndpoint(D->Mode.Get(),C.End,C.End+Aim.RotateAngleAxis(I*90.f,FVector::UpVector)*R*.55f);
                 auto& Root=Add(EPath::Beam,TEXT("BloomWalker"),C.End,At,.1f,4.1f,12.f*Area,100);Root.bLink=Root.bHarmless=true;
-                for(int32 Beat=0;Beat<Pulses;++Beat){auto& P=Disc(TEXT("BloomWalker"),At,.3f+Beat*PulseInterval,R*.65f*FMath::Clamp((Beat*PulseInterval+.3f)/Growth,.25f,1.f),Beat);P.Height=15.f;P.Duration=PulseInterval;}
+                for(int32 Beat=0;Beat<Pulses;++Beat){auto& P=Disc(TEXT("BloomWalker"),At,.3f+Beat*PulseInterval,R*.65f*FMath::Clamp((Beat*PulseInterval+.3f)/Growth,.25f,1.f),Beat);P.Height=15.f;P.Duration=PulseInterval;P.VisualSlot=I;}
             }
         }
     }
@@ -538,6 +538,9 @@ void FRoguePowerAscensionRuntime::Finish(URogueDivinity* D,FCast& C)
 
 void FRoguePowerAscensionRuntime::Visual(URogueDivinity* D,const FCast& C,const FPart& P,FVector Position,float Progress,bool Active)
 {
+    // Road is a single persistent molten surface. Every capsule below still
+    // delivers its independently earned attack; none spawns another Phoenix.
+    if(C.Id==TEXT("CinderTrail")&&C.Branch==1)return;
     using namespace RogueAscensionArt;
     EForm Form=EForm::Boulder;bool Custom=!P.Form.IsNone();
     if(P.Form==TEXT("SpiritBird"))Form=EForm::SpiritBird;
@@ -552,6 +555,33 @@ void FRoguePowerAscensionRuntime::Visual(URogueDivinity* D,const FCast& C,const 
     else if(P.Form==TEXT("SpectralReaper"))Form=EForm::SpectralReaper;
     else if(P.Form==TEXT("Monolith"))Form=EForm::Monolith;
     FVector Direction=(P.To-P.From).GetSafeNormal2D();if(Direction.IsNearlyZero())Direction=FVector::ForwardVector;
+    const float Fade=FMath::Clamp((1.f-Progress)*4.f,0.f,1.f);
+    // Art runs on authored presentation time, not four poses squeezed into an
+    // arbitrarily fast upgraded contact. Motion/delivery still use Progress.
+    const float Pose=FMath::Clamp((C.Age-P.Start)*FramesPerSecond(Form)/4.f,0.f,1.f);
+    if((C.Id==TEXT("Thunderbolt")||C.Id==TEXT("IonSparks"))&&P.Path==EPath::Point)
+    {
+        // A discharge is a compact electrical impact at its real victim, not
+        // a giant horizontal projectile pasted over every overlapping wave.
+        ARogueVFXSystem::SetPowerPersistent(D->Mode,P.Key,C.Id,Position,FVector2D(FMath::Clamp(P.Radius*.65f,36.f,60.f)),Direction,Active,1,.82f*Fade);
+        return;
+    }
+    if(C.Id==TEXT("StoneWard")&&C.Branch==2&&P.Path==EPath::Point)
+    {
+        // Six permanent orbiting monoliths carry the branch silhouette. Its
+        // extra real contacts fracture the ground without cloning that body.
+        ARogueVFXSystem::SetPowerContourPersistent(D->Mode,P.Key,C.Id,Position,P.Radius,8.f,Active,Progress,.48f*Fade);
+        return;
+    }
+    if(C.Id==TEXT("PestilentBloom")&&P.VisualSlot!=INDEX_NONE)
+    {
+        if(!Active&&C.Age<C.Duration)return;
+        const FName PlantKey(*FString::Printf(TEXT("%s.Plant%d"),*C.Parts[0].Key.ToString(),P.VisualSlot));
+        const FVector2D Size(FMath::Clamp(P.Radius*2.f,82.f,220.f));
+        ARogueVFXSystem::SetAscensionPersistent(D->Mode,PlantKey,EForm::BloomWalker,Position,Size,Direction,C.Age<C.Duration,
+            FMath::Fmod(C.Age*.9f,1.f),.62f*FMath::Clamp((C.Duration-C.Age)/.35f,0.f,1.f));
+        return;
+    }
     if((C.Id==TEXT("Retaliation")&&C.Branch==2)||(C.Id==TEXT("DivineReprisal")&&C.Branch==1))
     {
         // Preserve the independent thrust/orbit/launch paths while presenting
@@ -572,39 +602,71 @@ void FRoguePowerAscensionRuntime::Visual(URogueDivinity* D,const FCast& C,const 
         const float Settle=1.f+.06f*(1.f-Progress);
         const FVector2D PillarSize(Height*RogueAscensionArt::Aspect(EForm::Monolith)*.75f*Settle,Height*Settle);
         ARogueVFXSystem::SetAscensionPersistent(D->Mode,P.Key,EForm::Monolith,Position,PillarSize,Direction,Active,
-            Followup?.5f+.5f*Progress:Progress,(Followup?.16f:.25f)*(1.f-.2f*Progress));
+            Followup?.5f+.5f*Pose:Pose,(Followup?.58f:.78f)*Fade);
         const FName ImpactKey(*FString::Printf(TEXT("%s.Impact"),*P.Key.ToString()));
-        ARogueVFXSystem::SetPowerPersistent(D->Mode,ImpactKey,C.Id,Position,FVector2D(P.Radius*2.f),Direction,Active,2,.2f*(1.f-.6f*Progress));
+        ARogueVFXSystem::SetPowerContourPersistent(D->Mode,ImpactKey,C.Id,Position,P.Radius,10.f,Active,Progress,.40f*Fade);
         return;
     }
     if(P.Path==EPath::ExpandingRing||P.Path==EPath::ContractingRing)
     {
         const float Reach=FVector::Dist2D(P.From,Position);
-        for(int32 I=0;I<12;++I)
+        const FName ContourKey(*FString::Printf(TEXT("%s.Contour"),*P.Key.ToString()));
+        ARogueVFXSystem::SetPowerContourPersistent(D->Mode,ContourKey,C.Id,P.From,FMath::Max(4.f,Reach),P.Radius*.5f,Active,Progress,.70f*Fade);
+        // A wave has one perimeter. Six small stone fragments carry its Earth
+        // identity; repeating twelve full guardians/reapers obscured enemies.
+        const bool Stone=Form==EForm::Boulder&&Custom&&!(C.Id==TEXT("StoneWard")&&C.Branch==2);
+        for(int32 I=0;I<6;++I)
         {
-            const FName Key(*FString::Printf(TEXT("%s.%d"),*P.Key.ToString(),I));const FVector Out=FVector::ForwardVector.RotateAngleAxis(I*30.f,FVector::UpVector);
+            const FName Key(*FString::Printf(TEXT("%s.%d"),*P.Key.ToString(),I));const FVector Out=FVector::ForwardVector.RotateAngleAxis(I*60.f,FVector::UpVector);
             const FVector At=P.From+Out*Reach+FVector(0,0,P.Height);
-            if(Custom)ARogueVFXSystem::SetAscensionPersistent(D->Mode,Key,Form,At,FVector2D(P.Radius*2.4f),Out,Active,Progress);
-            else ARogueVFXSystem::SetPowerPersistent(D->Mode,Key,C.Id,At,FVector2D(P.Radius*2.4f),Out,Active,0,.75f);
+            if(Stone)ARogueVFXSystem::SetAscensionPersistent(D->Mode,Key,Form,At,FVector2D(FMath::Clamp(P.Radius*1.8f,42.f,82.f)),Out,Active,Pose,.72f*Fade);
+        }
+        if(C.Id==TEXT("FuneralRites")&&C.Branch==1)
+        {
+            const FName PyreKey(*FString::Printf(TEXT("%s.Pyre"),*C.Parts[0].Key.ToString()));
+            ARogueVFXSystem::SetAscensionPersistent(D->Mode,PyreKey,EForm::SpectralReaper,C.Origin,FVector2D(135.f,190.f),Direction,C.Age<C.Duration,
+                FMath::Fmod(C.Age*.9f,1.f),.72f*FMath::Clamp((C.Duration-C.Age)/.25f,0.f,1.f));
         }
         return;
     }
     const FVector At=Position+FVector(0,0,(P.Path==EPath::Point?0.f:P.Height*FMath::Sin(Progress*PI)));
     if(P.bLink)
     {
-        const FVector Middle=(P.From+Position)*.5f;const FName LinkKey(*FString::Printf(TEXT("%s.Link"),*P.Key.ToString()));
+        const FName LinkKey(*FString::Printf(TEXT("%s.Link"),*P.Key.ToString()));
         if(C.Id==TEXT("Thornlash"))
             ARogueVFXSystem::SetThornVine(D->Mode,LinkKey,P.SourceTarget.IsValid()?static_cast<AActor*>(P.SourceTarget.Get()):static_cast<AActor*>(D->Mode->Hero.Get()),P.Target.Get(),P.Radius*1.4f,FMath::Min(1.f,Progress*3.f),Progress*P.Duration,Active,P.Duration);
         else if(C.Id==TEXT("PestilentBloom"))
             ARogueVFXSystem::SetThornVineWorld(D->Mode,LinkKey,P.From,Position,P.Radius*1.4f,1.f,Progress*P.Duration,Active,P.Duration);
-        else ARogueVFXSystem::SetPowerPersistent(D->Mode,LinkKey,C.Id,Middle,FVector2D(FVector::Dist2D(P.From,Position),P.Radius*1.4f),Position-P.From,Active,0,.85f);
+        else ARogueVFXSystem::SetPowerLinkPersistent(D->Mode,LinkKey,C.Id,P.From,Position,P.Radius*.7f,Active,.78f*Fade);
+        if(P.Form==TEXT("TyphonDragon"))
+        {
+            const FName DragonKey(*FString::Printf(TEXT("%s.Dragon"),*C.Parts[0].Key.ToString()));
+            if(Active||C.Age>=C.Duration)
+                ARogueVFXSystem::SetAscensionPersistent(D->Mode,DragonKey,EForm::TyphonDragon,C.Origin+Direction*65.f,FVector2D(240.f,120.f),Direction,C.Age<C.Duration,
+                    FMath::Fmod(C.Age*.9f,1.f),.86f*FMath::Clamp((C.Duration-C.Age)/.25f,0.f,1.f));
+            return;
+        }
+        if(!Custom||P.bHarmless)return;
     }
+    if(P.Form==TEXT("Phoenix")&&P.Path==EPath::Point)
+    {
+        // Phoenix identity belongs to the flight. Landing/aftershocks are low
+        // fire impacts, rather than repeated full-size standing bird pictures.
+        ARogueVFXSystem::SetMasteryPersistent(D->Mode,P.Key,TEXT("CinderTrail"),Position,FMath::Clamp(P.Radius*.5f,28.f,68.f),Direction,Active,Progress);
+        const FName ImpactKey(*FString::Printf(TEXT("%s.Impact"),*P.Key.ToString()));
+        ARogueVFXSystem::SetPowerContourPersistent(D->Mode,ImpactKey,C.Id,Position,P.Radius,12.f,Active,Progress,.55f*Fade);return;
+    }
+    if(C.Id==TEXT("PestilentBloom")&&P.Form.IsNone())
+    {ARogueVFXSystem::SetPowerPersistent(D->Mode,P.Key,C.Id,At,FVector2D(58.f,36.f),Direction,Active,0,.72f*Fade);return;}
     // Enlarge the rendered canvas, never the authored sampling grid. Distinct
     // emissions animate their authored poses on their own attack clock.
-    const float FormScale=P.Form==TEXT("TyphonDragon")?3.2f:P.Form==TEXT("SpectralGuardian")?2.8f:2.5f;
-    const FVector2D Size=FVector2D(FMath::Clamp(P.Radius*FormScale,48.f,280.f));
-    if(Custom)ARogueVFXSystem::SetAscensionPersistent(D->Mode,P.Key,Form,At,Size,Direction,Active,Progress);
-    else ARogueVFXSystem::SetPowerPersistent(D->Mode,P.Key,C.Id,At,Size,Direction,Active,0,.8f);
+    const float Maximum=P.Form==TEXT("SpiritBird")?(C.Branch==1?100.f:160.f):
+        P.Form==TEXT("HydraVine")?115.f:P.Form==TEXT("Phoenix")?(C.Id==TEXT("CinderTrail")?100.f:210.f):
+        P.Form==TEXT("Boulder")?170.f:P.Form==TEXT("SeaHorse")||P.Form==TEXT("WaterSerpent")?215.f:
+        P.Form==TEXT("SpectralGuardian")?240.f:P.Form==TEXT("SpectralReaper")?210.f:250.f;
+    const FVector2D Size(FMath::Clamp(P.Radius*2.5f,48.f,Maximum));
+    if(Custom)ARogueVFXSystem::SetAscensionPersistent(D->Mode,P.Key,Form,At,Size,Direction,Active,Pose,.86f*Fade);
+    else ARogueVFXSystem::SetPowerPersistent(D->Mode,P.Key,C.Id,At,Size,Direction,Active,0,.72f*Fade);
 }
 
 void FRoguePowerAscensionRuntime::Tick(URogueDivinity* D,float Dt)
@@ -618,7 +680,12 @@ void FRoguePowerAscensionRuntime::Tick(URogueDivinity* D,float Dt)
     for(FCast& C:Batch)
     {
         if(Generation!=ResetGeneration)break;
-        if(D->Mode->Phase!=ERoguePhase::Playing){if(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon)Casts.Add(MoveTemp(C));continue;}
+        if(D->Mode->Phase!=ERoguePhase::Playing)
+        {
+            if(D->Mode->Phase==ERoguePhase::Paused||D->Mode->Phase==ERoguePhase::ChoosingBoon)Casts.Add(MoveTemp(C));
+            else {C.Age=C.Duration;for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);}
+            continue;
+        }
         ActiveCast=&C;
         // Resolve storm contacts on an absolute cast-local grid so render
         // frames cannot reorder delayed cores, edges and satellites. Retain
@@ -716,7 +783,7 @@ void FRoguePowerAscensionRuntime::Tick(URogueDivinity* D,float Dt)
                     // already delivered contacts unique; the remaining debt survives.
                     if(FixedStorm)C.StormTimeRemainder+=StormStep;
                 }
-                else {Retain=false;for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);}
+                else {Retain=false;C.Age=C.Duration;for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);}
                 break;
             }
             if(C.Age>=C.Duration)
@@ -762,8 +829,10 @@ void FRoguePowerAscensionRuntime::TickPersistent(URogueDivinity* D,float Dt)
 void FRoguePowerAscensionRuntime::Reset(URogueDivinity* D)
 {
     ++ResetGeneration;
-    if(ActiveCast)for(const FPart& P:ActiveCast->Parts)Visual(D,*ActiveCast,P,P.Position,1.f,false);
-    for(const FCast& C:Casts)for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);
+    // Shared presentation bodies survive short offensive parts, but discarded
+    // casts must retire them immediately. This does not resolve any contacts.
+    if(ActiveCast){ActiveCast->Age=ActiveCast->Duration;for(const FPart& P:ActiveCast->Parts)Visual(D,*ActiveCast,P,P.Position,1.f,false);}
+    for(FCast& C:Casts){C.Age=C.Duration;for(const FPart& P:C.Parts)Visual(D,C,P,P.Position,1.f,false);}
     Casts.Reset();PersistentClocks.Reset();Sequence=0;DeliveredHitCount=CommittedCastCount=0;bResolving=false;ActiveCast=nullptr;
 }
 void FRoguePowerAscensionRuntime::ApplyWorldOffset(const FVector& Offset)

@@ -105,7 +105,8 @@ void URogueDivinity::TickCinderTrail(float Dt)
         // One small trail renderer has a bounded budget independent of the other
         // ground powers. At extreme movement speed the oldest patch retires first.
         if(CinderPatches.Num()>=64){Hide(CinderPatches[0]);CinderPatches.RemoveAt(0);}
-        auto& Patch=CinderPatches.AddDefaulted_GetRef();
+        const float VisualDistance=CinderPatches.IsEmpty()?0.f:CinderPatches.Last().VisualDistance+FVector::Dist2D(CinderPatches.Last().Origin,Position);
+        auto& Patch=CinderPatches.AddDefaulted_GetRef();Patch.VisualDistance=VisualDistance;
         Patch.VisualKey=FName(*FString::Printf(TEXT("CinderPatch%u"),++GroundVisualSequence));
         Patch.Origin=Position;Patch.Age=Age;Patch.Duration=Profile.Lifetime;Patch.Radius=Profile.Radius;
     };
@@ -138,8 +139,25 @@ void URogueDivinity::TickCinderTrail(float Dt)
         }
     }
     else bCinderTracking=false;
-    for(const auto& Patch:CinderPatches)
-        ARogueVFXSystem::SetMasteryPersistent(Mode,Patch.VisualKey,TEXT("CinderTrail"),Patch.Origin,Patch.Radius,FVector::ForwardVector,true,Patch.Age/Patch.Duration);
+    const bool Molten=GetAscensionBranch(TEXT("CinderTrail"))==1;
+    TArray<FRogueMoltenRiverNode> River;River.Reserve(Molten?CinderPatches.Num():0);
+    for(int32 I=0;I<CinderPatches.Num();++I)
+    {
+        const auto& Patch=CinderPatches[I];
+        ARogueVFXSystem::SetMasteryPersistent(Mode,Patch.VisualKey,TEXT("CinderTrail"),Patch.Origin,Patch.Radius,FVector::ForwardVector,!Molten,Patch.Age/Patch.Duration);
+        if(!Molten)continue;
+        auto& Node=River.AddDefaulted_GetRef();Node.From=Node.To=Patch.Origin;
+        Node.Radius=Patch.Radius*.80f;Node.Age=Patch.Age;Node.Lifetime=Patch.Duration;Node.DistanceAlong=Patch.VisualDistance;
+        if(I>0)
+        {
+            const auto& Previous=CinderPatches[I-1];const float Distance=FVector::Dist2D(Previous.Origin,Patch.Origin);
+            if(Distance<=FMath::Min(Previous.Radius,Patch.Radius)*1.65f&&ARogueHero::HasClearMeleePath(Mode,Previous.Origin,Patch.Origin,2.f))
+            {Node.From=Previous.Origin;Node.DistanceAlong=Previous.VisualDistance;}
+        }
+    }
+    // One visual union is independent of the parent/Ascension hit clocks below.
+    // Never connect a teleport, a blocked segment or an expired gap.
+    ARogueVFXSystem::SetMoltenRiver(Mode,River);
     CinderTickRemaining-=Dt;
     if(CinderPatches.IsEmpty()){CinderExposure.Reset();CinderTickRemaining=FMath::Max(0.f,CinderTickRemaining);return;}
     // Exposure belongs to an enemy, not a patch; adjoining patches cannot multiply it.

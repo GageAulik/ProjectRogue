@@ -469,7 +469,7 @@ bool FRogueWeaponPowerUpgradeTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Titan's Reach starts at twenty percent and scales through every rarity"),FMath::IsNearlyEqual(Reach.PrimaryAttackRangeMultiplier,1.f+ReachPercent/100.f,.001f));
         TestTrue(TEXT("Titan's Reach copy uses whole percentages"),D->DescribePower(D->FindPower(TEXT("TitansReach"))).Contains(TEXT("+")+RogueNumberFormatting::Whole(ReachPercent)+TEXT("%")));
     }
-    M->Phase=ERoguePhase::Preparation;TestTrue(TEXT("Spear fixture returns to Fallen Hoplite"),P->SelectCharacter(TEXT("FallenHoplite")));
+    M->Phase=ERoguePhase::Preparation;TestTrue(TEXT("Spear fixture returns to Hoplite"),P->SelectCharacter(TEXT("FallenHoplite")));
     M->BoonRanks.Init(0,D->GetDefinitions().Num());M->BoonRarities.Init(ERogueRarity::Common,D->GetDefinitions().Num());
     TestTrue(TEXT("Spear's free upgrade is initially offered"),D->IsEligible(D->FindPower(TEXT("Spear.TemperedPoint"))));
     TestFalse(TEXT("Bow upgrade is excluded from spear offers"),D->IsEligible(D->FindPower(TEXT("Bow.DrawStrength"))));

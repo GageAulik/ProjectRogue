@@ -27,7 +27,10 @@ ARoguePlayerController::ARoguePlayerController()
     bShowMouseCursor = true;
     bEnableClickEvents = true;
     bEnableMouseOverEvents = true;
-    DefaultMouseCursor = EMouseCursor::Default;
+    // HUD draws one original pointer over the real hit boxes. Keep mouse event
+    // handling enabled, while removing the separate operating-system cursor.
+    DefaultMouseCursor = EMouseCursor::None;
+    CurrentMouseCursor = EMouseCursor::None;
 }
 
 void ARoguePlayerController::BeginPlay()
@@ -72,6 +75,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     ARogueGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ARogueGameMode>() : nullptr;
     if (!Game) return;
     ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
+    if(RogueHUD)RogueHUD->HandlePointerFeedback();
     const auto* Telemetry = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
     if ((RogueHUD && RogueHUD->HandleStartupTelemetryInput()) || (Telemetry && Telemetry->IsStartupConsentPending()))
     {
@@ -115,6 +119,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     }
 
     if(RogueHUD&&RogueHUD->HandleEvolutionInput())return;
+    if(RogueHUD&&RogueHUD->HandleDestinationInput())return;
 
     if (WasInputKeyJustPressed(EKeys::F8))
     {
@@ -209,16 +214,13 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
             FRogueAudio::Play(this, TEXT("Menu"));
         }
     }
-    if (WasInputKeyJustPressed(EKeys::Enter))
+    if (WasInputKeyJustPressed(EKeys::Enter)||WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))
     {
         if (Game->Phase == ERoguePhase::Preparation && Game->bSanctuaryMenuOpen && RogueHUD && RogueHUD->GetPreparationTab() == 0)
         {
-            const URogueProgression* Progression=GetGameInstance()?GetGameInstance()->GetSubsystem<URogueProgression>():nullptr;
-            if(Progression && !Progression->HasAnyPendingReroll())
-            {
-                Game->StartRun();
-                if (Game->Phase == ERoguePhase::Playing) FRogueAudio::Play(this, TEXT("Embark"));
-            }
+            // All entry devices share the visible Start button's lock and
+            // pending-forge checks, including a locked carousel preview.
+            RogueHUD->NotifyHitBoxClick(TEXT("Start"));
         }
         else if (Game->Phase == ERoguePhase::Victory || Game->Phase == ERoguePhase::Defeat)
         {

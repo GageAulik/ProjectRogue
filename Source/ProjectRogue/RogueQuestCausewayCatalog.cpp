@@ -14,7 +14,7 @@ void ExpandCausewayCatalog(TArray<FRogueQuestDefinition>& Entries)
     };
     Add(TEXT("Causeway.Aeacus"),TEXT("The Judge Stands Aside"),TEXT("Defeat Aeacus on the Mourning Causeway."),M::AeacusVictories,1,TEXT("Boss"),30).bRequireFinished=true;
     struct FHero {const TCHAR* Suffix;const TCHAR* Id;const TCHAR* Name;const TCHAR* Icon;};
-    const FHero Heroes[]={{TEXT("Hoplite"),TEXT("FallenHoplite"),TEXT("the Fallen Hoplite"),TEXT("SpearIcon")},
+    const FHero Heroes[]={{TEXT("Hoplite"),TEXT("FallenHoplite"),TEXT("the Hoplite"),TEXT("SpearIcon")},
         {TEXT("Hecate"),TEXT("Hecate"),TEXT("Hecate"),TEXT("StaffIcon")},
         {TEXT("Atalanta"),TEXT("Atalanta"),TEXT("Atalanta"),TEXT("BowIcon")},
         {TEXT("Keiana"),TEXT("StyxWolf"),TEXT("Keiana"),TEXT("Hound")}};

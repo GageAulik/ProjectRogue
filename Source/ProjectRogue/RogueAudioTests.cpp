@@ -101,6 +101,15 @@ bool FRoguePickupTailTest::RunTest(const FString&)
             FRogueAudio::GetCuePolicy(Cue,Pickup)&&Pickup.bImmediate&&Pickup.Cooldown==0.f&&Pickup.MaxConcurrent==MAX_int32);
         Mix.Register(Pickup);TestNull(TEXT("Immediate pickup voices cannot enter the bounded SFX scheduler"),Mix.PolicyFor(Cue));
     }
+    for(FName Cue:{FName(TEXT("UIHover")),FName(TEXT("UIClick")),FName(TEXT("UIUndo"))})
+    {
+        FRogueAudioPolicy Feedback;
+        TestTrue(TEXT("Hover, press and undo cues resolve as short immediate UI feedback"),
+            FRogueAudio::GetCuePolicy(Cue,Feedback)&&Feedback.bImmediate&&Feedback.Cooldown==0.f&&
+            Feedback.MaxConcurrent==MAX_int32&&!Feedback.bCombat&&!Feedback.bWarning&&Feedback.Duration<.16f);
+        Mix.Register(Feedback);
+        TestNull(TEXT("UI feedback cannot be queued behind combat audio"),Mix.PolicyFor(Cue));
+    }
     FRogueAudioPolicy Impact;FRogueAudio::GetCuePolicy(TEXT("SwordImpact"),Impact);Mix.Register(Impact);FRogueAudioAdmission A;
     Mix.Request(Impact.Cue,0);TestTrue(TEXT("A normal SFX starts immediately when available"),Mix.TakeNext(0,A));
     for(int32 I=0;I<500;++I)Mix.Request(Impact.Cue,.01);

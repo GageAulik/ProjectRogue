@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-06T23:01:02.363Z",
+  "mode": "setup_pending",
+  "notes": [
+    "PostgreSQL is the detailed source of truth.",
+    "Blank numeric cells mean unavailable.",
+    "Observational comparisons do not establish upgrade causality."
+  ],
+  "tabs": [
+    {
+      "title": "Overview",
+      "headers": [
+        "Build",
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Runs",
+        "Installations",
+        "Victories",
+        "Victory rate",
+        "Median duration seconds",
+        "Median run level",
+        "Median damage / run second",
+        "Median damage taken",
+        "Median healing",
+        "Damage samples"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Weapons & Powers",
+      "headers": [
+        "Build",
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Source ID",
+        "Runs with recorded source",
+        "Victories",
+        "Victory rate",
+        "Total Life damage",
+        "Hits",
+        "Damage / run second",
+        "Damage share",
+        "Active DPS (measured only)",
+        "Active-time samples",
+        "Casts (measured only)",
+        "Cast samples",
+        "Unknown attribution damage"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Upgrades & Evolutions",
+      "headers": [
+        "Build",
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Kind",
+        "Stable ID",
+        "Selections",
+        "Runs",
+        "Victory rate with selection",
+        "Median selection seconds",
+        "Before window damage / second",
+        "After window damage / second",
+        "Paired samples",
+        "Interpretation"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Gear & Talents",
+      "headers": [
+        "Build",
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Category",
+        "Stable ID",
+        "Rank / item level",
+        "Rarity",
+        "Runs",
+        "Victory rate with choice",
+        "Median duration seconds",
+        "Median run damage / second",
+        "Interpretation"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Run Explorer",
+      "headers": [
+        "Received UTC",
+        "Completed UTC",
+        "Run ID",
+        "Report ID",
+        "Installation ID",
+        "Tester label",
+        "Build",
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Source commit",
+        "Outcome",
+        "Duration seconds",
+        "Run level",
+        "Kills",
+        "Life damage",
+        "Damage taken",
+        "Healing",
+        "Character level before",
+        "Character level after",
+        "OS",
+        "CPU",
+        "GPU",
+        "RAM MiB",
+        "Powers",
+        "First boss duration seconds",
+        "Database record key",
+        "Capture notes"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Patch Comparison",
+      "headers": [
+        "Map ID",
+        "Character",
+        "Difficulty",
+        "Run kind",
+        "Earlier version",
+        "Later version",
+        "Earlier runs",
+        "Later runs",
+        "Earlier victory rate",
+        "Later victory rate",
+        "Victory rate difference",
+        "Earlier median damage / second",
+        "Later median damage / second",
+        "Interpretation"
+      ],
+      "rows": [],
+      "column_types": []
+    },
+    {
+      "title": "Data Health",
+      "headers": [
+        "Metric",
+        "Value",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "Mode",
+          "setup_pending",
+          "Synthetic examples are labelled demo; production reads private PostgreSQL summaries"
+        ],
+        [
+          "Generated UTC",
+          "2026-10-06T23:01:02.363Z",
+          "Template created; collection and scheduled refresh not yet verified"
+        ],
+        [
+          "Run kind",
+          "human",
+          "Human, development and simulation are never pooled"
+        ],
+        [
+          "Lookback days",
+          90,
+          "Server receipt time; client clocks are unverified"
+        ],
+        [
+          "Selected runs",
+          0,
+          "Latest matching runs; full historical reports stay in PostgreSQL"
+        ],
+        [
+          "Selection limit",
+          500,
+          "Bounded workbook; adjust to at most 1000"
+        ],
+        [
+          "Eligible processed cache entries",
+          0,
+          "May exceed selected runs; not necessarily all-time population"
+        ],
+        [
+          "Pending reports",
+          0,
+          "Uploaded reports still awaiting summary processing"
+        ],
+        [
+          "Cache processing failures",
+          0,
+          "Inspect the private index; original report is retained"
+        ],
+        [
+          "Low sample cohorts",
+          0,
+          "Fewer than 20 runs; descriptive only, no confidence or balance verdict"
+        ],
+        [
+          "Installations",
+          0,
+          "Client-generated pseudonymous installation ID; not verified people"
+        ],
+        [
+          "Unknown-source Life damage",
+          0,
+          "Included in totals; incomplete attribution weakens source comparisons"
+        ],
+        [
+          "Runs with capture warnings",
+          0,
+          "Inspect capture notes and immutable original JSON for missing detail"
+        ],
+        [
+          "Active-time measured sources",
+          0,
+          "Blank active DPS or casts means unavailable, never zero"
+        ],
+        [
+          "Hardware authenticity",
+          "Client supplied, unverified",
+          "OS, CPU, GPU and RAM are not identity or anti-cheat evidence"
+        ],
+        [
+          "Metric definition",
+          "Life damage actually applied",
+          "Shield damage, overkill, in-flight attacks and incomplete windows stay distinct"
+        ],
+        [
+          "Source denominator",
+          "Runs with a recorded source window",
+          "Not acquisition or pick rate; zero-damage unrecorded sources are absent"
+        ],
+        [
+          "Workbook scope",
+          "Summary and latest 100 runs",
+          "No raw hit rows; original database reports hold builds, events, windows and boss details"
+        ]
+      ],
+      "column_types": []
+    }
+  ]
+}

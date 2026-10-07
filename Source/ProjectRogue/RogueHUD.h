@@ -236,6 +236,7 @@ private:
     bool bTalentKeyboardFocus = false;
     int32 ConfirmSalvage = INDEX_NONE;
     bool bPauseSettings = false;
+    bool bTelemetrySettings = false;
     FName DraggedSetting;
     FName FocusedSetting;
     int32 WorldChoiceFocus = 0;
@@ -332,6 +333,7 @@ private:
     void DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression);
     void DrawSanctuary(ARogueGameMode* Game);
     void DrawSettings(bool bFromPause = false);
+    void DrawTelemetrySettings();
     void HandleSettingsDrag();
     bool HandleSettingClick(FName Id);
     void SetSettingFromPointer(FName Id);

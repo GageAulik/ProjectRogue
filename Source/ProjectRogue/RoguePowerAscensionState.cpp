@@ -217,6 +217,7 @@ bool URogueDivinity::RecordDivineSparkGuardDefeat(ARogueEnemy* Enemy)
         if(Record.Guards.Num()==5&&!Record.Guards.ContainsByPredicate([](const FDivineSparkRecord::FGuard& G){return !G.bDefeated;}))
         {
             Record.bUnsealed=true;
+            if(Mode&&Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("divine_spark_unsealed"),FName(*FString::Printf(TEXT("DivineSpark.%lld"),Record.Id)));
             EvolutionNotices.Add(TEXT("Divine Spark unsealed. Claim your reward."));
             if(EvolutionNotices.Num()==1)EvolutionNoticeRemaining=8.f;
         }
@@ -323,6 +324,7 @@ bool URogueDivinity::CollectDivineSpark(int64 Id,ARoguePickup* Collector)
         Collector->DivineSparkRecordId!=Id||Collector->IsConsumed()||
         FVector::DistSquared2D(Collector->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(58.f))return false;
     auto& Record=DivineSparkRecords[Index];Record.bCollected=true;++DivineSparkCount;Record.Actor.Reset();
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("divine_spark_collected"),FName(*FString::Printf(TEXT("DivineSpark.%lld"),Id)),DivineSparkCount);
     EvolutionNotices.Add(GetEligibleEvolutionPowers().IsEmpty()?
         TEXT("Divine Spark collected. Upgrade a power three times to evolve it."):
         TEXT("Divine Spark collected. Open your Powers to choose an Evolution."));

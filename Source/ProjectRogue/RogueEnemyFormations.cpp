@@ -474,12 +474,18 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     ERogueDamageType Type,ERogueDamageDelivery Delivery)
 {
     if(!FMath::IsFinite(Amount)||Amount<=0.f)return;
+    const FName TelemetryTarget=IsMajorBossKind(Kind)?TEXT("boss"):IsEliteKind(Kind)?TEXT("elite"):TEXT("ordinary");
+    const FName BossId=Kind==AeacusKind?FName(TEXT("Aeacus")):Kind==TalosKind?FName(TEXT("Talos")):Kind==5?FName(TEXT("Warden")):Kind==MinibossKind?FName(TEXT("Asterion")):FName(TEXT("Scorpion"));
     if(Shield>0.f)
     {
         const float Before=Shield;Shield=FMath::Max(0.f,Shield-Amount);
         URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Before-Shield,bCritical,true);
-        if(Mode&&Mode->RunReport&&IsMajorBossKind(Kind)&&Before>Shield)
-            Mode->RunReport->RecordBossHit(GetUniqueID(),GetFName(),Mode->RunTime,false);
+        if(Mode&&Mode->RunReport)
+        {
+            if(IsMajorBossKind(Kind)&&Before>Shield)Mode->RunReport->RecordBossHit(GetUniqueID(),BossId,Mode->RunTime,false);
+            Mode->RunReport->RecordDamage(SourceId,0.f,Type,Delivery,TelemetryTarget,(Before-Shield)*(1.f-SecondaryFraction),0.f,bCritical?1:0);
+            if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,0.f,Type,Delivery,TelemetryTarget,(Before-Shield)*SecondaryFraction,0.f,bCritical?1:0);
+        }
 #if WITH_DEV_AUTOMATION_TESTS
         if(RogueEvolutionDamageAudit::Observer)
         {
@@ -506,9 +512,10 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     if(Mode&&Mode->RunReport)
     {
         if(IsMajorBossKind(Kind)&&Actual>0.f)
-            Mode->RunReport->RecordBossHit(GetUniqueID(),Kind==AeacusKind?FName(TEXT("Aeacus")):Kind==TalosKind?FName(TEXT("Talos")):Kind==5?FName(TEXT("Warden")):Kind==MinibossKind?FName(TEXT("Asterion")):FName(TEXT("Scorpion")),Mode->RunTime,Health<=0.f);
-        Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery);
-        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery);
+            Mode->RunReport->RecordBossHit(GetUniqueID(),BossId,Mode->RunTime,Health<=0.f);
+        const float Overkill=FMath::Max(0.f,Amount-FMath::Max(0.f,Before));
+        Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery,TelemetryTarget,0.f,Overkill*(1.f-SecondaryFraction),bCritical?1:0);
+        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery,TelemetryTarget,0.f,Overkill*SecondaryFraction,bCritical?1:0);
     }
 #if WITH_DEV_AUTOMATION_TESTS
     if(RogueEvolutionDamageAudit::Observer)

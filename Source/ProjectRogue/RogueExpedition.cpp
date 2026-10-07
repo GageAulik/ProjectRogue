@@ -1,4 +1,5 @@
 #include "RogueExpedition.h"
+#include "RogueRunReport.h"
 #include "RogueLootScarcity.h"
 #include "RogueMovementBalance.h"
 #include "RogueGameMode.h"
@@ -468,7 +469,11 @@ void URogueExpedition::Tick(float DeltaSeconds)
     for(auto It=Blessings.CreateIterator();It;++It)
     {
         It.Value()=FMath::Max(0.f,It.Value()-FMath::Max(0.f,DeltaSeconds));
-        if(It.Value()<=0.f) {It.RemoveCurrent();Expired=true;}
+        if(It.Value()<=0.f)
+        {
+            if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("shrine_blessing_expired"),FName(*FString::Printf(TEXT("ShrineGift.%d"),It.Key())),0.,true);
+            It.RemoveCurrent();Expired=true;
+        }
     }
     if(Expired&&Mode->Hero) Mode->Hero->RefreshStats();
     PresentationCountdown -= DeltaSeconds;
@@ -681,6 +686,8 @@ void URogueExpedition::Choose(int32 ChoiceId)
         BeginEncounter(Site->SiteId,Kind,Position);
     }
     PresentationCountdown = 0;
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("world_choice_committed"),
+        FName(*FString::Printf(TEXT("%s.%d.%d"),*StaticEnum<ERogueWorldSite>()->GetNameStringByValue(int64(Kind)),Site->SiteId.X,Site->SiteId.Y)),ChoiceId,true);
 }
 
 void URogueExpedition::ApplyBonuses(FRogueStats& Stats) const
@@ -751,6 +758,8 @@ void URogueExpedition::BeginEncounter(FIntPoint Id, ERogueWorldSite Kind, const 
     Encounter.Target = Kind == ERogueWorldSite::TempleTrial ? 1 : Kind==ERogueWorldSite::DuneVault?5:Kind==ERogueWorldSite::CausewayGuardian?4:3;
     Encounters.Add(Id,Encounter);
     ActiveEncounterId = Id;
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("objective_started"),
+        FName(*FString::Printf(TEXT("%s.%d.%d"),*StaticEnum<ERogueWorldSite>()->GetNameStringByValue(int64(Kind)),Id.X,Id.Y)),Encounter.Target);
     Mode->Announce(Kind == ERogueWorldSite::SurvivalTrial ? TEXT("VIGIL BEGINS • Survive 35 seconds within the marked grounds") :
         TEXT("THE SEAL AWAKENS • Defeat the guardians within the marked grounds"),4.f);
     TickEncounter(0.f);
@@ -806,6 +815,8 @@ void URogueExpedition::FinishEncounter(bool bSuccess)
     if (!Mode || !HasActiveEncounter()) return;
     FEncounter& Encounter = Encounters.FindChecked(ActiveEncounterId);
     Encounter.State = bSuccess ? ERogueEncounterState::Completed : ERogueEncounterState::Abandoned;
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(bSuccess?TEXT("objective_completed"):TEXT("objective_abandoned"),
+        FName(*FString::Printf(TEXT("%s.%d.%d"),*StaticEnum<ERogueWorldSite>()->GetNameStringByValue(int64(Encounter.Kind)),ActiveEncounterId.X,ActiveEncounterId.Y)),Encounter.Elapsed);
     if (auto* Site = Sites.Find(ActiveEncounterId)) if (Site->IsValid()) Site->Get()->SetOutcome(bSuccess);
     if (!bSuccess)
     {

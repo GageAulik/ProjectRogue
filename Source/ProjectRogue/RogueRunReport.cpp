@@ -7,6 +7,7 @@
 #include "RoguePowerAscension.h"
 #include "Misc/ConfigCacheIni.h"
 #include "HAL/PlatformProperties.h"
+#include "Dom/JsonObject.h"
 
 namespace
 {
@@ -102,6 +103,8 @@ void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
 {
     Summary = FRogueRunSummary();
     HistoryBySource.Reset();
+    Telemetry.Reset(); InitialBuild = FRogueTelemetryBuild(); FinalBuild = FRogueTelemetryBuild();
+    InitialDifficulty.Reset(); DroppedBossEngagements = 0; NextStatSample = 0.f;
     bRecording = Mode != nullptr;
     RecordingMode=Mode;
     if (!Mode) return;
@@ -117,10 +120,29 @@ void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
     }
     Summary.Platform = FPlatformProperties::PlatformName();
     CaptureBuild(Mode);
+    InitialBuild = CaptureTelemetryBuild(Mode);
+    if (Mode->Progression)
+        for (const auto& Definition : RogueSanctuaryUpgrades::DifficultyCatalog())
+        {
+            FRogueSanctuaryUpgradeRank& Entry = InitialDifficulty.AddDefaulted_GetRef();
+            Entry.UpgradeId = Definition.Id;
+            Entry.SelectedRank = Mode->Progression->GetDifficultySelectedRank(Definition.Id);
+        }
+    Summary.CharacterLevelBefore = Mode->RunCharacterLevelBefore;
+    const auto Data = MakeShared<FJsonObject>();
+    Data->SetNumberField(TEXT("level"), Mode->Level);
+    Telemetry.Event(0.f, TEXT("run_started"), Data);
 }
 
-void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type,ERogueDamageDelivery Delivery)
+void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type,ERogueDamageDelivery Delivery,
+    FName TargetCategory,float ShieldDamage,float Overkill,int32 Critical)
 {
+    if (bRecording)
+        if (const auto* Mode = RecordingMode.Get())
+        {
+            SampleTelemetryStats(Mode);
+            Telemetry.Damage(Mode->RunTime, SourceId, ActualHpLost, Type, Delivery, TargetCategory, ShieldDamage, Overkill, Critical);
+        }
     if (!bRecording || !FMath::IsFinite(ActualHpLost) || ActualHpLost <= 0.f) return;
     if (SourceId.IsNone()) SourceId = TEXT("Effect.Unattributed");
     FRogueDamageEntry* Existing = Summary.Damage.FindByPredicate([SourceId](const FRogueDamageEntry& Entry) { return Entry.SourceId == SourceId; });
@@ -173,13 +195,30 @@ void URogueRunReport::RecordEvolution(FName ParentId,FName EvolutionId,float Run
     if(!Entry->EvolutionId.IsNone())return;
     Entry->EvolutionId=EvolutionId;Entry->EvolutionName=Definition->Name;Entry->EvolvedAt=RunTime;
     Entry->ImprovementsAtEvolution=Entry->Improvements;
+    Telemetry.CloseWindows(RunTime, true);
+    NextStatSample = 0.f;
+    const auto Data = MakeShared<FJsonObject>();
+    Data->SetStringField(TEXT("parent_id"), ParentId.ToString()); Data->SetStringField(TEXT("evolution_id"), EvolutionId.ToString());
+    Data->SetNumberField(TEXT("improvements"), Entry->Improvements);
+    Telemetry.Event(RunTime, TEXT("evolution_selected"), Data);
 }
 void URogueRunReport::RecordBossHit(uint32 InstanceId,FName EnemyId,float RunTime,bool bDefeated)
 {
     if(!bRecording||!FMath::IsFinite(RunTime))return;
     auto* Entry=Summary.BossEngagements.FindByPredicate([&](const auto& E){return E.InstanceId==InstanceId;});
-    if(!Entry){Entry=&Summary.BossEngagements.AddDefaulted_GetRef();Entry->InstanceId=InstanceId;Entry->EnemyId=EnemyId;Entry->FirstHitAt=RunTime;}
-    if(bDefeated&&Entry->DefeatedAt<0.f)Entry->DefeatedAt=RunTime;
+    if(!Entry)
+    {
+        if (Summary.BossEngagements.Num() >= 128) { ++DroppedBossEngagements; return; }
+        Entry=&Summary.BossEngagements.AddDefaulted_GetRef();Entry->InstanceId=InstanceId;Entry->EnemyId=EnemyId;Entry->FirstHitAt=RunTime;
+        const auto Data = MakeShared<FJsonObject>(); Data->SetStringField(TEXT("id"), EnemyId.ToString());
+        Data->SetNumberField(TEXT("instance_id"), InstanceId); Telemetry.Event(RunTime, TEXT("boss_engaged"), Data);
+    }
+    if(bDefeated&&Entry->DefeatedAt<0.f)
+    {
+        Entry->DefeatedAt=RunTime;
+        const auto Data = MakeShared<FJsonObject>(); Data->SetStringField(TEXT("id"), EnemyId.ToString());
+        Data->SetNumberField(TEXT("instance_id"), InstanceId); Telemetry.Event(RunTime, TEXT("boss_defeated"), Data);
+    }
 }
 
 void URogueRunReport::RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal)
@@ -199,6 +238,10 @@ void URogueRunReport::RecordIncoming(FName SourceId, float ActualHpLost, float R
     Summary.RecentHits.Add(Hit);
     while (Summary.RecentHits.Num() > 12) Summary.RecentHits.RemoveAt(0);
     if (bFatal) Summary.CauseOfDeath = Hit.Name;
+    const auto Data = MakeShared<FJsonObject>();
+    Data->SetStringField(TEXT("source_id"), SourceId.ToString()); Data->SetNumberField(TEXT("damage"), ActualHpLost);
+    Data->SetBoolField(TEXT("fatal"), bFatal);
+    Telemetry.Event(Hit.Time, TEXT("incoming_damage"), Data);
 }
 
 void URogueRunReport::RecordHealing(FName SourceId,float ActualLifeRestored)
@@ -258,6 +301,14 @@ void URogueRunReport::CaptureBuild(const ARogueGameMode* Mode)
         Entry.Rank = Mode->BoonRank(Index); Entry.MaxRank = Definition.MaxRank;
         Entry.bRepeatable=Definition.bRepeatable;
         Entry.Rarity = Mode->BoonRarities.IsValidIndex(Index) ? Mode->BoonRarities[Index] : ERogueRarity::Common;
+        Entry.ParentId = URogueDivinity::GetPowerParent(Definition.Id);
+        if (URogueDivinity::GetCategory(Definition.Id) == ERoguePowerCategory::Power) Entry.ParentId = Definition.Id;
+        if (Mode->Divinity)
+        {
+            Entry.EvolutionId = Mode->Divinity->GetAscensionId(Entry.ParentId);
+            if (const auto* History = Summary.PowerHistory.FindByPredicate([&](const auto& Row) { return Row.ParentId == Entry.ParentId; }))
+                Entry.Improvements = int32(FMath::Min<int64>(History->Improvements, MAX_int32));
+        }
     }
 }
 
@@ -286,6 +337,11 @@ void URogueRunReport::FinishRun(const ARogueGameMode* Mode, bool bVictory)
         return A.Damage == B.Damage ? A.Name < B.Name : A.Damage > B.Damage;
     });
     CaptureBuild(Mode);
+    FinalBuild = CaptureTelemetryBuild(Mode);
+    Telemetry.CloseWindows(Summary.Duration);
+    const auto Data = MakeShared<FJsonObject>();
+    Data->SetStringField(TEXT("outcome"), Summary.Outcome.ToLower());
+    Telemetry.Event(Summary.Duration, TEXT("run_finished"), Data);
 }
 
 FString URogueRunReport::BuildReportText() const

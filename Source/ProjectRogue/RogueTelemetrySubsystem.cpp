@@ -1,0 +1,566 @@
+#include "RogueTelemetrySubsystem.h"
+
+#include "Async/Async.h"
+#include "Dom/JsonObject.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "HAL/FileManager.h"
+#include "HAL/PlatformMemory.h"
+#include "HAL/PlatformMisc.h"
+#include "HAL/PlatformProcess.h"
+#include "HttpModule.h"
+#include "Interfaces/IHttpRequest.h"
+#include "Interfaces/IHttpResponse.h"
+#include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Misc/Parse.h"
+#include "Misc/ScopeLock.h"
+#include "RogueGameMode.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+    using namespace RogueTelemetry;
+    FString JsonString(const TSharedRef<FJsonObject>& Object)
+    {
+        FString Result;
+        FJsonSerializer::Serialize(Object, TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Result));
+        return Result;
+    }
+
+    TSharedPtr<FJsonObject> ReadJson(const FString& Path, int64 Limit)
+    {
+        const int64 Size = IFileManager::Get().FileSize(*Path);
+        if (Size <= 0 || Size > Limit) return nullptr;
+        FString Text;
+        TSharedPtr<FJsonObject> Json;
+        if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Json)) return nullptr;
+        return Json;
+    }
+
+    bool AtomicWrite(const FString& Path, const FString& Text)
+    {
+        IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), true);
+        const FString Temporary = Path + TEXT(".tmp");
+        if (!FFileHelper::SaveStringToFile(Text, *Temporary, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) return false;
+        return IFileManager::Get().Move(*Path, *Temporary, true, true);
+    }
+
+    FString PendingPath(const FString& Directory, const FString& Id) { return Directory / TEXT("Pending") / (Id + TEXT(".json")); }
+
+    void PurgePending(const FString& Directory)
+    {
+        // Only this subsystem's direct files are touched, never reports or save games.
+        TArray<FString> Files;
+        IFileManager::Get().FindFiles(Files, *(Directory / TEXT("Pending") / TEXT("*")), true, false);
+        for (const FString& File : Files) IFileManager::Get().Delete(*(Directory / TEXT("Pending") / File), false, true);
+    }
+
+    FString PendingJson(const FPendingReport& Report)
+    {
+        // Keeping the payload as a string also preserves identical bytes for retries.
+        TSharedRef<FJsonObject> Json = MakeShared<FJsonObject>();
+        Json->SetStringField(TEXT("report_id"), Report.Id);
+        Json->SetStringField(TEXT("payload"), Report.Body);
+        Json->SetNumberField(TEXT("attempts"), Report.Attempts);
+        Json->SetNumberField(TEXT("next_attempt_utc"), Report.NextAttemptUtc);
+        return JsonString(Json);
+    }
+
+    bool IsConsentedPayload(const FString& Body, const FString& Id)
+    {
+        TSharedPtr<FJsonObject> Json;
+        if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Body), Json) || !Json) return false;
+        FString ReportId;
+        double Version = 0;
+        const TSharedPtr<FJsonObject>* Consent = nullptr;
+        bool bEnabled = false;
+        return Json->TryGetStringField(TEXT("report_id"), ReportId) && ReportId == Id
+            && Json->TryGetNumberField(TEXT("schema_version"), Version) && Version == 1
+            && Json->TryGetObjectField(TEXT("consent"), Consent) && (*Consent)->TryGetBoolField(TEXT("enabled"), bEnabled) && bEnabled;
+    }
+}
+
+/** A single background worker serializes disk changes. It owns no UObjects and is never joined on exit. */
+struct FRogueTelemetryStorage : TSharedFromThis<FRogueTelemetryStorage, ESPMode::ThreadSafe>
+{
+    struct FJob { FString Key; TFunction<void()> Work; };
+    FCriticalSection Mutex;
+    TArray<FJob> Jobs;
+    bool bRunning = false;
+    FString PreferencesJson;
+    bool bPurgeRequested = false;
+    TAtomic<uint32> ConsentEpoch {0};
+
+    bool Enqueue(const FString& Key, TFunction<void()> Work)
+    {
+        bool bStart = false;
+        {
+            FScopeLock Lock(&Mutex);
+            if (FJob* Existing = Jobs.FindByPredicate([&](const FJob& Job) { return Job.Key == Key; })) Existing->Work = MoveTemp(Work);
+            else
+            {
+                if (Jobs.Num() >= 96) return false;
+                Jobs.Add({Key, MoveTemp(Work)});
+            }
+            if (!bRunning) { bRunning = true; bStart = true; }
+        }
+        if (bStart)
+        {
+            const auto Self = AsShared();
+            Async(EAsyncExecution::ThreadPool, [Self]()
+            {
+                for (;;)
+                {
+                    TFunction<void()> Next;
+                    {
+                        FScopeLock Lock(&Self->Mutex);
+                        if (Self->Jobs.IsEmpty()) { Self->bRunning = false; return; }
+                        Next = MoveTemp(Self->Jobs[0].Work);
+                        Self->Jobs.RemoveAt(0);
+                    }
+                    Next();
+                }
+            });
+        }
+        return true;
+    }
+};
+
+void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+    bInitialized = true;
+    RootDirectory = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Telemetry"));
+    bAutomatedSession = GIsAutomationTesting || IsRunningCommandlet() || FApp::IsUnattended() || FApp::IsBenchmarking()
+        || FParse::Param(FCommandLine::Get(), TEXT("RogueBalance"))
+        || FParse::Param(FCommandLine::Get(), TEXT("RogueArtPreview"))
+        || FString(FCommandLine::Get()).Contains(TEXT("Audit"));
+#if !UE_BUILD_SHIPPING
+    RootDirectory /= TEXT("Development");
+#endif
+    if (bAutomatedSession) RootDirectory /= TEXT("Automation");
+    GConfig->GetString(TEXT("RogueTelemetry"), TEXT("EndpointUrl"), EndpointUrl, GGameIni);
+    EndpointUrl.TrimStartAndEndInline();
+    GConfig->GetBool(TEXT("RogueTelemetry"), TEXT("AllowLocalhostHttp"), bAllowLocalhostHttp, GGameIni);
+    GConfig->GetString(TEXT("RogueTelemetry"), TEXT("SourceCommit"), SourceCommit, GGameIni);
+    GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), BuildVersion, GGameIni);
+    Storage = MakeShared<FRogueTelemetryStorage, ESPMode::ThreadSafe>();
+    const FString Directory = RootDirectory;
+    const FString RevisionPath = FPaths::ConvertRelativePathToFull(FString(FPlatformProcess::BaseDir()) / TEXT("../../../SOURCE-REVISION.json"));
+    const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
+    Storage->Enqueue(TEXT("initialize"), [Directory, RevisionPath, WeakThis]()
+    {
+        bool bEnabled = false;
+        FString Label, Id, Revision;
+        if (const auto Manifest = ReadJson(RevisionPath, 64 * 1024)) Manifest->TryGetStringField(TEXT("source_commit"), Revision);
+        if (Revision.Len() < 7 || Revision.Len() > 64) Revision.Reset();
+        else for (TCHAR Character : Revision) if (!FChar::IsHexDigit(Character)) { Revision.Reset(); break; }
+        if (const auto Preferences = ReadJson(Directory / TEXT("preferences.json"), 4096))
+        {
+            double Version = 0;
+            if (Preferences->TryGetNumberField(TEXT("consent_version"), Version) && Version == 1)
+                Preferences->TryGetBoolField(TEXT("enabled"), bEnabled);
+            Preferences->TryGetStringField(TEXT("tester_label"), Label);
+        }
+        if (IFileManager::Get().FileSize(*(Directory / TEXT("installation-id.txt"))) <= 128)
+            FFileHelper::LoadFileToString(Id, *(Directory / TEXT("installation-id.txt")));
+        Id.TrimStartAndEndInline();
+        if (!RogueTelemetry::IsReportId(Id))
+        {
+            Id = FGuid::NewGuid().ToString(EGuidFormats::DigitsWithHyphensLower);
+            if (!AtomicWrite(Directory / TEXT("installation-id.txt"), Id)) Id.Reset();
+        }
+        RogueTelemetry::FQueue Loaded;
+        if (!bEnabled) PurgePending(Directory);
+        else
+        {
+            TArray<FString> Files;
+            IFileManager::Get().FindFiles(Files, *(Directory / TEXT("Pending") / TEXT("*.json")), true, false);
+            Files.Sort();
+            for (const auto& File : Files)
+            {
+                const FString Path = Directory / TEXT("Pending") / File;
+                RogueTelemetry::FPendingReport Report;
+                bool bValid = false;
+                // JSON string escaping can approximately double a packet's on-disk size.
+                if (const auto Json = ReadJson(Path, RogueTelemetry::MaxReportBytes * 2 + 4096))
+                {
+                    double Attempts = 0, Next = 0;
+                    bValid = Json->TryGetStringField(TEXT("report_id"), Report.Id) && File == Report.Id + TEXT(".json")
+                        && Json->TryGetStringField(TEXT("payload"), Report.Body)
+                        && Json->TryGetNumberField(TEXT("attempts"), Attempts) && FMath::IsFinite(Attempts)
+                        && Attempts >= 0 && Attempts < RogueTelemetry::MaxAttempts
+                        && Json->TryGetNumberField(TEXT("next_attempt_utc"), Next) && FMath::IsFinite(Next)
+                        && IsConsentedPayload(Report.Body, Report.Id);
+                    if (bValid)
+                    {
+                        Report.Attempts = static_cast<int32>(Attempts);
+                        bValid = Attempts == Report.Attempts;
+                        Report.NextAttemptUtc = FMath::Clamp(Next, 0., static_cast<double>(FDateTime::UtcNow().ToUnixTimestamp()) + 3600.);
+                        Report.bSaved = true;
+                    }
+                }
+                if (!bValid || !Loaded.Add(MoveTemp(Report))) IFileManager::Get().Delete(*Path, false, true);
+            }
+        }
+        AsyncTask(ENamedThreads::GameThread, [WeakThis, bEnabled, Label, Id, Revision, Loaded = MoveTemp(Loaded)]() mutable
+        {
+            if (auto* Self = WeakThis.Get(); Self && Self->bInitialized)
+            {
+                Self->InstallationId = Id;
+                if (!Revision.IsEmpty()) Self->SourceCommit = Revision;
+                if (!Self->bPreferenceChanged) Self->bSharingEnabled = bEnabled;
+                if (!Self->bLabelChanged) Self->TesterLabel = Label.Left(64);
+                if (Self->bSharingEnabled && Self->ConsentGeneration == 0) Self->Queue = MoveTemp(Loaded);
+                Self->bLoaded = true;
+                if (Self->bPreferenceChanged || Self->bLabelChanged) Self->PersistPreferences(!Self->bSharingEnabled);
+            }
+        });
+    });
+}
+
+void URogueTelemetrySubsystem::Deinitialize()
+{
+    bInitialized = false;
+    CancelRequest();
+    Queue.Reset();
+    Storage.Reset(); // Outstanding worker closures keep their own storage alive; no exit wait.
+    Super::Deinitialize();
+}
+
+TStatId URogueTelemetrySubsystem::GetStatId() const
+{
+    RETURN_QUICK_DECLARE_CYCLE_STAT(URogueTelemetrySubsystem, STATGROUP_Tickables);
+}
+
+UWorld* URogueTelemetrySubsystem::GetTickableGameObjectWorld() const { return GetWorld(); }
+
+bool URogueTelemetrySubsystem::IsGameplayActive() const
+{
+    if (const auto* World = GetWorld())
+        if (const auto* Mode = Cast<ARogueGameMode>(World->GetAuthGameMode()))
+            return !Mode->bInSanctuary && Mode->Phase != ERoguePhase::Victory && Mode->Phase != ERoguePhase::Defeat;
+    return false;
+}
+
+void URogueTelemetrySubsystem::CancelRequest()
+{
+    ++RequestSerial;
+    ReadyRequestId.Reset();
+    PreparingRequestId.Reset();
+    if (Request)
+    {
+        Request->OnProcessRequestComplete().Unbind();
+        Request->CancelRequest();
+        Request.Reset();
+    }
+}
+
+void URogueTelemetrySubsystem::SetSharingEnabled(bool bEnabled)
+{
+    if ((bLoaded || bPreferenceChanged) && bSharingEnabled == bEnabled) return;
+    bPreferenceChanged = true;
+    bSharingEnabled = bEnabled;
+    ++ConsentGeneration;
+    if (Storage) Storage->ConsentEpoch.Store(ConsentGeneration);
+    EligibleRunId.Invalidate();
+    CancelRequest();
+    if (!bEnabled) Queue.Reset();
+    LastStatus.Reset();
+    PersistPreferences(!bEnabled);
+}
+
+void URogueTelemetrySubsystem::SetTesterLabel(const FString& Label)
+{
+    TesterLabel.Reset();
+    for (TCHAR Character : Label)
+    {
+        if (TesterLabel.Len() >= 64) break;
+        if (FChar::IsAlnum(Character) || Character == ' ' || Character == '_' || Character == '-') TesterLabel.AppendChar(Character);
+    }
+    TesterLabel.TrimStartAndEndInline();
+    bLabelChanged = true;
+    PersistPreferences(false);
+}
+
+void URogueTelemetrySubsystem::PersistPreferences(bool bPurgePending)
+{
+    if (!Storage) return;
+    const auto State = Storage;
+    const FString Directory = RootDirectory;
+    const auto Json = MakeShared<FJsonObject>();
+    Json->SetNumberField(TEXT("consent_version"), 1);
+    Json->SetBoolField(TEXT("enabled"), bSharingEnabled);
+    Json->SetStringField(TEXT("tester_label"), TesterLabel);
+    {
+        FScopeLock Lock(&State->Mutex);
+        State->PreferencesJson = JsonString(Json);
+        State->bPurgeRequested |= bPurgePending;
+    }
+    const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
+    State->Enqueue(TEXT("preferences"), [State, Directory, WeakThis]()
+    {
+        FString Text;
+        bool bPurge;
+        {
+            FScopeLock Lock(&State->Mutex);
+            Text = State->PreferencesJson;
+            bPurge = State->bPurgeRequested;
+            State->bPurgeRequested = false;
+        }
+        const bool bSaved = AtomicWrite(Directory / TEXT("preferences.json"), Text);
+        if (bPurge) PurgePending(Directory);
+        // A full disk must not leave an old enabled preference active after opt-out.
+        // Missing preferences default to disabled on the next launch.
+        if (!bSaved && bPurge) IFileManager::Get().Delete(*(Directory / TEXT("preferences.json")), false, true);
+        if (!bSaved) AsyncTask(ENamedThreads::GameThread, [WeakThis]()
+        {
+            if (auto* Self = WeakThis.Get(); Self && Self->bInitialized) Self->LastStatus = TEXT("Could not save the sharing preference. Check available disk space.");
+        });
+    });
+}
+
+void URogueTelemetrySubsystem::BeginRun(const FGuid& RunId)
+{
+    CancelRequest();
+    EligibleRunId = bLoaded && bSharingEnabled ? RunId : FGuid();
+}
+
+void URogueTelemetrySubsystem::SubmitFinishedRun(const TSharedPtr<FJsonObject>& Report, const FString& RunKind)
+{
+    if (!bLoaded || !bSharingEnabled || bAutomatedSession || !Report || !EligibleRunId.IsValid()) return;
+    const TSharedPtr<FJsonObject>* Run = nullptr;
+    FString Id, Outcome;
+    if (!Report->TryGetObjectField(TEXT("run"), Run) || !(*Run)->TryGetStringField(TEXT("run_id"), Id)
+        || Id != EligibleRunId.ToString(EGuidFormats::DigitsWithHyphensLower)
+        || !(*Run)->TryGetStringField(TEXT("outcome"), Outcome)
+        || (Outcome != TEXT("death") && Outcome != TEXT("victory") && Outcome != TEXT("defeat"))) return;
+    EligibleRunId.Invalidate(); // End callbacks are idempotent, even after the queue entry has been uploaded.
+    if (InstallationId.IsEmpty()) { LastStatus = TEXT("Report sharing could not save its installation identifier."); return; }
+
+    const auto Packet = MakeShared<FJsonObject>();
+    Packet->Values = Report->Values;
+    Packet->SetNumberField(TEXT("schema_version"), 1);
+    Packet->SetStringField(TEXT("report_id"), Id);
+    Packet->SetStringField(TEXT("build_version"), BuildVersion);
+    if (SourceCommit.IsEmpty()) Packet->SetField(TEXT("source_commit"), MakeShared<FJsonValueNull>());
+    else Packet->SetStringField(TEXT("source_commit"), SourceCommit.Left(64));
+    FString Kind = RunKind;
+#if !UE_BUILD_SHIPPING
+    if (Kind == TEXT("human")) Kind = TEXT("development");
+#endif
+    if (Kind != TEXT("human") && Kind != TEXT("development") && Kind != TEXT("simulation")) Kind = TEXT("development");
+    if (GIsAutomationTesting || IsRunningCommandlet() || FApp::IsBenchmarking()) Kind = TEXT("simulation");
+#if WITH_EDITOR
+    else if (GetWorld() && GetWorld()->WorldType == EWorldType::PIE) Kind = TEXT("development");
+#endif
+    Packet->SetStringField(TEXT("run_kind"), Kind);
+    const auto Consent = MakeShared<FJsonObject>();
+    Consent->SetBoolField(TEXT("enabled"), true);
+    Consent->SetNumberField(TEXT("version"), 1);
+    Packet->SetObjectField(TEXT("consent"), Consent);
+    const auto Machine = MakeShared<FJsonObject>();
+    Machine->SetStringField(TEXT("installation_id"), InstallationId);
+    FString OS, OSVersion;
+    FPlatformMisc::GetOSVersions(OS, OSVersion);
+    Machine->SetStringField(TEXT("os"), (OS + TEXT(" ") + OSVersion).TrimStartAndEnd().Left(256));
+    Machine->SetStringField(TEXT("cpu"), FPlatformMisc::GetCPUBrand().Left(256));
+    Machine->SetStringField(TEXT("gpu"), FPlatformMisc::GetPrimaryGPUBrand().Left(256));
+    Machine->SetNumberField(TEXT("ram_mb"), static_cast<double>(FPlatformMemory::GetConstants().TotalPhysical / (1024 * 1024)));
+    if (!TesterLabel.IsEmpty()) Machine->SetStringField(TEXT("tester_label"), TesterLabel);
+    Packet->SetObjectField(TEXT("machine"), Machine);
+    RogueTelemetry::FPendingReport Pending;
+    Pending.Id = Id;
+    Pending.Body = JsonString(Packet);
+    if (!Queue.Add(Pending))
+    {
+        // Capacity never discards the player's export; it only limits automatic delivery.
+        const FString Path = RootDirectory / TEXT("Reports") / (Id + TEXT(".json"));
+        const bool bTooLarge = Pending.Bytes() > RogueTelemetry::MaxReportBytes;
+        const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
+        const uint32 Generation = ConsentGeneration;
+        const bool bQueued = Storage->Enqueue(TEXT("export-") + Id, [Path, Body = MoveTemp(Pending.Body), WeakThis, Generation, bTooLarge]()
+        {
+            const bool bSaved = AtomicWrite(Path, Body);
+            AsyncTask(ENamedThreads::GameThread, [WeakThis, Generation, bTooLarge, bSaved]()
+            {
+                if (auto* Self = WeakThis.Get(); Self && Self->bInitialized && Self->ConsentGeneration == Generation)
+                    Self->LastStatus = !bSaved ? TEXT("Could not save the report. Check available disk space.")
+                        : bTooLarge ? TEXT("Report saved locally; it is too large to share automatically.")
+                        : TEXT("Report saved locally; the sharing queue is full.");
+            });
+        });
+        LastStatus = bQueued ? TEXT("Saving completed run report locally...") : TEXT("Report storage is busy. This report was not saved.");
+        return;
+    }
+    LastStatus = TEXT("Saving completed run report...");
+    PersistReport(Pending, true, false);
+}
+
+void URogueTelemetrySubsystem::PersistReport(const RogueTelemetry::FPendingReport& Report, bool bExport, bool bPrepareRequest)
+{
+    if (!Storage) return;
+    const uint32 Generation = ConsentGeneration;
+    const auto State = Storage;
+    const FString Directory = RootDirectory, Id = Report.Id;
+    const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
+    const bool bQueued = Storage->Enqueue(TEXT("report-") + Id, [State, Directory, Report, bExport, bPrepareRequest, Generation, WeakThis]()
+    {
+        const bool bExported = !bExport || AtomicWrite(Directory / TEXT("Reports") / (Report.Id + TEXT(".json")), Report.Body);
+        // Opt-out invalidates queued writes too, even when a coalesced preferences job runs first.
+        const bool bSaved = bExported && State->ConsentEpoch.Load() == Generation
+            && AtomicWrite(PendingPath(Directory, Report.Id), PendingJson(Report));
+        AsyncTask(ENamedThreads::GameThread, [WeakThis, Id = Report.Id, bSaved, bPrepareRequest, Generation]()
+        {
+            if (auto* Self = WeakThis.Get(); Self && Self->bInitialized && Generation == Self->ConsentGeneration)
+            {
+                if (bPrepareRequest && Self->PreparingRequestId == Id) Self->PreparingRequestId.Reset();
+                if (!bSaved)
+                {
+                    Self->Queue.Remove(Id);
+                    Self->LastStatus = TEXT("Could not save the report for sharing. Check available disk space.");
+                }
+                else if (auto* Pending = Self->Queue.Find(Id))
+                {
+                    Pending->bSaved = true;
+                    if (bPrepareRequest) Self->ReadyRequestId = Id;
+                    Self->LastStatus = TEXT("Report saved locally; waiting to share.");
+                }
+            }
+        });
+    });
+    if (!bQueued)
+    {
+        if (PreparingRequestId == Id) PreparingRequestId.Reset();
+        Queue.Remove(Id);
+        LastStatus = TEXT("Report sharing is busy. This report was not queued.");
+    }
+}
+
+void URogueTelemetrySubsystem::RemovePending(const FString& Id)
+{
+    Queue.Remove(Id);
+    if (!Storage) return;
+    const FString Path = PendingPath(RootDirectory, Id);
+    Storage->Enqueue(TEXT("report-") + Id, [Path]() { IFileManager::Get().Delete(*Path, false, true); });
+}
+
+void URogueTelemetrySubsystem::Tick(float DeltaTime)
+{
+    if (!bLoaded || !bSharingEnabled || bAutomatedSession || IsGameplayActive() || Request || !PreparingRequestId.IsEmpty()
+        || !RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return;
+    if (!ReadyRequestId.IsEmpty())
+    {
+        const FString Id = MoveTemp(ReadyRequestId);
+        ReadyRequestId.Reset();
+        StartRequest(Id);
+        return;
+    }
+    const double Now = static_cast<double>(FDateTime::UtcNow().ToUnixTimestamp());
+    for (const auto& Candidate : Queue.All())
+    {
+        if (!Candidate.bSaved || Candidate.NextAttemptUtc > Now) continue;
+        if (Candidate.Attempts >= RogueTelemetry::MaxAttempts)
+        {
+            const FString Id = Candidate.Id;
+            RemovePending(Id);
+            LastStatus = TEXT("Report saved locally; sharing stopped after repeated failures.");
+            return;
+        }
+        auto* Pending = Queue.Find(Candidate.Id);
+        ++Pending->Attempts;
+        Pending->NextAttemptUtc = Now + RogueTelemetry::RetrySeconds(Pending->Attempts, FGuid::NewGuid().A);
+        Pending->bSaved = false;
+        PreparingRequestId = Pending->Id;
+        PersistReport(*Pending, false, true); // Persist the attempt before any request leaves the process.
+        return;
+    }
+}
+
+void URogueTelemetrySubsystem::StartRequest(const FString& Id)
+{
+    const auto* Pending = Queue.Find(Id);
+    if (!Pending || !bSharingEnabled || IsGameplayActive()) return;
+    Request = FHttpModule::Get().CreateRequest();
+    Request->SetURL(EndpointUrl);
+    Request->SetVerb(TEXT("POST"));
+    Request->SetHeader(TEXT("Content-Type"), TEXT("application/json; charset=utf-8"));
+    Request->SetHeader(TEXT("Accept"), TEXT("application/json"));
+    Request->SetContentAsString(Pending->Body);
+    Request->SetTimeout(25.f);
+    Request->SetDelegateThreadPolicy(EHttpRequestDelegateThreadPolicy::CompleteOnGameThread);
+    const uint32 Serial = ++RequestSerial;
+    const TWeakObjectPtr<URogueTelemetrySubsystem> WeakThis(this);
+    Request->OnProcessRequestComplete().BindLambda([WeakThis, Id, Serial](FHttpRequestPtr, FHttpResponsePtr Response, bool bConnected)
+    {
+        auto* Self = WeakThis.Get();
+        if (!Self || !Self->bInitialized || Serial != Self->RequestSerial || !Self->bSharingEnabled) return;
+        Self->Request.Reset();
+        auto* Pending = Self->Queue.Find(Id);
+        if (!Pending) return;
+        TSharedPtr<FJsonObject> Reply;
+        FString Status, ReportId;
+        const int32 Code = Response ? Response->GetResponseCode() : 0;
+        if (Response && Response->GetContent().Num() <= 4096)
+            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Response->GetContentAsString()), Reply);
+        const bool bAck = Reply && Reply->TryGetStringField(TEXT("status"), Status)
+            && (Status == TEXT("accepted") || Status == TEXT("duplicate"))
+            && Reply->TryGetStringField(TEXT("report_id"), ReportId) && ReportId == Id;
+        auto Result = RogueTelemetry::ClassifyResponse(bConnected, Code, bAck);
+        bool bRetryable = true;
+        if (Reply && Status == TEXT("error") && Reply->TryGetBoolField(TEXT("retryable"), bRetryable))
+            Result = bRetryable ? RogueTelemetry::EResponse::Retry : RogueTelemetry::EResponse::Rejected;
+        if (Result == RogueTelemetry::EResponse::Acknowledged)
+        {
+            Self->RemovePending(Id);
+            Self->LastStatus = TEXT("Completed run report shared successfully.");
+        }
+        else if (Result == RogueTelemetry::EResponse::Rejected || Pending->Attempts >= RogueTelemetry::MaxAttempts)
+        {
+            Self->RemovePending(Id);
+            Self->LastStatus = Result == RogueTelemetry::EResponse::Rejected
+                ? TEXT("Report saved locally; the collector did not accept it.")
+                : TEXT("Report saved locally; sharing stopped after repeated failures.");
+        }
+        else
+        {
+            const double Now = static_cast<double>(FDateTime::UtcNow().ToUnixTimestamp());
+            Pending->NextAttemptUtc = Now + RogueTelemetry::RetrySeconds(Pending->Attempts, FGuid::NewGuid().A);
+            double RetryAfter = Response ? FCString::Atod(*Response->GetHeader(TEXT("Retry-After"))) : 0.;
+            if (Reply) { double JsonRetry; if (Reply->TryGetNumberField(TEXT("retry_after_seconds"), JsonRetry)) RetryAfter = FMath::Max(RetryAfter, JsonRetry); }
+            if (FMath::IsFinite(RetryAfter) && RetryAfter > 0.)
+                Pending->NextAttemptUtc = FMath::Max(Pending->NextAttemptUtc,
+                    Now + FMath::Min(RetryAfter, 3600.));
+            Pending->bSaved = false;
+            Self->PersistReport(*Pending, false, false);
+            Self->LastStatus = TEXT("Report saved locally; sharing will retry later.");
+        }
+    });
+    LastStatus = TEXT("Sharing completed run report...");
+    if (!Request->ProcessRequest())
+    {
+        // Engines may dispatch the completion callback immediately on failure.
+        if (Request) { Request->OnProcessRequestComplete().Unbind(); Request.Reset(); }
+        LastStatus = TEXT("Report saved locally; sharing will retry later.");
+    }
+}
+
+FString URogueTelemetrySubsystem::GetStatusText() const
+{
+    if (!bLoaded) return TEXT("Loading report sharing preferences...");
+    if (!bSharingEnabled) return LastStatus.IsEmpty() ? TEXT("Sharing is off. Pending uploads are removed; local reports remain.") : LastStatus;
+    if (bAutomatedSession) return TEXT("Sharing preferences are isolated for this automated session. No reports are sent.");
+    if (EndpointUrl.IsEmpty()) return TEXT("Sharing is on, but the collector is not configured. Reports stay local.");
+    if (!RogueTelemetry::IsAllowedEndpoint(EndpointUrl, bAllowLocalhostHttp)) return TEXT("Sharing is on, but the collector address is invalid. Reports stay local.");
+    if (IsGameplayActive()) return EligibleRunId.IsValid()
+        ? TEXT("Sharing is on. This run can be shared after defeat or victory.")
+        : TEXT("Sharing is on for your next run.");
+    if (!LastStatus.IsEmpty()) return LastStatus;
+    if (!Queue.All().IsEmpty()) return FString::Printf(TEXT("%d completed run reports waiting to share."), Queue.All().Num());
+    return TEXT("Sharing is on. Completed runs will be shared after defeat or victory.");
+}

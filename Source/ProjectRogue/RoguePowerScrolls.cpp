@@ -1,4 +1,5 @@
 #include "RoguePowerScrolls.h"
+#include "RogueRunReport.h"
 #include "RogueArena.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
@@ -90,6 +91,7 @@ bool URoguePowerScrolls::AwardEncounterReward(int32 Index,const FVector& DeathPo
     if(!Record||DeathPosition.ContainsNaN()||!Mode||Mode->bInSanctuary)return false;
     if(Record->bEncounterDefeated)return true; // A repeated death notification never resets position or consumption.
     Record->bEncounterDefeated=true;Record->State=ERoguePowerScrollState::PendingDrop;
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("power_scroll_encounter_defeated"),FName(*FString::Printf(TEXT("PowerScroll.%lld"),Record->Id)),Index);
     Record->LogicalPosition=ToLogical(DeathPosition);Record->LogicalPosition.Z=0;
     PlaceEncounterDrop(*Record);RefreshCountdown=0.f;
     return true;
@@ -187,12 +189,15 @@ bool URoguePowerScrolls::Reserve(int64 Id,ARoguePickup* Collector)
         FVector::DistSquared2D(Collector->GetActorLocation(),Mode->Hero->GetActorLocation())>FMath::Square(CollectionDistance))return false;
     // At most one draft may reserve a reward, even when two drops overlap.
     for(const FRecord& Other:Records)if(Other.State==ERoguePowerScrollState::Reserved)return false;
-    Record->State=ERoguePowerScrollState::Reserved;Collector->SetActorHiddenInGame(true);return true;
+    Record->State=ERoguePowerScrollState::Reserved;Collector->SetActorHiddenInGame(true);
+    if(Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("power_scroll_opened"),FName(*FString::Printf(TEXT("PowerScroll.%lld"),Id)));
+    return true;
 }
 bool URoguePowerScrolls::Commit(int64 Id)
 {
     FRecord* Record=Find(Id);if(!Record||Record->State!=ERoguePowerScrollState::Reserved)return false;
     Record->State=ERoguePowerScrollState::Consumed;
+    if(Mode&&Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("power_scroll_collected"),FName(*FString::Printf(TEXT("PowerScroll.%lld"),Id)),GetCollectedCount());
     if(auto* Actor=Record->Actor.Get()){Actor->bConsumed=true;Actor->Destroy();}
     Record->Actor.Reset();return true;
 }
@@ -200,6 +205,7 @@ bool URoguePowerScrolls::Cancel(int64 Id)
 {
     FRecord* Record=Find(Id);if(!Record||Record->State!=ERoguePowerScrollState::Reserved)return false;
     Record->State=ERoguePowerScrollState::Available;Record->bAwaitingDeparture=true;
+    if(Mode&&Mode->RunReport)Mode->RunReport->RecordMilestone(TEXT("power_scroll_cancelled"),FName(*FString::Printf(TEXT("PowerScroll.%lld"),Id)));
     if(auto* Actor=Record->Actor.Get())Actor->SetActorHiddenInGame(false);
     RefreshCountdown=0.f;return true;
 }

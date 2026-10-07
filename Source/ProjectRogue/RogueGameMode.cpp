@@ -26,6 +26,8 @@
 #include "RogueEncounterDirector.h"
 #include "RogueShieldPincerSchedule.h"
 #include "RogueRunReport.h"
+#include "RogueTelemetrySubsystem.h"
+#include "Engine/GameInstance.h"
 #include "RogueExperience.h"
 #include "RogueLootScarcity.h"
 #include "RogueWarningSigil.h"
@@ -795,6 +797,8 @@ void ARogueGameMode::StartRun()
     if(Divinity&&!bArtPreview)Divinity->StartDivineSpark();
     if (!RunReport) RunReport = NewObject<URogueRunReport>(this);
     RunReport->BeginRun(this);
+    if (auto* Instance = GetGameInstance())
+        if (auto* Telemetry = Instance->GetSubsystem<URogueTelemetrySubsystem>()) Telemetry->BeginRun(RunId);
     if (Expedition&&!bArtPreview) Expedition->RefreshPresentation();
     Announce(IsMourningCauseway()?TEXT("THE MOURNING CAUSEWAY / Survive thirty minutes, then face Aeacus"):IsAshenDunes()?TEXT("THE ASHEN DUNES  /  Survive until Talos awakens"):TEXT("SHORES OF STYX  •  Survive until the Warden appears"), 5.f);
     UE_LOG(LogTemp, Display, TEXT("ROGUE RUN START id=%s seed=%d duration=%.1f map=%s"), *RunId.ToString(), RunSeed, RunDuration,*ActiveMapId.ToString());
@@ -1377,6 +1381,7 @@ void ARogueGameMode::CollectItem(const FRogueItem& Item)
     if (Phase != ERoguePhase::Playing || !Item.Id.IsValid()) return;
     if (RunLoot.ContainsByPredicate([&Item](const FRogueItem& Existing) { return Existing.Id == Item.Id; })) return;
     RunLoot.Add(Item);
+    if (RunReport) RunReport->RecordLoot(Item);
     Announce(FString::Printf(TEXT("RECOVERED  •  %s"), *Item.Name), 2.5f);
 }
 
@@ -1421,6 +1426,7 @@ void ARogueGameMode::OfferNextLevel()
         if(PendingGrantedLevels>0) --PendingGrantedLevels;
         else Experience -= ExperienceForNext;
         ++Level;
+        if (RunReport) RunReport->RecordMilestone(TEXT("level_gained"), TEXT("run_level"), Level, true);
         ExperienceForNext = 6 + Level * 2;
         if (Divinity) Divinity->GenerateChoices();
         if (BoonChoices.Num())
@@ -1485,7 +1491,12 @@ void ARogueGameMode::EndRun(bool bVictory)
     const bool bAwarded = Progression && Progression->AwardRun(RunId, RunObols, RunLoot,RunCharacterExperienceEarned,RunCharacterId,RunTime,Kills,bVictory);
     if(bVictory&&Progression)Progression->RecordExpeditionVictory(ActiveMapId);
     RunCharacterLevelAfter=Progression?Progression->GetCharacterLevel(RunCharacterId):RunCharacterLevelBefore;
-    if (RunReport) RunReport->FinishRun(this, bVictory);
+    if (RunReport)
+    {
+        RunReport->FinishRun(this, bVictory);
+        if (auto* Instance = GetGameInstance())
+            if (auto* Telemetry = Instance->GetSubsystem<URogueTelemetrySubsystem>()) Telemetry->SubmitFinishedRun(RunReport->BuildTelemetryJson());
+    }
     Announce(bVictory ? (IsMourningCauseway()?TEXT("Aeacus falls. The causeway remembers your name."):IsAshenDunes()?TEXT("Talos falls. The desert road is yours."):TEXT("The Warden falls. Your passage is earned.")) : TEXT("The Styx claims you. Your recovered equipment endures."), 8.f);
     URogueQuestTracker::FinishRun(this,bVictory);
     UE_LOG(LogTemp, Display, TEXT("ROGUE RUN END victory=%d seconds=%.1f kills=%d obols=%d loot=%d awarded=%d"), bVictory, RunTime, Kills, RunObols, RunLoot.Num(), bAwarded);

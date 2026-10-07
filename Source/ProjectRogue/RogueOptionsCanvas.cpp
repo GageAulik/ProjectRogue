@@ -2,6 +2,8 @@
 #include "RogueSettings.h"
 #include "RogueGameMode.h"
 #include "RogueAudio.h"
+#include "RogueTelemetrySubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -36,6 +38,7 @@ void ARogueHUD::DrawSettings(bool bFromPause)
         Button(TEXT("BackPauseSettings"),TEXT("BACK  [ESC]"),1108,111,238,40);
     }
     auto* P=Settings();if(!P)return;
+    if(bTelemetrySettings){DrawTelemetrySettings();return;}
     Panel(150,190,1140,628,true);
     Art(TEXT("MenuOptions"),175,208,82,82);
     Label(TEXT("Make yourself at home"),278,219,24,Ivory,904,false,45,true);
@@ -67,7 +70,8 @@ void ARogueHUD::DrawSettings(bool bFromPause)
         Button(FName(ToggleIds[I]),FString::Printf(TEXT("%s: %s"),ToggleNames[I],ToggleValues[I]?TEXT("ON"):TEXT("OFF")),184+I*370,679,338,43,true,ToggleValues[I]);
     Label(TEXT("White damage, red critical hits, green healing."),185,733,12,Muted,1050,false,28);
     Button(TEXT("ResetView"),TEXT("RESTORE DEFAULTS"),184,773,330,36);
-    Label(TEXT("Drag a slider. Arrow keys adjust the selected setting."),880,778,11,Muted,688,true,27);
+    Button(TEXT("OpenPlaytestData"),TEXT("PLAYTEST DATA"),535,773,276,36);
+    Label(TEXT("Drag sliders or use arrow keys."),1040,778,11,Muted,425,true,27);
 }
 
 void ARogueHUD::SetSettingFromPointer(FName Id)
@@ -85,6 +89,14 @@ bool ARogueHUD::HandleSettingClick(FName Id)
     if(IsKeywordInputBlocked())return false;
     auto* P=Settings();if(!P)return false;
     const FString Name=Id.ToString();
+    if(Id==TEXT("OpenPlaytestData")||Id==TEXT("BackPlaytestData"))
+    {bTelemetrySettings=Id==TEXT("OpenPlaytestData");DraggedSetting=FocusedSetting=NAME_None;FRogueAudio::Play(this,TEXT("Menu"));return true;}
+    if(Id==TEXT("TogglePlaytestData"))
+    {
+        if(auto* Instance=GetGameInstance())if(auto* Telemetry=Instance->GetSubsystem<URogueTelemetrySubsystem>())
+            Telemetry->SetSharingEnabled(!Telemetry->IsSharingEnabled());
+        FRogueAudio::Play(this,TEXT("Menu"));return true;
+    }
     if(Id==TEXT("ResetView")){DraggedSetting=NAME_None;P->RestoreDefaults();FRogueAudio::Play(this,TEXT("Menu"));return true;}
     if(Id==TEXT("ToggleDamageNumbers")||Id==TEXT("ToggleCriticalNumbers")||Id==TEXT("ToggleHealingNumbers"))
     {
@@ -108,7 +120,7 @@ void ARogueHUD::HandleSettingsDrag()
 {
     auto* G=Mode();auto* PC=GetOwningPlayerController();
     const bool Visible=G&&((G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&PreparationTab==3)||(G->Phase==ERoguePhase::Paused&&bPauseSettings));
-    if(!PC||!Visible||IsKeywordInputBlocked()){DraggedSetting=NAME_None;return;}
+    if(!PC||!Visible||bTelemetrySettings||IsKeywordInputBlocked()){DraggedSetting=NAME_None;return;}
     if(!DraggedSetting.IsNone())
     {
         if(PC->IsInputKeyDown(EKeys::LeftMouseButton))SetSettingFromPointer(DraggedSetting);

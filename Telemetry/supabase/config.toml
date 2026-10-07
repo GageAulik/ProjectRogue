@@ -1,0 +1,7 @@
+project_id = "styx-telemetry"
+
+[functions.collect-run]
+verify_jwt = false
+
+[functions.dashboard-data]
+verify_jwt = false

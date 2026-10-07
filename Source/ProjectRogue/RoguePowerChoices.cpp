@@ -102,6 +102,8 @@ void URogueDivinity::CacheScrollDraft()
 
 void URogueDivinity::SuspendChoices()
 {
+    if(Mode&&Mode->RunReport&&!Mode->BoonChoices.IsEmpty())
+        Mode->RunReport->RecordChoiceAction(TEXT("choices_suspended"),ChoiceSource==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up"),ChoiceRewardId);
     CacheScrollDraft();
     if(Mode){Mode->BoonChoices.Reset();Mode->BoonChoiceRarities.Reset();}
     ChoiceRewardId=NAME_None;ChoiceSource=ERogueChoiceSource::LevelUp;
@@ -162,7 +164,9 @@ void URogueDivinity::GenerateChoices(ERogueChoiceSource Source,FName RewardId)
             Valid.Reset();for(int32 Index:Mode->BoonChoices)Valid.Add(Index);
             GenerateChoiceSet(Valid,false);
         }
-        CacheScrollDraft();return;
+        CacheScrollDraft();
+        if(Mode->RunReport)Mode->RunReport->RecordChoiceOffers(Source==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up"),ChoiceRewardId,ChoiceGeneration);
+        return;
     }
     // Carry exact offers from the preceding choice, even though AcquireChoice cleared the cards.
     Mode->BoonChoices.Reset(); Mode->BoonChoiceRarities.Reset();
@@ -170,6 +174,7 @@ void URogueDivinity::GenerateChoices(ERogueChoiceSource Source,FName RewardId)
     { Mode->BoonChoices.Add(FindPower(Offer.PowerId)); Mode->BoonChoiceRarities.Add(Offer.Rarity); }
     GenerateChoiceSet({},false);
     CacheScrollDraft();
+    if(Mode->RunReport)Mode->RunReport->RecordChoiceOffers(Source==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up"),ChoiceRewardId,ChoiceGeneration);
 }
 
 void URogueDivinity::GenerateChoiceSet(const TSet<int32>& PreservedPowers,bool bPreferDifferent)
@@ -315,6 +320,7 @@ bool URogueDivinity::AcquireChoice(int32 Slot)
     if(!HasMeaningfulUpgrade(I,NewQ))return false;
     const int32 NextRank=GetNextRank(I);
     const int32 OldRank=Mode->BoonRanks[I];
+    const ERogueRarity OldQuality=Mode->BoonRarities[I];
     const ERogueRarity NextQuality=D.bRepeatable?ERogueRarity::Common:static_cast<ERogueRarity>(FMath::Max(int(NewQ),int(Mode->BoonRarities[I])));
     const FName TimingParent=ResolveCadenceParent(D.Id);
     const float PreviousPeriod=GetPowerCadenceSeconds(TimingParent);
@@ -345,6 +351,8 @@ bool URogueDivinity::AcquireChoice(int32 Slot)
         const FName Parent=GetCategory(D.Id)==ERoguePowerCategory::Power?D.Id:GetPowerParent(D.Id);
         if(GetCategory(Parent)==ERoguePowerCategory::Power)
             Mode->RunReport->RecordPowerPurchase(Parent,D.Id==Parent&&OldRank==0,Mode->RunTime);
+        Mode->RunReport->RecordUpgrade(D.Id,Parent,OldRank,NextRank,OldQuality,NextQuality,
+            ChoiceSource==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up"),ChoiceRewardId,Slot);
     }
     LockedOffers.RemoveAll([&](const FLockedBlessingOffer& Offer){return Offer.PowerId==D.Id || (Offer.Source==ChoiceSource&&Offer.LastGeneration<=ChoiceGeneration);});
     if(ChoiceSource==ERogueChoiceSource::PowerScroll)

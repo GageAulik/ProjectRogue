@@ -4,6 +4,7 @@
 #include "RogueHUD.h"
 #include "RogueProgression.h"
 #include "RogueSettings.h"
+#include "RogueTelemetrySubsystem.h"
 #include "RogueAudio.h"
 #include "RogueExpedition.h"
 #include "RogueArena.h"
@@ -27,6 +28,8 @@
 #include "HAL/PlatformTime.h"
 #include "HAL/PlatformMisc.h"
 #include "UnrealClient.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonSerializer.h"
 
 namespace RogueMenuAudit
 {
@@ -102,9 +105,56 @@ void URogueMenuOverhaulAudit::Tick(float DeltaTime)
         Check(P->GetCharacterLevel(TEXT("Hecate"))==12&&P->GetCharacterLevel(TEXT("StyxWolf"))==1,TEXT("Displayed characters have independent permanent levels"));
         S->SetInterfaceScale(ReadingScale);G->OpenSanctuaryMenu(3);
         G->SetActorTickEnabled(false);G->Hero->SetActorTickEnabled(false);PC->SetActorTickEnabled(false);
+        if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelemetryOptionsOnly")))
+        {Stage=100;StageStarted=Now;return;}
         Advance();return;
     }
     if(Now-StageStarted<.75)return;
+    if(Stage>=100)
+    {
+        auto* Telemetry=GetWorld()->GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>();
+        if(!Telemetry){Check(false,TEXT("Playtest reporting settings exist"));Finish();return;}
+        if(Stage==100)
+        {if(!Shot(H,TEXT("01-Options-Entry.png")))return;Click(H,TEXT("OpenPlaytestData"),FVector2D(675,790));Advance();return;}
+        if(Stage==101)
+        {
+            Check(!Telemetry->IsSharingEnabled(),TEXT("Fresh test preferences do not share reports"));
+            if(!Shot(H,TEXT("02-Playtest-Data-Off.png")))return;
+            Click(H,TEXT("TogglePlaytestData"),FVector2D(400,348));Advance();return;
+        }
+        if(Stage==102)
+        {
+            Check(Telemetry->IsSharingEnabled(),TEXT("Rendered opt-in control enables sharing"));
+            Check(Telemetry->GetStatusText().Contains(TEXT("No reports are sent")),TEXT("Automated session suppresses report transmission even after opt-in"));
+            if(!Shot(H,TEXT("03-Playtest-Data-On.png")))return;
+            Click(H,TEXT("BackPlaytestData"),FVector2D(350,790));Advance();return;
+        }
+        if(Stage==103)
+        {
+            Click(H,TEXT("ResetView"),FVector2D(350,790));
+            Check(Telemetry->IsSharingEnabled(),TEXT("Audio/display reset preserves an explicit data-sharing choice"));
+            Click(H,TEXT("OpenPlaytestData"),FVector2D(675,790));Advance();return;
+        }
+        if(Stage==104)
+        {
+            Click(H,TEXT("TogglePlaytestData"),FVector2D(400,348));
+            Check(!Telemetry->IsSharingEnabled(),TEXT("Rendered opt-out disables sharing"));Advance();return;
+        }
+        if(Stage==105)
+        {
+            FString PreferencesPath=FPaths::ProjectSavedDir()/TEXT("Telemetry");
+#if !UE_BUILD_SHIPPING
+            PreferencesPath/=TEXT("Development");
+#endif
+            PreferencesPath/=TEXT("Automation/preferences.json");
+            FString Text;TSharedPtr<FJsonObject> Preferences;bool Enabled=true;
+            const bool Saved=FFileHelper::LoadFileToString(Text,*PreferencesPath)
+                && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Preferences)
+                && Preferences.IsValid() && Preferences->TryGetBoolField(TEXT("enabled"),Enabled);
+            Check(Saved&&!Enabled,TEXT("Opt-out is saved to the isolated preference file"));Finish();return;
+        }
+        return;
+    }
     if(Stage==1)
     {
         if(!Shot(H,TEXT("01-Options.png")))return;

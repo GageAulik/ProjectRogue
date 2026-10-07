@@ -4,6 +4,7 @@
 #include "UObject/Object.h"
 #include "RogueTypes.h"
 #include "RogueDamage.h"
+#include "RogueTelemetryRecording.h"
 #include "RogueRunReport.generated.h"
 
 class ARogueGameMode;
@@ -66,6 +67,17 @@ struct PROJECTROGUE_API FRogueRunPowerEntry
     int32 MaxRank = 3;
     ERogueRarity Rarity = ERogueRarity::Common;
     bool bRepeatable = false;
+    FName ParentId, EvolutionId;
+    int32 Improvements = 0;
+};
+
+struct FRogueTelemetryBuild
+{
+    TArray<FRogueRunGearEntry> Equipment;
+    TArray<FRogueRunTalentEntry> Talents;
+    TArray<FRogueRunPowerEntry> Powers;
+    FRogueStats Stats;
+    bool bStatsAvailable = false;
 };
 
 struct FRoguePowerHistory
@@ -140,7 +152,8 @@ class PROJECTROGUE_API URogueRunReport : public UObject
 public:
     void BeginRun(const ARogueGameMode* Mode);
     void RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type=ERogueDamageType::Physical,
-        ERogueDamageDelivery Delivery=ERogueDamageDelivery::None);
+        ERogueDamageDelivery Delivery=ERogueDamageDelivery::None, FName TargetCategory=NAME_None,
+        float ShieldDamage=-1.f, float Overkill=-1.f, int32 Critical=-1);
     void RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal);
     void RecordHealing(FName SourceId, float ActualLifeRestored);
     void RecordPowerPurchase(FName ParentId, bool bAcquisition, float RunTime);
@@ -150,6 +163,14 @@ public:
     const FRogueRunSummary& GetSummary() const { return Summary; }
     bool IsFinished() const { return Summary.bComplete; }
     FString BuildReportText() const;
+    // A fresh detached JSON tree, available only after final rewards and freezing.
+    TSharedPtr<FJsonObject> BuildTelemetryJson() const;
+    void RecordChoiceOffers(FName Source, FName RewardId, int32 Generation);
+    void RecordUpgrade(FName Id, FName ParentId, int32 OldRank, int32 NewRank,
+        ERogueRarity OldRarity, ERogueRarity NewRarity, FName ChoiceSource, FName RewardId, int32 Slot);
+    void RecordChoiceAction(FName Action, FName Source, FName RewardId, FName PowerId=NAME_None);
+    void RecordMilestone(FName Kind, FName Id, double Value=0., bool bBuildChanged=false);
+    void RecordLoot(const FRogueItem& Item);
     static FString DescribeSource(FName SourceId);
     static ERogueDamageCategory SourceCategory(FName SourceId);
     static FString CategoryName(ERogueDamageCategory Category);
@@ -162,5 +183,12 @@ private:
     TWeakObjectPtr<const ARogueGameMode> RecordingMode;
     TMap<FName,int32> HistoryBySource;
     FRogueRunSummary Summary;
+    FRogueTelemetryRecording Telemetry;
+    FRogueTelemetryBuild InitialBuild, FinalBuild;
+    TArray<FRogueSanctuaryUpgradeRank> InitialDifficulty;
+    int32 DroppedBossEngagements = 0;
+    float NextStatSample = 0.f;
     void CaptureBuild(const ARogueGameMode* Mode);
+    FRogueTelemetryBuild CaptureTelemetryBuild(const ARogueGameMode* Mode) const;
+    void SampleTelemetryStats(const ARogueGameMode* Mode);
 };

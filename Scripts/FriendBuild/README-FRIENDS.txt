@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.25.3-fractional - October 6, 2026
+Windows 64-bit early playtest - 0.26.0-reports - October 6, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -19,7 +19,20 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.25.3: EVOLUTION BALANCE AND CAUSEWAY PACING
+NEW IN 0.26.0: OPTIONAL PLAYTEST REPORTS
+Open Settings, choose Playtest data, and turn Share reports on before starting
+an expedition to help us balance the game. Sharing is off by default.
+Eligible runs send a report after defeat or victory. Retreating or closing the
+game does not submit that unfinished run. Offline reports retry later while
+the game is open outside an expedition. Turning sharing off removes unsent
+uploads; local reports and already submitted reports remain.
+
+Reports include the game version, gear, talents, powers, upgrades, combat
+results and timing, plus a random installation ID, operating system, CPU,
+graphics card and memory. Reports go to the developer's Supabase database and
+Google balance spreadsheet. You do not need a Google or Supabase login.
+
+ALSO INCLUDED: EVOLUTION BALANCE AND CAUSEWAY PACING
 Evolved attacks now grow directly with their parent power, with much lower
 damage for most branches. Ordinary upgrades continue to improve them.
 Mourning Idols pursue you and unleash a large blast after a one-second warning.
@@ -288,7 +301,8 @@ choose End & keep rewards before exiting. Progress saves automatically.
 The end-of-run screen has Overview, Damage, and Final Build tabs.
 Click COPY PLAYTEST REPORT to copy the version, seed, damage breakdown,
 and your final build. Paste it alongside your notes when giving feedback.
-Nothing is uploaded automatically. A seed identifies a run; it is not a replay.
+Automatic sharing is optional; see Playtest data in Settings and the notes
+above. A seed identifies a run; it is not a replay.
 
 This is an early playtest. When reporting an issue, include what you were
 doing, what you expected, a screenshot if possible, and how to reproduce it.

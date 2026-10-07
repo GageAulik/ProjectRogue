@@ -1,4 +1,5 @@
 #include "RogueDivinity.h"
+#include "RogueRunReport.h"
 #include "RogueGameMode.h"
 #include "RogueProgression.h"
 #include "RogueSanctuaryUpgrades.h"
@@ -148,7 +149,14 @@ bool URogueDivinity::RerollChoices()
         }
         if(!bChanged) { Mode->RunRandom=PreviousRandom; return false; }
     }
-    --ChoiceCharges.FindChecked(TEXT("BlessingReroll")); CacheScrollDraft();return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingReroll")); CacheScrollDraft();
+    if(Mode->RunReport)
+    {
+        const FName Source=ChoiceSource==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up");
+        Mode->RunReport->RecordChoiceAction(TEXT("choices_rerolled"),Source,ChoiceRewardId);
+        Mode->RunReport->RecordChoiceOffers(Source,ChoiceRewardId,ChoiceGeneration);
+    }
+    return true;
 }
 
 bool URogueDivinity::BanishChoice(int32 Slot)
@@ -167,7 +175,14 @@ bool URogueDivinity::BanishChoice(int32 Slot)
         BanishedPowers.Remove(Id); Mode->BoonChoices=Previous; Mode->BoonChoiceRarities=PreviousRarities;
         Mode->RunRandom=PreviousRandom; return false;
     }
-    --ChoiceCharges.FindChecked(TEXT("BlessingBanish")); CacheScrollDraft();return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingBanish")); CacheScrollDraft();
+    if(Mode->RunReport)
+    {
+        const FName Source=ChoiceSource==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up");
+        Mode->RunReport->RecordChoiceAction(TEXT("choice_banished"),Source,ChoiceRewardId,Id);
+        Mode->RunReport->RecordChoiceOffers(Source,ChoiceRewardId,ChoiceGeneration);
+    }
+    return true;
 }
 
 bool URogueDivinity::LockChoice(int32 Slot)
@@ -179,5 +194,8 @@ bool URogueDivinity::LockChoice(int32 Slot)
     Offer.Source=ChoiceSource;
     if(auto* Existing=LockedOffers.FindByPredicate([&](const FLockedBlessingOffer& Previous){return Previous.Source==ChoiceSource&&Previous.PowerId==Offer.PowerId;})) *Existing=Offer;
     else LockedOffers.Add(Offer);
-    --ChoiceCharges.FindChecked(TEXT("BlessingLock")); CacheScrollDraft();return true;
+    --ChoiceCharges.FindChecked(TEXT("BlessingLock")); CacheScrollDraft();
+    if(Mode->RunReport)Mode->RunReport->RecordChoiceAction(TEXT("choice_locked"),
+        ChoiceSource==ERogueChoiceSource::PowerScroll?TEXT("power_scroll"):TEXT("level_up"),ChoiceRewardId,Offer.PowerId);
+    return true;
 }

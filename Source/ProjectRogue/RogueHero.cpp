@@ -15,6 +15,7 @@
 #include "RogueAudio.h"
 #include "RogueSettings.h"
 #include "RogueLaunchFlow.h"
+#include "RogueLobbyPixelComponent.h"
 #include "RogueVFX.h"
 #include "RogueRunReport.h"
 #include "RogueQuestTracker.h"
@@ -51,6 +52,7 @@ ARogueHero::ARogueHero()
     Camera->bOverrideAspectRatioAxisConstraint=true;
     Camera->SetAspectRatioAxisConstraint(AspectRatio_MaintainXFOV);
     Camera->bAutoCalculateOrthoPlanes = true;
+    LobbyPixelPresentation = CreateDefaultSubobject<URogueLobbyPixelComponent>(TEXT("LobbyPixelPresentation"));
     AutoPossessPlayer = EAutoReceiveInput::Player0;
     SetCanBeDamaged(false); // Damage is resolved by the deterministic 2D combat layer.
 }

@@ -13,6 +13,7 @@
 #include "RogueSpriteComponent.h"
 #include "RogueMinimap.h"
 #include "RogueEnvironmentLayout.h"
+#include "RogueLobbyLayout.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
@@ -108,11 +109,32 @@ void URogueEnvironmentAuditSubsystem::CheckPresentation(ARogueGameMode* Game,ARo
             if(!It->IsActorBeingDestroyed()&&It->Art&&It->Art->IsVisible()&&It->Art->GetArtTexture()&&It->Art->GetMaterial(0))
                 Textures.Add(It->Art->GetArtTexture()->GetFName());
     Check(Live>0&&Missing==0,TEXT("Visible environment sprites retain loaded textures and materials: ")+Context);
-    for(const TCHAR* Name:{TEXT("T_Architecture"),TEXT("T_Nature"),TEXT("T_Stations")})
-        Check(Textures.Contains(FName(Name)),FString::Printf(TEXT("Actual environment uses %s: %s"),Name,*Context));
-    Check(Arena->GetAmbientAnimationCount()>0,TEXT("Ambient environmental animation is active: ")+Context);
-    if(!Arena->bSanctuary)
+    if(Arena->bSanctuary)
+    {
+        for(const TCHAR* Name:{TEXT("T_Lobby_AchievementMirror"),TEXT("T_Lobby_Forge"),TEXT("T_Lobby_Dealer"),
+            TEXT("T_Lobby_Armory"),TEXT("T_Lobby_TalentShrine"),TEXT("T_Lobby_BlessingAltar"),
+            TEXT("T_Lobby_DifficultyShrine"),TEXT("T_Lobby_Column"),TEXT("T_Lobby_Campfire")})
+            Check(Textures.Contains(FName(Name)),FString::Printf(TEXT("Authored lobby uses native %s: %s"),Name,*Context));
+        TSet<FName> Materials;
+        TInlineComponentArray<UStaticMeshComponent*> Meshes(Arena);
+        for(const auto* Piece:Meshes)
+            if(IsValid(Piece)&&Piece->IsRegistered()&&Piece->IsVisible())
+                if(auto* Material=Piece->GetMaterial(0);Material&&Material->GetMaterial())
+                    Materials.Add(Material->GetMaterial()->GetFName());
+        for(const TCHAR* Name:{TEXT("M_LobbySprite"),TEXT("M_LobbyEmission"),TEXT("M_LobbyStone"),TEXT("M_LobbyCourt"),TEXT("M_LobbyWater")})
+            Check(Materials.Contains(FName(Name)),FString::Printf(TEXT("Authored lobby uses %s: %s"),Name,*Context));
+        const auto* Fire=Art.FindByPredicate([](const URogueArtSpriteComponent* Piece)
+            {return IsValid(Piece)&&Piece->IsVisible()&&Piece->ComponentHasTag(TEXT("LobbyCampfire"));});
+        Check(Fire&&(*Fire)->GetUVSize().Equals(FVector2D(.25,.5),.00001),
+            TEXT("Lobby fire uses the approved eight-frame 4-by-2 atlas: ")+Context);
+    }
+    else
+    {
+        for(const TCHAR* Name:{TEXT("T_Architecture"),TEXT("T_Nature"),TEXT("T_Stations")})
+            Check(Textures.Contains(FName(Name)),FString::Printf(TEXT("Actual environment uses %s: %s"),Name,*Context));
+        Check(Arena->GetAmbientAnimationCount()>0,TEXT("Ambient environmental animation is active: ")+Context);
         Check(Arena->GetActiveChunkCount()>0&&Arena->GetActiveChunkCount()<=FMath::Square(ARogueArena::StreamRadius*2+1),TEXT("Terrain presentation remains bounded: ")+Context);
+    }
 }
 void URogueEnvironmentAuditSubsystem::CheckSites(ARogueGameMode* Game,ARogueArena* Arena,bool bRemember)
 {
@@ -235,7 +257,7 @@ void URogueEnvironmentAuditSubsystem::Tick(float DeltaTime)
     auto* PC=Cast<ARoguePlayerController>(UGameplayStatics::GetPlayerController(this,0));
     ARogueArena* Arena=nullptr;for(TActorIterator<ARogueArena> It(GetWorld());It;++It){Arena=*It;break;}
     if(!Game||!PC||!Arena||!Game->Hero||!Game->Progression||!Game->Expedition)return;
-    if(AmbientWitness.IsValid()&&AmbientWitness->GetFrameIndex()!=AmbientInitialFrame)bAmbientAdvanced=true;
+    if(AmbientWitness.IsValid()&&!AmbientWitness->GetUVMin().Equals(AmbientInitialUV,.00001))bAmbientAdvanced=true;
     if(!bReady)
     {
         Check(!Game->Progression->IsPersistentProfile(),TEXT("Audit starts with a nonpersistent profile before any gameplay"));
@@ -257,19 +279,20 @@ void URogueEnvironmentAuditSubsystem::Tick(float DeltaTime)
     if(Stage==1&&StageTime>.9f&&!bShot)
     {
         TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);
-        for(auto* Piece:Art)if(Piece&&Piece->IsVisible()&&Piece->IsFlipbookActive())
-        {AmbientWitness=Piece;AmbientInitialFrame=Piece->GetFrameIndex();break;}
+        for(auto* Piece:Art)if(Piece&&Piece->IsVisible()&&Piece->ComponentHasTag(TEXT("LobbyCampfire")))
+        {AmbientWitness=Piece;AmbientInitialUV=Piece->GetUVMin();break;}
+        Check(AmbientWitness.IsValid(),TEXT("The world campfire is available to witness its real manually driven animation"));
         CheckPresentation(Game,Arena,TEXT("sanctuary"));Screenshot(TEXT("01-Sanctuary.png"));
     }
     else if(Stage==1&&bShot&&StageTime>.6f)
     {
         CheckNoLobbyParallax(Arena,TEXT("initial sanctuary"));
         TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);
-        for(auto* Piece:Art)if(Piece&&Piece->ComponentHasTag(TEXT("Gate")))
+        for(auto* Piece:Art)if(Piece&&Piece->ComponentHasTag(TEXT("Quests")))
         {OcclusionWitness=Piece;InitialOpacity=Piece->GetArtTint().A;OcclusionStartPosition=Piece->GetComponentLocation();break;}
-        Check(OcclusionWitness.IsValid(),TEXT("Ordinary grounded portal is available to verify retained world occlusion"));
-        const FVector Behind=FVector(0,-440,0)+RogueWorldProjection::Forward().GetSafeNormal2D()*100.f;
-        Check(ARogueArena::ResolveMovement(Behind,Behind,24.f,Game).Equals(Behind,.1f),TEXT("Portal occlusion review uses a real walkable lobby position"));
+        Check(OcclusionWitness.IsValid(),TEXT("The grounded achievement mirror is available to verify retained world occlusion"));
+        const FVector Behind=RogueLobbyLayout::StationFoot(8)+RogueWorldProjection::Forward().GetSafeNormal2D()*100.f;
+        Check(ARogueArena::ResolveMovement(Behind,Behind,24.f,Game).Equals(Behind,.1f),TEXT("Mirror occlusion review uses a real walkable lobby position"));
         Game->Hero->SetActorLocation(Behind);Next(2);
     }
     else if(Stage==2&&StageTime>.8f&&!bShot)
@@ -285,66 +308,98 @@ void URogueEnvironmentAuditSubsystem::Tick(float DeltaTime)
     {
         Check(OcclusionWitness.IsValid()&&OcclusionWitness->GetArtTint().A>OccludedOpacity+.05f&&
             OcclusionWitness->GetComponentLocation().Equals(OcclusionStartPosition,.01f),
-            TEXT("Grounded portal opacity recovers when the player moves clear"));
+            TEXT("Grounded achievement mirror opacity recovers when the player moves clear"));
         Next(5);
     }
     else if(Stage==5&&StageTime>.2f)
     {
-        const FVector Positions[]={FVector(0,-420,0),FVector(-390,0,0),FVector(390,0,0),FVector(-390,420,0),FVector(390,420,0)};
-        const FName Ids[]={TEXT("DescentGate"),TEXT("Armory"),TEXT("TalentShrine"),TEXT("Memorial"),TEXT("Forge")};
-        const FVector Desired=Positions[StationIndex]+RogueWorldProjection::Down().GetSafeNormal2D()*120.f;
+        const FName Id(RogueLobbyLayout::Stations()[StationIndex].Id);
+        const FVector Desired=RogueLobbyLayout::StationApproach(StationIndex);
         Game->Hero->SetActorLocation(ARogueArena::ResolveMovement(Desired,Desired,24.f,Game));Game->RefreshInteractionFocus();
-        FRogueInteractionPrompt Prompt;
-        Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==Ids[StationIndex],TEXT("Existing lobby interaction focus retained: ")+Ids[StationIndex].ToString());
-        Game->InteractSanctuary();Check(Game->bSanctuaryMenuOpen,TEXT("Existing lobby station opens its interface: ")+Ids[StationIndex].ToString());
+        Check(Game->Hero->GetActorLocation().Equals(Desired,.1f),TEXT("Authored lobby station approach remains clear: ")+Id.ToString());
+        if(StationIndex==0)
+        {
+            Game->Tick(1.f/60.f);
+            Check(!Game->IsInsideDescentPool()&&!Game->bSanctuaryMenuOpen,TEXT("The pool shoreline leaves destination selection closed"));
+            Game->Hero->SetActorLocation(RogueLobbyLayout::ToWorld(170,930));Game->Tick(1.f/60.f);
+            const auto* HUD=Cast<ARogueHUD>(PC->GetHUD());
+            Check(Game->IsInsideDescentPool()&&Game->IsPoolDestinationSession()&&Game->bSanctuaryMenuOpen&&
+                HUD&&HUD->GetPreparationTab()==0&&Game->Phase==ERoguePhase::Preparation,
+                TEXT("Entering the authored water opens the existing destination interface without starting a run"));
+            Game->CloseSanctuaryMenu();Game->Tick(1.f/60.f);
+            Check(!Game->bSanctuaryMenuOpen&&!Game->IsDescentPoolEntryArmed(),TEXT("Cancelling in the pool suppresses immediate destination reopening"));
+            Game->Hero->SetActorLocation(Desired);Game->Tick(1.f/60.f);
+            Check(Game->IsDescentPoolEntryArmed(),TEXT("Leaving the pool rearms its next deliberate entry"));
+        }
+        else
+        {
+            FRogueInteractionPrompt Prompt;
+            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==Id,TEXT("Existing lobby interaction focus retained at the authored approach: ")+Id.ToString());
+            Game->InteractSanctuary();Check(Game->bSanctuaryMenuOpen,TEXT("Existing lobby station opens its interface: ")+Id.ToString());
+        }
         Game->CloseSanctuaryMenu();Next(19);
     }
     else if(Stage==19&&StageTime>.75f&&!bShot)
     {
-        const TCHAR* Names[]={TEXT("DescentGate"),TEXT("Armory"),TEXT("TalentShrine"),TEXT("Memorial"),TEXT("Forge")};
-        Screenshot(FString::Printf(TEXT("04-Lobby-%s.png"),Names[StationIndex]));
+        Screenshot(FString::Printf(TEXT("04-Lobby-%s.png"),RogueLobbyLayout::Stations()[StationIndex].Id));
     }
     else if(Stage==19&&bShot&&StageTime>.45f)
     {
         if(++StationIndex<5)Next(5);
-        else{Game->Hero->SetActorLocation(FVector(-575,220,0));Next(6);}
+        else{Game->Hero->SetActorLocation(RogueLobbyLayout::ToWorld(-560,240));Next(6);}
     }
     else if(Stage==6&&StageTime>.8f&&!bShot)
     {
-        Check(bAmbientAdvanced,TEXT("A real lobby flame or portal animation advances through frames"));
-        CheckNoLobbyParallax(Arena,TEXT("foliage edge review"));Screenshot(TEXT("03-Foliage-Against-Stone.png"));
+        Check(bAmbientAdvanced,TEXT("The approved world campfire advances through distinct native atlas frames"));
+        CheckNoLobbyParallax(Arena,TEXT("column edge review"));Screenshot(TEXT("03-Column-Against-Stone.png"));
     }
     else if(Stage==6&&bShot&&StageTime>.5f)
     {
-        ArchViewIndex=0;Game->Hero->SetActorLocation(FVector(-540,-510,0));Next(30);
+        ArchitectureViewIndex=0;ArchitecturePositions.Reset();
+        TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);FVector Foot;float Best=MAX_flt;
+        // Find the real column closest to the court center. Derive its foot
+        // from its native canvas and the same grounding transform as runtime,
+        // rather than keeping coordinates for the removed historical arch.
+        for(auto* Piece:Art)if(Piece&&Piece->ComponentHasTag(TEXT("LobbyColumn"))&&Piece->GetArtTexture())
+        {
+            const auto* Texture=Piece->GetArtTexture();const FVector2D Size(Texture->GetSizeX()*RogueLobbyLayout::WorldUnitsPerNativePixel,
+                Texture->GetSizeY()*RogueLobbyLayout::WorldUnitsPerNativePixel);
+            const FVector2D Anchor(.5,100./104.);
+            const FVector Candidate=Piece->GetComponentLocation()-RogueWorldProjection::AnchorOffset(Size.X,Size.Y,Anchor)-
+                RogueWorldProjection::GroundClearanceOffset(Size.Y,Anchor);
+            if(Candidate.SizeSquared2D()<Best){Best=Candidate.SizeSquared2D();Foot=Candidate;ArchitectureWitness=Piece;}
+        }
+        Check(ArchitectureWitness.IsValid(),TEXT("The authored native column remains available for architecture review"));
+        if(!ArchitectureWitness.IsValid()){Finish();return;}
+        for(float Down:{-80.f,0.f,80.f})
+            ArchitecturePositions.Add(Foot+RogueWorldProjection::Right()*100.f+RogueWorldProjection::Down().GetSafeNormal2D()*Down);
+        Game->Hero->SetActorLocation(ArchitecturePositions[0]);Next(30);
     }
     else if(Stage==30&&StageTime>.75f&&!bShot)
     {
-        const FVector Positions[]={{-540,-510,0},{-430,-510,0},{-275,-510,0}};
-        const TCHAR* Names[]={TEXT("Front"),TEXT("Passage"),TEXT("Behind")};
+        const TCHAR* Names[]={TEXT("Behind"),TEXT("Side"),TEXT("Front")};
         const FVector Position=Game->Hero->GetActorLocation();
-        Check(Position.Equals(Positions[ArchViewIndex],.5f)&&ARogueArena::ResolveMovement(Position,Position,24.f,Game).Equals(Position,.1f),
-            FString::Printf(TEXT("Arch %s review stands in its real clear passage"),Names[ArchViewIndex]));
-        TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);URogueArtSpriteComponent* Arch=nullptr;
-        for(auto* Piece:Art)if(Piece&&Piece->ComponentHasTag(TEXT("ApprovedObliqueArch"))){Arch=Piece;break;}
-        Check(Arch&&Arch->IsVisible()&&Arch->GetArtTexture(),TEXT("The complete approved arch remains imported and visible"));
-        if(Arch)
+        Check(Position.Equals(ArchitecturePositions[ArchitectureViewIndex],.5f)&&ARogueArena::ResolveMovement(Position,Position,24.f,Game).Equals(Position,.1f),
+            FString::Printf(TEXT("Column %s review stands beside its real clear approach"),Names[ArchitectureViewIndex]));
+        const auto* Column=ArchitectureWitness.Get();
+        Check(Column&&Column->IsVisible()&&Column->GetArtTexture()&&Column->GetArtTexture()->GetFName()==TEXT("T_Lobby_Column"),
+            TEXT("The complete authored column remains imported and visible"));
+        if(Column)
         {
             bool ClearOfFloor=true;
             for(float X:{-50.f,50.f})for(float Y:{-50.f,50.f})
-                ClearOfFloor&=Arch->GetComponentTransform().TransformPosition(FVector(X,Y,0)).Z>=1.9f;
-            Check(ClearOfFloor,TEXT("Arch quad including both lower corners is clear of the opaque floor"));
+                ClearOfFloor&=Column->GetComponentTransform().TransformPosition(FVector(X,Y,0)).Z>=1.9f;
+            Check(ClearOfFloor,TEXT("Column quad including both lower corners is clear of the opaque floor"));
         }
-        Screenshot(FString::Printf(TEXT("04-Arch-%s.png"),Names[ArchViewIndex]));
+        Screenshot(FString::Printf(TEXT("04-Column-%s.png"),Names[ArchitectureViewIndex]));
     }
     else if(Stage==30&&bShot&&StageTime>.45f)
     {
-        const FVector Positions[]={{-540,-510,0},{-430,-510,0},{-275,-510,0}};
-        if(++ArchViewIndex<3)
+        if(++ArchitectureViewIndex<ArchitecturePositions.Num())
         {
-            Check(ARogueArena::ResolveMovement(Positions[ArchViewIndex-1],Positions[ArchViewIndex],24.f,Game).Equals(Positions[ArchViewIndex],.1f),
-                TEXT("The next arch passage segment remains clear of both pier colliders"));
-            Game->Hero->SetActorLocation(Positions[ArchViewIndex]);Next(30);
+            Check(ARogueArena::ResolveMovement(ArchitecturePositions[ArchitectureViewIndex-1],ArchitecturePositions[ArchitectureViewIndex],24.f,Game).Equals(ArchitecturePositions[ArchitectureViewIndex],.1f),
+                TEXT("The next column approach segment remains clear of authored scenery colliders"));
+            Game->Hero->SetActorLocation(ArchitecturePositions[ArchitectureViewIndex]);Next(30);
         }
         else
         {

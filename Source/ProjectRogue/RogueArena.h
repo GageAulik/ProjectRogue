@@ -8,6 +8,7 @@
 class UStaticMeshComponent;
 class URogueSpriteComponent;
 class URogueArtSpriteComponent;
+class UMaterialInstanceDynamic;
 struct FRogueArtRegion;
 
 struct FRogueParallaxSnapshot
@@ -128,6 +129,18 @@ private:
     void ClearGeometry();
     void BuildSanctuary();
     void BuildSanctuaryUpgrades();
+    void BuildLobbyFloor();
+    void UpdateLobbyAmbient(float DeltaSeconds);
+    UStaticMeshComponent* LobbySolid(const TCHAR* Shape,FVector Position,FVector Size,FLinearColor Tint,FRotator Rotation=FRotator::ZeroRotator);
+    URogueArtSpriteComponent* LobbyProp(FName Asset,FName Tag,FVector Foot,FVector2D NativeSize,FVector2D Anchor,FLinearColor LightColor=FLinearColor::Black,float LightRadius=0.f);
+    struct FLobbyIdle { TWeakObjectPtr<URogueSpriteComponent> Sprite;TWeakObjectPtr<UStaticMeshComponent> Shadow;FVector Foot;FName Character; };
+    TArray<FLobbyIdle> LobbyIdleHeroes;
+    struct FLobbyParticle { TWeakObjectPtr<UStaticMeshComponent> Mesh;FVector Foot;float Phase;bool bSmoke; };
+    TArray<FLobbyParticle> LobbyParticles;
+    TWeakObjectPtr<URogueArtSpriteComponent> LobbyFire;
+    TWeakObjectPtr<UMaterialInstanceDynamic> LobbyWater;
+    float LobbyClock=0.f;
+    int32 LobbyFireFrame=INDEX_NONE;
     void BuildChunk(FIntPoint Coordinate);
     void BuildDunesChunk(FIntPoint Coordinate);
     void BuildCausewayChunk(FIntPoint Coordinate);

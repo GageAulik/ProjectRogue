@@ -12,6 +12,7 @@
 #include "RogueEnvironmentLighting.h"
 #include "RogueLightingSubsystem.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
 #include "RogueWaterTerrain.h"
 #include "RogueDunesWorld.h"
 #include "RogueCausewayWorld.h"
@@ -151,7 +152,7 @@ void ARogueArena::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     UpdateScenery(DeltaSeconds);
-    if (bSanctuary) { return; }
+    if (bSanctuary) { UpdateLobbyAmbient(DeltaSeconds);return; }
     RebaseIfNeeded();
     if (AActor* Hero = RogueTerrain::HeroFor(this)) { RefreshStreaming(Hero->GetActorLocation()); }
 }
@@ -173,8 +174,12 @@ void ARogueArena::ClearGeometry()
         RemoveInstanceComponent(Component);
         Component->DestroyComponent();
     }
+    TInlineComponentArray<USceneComponent*> SceneComponents(this);
+    for(auto* Component:SceneComponents)if(IsValid(Component)&&Component->ComponentHasTag(TEXT("LobbyIdlePivot")))
+    {RemoveInstanceComponent(Component);Component->DestroyComponent();}
     Pieces.Reset();
     SanctuaryScenery.Reset();SanctuaryBlockers.Reset();
+    LobbyIdleHeroes.Reset();LobbyParticles.Reset();LobbyFire.Reset();LobbyWater.Reset();LobbyClock=0.f;LobbyFireFrame=INDEX_NONE;
     Chunks.Reset();
     PendingChunks.Reset();
     LastCenter = FIntPoint(MAX_int32, MAX_int32);
@@ -357,6 +362,10 @@ void ARogueArena::ConfigureSceneryShadow(FScenery& Scenery,const FRogueArtRegion
 {
     Scenery.ShadowUVMin=Region.UVMin;Scenery.ShadowUVSize=Region.UVSize;Scenery.ShadowAnchor=Region.Anchor;
     Scenery.bShadowLightingEnabled=RogueEnvironmentLighting::Enabled();
+    // Flame atlases are not solid prop silhouettes. The bonfire keeps its
+    // low log/stone contact shadow instead of projecting all eight fire cells.
+    if(auto* Shadow=Scenery.Shadow.Get();Shadow&&Shadow->ComponentHasTag(TEXT("LobbyContactShadow")))
+    {Scenery.bDirectionalShadow=false;Scenery.ShadowOpacity=-1.f;return;}
     Scenery.bDirectionalShadow=RogueEnvironmentLighting::ConfigureShadow(Scenery.Shadow.Get(),Scenery.Component.Get(),
         Region,Scenery.Foot,Scenery.Size,Scenery.Foot+Scenery.ShadowFootOffset,Scenery.ShadowBaseSize);
     Scenery.ShadowOpacity=-1.f;
@@ -367,68 +376,7 @@ void ARogueArena::ConfigureSceneryShadow(FScenery& Scenery,const FRogueArtRegion
 
 void ARogueArena::BuildSanctuary()
 {
-    Ground({0,0,-12},{12000,12000},FLinearColor(.34f,.38f,.34f),true,1.f,TEXT("Earth"));
-    // This textured horizontal plane retains the existing floor tag and fixed back layer.
-    auto* Floor=NewObject<URogueArtSpriteComponent>(this);Floor->SetupAttachment(RootComponent);
-    Floor->SetMaterialParent(LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/Environment/M_EnvironmentGround.M_EnvironmentGround")));
-    Floor->SetArt(LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/Environment/T_Court.T_Court")),{0,0},{1,1},1540,1540,FLinearColor(.53f,.55f,.51f));
-    Floor->SetRelativeRotation(FRotator::ZeroRotator);Floor->SetRelativeLocation({0,0,-3});Floor->SetTranslucentSortPriority(-100);
-    Floor->ComponentTags.Add(TEXT("SanctuaryFloor"));AddInstanceComponent(Floor);Floor->RegisterComponent();Track(Floor);
-    if(auto* Material=Cast<UMaterialInstanceDynamic>(Floor->GetMaterial(0)))
-    {
-        Material->SetTextureParameterValue(TEXT("GroundTexture"),Floor->GetArtTexture());
-        Material->SetScalarParameterValue(TEXT("WorldUVScale"),1.f/384.f);
-    }
-    Ground({0,-20,-2},{1440,240},FLinearColor(.64f,.64f,.57f),true,1.f,TEXT("Path"));
-    Ground({0,0,-1.9f},{240,1440},FLinearColor(.64f,.64f,.57f),true,1.f,TEXT("Path"));
-    // Keep service anchors and arrival positions exactly where the interaction system expects them.
-    Prop(TEXT("Gate"),{0,-440,0},315,340);
-    Prop(TEXT("Armory"),{-390,-35,0},220,240);
-    Prop(TEXT("Shrine"),{390,-35,0},210,235);
-    Prop(TEXT("Archive"),{-390,420,0},180,235);
-    Prop(TEXT("Offerings"),{-520,400,0},100,105);
-    Prop(TEXT("Anvil"),{390,420,0},185,170);
-    Prop(TEXT("Brazier"),{515,330,0},82,130,FLinearColor(1.f,.80f,.57f));
-    Prop(TEXT("Amphora"),{520,485,0},65,100);
-    Prop(TEXT("Urns"),{-530,-50,0},85,105);
-    Prop(TEXT("Offerings"),{525,-65,0},100,100);
-    Prop(TEXT("Bench"),{-325,185,0},150,100);
-    Prop(TEXT("Bench"),{325,185,0},150,100);
-    // Leave the approved arch its own silhouette; the former two northwest
-    // columns intersected its lintel and piers in the fixed oblique view.
-    const FVector2D Columns[]={{655,-500},{-655,510},{655,510},{275,-665}};
-    for(const auto& P:Columns)Prop(TEXT("Column"),FVector(P,0),135,275);
-    Prop(TEXT("Arch"),{-430,-565,0},490,490);
-    Prop(TEXT("Statue"),{640,-620,0},215,345);
-    Prop(TEXT("BrokenColumn"),{-720,25,0},155,190);
-    Prop(TEXT("Stairs"),{0,710,0},390,190);
-    Prop(TEXT("Brazier"),{-185,-340,0},85,130,FLinearColor(1.f,.83f,.57f));
-    Prop(TEXT("Brazier"),{185,-340,0},85,130,FLinearColor(.70f,.95f,.88f));
-    for(int32 Side:{-1,1})
-    {
-        Prop(TEXT("Tree"),{Side*815.f,345,0},365,500);
-        Prop(TEXT("TreeB"),{Side*765.f,-265,0},315,440);
-        Prop(TEXT("Shrub"),{Side*590.f,160,0},110,135);
-        Prop(TEXT("Roots"),{Side*700.f,550,0},180,140);
-        Prop(TEXT("Flowers"),{Side*590.f,-285,0},110,100);
-        Prop(TEXT("RockB"),{Side*860.f,-690,0},235,195);
-        Prop(TEXT("Candles"),{Side*155.f,245,0},40,60);
-    }
-    // A distant fordable river surrounds the court without changing its movement bounds.
-    Ground({1080,0,-4},{370,6000},FLinearColor(.17f,.30f,.31f),true,1.f,TEXT("Water"));
-    for(int32 I=-3;I<=3;++I)
-    {
-        Prop(TEXT("Bank"),{860,I*370.f,0},235,145);
-        Prop(TEXT("Reeds"),{900,I*370.f+130,0},110,145);
-    }
-    // Small service footprints are outside the open cross and their approach side remains free.
-    SanctuaryBlockers={{FVector2D(-390,-35),39},{FVector2D(390,-35),38},{FVector2D(-390,420),32},{FVector2D(390,420),35},
-        {FVector2D(-325,185),31},{FVector2D(325,185),31}};
-    for(const FVector2D UV:{RogueArtPreviewProjection::LeftFoot(),RogueArtPreviewProjection::RightFoot()})
-    {
-        const FVector Foot=FVector(-430,-565,0)+(RogueArtPreviewProjection::GroundFoot(UV)-RogueArtPreviewProjection::GroundAnchor())*(490.f/480.f);
-        SanctuaryBlockers.Add({FVector2D(Foot),46.f*(490.f/480.f)});
-    }
+    BuildLobbyFloor();
     BuildSanctuaryUpgrades();
     if (RogueTerrain::bLobbyParallaxEnabled) { AddLobbyForeground(); }
 }
@@ -792,8 +740,7 @@ bool ARogueArena::IsPositionClear(const FVector& Position,float Radius,const UOb
     };
     if(Arena->bSanctuary)
     {
-        const float Limit=FMath::Max(1.f,590.f-Radius);
-        return FMath::Abs(Position.X)<=Limit&&FMath::Abs(Position.Y)<=Limit&&Clear(Arena->SanctuaryBlockers);
+        return RogueLobbyLayout::IsWalkable(Position,Radius)&&Clear(Arena->SanctuaryBlockers);
     }
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
     if(Arena->IsCausewayMap())
@@ -817,15 +764,29 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
     Radius = FMath::Max(0.f, Radius);
     if (Arena->bSanctuary)
     {
-        const float Limit = FMath::Max(1.f, 590.f - Radius);
-        Out=FVector(FMath::Clamp(Out.X,-Limit,Limit),FMath::Clamp(Out.Y,-Limit,Limit),0);
-        for(const FBlocker& Blocker:Arena->SanctuaryBlockers)
+        // Resolve the same authored floor used by rendering and pool activation.
+        // Short segments avoid tunnelling through service footprints on a long frame.
+        const FVector Start=RogueLobbyLayout::ClampToFloor(From,Radius);
+        const FVector Goal=RogueLobbyLayout::ClampToFloor(Out,Radius);
+        const int32 Steps=FMath::Max(1,FMath::CeilToInt(FVector::Dist2D(Start,Goal)/22.f));
+        const FVector Step=(Goal-Start)/Steps;
+        Out=Start;
+        for(int32 Index=0;Index<Steps;++Index)
         {
-            if(bFlying&&!Blocker.bBlocksFlight)continue;
-            FVector2D Delta=FVector2D(Out)-Blocker.Center;const float Distance=Radius+Blocker.Radius;
-            if(Delta.SizeSquared()>=FMath::Square(Distance))continue;
-            if(Delta.IsNearlyZero())Delta=FVector2D(1,0);
-            const FVector2D Resolved=Blocker.Center+Delta.GetSafeNormal()*Distance;Out.X=Resolved.X;Out.Y=Resolved.Y;
+            const FVector Before=Out;
+            Out=RogueLobbyLayout::ClampToFloor(Out+Step,Radius);
+            for(int32 Pass=0;Pass<2;++Pass)for(const FBlocker& Blocker:Arena->SanctuaryBlockers)
+            {
+                if(bFlying&&!Blocker.bBlocksFlight)continue;
+                FVector2D Delta=FVector2D(Out)-Blocker.Center;const float Distance=Radius+Blocker.Radius;
+                if(Delta.SizeSquared()>=FMath::Square(Distance))continue;
+                if(Delta.IsNearlyZero())Delta=FVector2D(RogueWorldProjection::Down().GetSafeNormal2D());
+                const FVector2D Resolved=Blocker.Center+Delta.GetSafeNormal()*Distance;
+                Out=RogueLobbyLayout::ClampToFloor(FVector(Resolved,0),Radius);
+            }
+            // An edge and a nearby solid can constrain the same candidate.
+            // Retain the last valid point instead of leaving residual overlap.
+            if(!IsPositionClear(Out,Radius,Arena,bFlying)&&IsPositionClear(Before,Radius,Arena,bFlying))Out=Before;
         }
         return Out;
     }

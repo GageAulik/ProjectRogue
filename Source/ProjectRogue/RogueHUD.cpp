@@ -243,6 +243,7 @@ void ARogueHUD::DrawHUD()
     DrawGearOverlay();
     DrawEvolutionNotice(Game);
     DrawLaunchLobbyFade();
+    DrawDescentPoolFade(Game);
 }
 
 void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression)
@@ -256,7 +257,7 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
     Panel(72,38,1296,138,true);
 
     const bool bUpgradeMenu=PreparationTab>=6;
-    const TCHAR* Titles[]={TEXT("DESTINATIONS"),TEXT("EQUIPMENT"),TEXT("TALENTS"),TEXT("SETTINGS"),TEXT("CAMPFIRE"),TEXT("FORGE"),TEXT("DIFFICULTY"),TEXT("BLESSING UPGRADES"),TEXT("SHADY DEALER"),TEXT("QUESTS")};
+    const TCHAR* Titles[]={TEXT("DESTINATIONS"),TEXT("EQUIPMENT"),TEXT("TALENTS"),TEXT("SETTINGS"),TEXT("CAMPFIRE"),TEXT("FORGE"),TEXT("DIFFICULTY"),TEXT("BLESSING UPGRADES"),TEXT("SHADY DEALER"),TEXT("ACHIEVEMENTS")};
     MenuHeading(Titles[FMath::Clamp(PreparationTab,0,9)],FString(),720,20,590);
     Label(TEXT("OBOLS"),1232,53,11,RogueUI::Gold,108,true,27);
     Label(Progression?FString::FromInt(Progression->Obols):TEXT("--"),1232,80,26,RogueUI::Ivory,150,true,37);
@@ -342,10 +343,6 @@ void ARogueHUD::DrawSanctuary(ARogueGameMode* Game)
     Label(TEXT("SANCTUARY OF THE EXILE"),42,32,22,FLinearColor(0,0,0,.92f),650,false,37,true);
     Label(TEXT("SANCTUARY OF THE EXILE"),40,30,22,RogueUI::Ivory,650,false,37,true);
     Meander(42,72,214,RogueUI::Bronze);
-    if(Game->SanctuaryFocus<0)
-        Label(TEXT("Armory west  /  Shrine east  /  Descent gate north"),720,795,15,RogueUI::Muted,700,true,32);
-    Rect(186,845,1068,34,FLinearColor(0,0,0,.8f));
-    Label(FString::Printf(TEXT("WASD  Walk     %s  Interact     I  Equipment     T  Talents     O  Settings"),*ARoguePlayerController::GetInteractKey().GetDisplayName().ToString()),720,849,12,RogueUI::Muted,1040,true,24);
     if (URogueProgression* Progression=Profile(); Progression && Progression->HasAnyPendingReroll())
     {
         ArtFrame(TEXT("Button"),24,10,490,708,460,40);
@@ -505,6 +502,13 @@ void ARogueHUD::DrawPause()
     Button(TEXT("EndDescent"),TEXT("END DESCENT"),601,622,514,51);
     Label(TEXT("Keep earned rewards and return to the Sanctuary."),858,684,12,RogueUI::Muted,490,true,43);
 }
+
+void ARogueHUD::DrawDescentPoolFade(ARogueGameMode* Game)
+{
+    if(!Canvas||!Game)return;
+    const float Alpha=Game->GetDescentPoolFadeOpacity();
+    if(Alpha>0.f)DrawRect(FLinearColor(0,0,0,Alpha),0,0,Canvas->SizeX,Canvas->SizeY);
+}
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
     if(PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton)&&RogueSelectionStyle::IsActionableHit(BoxName))
@@ -597,8 +601,10 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
         else if (Id == TEXT("Start") && Progression && PreparationTab == 0 && !Progression->HasAnyPendingReroll() && (DestinationPreviewMap.IsNone() || Progression->IsExpeditionUnlocked(DestinationPreviewMap)))
         {
             bPauseSettings = false;
-            Game->StartRun();
-            if (Game->Phase == ERoguePhase::Playing) FRogueAudio::Play(this,TEXT("Embark"));
+            if(Game->IsPoolDestinationSession())
+            { if(Game->BeginDescentFromPool())FRogueAudio::Play(this,TEXT("Embark")); }
+            else
+            { Game->StartRun();if (Game->Phase == ERoguePhase::Playing) FRogueAudio::Play(this,TEXT("Embark")); }
         }
         else if (Progression && (PreparationTab == 1 || PreparationTab == 5)) HandleGearClick(Id);
         else if (Progression && PreparationTab==8) HandleDealerClick(Id,Progression);

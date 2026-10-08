@@ -9,6 +9,7 @@
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/Material.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "UObject/GarbageCollection.h"
@@ -34,31 +35,34 @@ bool FRogueSanctuarySceneryTest::RunTest(const FString& Parameters)
     Arena->SetSanctuary(true);
     const int32 OriginalCount=Arena->GetActivePieceCount();
     TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);
-    URogueArtSpriteComponent* Floor=nullptr;
+    UStaticMeshComponent* Floor=nullptr;
     URogueArtSpriteComponent* Armory=nullptr;
     TArray<TWeakObjectPtr<URogueArtSpriteComponent>> SavedArt;
     TArray<TWeakObjectPtr<UTexture2D>> SavedTextures;
     TArray<TWeakObjectPtr<UMaterialInterface>> SavedMaterials;
     for(URogueArtSpriteComponent* Piece:Art)
     {
-        if(Piece->ComponentHasTag(TEXT("SanctuaryFloor"))) Floor=Piece;
         if(Piece->ComponentHasTag(TEXT("Armory"))) Armory=Piece;
         SavedArt.Add(Piece); SavedTextures.Add(Piece->GetArtTexture()); SavedMaterials.Add(Piece->GetMaterial(0));
     }
-    if(!TestNotNull(TEXT("Imported translucent courtyard floor"),Floor)||!TestNotNull(TEXT("Armory scenery"),Armory)) return false;
+    TInlineComponentArray<UStaticMeshComponent*> Geometry(Arena);
+    for(auto* Piece:Geometry)if(Piece->ComponentHasTag(TEXT("SanctuaryFloor")))Floor=Piece;
+    if(!TestNotNull(TEXT("Analytic ritual overlay above the constructed courtyard"),Floor)||!TestNotNull(TEXT("Armory scenery"),Armory)) return false;
+    TestTrue(TEXT("The courtyard overlay uses the original lobby material"),Floor->GetMaterial(0)&&
+        Floor->GetMaterial(0)->GetBaseMaterial()->GetName()==TEXT("M_LobbyCourt"));
     TestTrue(TEXT("Courtyard paving remains in the gameplay ground plane"),
         Floor->GetComponentRotation().Equals(FRotator::ZeroRotator,.01f));
     TestTrue(TEXT("Upright armory faces the approved production camera"),
         FVector::DotProduct(Armory->GetUpVector(),RogueWorldProjection::TowardCamera())>.999f);
     for(URogueArtSpriteComponent* Piece:Art)
     {
-        if(Piece==Floor) continue;
         TestTrue(TEXT("The courtyard draws behind every upright prop and ambient effect regardless of distance"),
             Floor->TranslucencySortPriority<Piece->TranslucencySortPriority);
     }
 
     CollectGarbage(RF_NoFlags,true);
     TestEqual(TEXT("Garbage collection retains every sanctuary component"),Arena->GetActivePieceCount(),OriginalCount);
+    TestTrue(TEXT("The constructed courtyard overlay stays registered after collection"),IsValid(Floor)&&Floor->IsRegistered()&&Floor->GetMaterial(0));
     for(int32 Index=0;Index<SavedArt.Num();++Index)
     {
         URogueArtSpriteComponent* Piece=SavedArt[Index].Get();
@@ -71,9 +75,9 @@ bool FRogueSanctuarySceneryTest::RunTest(const FString& Parameters)
     Arena->SetSanctuary(false);
     Arena->SetSanctuary(true);
     TestEqual(TEXT("Returning from streamed terrain reconstructs the same complete courtyard"),Arena->GetActivePieceCount(),OriginalCount);
-    TInlineComponentArray<URogueArtSpriteComponent*> Rebuilt(Arena);
+    TInlineComponentArray<UStaticMeshComponent*> Rebuilt(Arena);
     int32 Backgrounds=0;
-    for(URogueArtSpriteComponent* Piece:Rebuilt)
+    for(UStaticMeshComponent* Piece:Rebuilt)
         if(Piece->ComponentHasTag(TEXT("SanctuaryFloor")))
         {
             ++Backgrounds;

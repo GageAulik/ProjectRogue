@@ -21,7 +21,7 @@ public:
     virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(RogueEnvironmentAudit,STATGROUP_Tickables); }
 private:
     bool bReady=false,bFinished=false,bShot=false;
-    int32 Stage=0,Failures=0,StationIndex=0,SeedIndex=0,ArchViewIndex=0;
+    int32 Stage=0,Failures=0,StationIndex=0,SeedIndex=0,ArchitectureViewIndex=0;
     int32 OriginalSeed=0,OriginalRebases=0;
     float Elapsed=0,StageTime=0,InitialOpacity=0,OccludedOpacity=0,SavedRunTime=0,SavedReadingScale=1.f;
     int64 SavedExperience=0;
@@ -38,7 +38,9 @@ private:
     uint32 OriginalSignature=0;
     TWeakObjectPtr<URogueArtSpriteComponent> AmbientWitness;
     TWeakObjectPtr<URogueArtSpriteComponent> OcclusionWitness;
-    int32 AmbientInitialFrame=INDEX_NONE;
+    TWeakObjectPtr<URogueArtSpriteComponent> ArchitectureWitness;
+    FVector2D AmbientInitialUV=FVector2D::ZeroVector;
+    TArray<FVector> ArchitecturePositions;
     bool bAmbientAdvanced=false;
     FVector OcclusionStartPosition=FVector::ZeroVector,ObjectiveCenter=FVector::ZeroVector;
     TSet<uint32> SeedSignatures;

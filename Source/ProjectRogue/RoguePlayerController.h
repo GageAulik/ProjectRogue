@@ -15,6 +15,7 @@ public:
     virtual void BeginPlay() override;
     virtual void PlayerTick(float DeltaTime) override;
     static FKey GetInteractKey();
+    FString GetInteractionGlyph() const { return bLastInteractionDeviceGamepad?TEXT("A"):GetInteractKey().GetDisplayName().ToString(); }
     bool IsManualAimEnabled() const { return bManualAim; }
     void SetManualAimEnabled(bool bEnabled) { bManualAim = bEnabled; }
     static bool IntersectAimPlane(const FVector& RayOrigin, const FVector& RayDirection, float PlaneZ, FVector& WorldPoint);
@@ -24,4 +25,5 @@ private:
     bool bManualAim = false;
     bool bWasCursorNeeded = true;
     bool bSmokeDriverActive = false;
+    bool bLastInteractionDeviceGamepad = false;
 };

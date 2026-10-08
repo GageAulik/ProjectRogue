@@ -13,6 +13,7 @@
 #include "RogueObolLedger.h"
 #include "RogueWorldInteraction.h"
 #include "RoguePlayerController.h"
+#include "RogueLobbyLayout.h"
 #include "RogueExperience.h"
 #include "RogueShrineCatalog.h"
 #include "RogueRunReport.h"
@@ -64,7 +65,7 @@ struct FWorldFixture
         Mode->Progression = Profile;
         Mode->Hero = Hero;
         Mode->LootChance = 0.f;
-        Hero->SetActorLocation(FVector(0.f, 230.f, 0.f));
+        Hero->SetActorLocation(RogueLobbyLayout::Arrival());
         Hero->ResetForRun();
         return true;
     }
@@ -135,7 +136,8 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("First arrival is a walkable sanctuary"), Mode->bInSanctuary && Arena->bSanctuary && Mode->Phase == ERoguePhase::Preparation && !Mode->bSanctuaryMenuOpen);
     TestTrue(TEXT("Sanctuary geometry is populated"), Arena->GetActivePieceCount() > 0);
     const FVector SafeBoundary = ARogueArena::ResolveMovement(FVector::ZeroVector, FVector(9000.f, -9000.f, 0.f), 24.f, Hero);
-    TestTrue(TEXT("Sanctuary keeps the full hero inside its safe courtyard"), FMath::Abs(SafeBoundary.X) <= 566.01f && FMath::Abs(SafeBoundary.Y) <= 566.01f);
+    TestTrue(TEXT("Sanctuary keeps the full hero on its finite court and lower landing"),ARogueArena::IsPositionClear(SafeBoundary,24.f,Hero));
+    TestFalse(TEXT("The finite lobby cannot reach a requested point in the void"),SafeBoundary.Equals(FVector(9000.f,-9000.f,0.f),.01f));
     const float InitialHealth = Hero->Health;
     const float InitialStamina = Hero->Stamina;
     Hero->ReceiveDamage(1000.f);
@@ -150,14 +152,22 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Walking around the sanctuary does not advance run time"), Mode->RunTime, 0.f);
     TestEqual(TEXT("No enemy waves spawn in preparation"), Mode->Enemies.Num(), 0);
 
-    const FVector Stations[] = { FVector(0.f, -420.f, 0.f), FVector(-390.f, 0.f, 0.f), FVector(390.f, 0.f, 0.f) };
-    const TCHAR* PromptWords[] = { TEXT("Shores"), TEXT("armory"), TEXT("talent") };
-    for (int32 Index = 0; Index < UE_ARRAY_COUNT(Stations); ++Index)
+    Hero->SetActorLocation(RogueLobbyLayout::StationApproach(0));Mode->Tick(0.f);Mode->InteractSanctuary();
+    TestFalse(TEXT("Pressing Interact at the shoreline cannot bypass deliberate water entry"),Mode->bSanctuaryMenuOpen);
+    Hero->SetActorLocation(RogueLobbyLayout::ToWorld(170,930));Mode->Tick(0.f);
+    TestTrue(TEXT("Entering the descent water opens Destinations while preparation remains active"),
+        Mode->bSanctuaryMenuOpen&&Mode->IsPoolDestinationSession()&&Mode->Phase==ERoguePhase::Preparation);
+    Mode->CloseSanctuaryMenu();Mode->Tick(0.f);
+    TestFalse(TEXT("Cancelling while standing in the pool cannot reopen the menu"),Mode->bSanctuaryMenuOpen);
+    Hero->SetActorLocation(RogueLobbyLayout::StationApproach(0));Mode->Tick(0.f);
+    TestTrue(TEXT("Leaving the pool rearms the next deliberate entry"),Mode->IsDescentPoolEntryArmed());
+    for (int32 Index = 1; Index < RogueLobbyLayout::StationCount; ++Index)
     {
-        Hero->SetActorLocation(Stations[Index]);
+        Hero->SetActorLocation(RogueLobbyLayout::StationApproach(Index));
         Mode->Tick(0.f);
         TestEqual(FString::Printf(TEXT("Station %d receives nearby interaction focus"), Index), Mode->SanctuaryFocus, Index);
-        TestTrue(TEXT("The interaction prompt identifies the focused station"), Mode->GetSanctuaryPrompt().Contains(PromptWords[Index]));
+        FRogueInteractionPrompt Prompt;
+        TestTrue(TEXT("The compact interaction prompt states the current action"),Mode->GetFocusedInteraction(Prompt)&&Mode->GetSanctuaryPrompt().Contains(Prompt.Action));
         Mode->InteractSanctuary();
         TestTrue(TEXT("Interacting opens the station menu"), Mode->bSanctuaryMenuOpen);
         const FVector BeforeMenuWalk = Hero->GetActorLocation();
@@ -167,7 +177,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
         Mode->CloseSanctuaryMenu();
         TestFalse(TEXT("Closing a station returns control to the courtyard"), Mode->bSanctuaryMenuOpen);
     }
-    Hero->SetActorLocation(FVector(0.f, 230.f, 0.f));
+    Hero->SetActorLocation(RogueLobbyLayout::ToWorld(0,310));
     Mode->Tick(0.f);
     Mode->InteractSanctuary();
     TestEqual(TEXT("Standing away from stations clears focus"), Mode->SanctuaryFocus, -1);
@@ -189,7 +199,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     Mode->EndRun(false);
     Mode->ReturnToPreparation();
     TestTrue(TEXT("Finishing a run restores the sanctuary state"), Mode->bInSanctuary && Arena->bSanctuary && Mode->Phase == ERoguePhase::Preparation);
-    TestTrue(TEXT("The hero returns to the courtyard arrival point"), Hero->GetActorLocation().Equals(FVector(0.f, 230.f, 0.f)));
+    TestTrue(TEXT("The hero returns to the courtyard arrival point"), Hero->GetActorLocation().Equals(RogueLobbyLayout::Arrival()));
     TestEqual(TEXT("Returning clears streamed run chunks"), Arena->GetActiveChunkCount(), 0);
     TestTrue(TEXT("Returning destroys combat actors"), Enemy->IsActorBeingDestroyed() && Projectile->IsActorBeingDestroyed() && Pickup->IsActorBeingDestroyed());
     TestEqual(TEXT("Returning empties the enemy registry"), Mode->Enemies.Num(), 0);
@@ -278,7 +288,7 @@ bool FRogueStreamedWorldTest::RunTest(const FString& Parameters)
     Mode->EndRun(false);
     Mode->ReturnToPreparation();
     TestTrue(TEXT("Returning from distant terrain resets the logical origin"), Arena->LogicalOrigin == FIntPoint::ZeroValue);
-    TestTrue(TEXT("Returning from distant terrain restores the courtyard arrival position"), Hero->GetActorLocation().Equals(FVector(0.f, 230.f, 0.f)));
+    TestTrue(TEXT("Returning from distant terrain restores the courtyard arrival position"), Hero->GetActorLocation().Equals(RogueLobbyLayout::Arrival()));
     TestTrue(TEXT("Returning from distant terrain clears the active attacker"), Enemy->IsActorBeingDestroyed());
     return true;
 }
@@ -685,22 +695,22 @@ bool FRogueNearbyInteractionTest::RunTest(const FString& Parameters)
     RogueWorldTests::FWorldFixture F;
     if(!TestTrue(TEXT("Interaction fixture initializes an authority world"),F.Initialize())) return false;
     FRogueInteractionPrompt Prompt;
-    const FVector Stations[]={{0,-420,0},{-390,0,0},{390,0,0},{-390,420,0},{390,420,0}};
-    for(int32 I=0;I<UE_ARRAY_COUNT(Stations);++I)
+    for(int32 I=1;I<RogueLobbyLayout::StationCount;++I)
     {
-        F.Hero->SetActorLocation(Stations[I]); F.Mode->RefreshInteractionFocus();
+        F.Hero->SetActorLocation(RogueLobbyLayout::StationApproach(I)); F.Mode->RefreshInteractionFocus();
         if(!TestTrue(TEXT("Every sanctuary station has a nearby prompt"),F.Mode->GetFocusedInteraction(Prompt))) continue;
         TestFalse(TEXT("Prompt identifies the service"),Prompt.ObjectName.IsEmpty());
         TestFalse(TEXT("Prompt states the action"),Prompt.Action.IsEmpty());
-        TestTrue(TEXT("Station prompt is attached to its own service position"),Prompt.WorldPosition.Equals(Stations[I]));
+        TestTrue(TEXT("Station metadata identifies its own stable world service"),Prompt.TargetId==FName(RogueLobbyLayout::Stations()[I].Id)&&Prompt.WorldPosition.Equals(RogueLobbyLayout::StationFoot(I)));
         TestTrue(TEXT("Station prompt sits above its displayed object"),Prompt.WorldAnchor.Z>Prompt.WorldPosition.Z);
         TestTrue(TEXT("Legacy text uses the controller's actual interaction key"),F.Mode->GetSanctuaryPrompt().StartsWith(ARoguePlayerController::GetInteractKey().GetDisplayName().ToString()));
+        TestTrue(TEXT("The lobby row contains the focused action"),F.Mode->GetSanctuaryPrompt().Contains(Prompt.Action));
         F.Mode->InteractSanctuary();
         TestTrue(TEXT("The focused station opens its menu"),F.Mode->bSanctuaryMenuOpen);
         TestFalse(TEXT("Nearby prompt hides while a station menu is open"),F.Mode->GetFocusedInteraction(Prompt));
         F.Mode->CloseSanctuaryMenu();
     }
-    F.Hero->SetActorLocation(FVector(0,230,0));
+    F.Hero->SetActorLocation(RogueLobbyLayout::ToWorld(0,310));
     TestFalse(TEXT("A stale sanctuary focus is hidden immediately outside range"),F.Mode->GetFocusedInteraction(Prompt));
     F.Mode->InteractSanctuary(); TestFalse(TEXT("A stale station cannot activate from out of range"),F.Mode->bSanctuaryMenuOpen);
     F.Mode->RefreshInteractionFocus(); TestEqual(TEXT("Empty courtyard clears station focus"),F.Mode->SanctuaryFocus,INDEX_NONE);

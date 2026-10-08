@@ -1,10 +1,76 @@
 # Art direction
 
+## Authored lobby overhaul — October 8, 2026
+
+The user approved a complete lobby rebuild after reviewing the two Death Must
+Die lobby recordings. Their composition, dark atmosphere and interaction
+hierarchy guide this work. All new scenery is original Chronicles of Styx art;
+reference-game art, symbols and textures are not imported.
+
+The finite refuge uses cool dark slate, charcoal temple edges, restrained aged
+bronze, warm campfire/forge/candle illumination and sparse jade or blue spectral
+accents. An open engraved ritual court separates peripheral services. The upper
+Achievement Mirror opens existing account achievements and mastery. Campfire
+character selection occupies the lower left; broad lower-right stairs lead into
+the Descent Pool. Equipment, talents, Forge, difficulty, blessing charges and
+Dealer retain their established routes, IDs, prices, rewards and mechanics.
+
+New modular props and the stone tile share **4 world units per native pixel**.
+Canvas dimensions vary with physical proportions; do not enlarge a small asset
+or squeeze a tall prop to meet a uniform canvas size. Preserve aspect, measured
+alpha bounds, explicit ground pivots, transparent gutters, nearest sampling and
+no mipmaps. Generated originals, prompts, earlier source corrections and the
+production manifest live under `ArtSource/Lobby`. Existing character animation
+and the eight-frame approved Campfire are reused. The world fire has a measured
+40-pixel/160-unit derivative at the shared density; its 64-pixel UI atlas remains
+unchanged. Native floor ornament, stepped
+water currents and sparse pixel sparks/smoke are authored shader/geometry work.
+Lighting materials are independent lobby assets retaining the current bounded
+scenery-light receiver; expedition art and materials are unchanged.
+
+Lobby interaction uses one unframed bottom-center key/action row, hidden while
+menus are open. Remove the permanent movement/inventory/talent/options footer
+and unfocused directional instruction. Preserve useful Forge pending-choice
+feedback. The Campfire approach sits below the gathering; the current character
+appears as the walking player instead of a duplicate idle body. Ordinary internal menus retain the approved black/Greek frame family;
+a broader redesign of those menus remains future work.
+
+The Descent Pool opens Destinations through deliberate inner-water entry. Cancel
+restores the previously selected destination and requires leaving an outer water
+guard before re-entry. A separate Enter action confirms departure; it fades the
+lobby for 0.45 seconds before the existing guarded run start, then reveals the
+expedition over 0.3 seconds. No resource is consumed or character preview committed
+by entering the water or canceling the menu. Keep Forge pending-choice protection.
+
+The orthographic camera remains at pitch -50°, yaw -45° with existing zoom and
+movement conventions. Lobby foreground parallax remains deferred. The opening
+sequence remains Drugstore Studios → volcanic main menu → Play → lobby.
+
+An optional **world-only pixel post-process prototype** supports untreated,
+subtle and coarse comparisons. It is not an asset-density repair mechanism.
+Untreated removes the camera blendable entirely. The one nearest-sample pass
+runs after tonemapping, before full-resolution interface lettering, input glyphs
+and cursor. Integer square display cells follow the horizontal viewport and
+existing zoom: roughly 640 subtle or 384 coarse columns, rounded to complete
+pixels. Evaluate stationary identical-world views and real movement paths before
+choosing a production default. Record performance only from real hardware GPU
+measurements; software-renderer captures cannot establish GPU cost. A low-resolution
+world render with crisp upscale is a separate future option, not implied by this
+post-process pass. Actual stationary and movement review selected Untreated as
+the production default: an additional grid obscures fine character and ornament
+details. Keep Subtle and Coarse available for reversible development comparison.
+
+This addition extends the approved coarse pixel presentation. It does not claim
+completion of the historical illustrated, dimensional Spirit Wings overhaul.
+Runtime review results and acceptance limitations are recorded separately in
+`Docs/LobbyOverhaul.md`.
+
 ## New opening sequence and volcanic title menu — October 8, 2026
 
 This is a new addition before the existing lobby: Drugstore Studios fades in,
 the new title menu appears, and Play rises through layered scenery before
-fading into the current lobby. The lobby's eventual visual rework is separate.
+fading into the lobby. The subsequent October 8 lobby overhaul above is a
+separate authorized addition.
 The supplied Death Must Die video guides composition, perceived depth and
 motion only. No reference-game artwork is imported.
 
@@ -34,7 +100,9 @@ secondary headings such as Audio & View and Playtest Data use plain text.
 
 Campfire names and weapon/level subtitles share the center of the character
 detail panel. World interaction keys use a plain gold glyph beside the action,
-without a separate key frame. Keep the ornate outer prompt and its HUD clearance.
+without a separate key frame. Expedition prompts keep the ornate outer frame
+and HUD clearance. The October 8 lobby revision supersedes that frame only in
+the lobby.
 Upgrade rows use even interior margins and measured font heights for descriptions,
 rank controls and costs, including enlarged text and ultrawide presentation.
 

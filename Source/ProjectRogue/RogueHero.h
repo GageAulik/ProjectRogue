@@ -11,6 +11,7 @@ class UCameraComponent;
 class URogueSpriteComponent;
 class ARogueGameMode;
 class ARogueEnemy;
+class URogueLobbyPixelComponent;
 
 struct FRogueWeaponProfile
 {
@@ -59,6 +60,7 @@ public:
     FRogueScarcityItemState NamedItemState;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
     UPROPERTY(VisibleAnywhere) TObjectPtr<URogueSpriteComponent> Sprite;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<URogueLobbyPixelComponent> LobbyPixelPresentation;
     UPROPERTY(EditAnywhere, Category="Combat") float TargetRange = 1200.f;
     UPROPERTY(EditAnywhere, Category="Combat") float DodgeSpeed = 1250.f;
     UPROPERTY(EditAnywhere, Category="Combat") float DodgeDuration = 0.2f;

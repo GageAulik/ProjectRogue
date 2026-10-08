@@ -9,6 +9,7 @@
 #include "RogueSanctuaryUpgrades.h"
 #include "RogueEnemySeparation.h"
 #include "RogueLootScarcity.h"
+#include "RogueDescentPool.h"
 #include "RogueGameMode.generated.h"
 
 class ARogueHero;
@@ -134,6 +135,13 @@ public:
     void RefreshInteractionFocus();
     bool GetFocusedInteraction(FRogueInteractionPrompt& Out) const;
     static constexpr float SanctuaryInteractionRadius=190.f;
+    bool IsInsideDescentPool() const;
+    bool IsDescentPoolEntryArmed() const { return DescentPoolEntry.IsArmed(); }
+    bool IsPoolDestinationSession() const { return bPoolDestinationSession; }
+    bool BeginDescentFromPool();
+    bool IsDescentPoolDeparturePending() const { return DescentDepartureElapsed>=0.f; }
+    float GetDescentPoolDepartureProgress() const;
+    float GetDescentPoolFadeOpacity() const;
 
     ARogueEnemy* SpawnEnemy(int32 Kind, const FVector* Location = nullptr);
     ARogueEnemy* SpawnDivineSparkGuard(int32 Kind,const FVector& Location);
@@ -311,5 +319,11 @@ private:
     float CleanupCountdown = 0.f;
     int32 TimeObolsDropped = 0;
     void UpdateSanctuaryFocus();
+    void UpdateDescentPool();
+    FRogueDescentPoolEntry DescentPoolEntry;
+    bool bPoolDestinationSession=false;
+    FName SelectedMapBeforePool=NAME_None;
+    float DescentDepartureElapsed=-1.f,DescentRevealRemaining=0.f;
+    bool bPoolConfirmationArmed=false;
     void CullDistantActors();
 };

@@ -57,6 +57,7 @@ public:
     bool HandleStartupTelemetryInput();
     void SetPreparationTab(int32 Tab);
     FName GetDestinationPreviewMapId() const { return DestinationPreviewMap; }
+    void ResetDestinationPreview() { DestinationPreviewMap=NAME_None; }
     void StepDestination(int32 Direction);
     bool HandleDestinationInput();
     void HandlePointerFeedback();
@@ -467,6 +468,7 @@ private:
     void DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& Region,const FString& Context=FString());
     void EquipmentSymbol(int32 Index,float X,float Y,float W,float H,FLinearColor Tint=FLinearColor::White);
     void DrawNearbyInteractionPrompt(ARogueGameMode* Game);
+    void DrawDescentPoolFade(ARogueGameMode* Game);
     void DrawTalents(URogueProgression* Progression);
     TArray<int32> TalentBranchNodes() const;
     void FocusTalent(bool bResetZoom = false);

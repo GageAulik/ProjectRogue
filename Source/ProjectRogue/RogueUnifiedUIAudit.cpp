@@ -5,6 +5,7 @@
 #include "RogueSettings.h"
 #include "RogueHero.h"
 #include "RogueArena.h"
+#include "RogueLobbyLayout.h"
 #include "RogueEnemy.h"
 #include "RogueProjectile.h"
 #include "RogueDunesBolt.h"
@@ -424,7 +425,7 @@ void URogueUnifiedUIAuditSubsystem::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,
         else if(S.Kind==5){Game->OpenSanctuaryMenu(1);HUD->SelectInventoryItem(P->Inventory.IsEmpty()?FGuid():P->Inventory[0].Id);}
         else if(S.Kind==6)Game->OpenSanctuaryMenu(3);
         else
-        {Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(S.Index==1?FVector(-390,70,0):FVector(0,70,0));Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
+        {Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(S.Index==1?1:5));Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
             Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==(S.Index==1?FName(TEXT("Armory")):FName(TEXT("DifficultyLight"))),TEXT("Actual sanctuary focus drives the requested nearby prompt"));}
         FreezeActors();
     }
@@ -506,7 +507,7 @@ void URogueUnifiedUIAuditSubsystem::PrepareInteractiveMenus(ARogueGameMode* Game
     }
     else if(S.Kind==100)
     {
-        if(S.Index==12){Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(FVector(0,70,0));Game->RefreshInteractionFocus();}
+        if(S.Index==12){Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(5));Game->RefreshInteractionFocus();}
         else
         {
             Game->OpenSanctuaryMenu(S.Index==11?3:S.Index==13?7:S.Index);

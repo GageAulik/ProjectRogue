@@ -14,6 +14,29 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     Game->RefreshInteractionFocus();
     FRogueInteractionPrompt Prompt;
     if(!Game->GetFocusedInteraction(Prompt)) return;
+    if(Game->bInSanctuary)
+    {
+        // Lobby navigation stays in the world; only the current action occupies
+        // the bottom safe area. Anchor this row to the actual viewport so an
+        // ultrawide display does not change its center or bottom clearance.
+        const auto* Controller=Cast<ARoguePlayerController>(PlayerOwner);
+        const FString Key=Controller?Controller->GetInteractionGlyph():ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
+        constexpr float KeyGap=12.f;
+        float Size=17.f;
+        const float MaximumWidth=FMath::Min(900.f,(Canvas->SizeX-64.f)/UIScale);
+        while(Size>11.f&&MeasureLabel(Key,Size)+KeyGap+MeasureLabel(Prompt.Action,Size)>MaximumWidth) Size-=.5f;
+        const float KeyWidth=MeasureLabel(Key,Size),ActionWidth=MeasureLabel(Prompt.Action,Size);
+        const float RowWidth=KeyWidth+KeyGap+ActionWidth,Height=MeasureLineHeight(Size);
+        const float Center=(Canvas->SizeX*.5f-UIOrigin.X)/UIScale;
+        const float BottomClearance=FMath::Clamp(Canvas->SizeY*(64.f/1080.f),42.f,96.f);
+        const float Y=(Canvas->SizeY-BottomClearance-UIOrigin.Y)/UIScale-Height;
+        const float X=Center-RowWidth*.5f;
+        Label(Key,X+1.f,Y+1.f,Size,FLinearColor(0,0,0,.9f),KeyWidth+2.f,false,Height+2.f);
+        Label(Prompt.Action,X+KeyWidth+KeyGap+1.f,Y+1.f,Size,FLinearColor(0,0,0,.9f),ActionWidth+2.f,false,Height+2.f);
+        Label(Key,X,Y,Size,RogueSelectionStyle::Gold,KeyWidth+2.f,false,Height+2.f);
+        Label(Prompt.Action,X+KeyWidth+KeyGap,Y,Size,RogueSelectionStyle::Ivory,ActionWidth+2.f,false,Height+2.f);
+        return;
+    }
     FVector2D FootPixel,AnchorPixel;
     if(!PlayerOwner->ProjectWorldLocationToScreen(Prompt.WorldPosition,FootPixel,false) ||
         !PlayerOwner->ProjectWorldLocationToScreen(Prompt.WorldAnchor,AnchorPixel,false)) return;

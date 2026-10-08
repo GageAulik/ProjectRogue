@@ -1,9 +1,31 @@
 # Player-facing naming and wording
 
+## Lobby services and departure — October 8, 2026
+
+Use **Campfire** / **Change character** at the world bonfire. Its menu keeps
+preview separate from **Select**; all four existing heroes remain available.
+`Memorial` remains its stable service identity. Use **Achievement Mirror** /
+**View achievements** for the world mirror and **Achievements** for the existing
+account journal's entry title. Keep quest objectives, mastery wording, reward
+values, recorded progress and `Quests` identities intact.
+
+Use **Descent Pool** for the lower water entrance. Walking into the pool opens
+**Destinations**; **Enter** confirms the selected unlocked chapter. Canceling
+returns control and the prior selection; leaving the pool's outer guard allows
+another approach. Do not imply entering water alone starts a run, pays a cost or
+commits a character preview. Existing pending Forge choices still block departure.
+
+Lobby interaction is one compact bottom-center input glyph and action in open
+text, without a border. The glyph follows keyboard/controller use. Remove the
+persistent movement/settings shortcut footer and unfocused direction hint.
+Preserve the meaningful **Forge choice pending** notice. These lobby conventions
+supersede the previous object-adjacent framed prompt only in the lobby. Existing
+expedition prompts and internal menu frames remain approved.
+
 ## Studio splash and new title menu — October 8, 2026
 
 The opening sequence is **Drugstore Studios**, then the new main menu, then
-**Play** reveals the existing lobby. Use **Chronicles of Styx** as the default
+**Play** reveals the lobby. Use **Chronicles of Styx** as the default
 title, authored as replaceable text. The title menu's choices are **Play**,
 **Settings** and **Quit**, displayed as open text without frames. This treatment
 belongs to the new title menu; existing internal menus retain their established

@@ -3,6 +3,7 @@
 #include "RogueHUD.h"
 #include "RogueHero.h"
 #include "RogueArena.h"
+#include "RogueLobbyLayout.h"
 #include "RogueDivinity.h"
 #include "RogueRimeWardVisual.h"
 #include "RogueExpedition.h"
@@ -90,11 +91,11 @@ void URogueCrossroadsAudit::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSe
     if(Entry.Kind==0)
     {
         const bool bDealer=Entry.Index==1;
-        Game->Hero->SetActorLocation(FVector(bDealer?-390:390,-360,0));Game->CloseSanctuaryMenu();Game->RefreshInteractionFocus();
+        Game->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(bDealer?7:8));Game->CloseSanctuaryMenu();Game->RefreshInteractionFocus();
         FRogueInteractionPrompt Prompt;
         const FName Target=bDealer?FName(TEXT("Dealer")):FName(TEXT("Quests"));
         Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==Target,
-            bDealer?TEXT("The world dealer has a usable trade prompt"):TEXT("Real lobby pedestal offers the quest journal"));
+            bDealer?TEXT("The world dealer has a usable trade prompt"):TEXT("The achievement mirror offers the account-progress journal"));
         FVector VisualAnchor=FVector::ZeroVector;bool FoundAnchor=false;
         for(TActorIterator<ARogueArena> It(GetWorld());It;++It)FoundAnchor|=It->GetSceneryWorldAnchor(Target,VisualAnchor);
         Check(FoundAnchor&&!VisualAnchor.ContainsNaN(),TEXT("The station prompt is anchored to its production world art: ")+Target.ToString());

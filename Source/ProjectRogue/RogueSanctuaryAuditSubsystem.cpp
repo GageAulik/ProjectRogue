@@ -9,6 +9,7 @@
 #include "RogueSettings.h"
 #include "RogueWarningSigil.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
 #include "RogueWorldInteraction.h"
 #include "RogueEnemy.h"
 #include "RogueEncounterDirector.h"
@@ -111,7 +112,7 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
             TEXT("Hostile warning material is loaded before menu captures and timed combat frames"));
         Check(P->SelectCharacter(TEXT("StyxWolf")),TEXT("Existing Keiana is available to audit"));
         ActiveCharacter=P->GetActiveCharacterId();P->Obols=20000;G->Hero->ResetForRun();
-        G->Hero->SetActorLocation(FVector(0,65,0));
+        G->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(5));
         if(FParse::Param(FCommandLine::Get(),TEXT("RogueTelegraphsOnly")))
         {
             // A bounded real-cast review skips unrelated menus and retains the
@@ -215,7 +216,7 @@ void URogueSanctuaryAuditSubsystem::Tick(float DeltaTime)
     else if(Stage==3)
     {if(!Shot)Screenshot(TEXT("02-Difficulty.png"));else{if(Settings)Settings->SetInterfaceScale(1.35f);Next(4);}}
     else if(Stage==4)
-    {if(!Shot)Screenshot(TEXT("03-Difficulty-Large-Text.png"));else{G->CloseSanctuaryMenu();G->Hero->SetActorLocation(FVector(-40,415,0));if(Settings)Settings->SetInterfaceScale(1.f);Next(5);}}
+    {if(!Shot)Screenshot(TEXT("03-Difficulty-Large-Text.png"));else{G->CloseSanctuaryMenu();G->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(6));if(Settings)Settings->SetInterfaceScale(1.f);Next(5);}}
     else if(Stage==5)
     {
         if(!Shot){G->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;

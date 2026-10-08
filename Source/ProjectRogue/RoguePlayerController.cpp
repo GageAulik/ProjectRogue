@@ -75,11 +75,23 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     ARogueGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ARogueGameMode>() : nullptr;
     if (!Game) return;
     ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
+    const FVector2D GamepadMove(GetInputAnalogKeyState(EKeys::Gamepad_LeftX),-GetInputAnalogKeyState(EKeys::Gamepad_LeftY));
+    const FKey GamepadActivity[]={EKeys::Gamepad_FaceButton_Bottom,EKeys::Gamepad_FaceButton_Right,EKeys::Gamepad_DPad_Left,EKeys::Gamepad_DPad_Right,EKeys::Gamepad_DPad_Up,EKeys::Gamepad_DPad_Down,EKeys::Gamepad_LeftShoulder,EKeys::Gamepad_RightShoulder};
+    for(const FKey& Key:GamepadActivity) if(WasInputKeyJustPressed(Key)) bLastInteractionDeviceGamepad=true;
+    if(GamepadMove.SizeSquared()>.04f) bLastInteractionDeviceGamepad=true;
+    const FKey KeyboardActivity[]={GetInteractKey(),EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,EKeys::I,EKeys::T,EKeys::O,EKeys::Enter,EKeys::Escape,EKeys::Tab,EKeys::LeftMouseButton,EKeys::RightMouseButton};
+    for(const FKey& Key:KeyboardActivity) if(WasInputKeyJustPressed(Key)) bLastInteractionDeviceGamepad=false;
     if(RogueHUD)RogueHUD->HandlePointerFeedback();
     if (RogueHUD && RogueHUD->HandleLaunchInput(DeltaTime))
     {
         if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
         bShowMouseCursor = true;
+        return;
+    }
+    if(Game->IsDescentPoolDeparturePending()||Game->GetDescentPoolFadeOpacity()>0.f)
+    {
+        if(Game->Hero)Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+        bShowMouseCursor=false;
         return;
     }
     const auto* Telemetry = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
@@ -160,6 +172,13 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
             Move.Y = (IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down) ? 1.f : 0.f)
                    - (IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Up) ? 1.f : 0.f);
             Move = Move.GetClampedToMaxSize(1.f);
+            if(bWalkingSanctuary&&Move.IsNearlyZero()&&GamepadMove.SizeSquared()>.04f)
+            {
+                // Use the same screen-relative basis as keyboard navigation.
+                // A radial dead zone preserves smooth analog lobby movement.
+                const float Magnitude=FMath::Min(1.f,float(GamepadMove.Size()));
+                Move=GamepadMove.GetSafeNormal()*FMath::Clamp((Magnitude-.2f)/.8f,0.f,1.f);
+            }
         }
         const FVector WorldMove=RogueWorldProjection::ScreenMoveToWorld(Move);
         Hero->SetMoveInput(FVector2D(WorldMove.X,WorldMove.Y));
@@ -206,7 +225,8 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         if (RogueHUD) RogueHUD->HandleWorldChoiceInput();
         return;
     }
-    if (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Tab))
+    if (WasInputKeyJustPressed(EKeys::Escape) || WasInputKeyJustPressed(EKeys::Tab) ||
+        (Game->Phase==ERoguePhase::Preparation&&Game->bSanctuaryMenuOpen&&WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)))
     {
         if(Game->Phase==ERoguePhase::ChoosingBoon&&Game->ActivePowerScrollId!=0&&WasInputKeyJustPressed(EKeys::Escape))
         {Game->CancelPowerScrollChoice();FRogueAudio::Play(this,TEXT("Menu"));return;}
@@ -244,7 +264,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
 
     if (Game->Phase == ERoguePhase::Preparation)
     {
-        if (WasInputKeyJustPressed(GetInteractKey()) && !Game->bSanctuaryMenuOpen) Game->InteractSanctuary();
+        if ((WasInputKeyJustPressed(GetInteractKey())||WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom)) && !Game->bSanctuaryMenuOpen) Game->InteractSanctuary();
         if (WasInputKeyJustPressed(EKeys::I)) Game->OpenSanctuaryMenu(1);
         if (WasInputKeyJustPressed(EKeys::T)) Game->OpenSanctuaryMenu(2);
         if (WasInputKeyJustPressed(EKeys::O)) Game->OpenSanctuaryMenu(3);

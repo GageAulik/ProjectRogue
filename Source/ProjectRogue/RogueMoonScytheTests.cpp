@@ -10,6 +10,7 @@
 #include "RogueRunReport.h"
 #include "RogueArtSpriteComponent.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -44,8 +45,8 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("The flight fixture cannot write the human profile"),Profile->IsPersistentProfile());
     auto* Divinity=Mode->Divinity.Get();
     const int32 Moon=URogueDivinity::FindPower(TEXT("MoonScythe"));
-    // The sanctuary's blessing altar stands at (-40,490). Keep the flight test
-    // in the genuinely open lane; separate cases below deliberately hit props.
+    // Keep ordinary flight in a clear world lane; the cover case below uses
+    // an actual authored service footprint rather than an obsolete coordinate.
     const FVector FlightOrigin(150,0,0);
     auto Shots=[&]()
     {
@@ -143,18 +144,22 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     for(auto* Enemy:Crowd)TestTrue(TEXT("One long frame sweeps all pierced enemies once, beyond the ordinary weapon cap"),FMath::IsNearlyEqual(Enemy->Health,10000.f-Divinity->GetMoonScytheProfile().Damage*(1.f-Enemy->GetResistance(ERogueDamageType::Magic)),.002f));
     TestTrue(TEXT("A long frame still stops exactly at range"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,520.f,.01));
 
-    Reset();Hero->SetActorLocation(FVector(0,-35,0));Hero->SetManualAim(true,FVector(1000,-35,0));
-    Near=EnemyAt(FVector(150,-35,0));Far=EnemyAt(FVector(450,-35,0));
+    const FVector Cover=RogueLobbyLayout::StationFoot(5),CoverDirection=RogueWorldProjection::Right();
+    const FVector CoverStart=Cover-CoverDirection*300.f,CoverEnd=Cover+CoverDirection*200.f;
+    Reset();Hero->SetActorLocation(CoverStart);Hero->SetManualAim(true,CoverStart+CoverDirection*1000.f);
+    Near=EnemyAt(CoverStart+CoverDirection*150.f);Far=EnemyAt(Cover+CoverDirection*150.f);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(1.3f);
-    TestTrue(TEXT("A long frame hits a victim before the solid column then stops"),Near->Health<10000&&Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().X<300.f);
-    TestEqual(TEXT("Terrain stops damage to enemies behind the column"),Far->Health,10000.f);
+    TestTrue(TEXT("A long frame hits a victim before the solid shrine then stops"),Near->Health<10000&&Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-Cover,CoverDirection)<-Base.Radius);
+    TestEqual(TEXT("Terrain stops damage to enemies behind the shrine"),Far->Health,10000.f);
 
-    Reset();Hero->SetActorLocation(FVector(327,-35,0));Hero->SetManualAim(true,FVector(-1000,-35,0));
+    const FVector AdjacentStart=Cover-CoverDirection*(RogueLobbyLayout::Stations()[5].BlockerRadius+24.f+7.f);
+    TestTrue(TEXT("The adjacent cast begins from a legal full hero footprint"),ARogueArena::IsPositionClear(AdjacentStart,24.f,Mode));
+    Reset();Hero->SetActorLocation(AdjacentStart);Hero->SetManualAim(true,AdjacentStart-CoverDirection*1000.f);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(.2f);
-    TestTrue(TEXT("A legal caster next to a column can fire away while the blade emerges"),!Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().X<250.f);
-    Reset();Hero->SetActorLocation(FVector(327,-35,0));Hero->SetManualAim(true,FVector(1000,-35,0));
+    TestTrue(TEXT("A legal caster next to a shrine can fire away while the blade emerges"),!Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<-70.f);
+    Reset();Hero->SetActorLocation(AdjacentStart);Hero->SetManualAim(true,AdjacentStart+CoverDirection*1000.f);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(.2f);
-    TestTrue(TEXT("Launch clearance cannot let a blade fired into the adjacent column pass through"),Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().X<329.f);
+    TestTrue(TEXT("Launch clearance cannot let a blade fired into the adjacent shrine pass through"),Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<5.f);
 
     Reset();Hero->Stats.AreaMultiplier=1.5f;Mode->BoonRanks[URogueDivinity::FindPower(TEXT("PowerReach.MoonScythe"))]=1;
     Mode->BoonRanks[Moon]=3;Mode->BoonRarities[Moon]=ERogueRarity::Rare;
@@ -223,15 +228,17 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
         Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(Hero->GetActorLocation(),.01));
 
     Reset();Mode->BoonRanks[URogueDivinity::FindPower(TEXT("PowerEvolution.MoonScythe.ReturnFlight"))]=1;
-    Hero->SetActorLocation(FVector(0,-35,0));Hero->SetManualAim(true,FVector(1000,-35,0));
-    Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(.73f);
+    TestFalse(TEXT("The terrain recovery fixture uses a real blocking shrine"),ARogueArena::IsPositionClear(Cover,Base.Radius,Mode));
+    Hero->SetActorLocation(CoverStart);Hero->SetManualAim(true,CoverStart+CoverDirection*1000.f);
+    Divinity->Tick(0.f);Blade=Shots()[0];
+    for(int32 Step=0;Step<100&&!Blade->IsActorBeingDestroyed()&&!Blade->IsMoonReturning();++Step)Blade->Tick(.01f);
     TestTrue(TEXT("A terrain impact initiates recovery instead of deleting the blade"),!Blade->IsActorBeingDestroyed()&&Blade->IsMoonReturning());
-    Hero->SetActorLocation(FVector(550,-35,0));
-    Near=EnemyAt(FVector(390,-35,0));
+    Hero->SetActorLocation(CoverEnd);
+    Near=EnemyAt(Cover);
     Blade->Tick(2.f);
     TestTrue(TEXT("The returning blade crosses blocking terrain and reaches a player beyond it"),
         Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(Hero->GetActorLocation(),.01));
-    TestEqual(TEXT("A long swept return crossing cannot damage a target inside the blocking column"),Near->Health,10000.f);
+    TestEqual(TEXT("A long swept return crossing cannot damage a target inside the blocking shrine"),Near->Health,10000.f);
 
     Reset();const int32 TwinMoons=URogueDivinity::FindPower(TEXT("PowerEvolution.MoonScythe.TwinMoons"));
     if(!TestTrue(TEXT("Twin Moons exists as a real owned-power upgrade"),TwinMoons!=INDEX_NONE))return false;

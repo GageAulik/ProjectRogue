@@ -1,5 +1,6 @@
 #include "RogueGameMode.h"
 #include "RogueLaunchFlow.h"
+#include "RogueLobbyLayout.h"
 #include "RogueBossHealthBalance.h"
 #include "RogueMaps.h"
 #include "RogueCausewaySchedule.h"
@@ -41,22 +42,23 @@
 #include "Misc/App.h"
 #include "Misc/Parse.h"
 #include "Camera/CameraComponent.h"
+#include "InputCoreTypes.h"
 
 namespace RogueInteractions
 {
-    struct FStation { const TCHAR* Id; const TCHAR* Name; const TCHAR* Action; FVector Position; FVector VisualFoot; float Height; };
-    // Service anchors match the sanctuary's existing gameplay positions. Visual
-    // feet/heights match its displayed props so the prompt sits beside the object.
+    struct FStation { const TCHAR* Id; const TCHAR* Name; const TCHAR* Action; float Height; };
+    // Stable service IDs and tab order survive the authored lobby rebuild.
+    // Physical service/approach locations come from the shared scenery layout.
     const FStation Stations[]={
-        {TEXT("DescentGate"),TEXT("Shores of Styx"),TEXT("Plan expedition"),{0,-420,0},{0,-440,0},290},
-        {TEXT("Armory"),TEXT("Armory"),TEXT("Manage equipment"),{-390,0,0},{-390,-35,0},205},
-        {TEXT("TalentShrine"),TEXT("Talent Shrine"),TEXT("Learn talents"),{390,0,0},{390,-35,0},175},
-        {TEXT("Memorial"),TEXT("Memorial of Heroes"),TEXT("Choose a hero"),{-390,420,0},{-390,420,0},180},
-        {TEXT("Forge"),TEXT("Hephaestus' Forge"),TEXT("Reforge a modifier"),{390,420,0},{390,420,0},120},
-        {TEXT("DifficultyLight"),TEXT("Golden Light"),TEXT("Choose difficulty"),{0,0,0},{0,0,0},220},
-        {TEXT("BlessingAltar"),TEXT("Blessing Altar"),TEXT("Buy blessing charges"),{-40,490,0},{-40,490,0},170},
-        {TEXT("Dealer"),TEXT("Shady Dealer"),TEXT("Trade"),{-390,-420,0},{-390,-420,0},170},
-        {TEXT("Quests"),TEXT("Quest Pedestal"),TEXT("Read the chronicle"),{390,-420,0},{390,-420,0},155}
+        {TEXT("DescentGate"),TEXT("Descent Pool"),TEXT("Enter the pool"),0},
+        {TEXT("Armory"),TEXT("Armory"),TEXT("Manage equipment"),205},
+        {TEXT("TalentShrine"),TEXT("Talent Shrine"),TEXT("Learn talents"),175},
+        {TEXT("Memorial"),TEXT("Campfire"),TEXT("Change character"),120},
+        {TEXT("Forge"),TEXT("Hephaestus' Forge"),TEXT("Open forge"),160},
+        {TEXT("DifficultyLight"),TEXT("Golden Light"),TEXT("Choose difficulty"),220},
+        {TEXT("BlessingAltar"),TEXT("Blessing Altar"),TEXT("Buy blessing charges"),170},
+        {TEXT("Dealer"),TEXT("Shady Dealer"),TEXT("Trade"),170},
+        {TEXT("Quests"),TEXT("Achievement Mirror"),TEXT("View achievements"),220}
     };
 }
 
@@ -145,7 +147,7 @@ void ARogueGameMode::BeginPlay()
     PowerScrolls->Initialize(this);
     Divinity = NewObject<URogueDivinity>(this);
     Divinity->Initialize(this);
-    if (Hero) { Hero->ResetForRun(); Hero->SetActorLocation(FVector(0,230,0)); }
+    if (Hero) { Hero->ResetForRun(); Hero->SetActorLocation(RogueLobbyLayout::Arrival()); }
     if(!bArtPreview)for(TActorIterator<ARogueArena> It(GetWorld());It;++It) It->SetSanctuary(true);
     FParse::Value(FCommandLine::Get(), TEXT("RogueRunDuration="), RunDuration);
     RunDuration = FMath::Max(5.f, RunDuration);
@@ -157,7 +159,19 @@ void ARogueGameMode::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     FRogueAudio::Tick(this, DeltaSeconds);
     if (!Hero) Hero = Cast<ARogueHero>(UGameplayStatics::GetPlayerPawn(this, 0));
-    if(bInSanctuary && Phase==ERoguePhase::Preparation) { UpdateSanctuaryFocus(); return; }
+    if(IsDescentPoolDeparturePending())
+    {
+        DescentDepartureElapsed+=FMath::Clamp(DeltaSeconds,0.f,.1f);
+        if(DescentDepartureElapsed>=.45f)
+        {
+            DescentDepartureElapsed=-1.f;
+            StartRun();
+            if(Phase==ERoguePhase::Playing)DescentRevealRemaining=.3f;
+        }
+        return;
+    }
+    DescentRevealRemaining=FMath::Max(0.f,DescentRevealRemaining-FMath::Clamp(DeltaSeconds,0.f,.1f));
+    if(bInSanctuary && Phase==ERoguePhase::Preparation) { UpdateDescentPool();UpdateSanctuaryFocus(); return; }
     if (Phase != ERoguePhase::Playing || !Hero) return;
     if(bArtPreview)
     {
@@ -733,6 +747,7 @@ void ARogueGameMode::ClearRunActors()
 
 void ARogueGameMode::StartRun()
 {
+    if(IsDescentPoolDeparturePending())return;
     if (const UGameInstance* Instance=GetGameInstance())
         if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
     if (const auto* Instance = GetGameInstance())
@@ -792,6 +807,7 @@ void ARogueGameMode::StartRun()
     bTrialWasActive = false;
     bBossSpawned = false;
     bInSanctuary=false; bSanctuaryMenuOpen=false; SanctuaryFocus=-1;
+    bPoolDestinationSession=false;bPoolConfirmationArmed=false;SelectedMapBeforePool=NAME_None;DescentPoolEntry.Reset();
     if(!bArtPreview)for(TActorIterator<ARogueArena> It(GetWorld());It;++It) {It->SetExpeditionMap(ActiveMapId);It->SetSanctuary(false);}
     Hero->SetActorLocation(FVector::ZeroVector);
     Hero->ResetForRun();
@@ -817,6 +833,8 @@ void ARogueGameMode::ReturnToPreparation()
     Phase = ERoguePhase::Preparation;
     RunDifficulty = FRogueDifficultyEffects();
     bInSanctuary=true; bSanctuaryMenuOpen=false; SanctuaryFocus=-1;
+    DescentPoolEntry.Reset();bPoolDestinationSession=false;bPoolConfirmationArmed=false;SelectedMapBeforePool=NAME_None;
+    DescentDepartureElapsed=-1.f;DescentRevealRemaining=0.f;
     for(TActorIterator<ARogueArena> It(GetWorld());It;++It) It->SetSanctuary(true);
     BoonRanks.Init(0, URogueProgression::GetBoons().Num());
     BoonRarities.Init(ERogueRarity::Common, BoonRanks.Num());
@@ -824,7 +842,7 @@ void ARogueGameMode::ReturnToPreparation()
     BoonChoices.Reset();
     if (Hero)
     {
-        Hero->SetActorLocation(FVector(0,230,0));
+        Hero->SetActorLocation(RogueLobbyLayout::Arrival());
         Hero->ResetForRun();
     }
 }
@@ -859,16 +877,18 @@ void ARogueGameMode::ToggleRunOverview()
 
 void ARogueGameMode::UpdateSanctuaryFocus()
 {
-    if(!IsValid(Hero) || !bInSanctuary || Phase!=ERoguePhase::Preparation || bSanctuaryMenuOpen || bRunOverviewOpen)
+    if(!IsValid(Hero) || !bInSanctuary || Phase!=ERoguePhase::Preparation || bSanctuaryMenuOpen || bRunOverviewOpen || IsDescentPoolDeparturePending())
     { SanctuaryFocus=INDEX_NONE; return; }
     const double RadiusSquared=FMath::Square(double(SanctuaryInteractionRadius));
-    if(SanctuaryFocus>=0 && SanctuaryFocus<UE_ARRAY_COUNT(RogueInteractions::Stations) &&
-        FVector::DistSquared2D(Hero->GetActorLocation(),RogueInteractions::Stations[SanctuaryFocus].Position)<=RadiusSquared) return;
+    if(SanctuaryFocus>0 && SanctuaryFocus<UE_ARRAY_COUNT(RogueInteractions::Stations) &&
+        FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(SanctuaryFocus))<=RadiusSquared) return;
     SanctuaryFocus=INDEX_NONE;
     double Best=RadiusSquared;
-    for(int32 I=0;I<UE_ARRAY_COUNT(RogueInteractions::Stations);++I)
+    // The pool is entered by walking into its inner water, never by pressing
+    // Interact at the shoreline or after cancelling while still in the basin.
+    for(int32 I=1;I<UE_ARRAY_COUNT(RogueInteractions::Stations);++I)
     {
-        const double Distance=FVector::DistSquared2D(Hero->GetActorLocation(),RogueInteractions::Stations[I].Position);
+        const double Distance=FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(I));
         if(Distance<=Best && (SanctuaryFocus==INDEX_NONE || Distance<Best)) { SanctuaryFocus=I; Best=Distance; }
     }
 }
@@ -882,14 +902,14 @@ void ARogueGameMode::RefreshInteractionFocus()
 bool ARogueGameMode::GetFocusedInteraction(FRogueInteractionPrompt& Out) const
 {
     Out=FRogueInteractionPrompt();
-    if(!IsValid(Hero) || bRunOverviewOpen || bSanctuaryMenuOpen) return false;
+    if(!IsValid(Hero) || bRunOverviewOpen || bSanctuaryMenuOpen || IsDescentPoolDeparturePending()) return false;
     if(!bInSanctuary) return Phase==ERoguePhase::Playing && Expedition && Expedition->GetFocusedInteraction(Out);
-    if(Phase!=ERoguePhase::Preparation || SanctuaryFocus<0 || SanctuaryFocus>=UE_ARRAY_COUNT(RogueInteractions::Stations)) return false;
+    if(Phase!=ERoguePhase::Preparation || SanctuaryFocus<=0 || SanctuaryFocus>=UE_ARRAY_COUNT(RogueInteractions::Stations)) return false;
     const auto& Station=RogueInteractions::Stations[SanctuaryFocus];
-    if(FVector::DistSquared2D(Hero->GetActorLocation(),Station.Position)>FMath::Square(SanctuaryInteractionRadius)) return false;
+    if(FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(SanctuaryFocus))>FMath::Square(SanctuaryInteractionRadius)) return false;
     Out.TargetId=FName(Station.Id); Out.ObjectName=Station.Name; Out.Action=Station.Action;
-    Out.WorldPosition=Station.Position;
-    Out.WorldAnchor=Station.VisualFoot+RogueWorldProjection::Up()*Station.Height+FVector(0,0,2);
+    Out.WorldPosition=RogueLobbyLayout::StationFoot(SanctuaryFocus);
+    Out.WorldAnchor=Out.WorldPosition+RogueWorldProjection::Up()*Station.Height+FVector(0,0,2);
     static const FName VisualTags[]={TEXT("Gate"),TEXT("Armory"),TEXT("Shrine"),TEXT("Archive"),TEXT("Anvil"),TEXT("DifficultyLight"),TEXT("BlessingAltar"),TEXT("Dealer"),TEXT("Quests")};
     for(TActorIterator<ARogueArena> It(GetWorld());It;++It)
         if(It->GetSceneryWorldAnchor(VisualTags[SanctuaryFocus],Out.WorldAnchor))break;
@@ -899,7 +919,8 @@ bool ARogueGameMode::GetFocusedInteraction(FRogueInteractionPrompt& Out) const
 FString ARogueGameMode::GetSanctuaryPrompt() const
 {
     FRogueInteractionPrompt Prompt;
-    return bInSanctuary && GetFocusedInteraction(Prompt)?ARoguePlayerController::GetInteractKey().GetDisplayName().ToString()+TEXT("  •  ")+Prompt.ObjectName+TEXT("  /  ")+Prompt.Action:FString();
+    const auto* Controller=Cast<ARoguePlayerController>(UGameplayStatics::GetPlayerController(this,0));
+    return bInSanctuary && GetFocusedInteraction(Prompt)?(Controller?Controller->GetInteractionGlyph():ARoguePlayerController::GetInteractKey().GetDisplayName().ToString())+TEXT("  ")+Prompt.Action:FString();
 }
 
 void ARogueGameMode::InteractSanctuary()
@@ -915,7 +936,7 @@ void ARogueGameMode::OpenSanctuaryMenu(int32 Tab)
 {
     if (const UGameInstance* Instance=GetGameInstance())
         if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
-    if(!bInSanctuary || Phase!=ERoguePhase::Preparation) return;
+    if(!bInSanctuary || Phase!=ERoguePhase::Preparation || IsDescentPoolDeparturePending()) return;
     bSanctuaryMenuOpen=true;
     if(auto* PC=UGameplayStatics::GetPlayerController(this,0))
         if(auto* HUD=Cast<ARogueHUD>(PC->GetHUD())) HUD->SetPreparationTab(FMath::Clamp(Tab,0,9));
@@ -924,6 +945,13 @@ void ARogueGameMode::OpenSanctuaryMenu(int32 Tab)
 
 void ARogueGameMode::CloseSanctuaryMenu()
 {
+    if(IsDescentPoolDeparturePending())return;
+    if(bPoolDestinationSession)
+    {
+        if(!SelectedMapBeforePool.IsNone())SelectedMapId=SelectedMapBeforePool;
+        bPoolDestinationSession=false;bPoolConfirmationArmed=false;SelectedMapBeforePool=NAME_None;
+    }
+    if(IsValid(Hero)&&RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation(),-45.f))DescentPoolEntry.SuppressUntilExit();
     bSanctuaryMenuOpen=false;
     if(Hero) Hero->RefreshStats();
     UpdateSanctuaryFocus();
@@ -1076,6 +1104,61 @@ int32 ARogueGameMode::GetShieldRingPopulationLimit() const
 FVector ARogueGameMode::GetEnemySeparation(const ARogueEnemy* Enemy,FVector Position)
 {
     return EnemySeparation.Calculate(Enemies,Enemy,Position,GFrameCounter,GetWorld()&&GetWorld()->bInTick);
+}
+
+bool ARogueGameMode::IsInsideDescentPool() const
+{
+    return IsValid(Hero)&&bInSanctuary&&RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation());
+}
+
+void ARogueGameMode::UpdateDescentPool()
+{
+    if(!IsValid(Hero)||!bInSanctuary||Phase!=ERoguePhase::Preparation||bArtPreview)return;
+    bool bOpeningBlocked=false;
+    if(const UGameInstance* Instance=GetGameInstance())
+    {
+        if(const auto* Launch=Instance->GetSubsystem<URogueLaunchSubsystem>())bOpeningBlocked=Launch->GetState().BlocksLobbyInput();
+        if(const auto* Telemetry=Instance->GetSubsystem<URogueTelemetrySubsystem>())bOpeningBlocked|=Telemetry->IsStartupConsentPending();
+    }
+    // A held Enter/A or mouse activation that existed before the menu opened
+    // must be released before it can confirm the new destination screen.
+    if(bPoolDestinationSession&&!bPoolConfirmationArmed)
+    {
+        const auto* Controller=UGameplayStatics::GetPlayerController(this,0);
+        bPoolConfirmationArmed=!Controller||(!Controller->IsInputKeyDown(EKeys::Enter)&&
+            !Controller->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom)&&!Controller->IsInputKeyDown(EKeys::LeftMouseButton));
+    }
+    const bool bOutside=!RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation(),-45.f);
+    const bool bCanOpen=!bOpeningBlocked&&!bSanctuaryMenuOpen&&!bRunOverviewOpen;
+    if(!DescentPoolEntry.Update(IsInsideDescentPool(),bOutside,bCanOpen))return;
+    SelectedMapBeforePool=SelectedMapId;bPoolDestinationSession=true;bPoolConfirmationArmed=false;
+    OpenSanctuaryMenu(0);
+    if(!bSanctuaryMenuOpen)
+    { bPoolDestinationSession=false;SelectedMapBeforePool=NAME_None;return; }
+    if(auto* Controller=UGameplayStatics::GetPlayerController(this,0))
+        if(auto* HUD=Cast<ARogueHUD>(Controller->GetHUD()))HUD->ResetDestinationPreview();
+    FRogueAudio::Play(this,TEXT("Menu"));
+}
+
+bool ARogueGameMode::BeginDescentFromPool()
+{
+    if(!bPoolDestinationSession||!bPoolConfirmationArmed||!bInSanctuary||Phase!=ERoguePhase::Preparation||
+        !bSanctuaryMenuOpen||IsDescentPoolDeparturePending()||!IsValid(Hero)||!Progression||!IsExpeditionUnlocked(SelectedMapId))return false;
+    if(Progression->HasAnyPendingReroll())
+    { OpenSanctuaryMenu(5);Announce(TEXT("Finish your forge choice before descending."),4.f);return false; }
+    DescentDepartureElapsed=0.f;DescentRevealRemaining=0.f;bSanctuaryMenuOpen=false;SanctuaryFocus=INDEX_NONE;
+    Hero->SetMoveInput(FVector2D::ZeroVector);
+    return true;
+}
+
+float ARogueGameMode::GetDescentPoolDepartureProgress() const
+{
+    return IsDescentPoolDeparturePending()?FMath::Clamp(DescentDepartureElapsed/.45f,0.f,1.f):0.f;
+}
+
+float ARogueGameMode::GetDescentPoolFadeOpacity() const
+{
+    return IsDescentPoolDeparturePending()?GetDescentPoolDepartureProgress():FMath::Clamp(DescentRevealRemaining/.3f,0.f,1.f);
 }
 
 const TArray<TWeakObjectPtr<ARogueEnemy>>& ARogueGameMode::GetIntactFormationBlockers()

@@ -1,0 +1,862 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "projected_ground_edge_degrees": 37.45,
+  "world_units_per_native_pixel": 4.0,
+  "material": "/Game/Art/Lobby/M_LobbySprite",
+  "emission_material": "/Game/Art/Lobby/M_LobbyEmission",
+  "processing": "Measured alpha96 bounds, 2-source-pixel padding, aspect-preserving NEAREST fit with 3-native-pixel margins, source alpha96 coverage gate, transparent RGB zero, unchanged generated originals. Exact authored-color emission subsets. No painted cleanup, no rescaled scenery pretending to match camera geometry.",
+  "reuse": {
+    "Campfire": "/Game/Art/CampfireUI/T_Campfire",
+    "native_frame_dimensions": [
+      64,
+      64
+    ],
+    "frame_count": 8,
+    "frames_per_second": 8,
+    "world_canvas_dimensions": [
+      256,
+      256
+    ],
+    "anchor": [
+      0.5,
+      0.953125
+    ],
+    "sampling_manifest": "ArtSource/CampfireUI/Campfire-Manifest.json"
+  },
+  "world_campfire": {
+    "asset": "/Game/Art/Lobby/T_Lobby_Campfire",
+    "native_frame_dimensions": [
+      40,
+      40
+    ],
+    "atlas_dimensions": [
+      160,
+      80
+    ],
+    "frame_count": 8,
+    "frames_per_second": 8,
+    "world_canvas_dimensions": [
+      160,
+      160
+    ],
+    "anchor": [
+      0.5,
+      0.95
+    ],
+    "source": "ArtSource/CampfireUI/Campfire.png",
+    "source_unchanged": true
+  },
+  "textures": [
+    {
+      "name": "AchievementMirror",
+      "source": "AchievementMirror-Source.png",
+      "source_sha256": "ec06c1fdccfa399fb704416e00175592a112b3811328c0068ccbb9704df23c6f",
+      "source_dimensions": [
+        1060,
+        1484
+      ],
+      "source_visible_bounds_alpha96": [
+        114,
+        5,
+        946,
+        1448
+      ],
+      "source_crop_with_padding": [
+        112,
+        3,
+        948,
+        1450
+      ],
+      "production_source": "AchievementMirror.png",
+      "production_sha256": "c22e498a72d2e7fbfead4f93597f22ca8140f06c78247a93c95918fd4369cb6d",
+      "native_dimensions": [
+        64,
+        96
+      ],
+      "native_visible_bounds": [
+        6,
+        4,
+        58,
+        93
+      ],
+      "fitted_source_dimensions": [
+        52,
+        90
+      ],
+      "world_canvas_dimensions": [
+        256.0,
+        384.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9583333333333334
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_AchievementMirror",
+      "prompt": "AchievementMirror-Prompt.txt",
+      "emission": {
+        "production_source": "AchievementMirror-Emission.png",
+        "production_sha256": "5acee43d7075012475dc21b3b0cc6d808aa4f42ace95f1cdf63aab220e56ab2d",
+        "asset": "/Game/Art/Lobby/T_Lobby_AchievementMirrorEmission",
+        "native_dimensions": [
+          64,
+          96
+        ],
+        "authored_emission_pixels": 157
+      }
+    },
+    {
+      "name": "Forge",
+      "source": "Forge-Source.png",
+      "source_sha256": "2b5b1999a8a52e38be35581a0c2953720e8ef7a881e4fcff05be4289bd7f1f39",
+      "source_dimensions": [
+        1355,
+        1160
+      ],
+      "source_visible_bounds_alpha96": [
+        157,
+        59,
+        1239,
+        1122
+      ],
+      "source_crop_with_padding": [
+        155,
+        57,
+        1241,
+        1124
+      ],
+      "production_source": "Forge.png",
+      "production_sha256": "f9ca4ed9dc7412440cd4f443d9be4a9291c0be2730d0a1d3e443da6791087685",
+      "native_dimensions": [
+        96,
+        64
+      ],
+      "native_visible_bounds": [
+        18,
+        3,
+        77,
+        61
+      ],
+      "fitted_source_dimensions": [
+        59,
+        58
+      ],
+      "world_canvas_dimensions": [
+        384.0,
+        256.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9375
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Forge",
+      "prompt": "Forge-Prompt.txt",
+      "emission": {
+        "production_source": "Forge-Emission.png",
+        "production_sha256": "15ea462ac5a6cf935257777f1e73cd181d1fb67a6eae4676579f2bf9a8e5711a",
+        "asset": "/Game/Art/Lobby/T_Lobby_ForgeEmission",
+        "native_dimensions": [
+          96,
+          64
+        ],
+        "authored_emission_pixels": 151
+      }
+    },
+    {
+      "name": "Dealer",
+      "source": "Dealer-Source.png",
+      "source_sha256": "ae4f948beb8e961a2a2a04c07beec4864998101390f27a3b91a7e7feddfde91c",
+      "source_dimensions": [
+        1354,
+        1161
+      ],
+      "source_visible_bounds_alpha96": [
+        189,
+        5,
+        1205,
+        1116
+      ],
+      "source_crop_with_padding": [
+        187,
+        3,
+        1207,
+        1118
+      ],
+      "production_source": "Dealer.png",
+      "production_sha256": "27e9bd5f1766d59995e6e9c22681446c17fbc4551e9048332189eeb791866f3f",
+      "native_dimensions": [
+        96,
+        96
+      ],
+      "native_visible_bounds": [
+        7,
+        3,
+        89,
+        93
+      ],
+      "fitted_source_dimensions": [
+        82,
+        90
+      ],
+      "world_canvas_dimensions": [
+        384.0,
+        384.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9583333333333334
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Dealer",
+      "prompt": "Dealer-Prompt.txt",
+      "emission": {
+        "production_source": "Dealer-Emission.png",
+        "production_sha256": "53009bf653c25b978278527f03bdabe70c7d924f5d00f9ff30c95a4d91a219cd",
+        "asset": "/Game/Art/Lobby/T_Lobby_DealerEmission",
+        "native_dimensions": [
+          96,
+          96
+        ],
+        "authored_emission_pixels": 64
+      }
+    },
+    {
+      "name": "Armory",
+      "source": "Armory-Source.png",
+      "source_sha256": "14b2b10bdc286aad763c5eb9884b95274e974e15e8eaefa7847333f65efb7104",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_visible_bounds_alpha96": [
+        88,
+        17,
+        1167,
+        1225
+      ],
+      "source_crop_with_padding": [
+        86,
+        15,
+        1169,
+        1227
+      ],
+      "production_source": "Armory.png",
+      "production_sha256": "10faf989f8bcf12cb35c29d553d746c9dcfb6f6f51639eb6542beab2ee9e3f91",
+      "native_dimensions": [
+        72,
+        88
+      ],
+      "native_visible_bounds": [
+        3,
+        11,
+        69,
+        85
+      ],
+      "fitted_source_dimensions": [
+        66,
+        74
+      ],
+      "world_canvas_dimensions": [
+        288.0,
+        352.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9545454545454546
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Armory",
+      "prompt": "Armory-Prompt.txt"
+    },
+    {
+      "name": "TalentShrine",
+      "source": "TalentShrine-Source.png",
+      "source_sha256": "1a4f6a2757752159088790a30905f0e2e18721a6828460f8a6446b77a666b9dc",
+      "source_dimensions": [
+        1060,
+        1484
+      ],
+      "source_visible_bounds_alpha96": [
+        140,
+        79,
+        932,
+        1398
+      ],
+      "source_crop_with_padding": [
+        138,
+        77,
+        934,
+        1400
+      ],
+      "production_source": "TalentShrine.png",
+      "production_sha256": "d79320104769b5c125be27295e20b17489403170934717b1338990c1fc022dc1",
+      "native_dimensions": [
+        64,
+        88
+      ],
+      "native_visible_bounds": [
+        7,
+        4,
+        56,
+        85
+      ],
+      "fitted_source_dimensions": [
+        49,
+        82
+      ],
+      "world_canvas_dimensions": [
+        256.0,
+        352.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9545454545454546
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_TalentShrine",
+      "prompt": "TalentShrine-Prompt.txt",
+      "emission": {
+        "production_source": "TalentShrine-Emission.png",
+        "production_sha256": "97bd777dbeeb425a69b31408d2adc22ddf66cc93f7a1d0ad89751e452ded138e",
+        "asset": "/Game/Art/Lobby/T_Lobby_TalentShrineEmission",
+        "native_dimensions": [
+          64,
+          88
+        ],
+        "authored_emission_pixels": 29
+      }
+    },
+    {
+      "name": "BlessingAltar",
+      "source": "BlessingAltar-Source.png",
+      "source_sha256": "802b63c8596b305bef3b8565fa761bc31d2104279c32b17d4f95fb88d9b6aa62",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_visible_bounds_alpha96": [
+        108,
+        106,
+        1148,
+        1183
+      ],
+      "source_crop_with_padding": [
+        106,
+        104,
+        1150,
+        1185
+      ],
+      "production_source": "BlessingAltar.png",
+      "production_sha256": "0745fb4e6baeec3d6b3ca4c9c359ee0d8d04bddf8181888b336f61a3994ef335",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "native_visible_bounds": [
+        4,
+        3,
+        60,
+        61
+      ],
+      "fitted_source_dimensions": [
+        56,
+        58
+      ],
+      "world_canvas_dimensions": [
+        256.0,
+        256.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9375
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_BlessingAltar",
+      "prompt": "BlessingAltar-Prompt.txt",
+      "emission": {
+        "production_source": "BlessingAltar-Emission.png",
+        "production_sha256": "d7b08e75be889c8c289a98ed99e886bea079f49b09b5fcd7b7521de422e94bb4",
+        "asset": "/Game/Art/Lobby/T_Lobby_BlessingAltarEmission",
+        "native_dimensions": [
+          64,
+          64
+        ],
+        "authored_emission_pixels": 78
+      }
+    },
+    {
+      "name": "DifficultyShrine",
+      "source": "DifficultyShrine-Source.png",
+      "source_sha256": "21eccb98462e75c83e9d4c6353d7416704801ebbf34039b2328940e0b37eb66f",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_visible_bounds_alpha96": [
+        118,
+        74,
+        968,
+        1375
+      ],
+      "source_crop_with_padding": [
+        116,
+        72,
+        970,
+        1377
+      ],
+      "production_source": "DifficultyShrine.png",
+      "production_sha256": "7e4f69c5df56a79b6f860c56b53f7617bdd8b536d4170292ee18353dd7e9f588",
+      "native_dimensions": [
+        48,
+        48
+      ],
+      "native_visible_bounds": [
+        10,
+        3,
+        37,
+        45
+      ],
+      "fitted_source_dimensions": [
+        27,
+        42
+      ],
+      "world_canvas_dimensions": [
+        192.0,
+        192.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9166666666666666
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_DifficultyShrine",
+      "prompt": "DifficultyShrine-Prompt.txt",
+      "emission": {
+        "production_source": "DifficultyShrine-Emission.png",
+        "production_sha256": "a6badcd1cdc4b1040e22b6edeca62fec5b77524377600600892b506ba250fb67",
+        "asset": "/Game/Art/Lobby/T_Lobby_DifficultyShrineEmission",
+        "native_dimensions": [
+          48,
+          48
+        ],
+        "authored_emission_pixels": 21
+      }
+    },
+    {
+      "name": "Column",
+      "source": "Column-Source.png",
+      "source_sha256": "cd2a77c349c1b52e54a2960d688504f60c24d4f72e3648c9ccc1c479015bb726",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "source_visible_bounds_alpha96": [
+        250,
+        25,
+        775,
+        1487
+      ],
+      "source_crop_with_padding": [
+        248,
+        23,
+        777,
+        1489
+      ],
+      "production_source": "Column.png",
+      "production_sha256": "3b33296d3b45c28327c6c098c4133e0e3b413bb90003efa93ccf302d416d548d",
+      "native_dimensions": [
+        48,
+        104
+      ],
+      "native_visible_bounds": [
+        6,
+        3,
+        41,
+        101
+      ],
+      "fitted_source_dimensions": [
+        35,
+        98
+      ],
+      "world_canvas_dimensions": [
+        192.0,
+        416.0
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.9615384615384616
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        1.0,
+        1.0
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Column",
+      "prompt": "Column-Prompt.txt"
+    },
+    {
+      "name": "Stone",
+      "source": "Stone-Source.png",
+      "source_sha256": "2b488d9e302c82dbab2601d02dea73aea7bc45aecca026d158210517f8be7390",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "production_source": "Stone.png",
+      "production_sha256": "522565de8b54128a54b3e52d67101d00a34fd5f3ddf973bf8a2affec699e5043",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "world_canvas_dimensions": [
+        256,
+        256
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Stone",
+      "prompt": "Stone-Prompt.txt",
+      "opaque_surface": true
+    },
+    {
+      "name": "Campfire",
+      "source": "../CampfireUI/Campfire.png",
+      "source_sha256": "f618ec43dad745acf703558eb0a10e49d4bfbf3780be717867e773337dced267",
+      "source_dimensions": [
+        256,
+        128
+      ],
+      "production_source": "Campfire-World.png",
+      "production_sha256": "9dee6d8de7382fa342bd5e402fe0bd0ea172c5ffb93db8be15652d6a20c2f7c4",
+      "native_dimensions": [
+        160,
+        80
+      ],
+      "frame_dimensions": [
+        40,
+        40
+      ],
+      "columns": 4,
+      "rows": 2,
+      "frame_count": 8,
+      "frames_per_second": 8,
+      "world_canvas_dimensions": [
+        160,
+        160
+      ],
+      "world_units_per_native_pixel": 4.0,
+      "anchor": [
+        0.5,
+        0.95
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "atlas_pixels": [
+            0,
+            0,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            2,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.0,
+            0.0
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "1307548f4b7cde26d058b9ba3c3981386f9703036c0e3a852a5a61ff5e83c961",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 1,
+          "atlas_pixels": [
+            40,
+            0,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            8,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.25,
+            0.0
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "5e733b6db402e2f0a7f7a1e31a9ce0d5e8a280c39d6287fbeef30456a075a4f0",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 2,
+          "atlas_pixels": [
+            80,
+            0,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            4,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.5,
+            0.0
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "9cd1bf501a64106e9b789d44f8783def565dfb6d8a0ddc9fb0ffe43f314b9cfb",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 3,
+          "atlas_pixels": [
+            120,
+            0,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            6,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.75,
+            0.0
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "006264c543f9679523be4bb6c2ad96af3b0c0d7164490888561cfc5113ba2c40",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 4,
+          "atlas_pixels": [
+            0,
+            40,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            13,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.0,
+            0.5
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "dfd09500c66c60c5c022a9fd6eb9c8b7121b1da3df78bd7c6f5c96de8535a24f",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 5,
+          "atlas_pixels": [
+            40,
+            40,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            6,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.25,
+            0.5
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "3cb0d4c76ba5aa3c26d4277b60d723414f11dc476617008fdfab9af3ca88e811",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 6,
+          "atlas_pixels": [
+            80,
+            40,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            6,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.5,
+            0.5
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "ee3215182e1e8522b7c98ee484c90a4a3cd88f9f1d491b45ea9a090e1fa05d62",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        },
+        {
+          "index": 7,
+          "atlas_pixels": [
+            120,
+            40,
+            40,
+            40
+          ],
+          "native_visible_bounds_alpha96": [
+            6,
+            2,
+            34,
+            39
+          ],
+          "uv_min": [
+            0.75,
+            0.5
+          ],
+          "uv_size": [
+            0.25,
+            0.5
+          ],
+          "native_frame_sha256": "9ec3ae9ac3445a93cc69845a07a2858338ea62f6f6ad0bbd920009b4a31f6d6e",
+          "anchor": [
+            0.5,
+            0.95
+          ]
+        }
+      ],
+      "asset": "/Game/Art/Lobby/T_Lobby_Campfire",
+      "prompt": "../CampfireUI/Campfire-Prompt.txt",
+      "approved_source_manifest": "ArtSource/CampfireUI/Campfire-Manifest.json",
+      "processing": "Whole4-by-2 approved64px atlas proportionally NEAREST sampled to40px per frame; original RGB and genuine alpha retained, all eight poses preserved. UI atlas unchanged."
+    }
+  ],
+  "original_hashes": {
+    "AchievementMirror-Source.png": "ec06c1fdccfa399fb704416e00175592a112b3811328c0068ccbb9704df23c6f",
+    "Armory-Source.png": "14b2b10bdc286aad763c5eb9884b95274e974e15e8eaefa7847333f65efb7104",
+    "BlessingAltar-Source.png": "802b63c8596b305bef3b8565fa761bc31d2104279c32b17d4f95fb88d9b6aa62",
+    "Column-Source.png": "cd2a77c349c1b52e54a2960d688504f60c24d4f72e3648c9ccc1c479015bb726",
+    "Dealer-Source.png": "ae4f948beb8e961a2a2a04c07beec4864998101390f27a3b91a7e7feddfde91c",
+    "DifficultyShrine-Source.png": "21eccb98462e75c83e9d4c6353d7416704801ebbf34039b2328940e0b37eb66f",
+    "Forge-Revision01-Source.png": "9ed721defa6e825c0e697b6fbaf983e1e6fb438914711aea5039aa11fbb721aa",
+    "Forge-Source.png": "2b5b1999a8a52e38be35581a0c2953720e8ef7a881e4fcff05be4289bd7f1f39",
+    "Stone-Source.png": "2b488d9e302c82dbab2601d02dea73aea7bc45aecca026d158210517f8be7390",
+    "TalentShrine-Revision01-Source.png": "c458d202ead6d357acfd29167c73cd93e7da2dba00337d6f58e3003c1b3c10c6",
+    "TalentShrine-Source.png": "1a4f6a2757752159088790a30905f0e2e18721a6828460f8a6446b77a666b9dc",
+    "../CampfireUI/Campfire.png": "f618ec43dad745acf703558eb0a10e49d4bfbf3780be717867e773337dced267",
+    "../CampfireUI/Campfire-Generated.png": "9bc94393a8d978346b0aa2fa9cb079f1eadd7a9e3fc4bc950dc89ff4db4023a9"
+  },
+  "visual_acceptance": "Production derivative inspection is preparation only. Actual game scale, perspective, lighting and moving-camera review are required."
+}

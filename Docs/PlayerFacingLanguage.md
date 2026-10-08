@@ -1,5 +1,19 @@
 # Player-facing naming and wording
 
+## Studio splash and new title menu — October 8, 2026
+
+The opening sequence is **Drugstore Studios**, then the new main menu, then
+**Play** reveals the existing lobby. Use **Chronicles of Styx** as the default
+title, authored as replaceable text. The title menu's choices are **Play**,
+**Settings** and **Quit**, displayed as open text without frames. This treatment
+belongs to the new title menu; existing internal menus retain their established
+Greek frame family.
+
+On first launch, the existing **Playtest data & game analytics** consent follows
+the studio splash and precedes the title menu. **I accept** and **I decline**
+remain equally prominent, neither is preselected, and both allow play. Remember
+the choice and keep changes available in Settings.
+
 ## Campfire and unified menu hierarchy — October 7, 2026
 
 Use **Campfire** for character selection. Clicking a gathered character previews

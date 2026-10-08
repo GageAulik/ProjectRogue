@@ -1,4 +1,5 @@
 #include "RogueGameMode.h"
+#include "RogueLaunchFlow.h"
 #include "RogueBossHealthBalance.h"
 #include "RogueMaps.h"
 #include "RogueCausewaySchedule.h"
@@ -732,6 +733,8 @@ void ARogueGameMode::ClearRunActors()
 
 void ARogueGameMode::StartRun()
 {
+    if (const UGameInstance* Instance=GetGameInstance())
+        if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
     if (const auto* Instance = GetGameInstance())
         if (const auto* Telemetry = Instance->GetSubsystem<URogueTelemetrySubsystem>(); Telemetry && Telemetry->IsStartupConsentPending()) return;
     if (Phase == ERoguePhase::Playing || Phase == ERoguePhase::ChoosingBoon || Phase == ERoguePhase::Paused || Phase == ERoguePhase::Interacting) return;
@@ -901,6 +904,8 @@ FString ARogueGameMode::GetSanctuaryPrompt() const
 
 void ARogueGameMode::InteractSanctuary()
 {
+    if (const UGameInstance* Instance=GetGameInstance())
+        if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
     FRogueInteractionPrompt Prompt;
     if(!bInSanctuary || !GetFocusedInteraction(Prompt)) return;
     if(SanctuaryFocus>=0) OpenSanctuaryMenu(SanctuaryFocus>=3 ? SanctuaryFocus+1 : SanctuaryFocus);
@@ -908,6 +913,8 @@ void ARogueGameMode::InteractSanctuary()
 
 void ARogueGameMode::OpenSanctuaryMenu(int32 Tab)
 {
+    if (const UGameInstance* Instance=GetGameInstance())
+        if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
     if(!bInSanctuary || Phase!=ERoguePhase::Preparation) return;
     bSanctuaryMenuOpen=true;
     if(auto* PC=UGameplayStatics::GetPlayerController(this,0))

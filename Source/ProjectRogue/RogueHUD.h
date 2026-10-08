@@ -7,6 +7,7 @@
 #include "RogueKeywords.h"
 #include "RoguePowerScrollMarkerMotion.h"
 #include "RogueQuestNavigation.h"
+#include "RogueLaunchFlow.h"
 #include "RogueHUD.generated.h"
 
 class URogueCharacterDefinition;
@@ -23,7 +24,7 @@ class URogueAnimationProfile;
 struct FRogueItem;
 
 /** Native, resolution-independent menus and combat overlay. */
-UCLASS()
+UCLASS(Config=Game)
 class PROJECTROGUE_API ARogueHUD : public AHUD
 {
     GENERATED_BODY()
@@ -31,8 +32,23 @@ class PROJECTROGUE_API ARogueHUD : public AHUD
     friend class URogueScarcityVisualAudit;
     friend class URogueRefinementPickupAudit;
     friend class URogueUnifiedUIAuditSubsystem;
+    friend class URogueLaunchAuditSubsystem;
 
 public:
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") FString MainMenuTitle = TEXT("Chronicles of Styx");
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") float MainMenuTitleSize = 62.f;
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") FLinearColor MainMenuTitleColor = FLinearColor(.95f,.9f,.8f,1.f);
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") FVector2D MainMenuTitleCenter = FVector2D(1090,145);
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") TSoftObjectPtr<UFontFace> MainMenuTitleFont;
+    UPROPERTY(EditAnywhere, Config, Category="Launch Menu") FString StudioText = TEXT("Drugstore Studios");
+    bool HandleLaunchInput(float DeltaTime);
+    bool IsLaunchInputBlocked() const;
+    bool IsLaunchSettingsOpen() const { return bLaunchSettings; }
+    ERogueLaunchPhase GetLaunchPhase() const;
+    float GetLaunchPhaseElapsed() const;
+    float GetLaunchSceneTime() const;
+    float GetLaunchRiseProgress() const;
+    float GetLaunchLobbyFadeOpacity() const;
     virtual void DrawHUD() override;
     virtual void NotifyHitBoxClick(FName BoxName) override;
     virtual void NotifyHitBoxRelease(FName BoxName) override;
@@ -100,6 +116,23 @@ public:
     bool FindKeywordHit(FName KeywordId,FName& HitId,FVector2D& ScreenPosition) const;
 
 private:
+    bool bTriedLaunchArt = false;
+    UPROPERTY() TObjectPtr<UFont> LaunchTitleFont;
+    UPROPERTY() TObjectPtr<UFontFace> LaunchTitleFace;
+    bool DrawLaunchScreen();
+    void DrawLaunchLobbyFade();
+    bool HandleLaunchClick(FName Id);
+    void DrawLaunchSettingsFocus();
+    bool bLaunchSettings = false;
+    int32 LaunchFocus = 0;
+    bool bLaunchKeyboardFocus = false;
+    FVector2D LaunchParallax = FVector2D::ZeroVector;
+    FVector2D LaunchLastPointer = FVector2D(-1000,-1000);
+    int32 LaunchSettingsFocus = 0;
+    TMap<FName,FBox2D> LaunchSettingsRegions;
+    int32 LaunchHeldVerticalAxis = 0;
+    bool bLaunchInputDrain = false;
+    uint64 LaunchActionFrame = MAX_uint64;
     friend class FRogueRunOverviewNavigationTest;
     friend class URogueRunUpgradeAudit;
     friend class URogueForgeSalvageAudit;

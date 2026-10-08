@@ -76,6 +76,12 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     if (!Game) return;
     ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
     if(RogueHUD)RogueHUD->HandlePointerFeedback();
+    if (RogueHUD && RogueHUD->HandleLaunchInput(DeltaTime))
+    {
+        if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+        bShowMouseCursor = true;
+        return;
+    }
     const auto* Telemetry = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
     if ((RogueHUD && RogueHUD->HandleStartupTelemetryInput()) || (Telemetry && Telemetry->IsStartupConsentPending()))
     {

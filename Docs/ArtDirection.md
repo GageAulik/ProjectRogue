@@ -1,5 +1,27 @@
 # Art direction
 
+## New opening sequence and volcanic title menu — October 8, 2026
+
+This is a new addition before the existing lobby: Drugstore Studios fades in,
+the new title menu appears, and Play rises through layered scenery before
+fading into the current lobby. The lobby's eventual visual rework is separate.
+The supplied Death Must Die video guides composition, perceived depth and
+motion only. No reference-game artwork is imported.
+
+The menu mirrors the reference's composition, with editable title text and
+borderless open text choices on the right. Original Greek-underworld lava
+scenery uses obsidian foreground silhouettes, red atmospheric depth, ruined
+temples, ash, embers and smoke. Independently moving transparent layers create
+idle and pointer parallax; Play moves near layers downward faster than distant
+layers to suggest a rising camera. This presentation does not change the world
+camera or activate the previously deferred lobby foreground parallax.
+
+Retain original generated sources and prompts under ArtSource/MainMenu. Runtime
+layers share a coarse native canvas, genuine alpha, nearest sampling and no
+mipmaps. Title lettering remains live and replaceable rather than painted into
+the scenery. This work extends the current pixel presentation and does not
+complete the historical illustrated Spirit Wings overhaul.
+
 ## Banner and menu alignment refinement
 
 The original red laurel banner is modular at draw time. Its main painted bar

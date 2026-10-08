@@ -10,7 +10,8 @@ bool ARogueHUD::IsStartupTelemetryPromptOpen() const
 {
     const auto* Instance = GetGameInstance();
     const auto* Telemetry = Instance ? Instance->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
-    return Telemetry && Telemetry->IsStartupConsentPending();
+    return Telemetry && Telemetry->IsStartupConsentPending()
+        && (GetLaunchPhase()==ERogueLaunchPhase::AwaitingConsent || GetLaunchPhase()==ERogueLaunchPhase::Complete);
 }
 
 bool ARogueHUD::IsStartupTelemetryInputBlocked() const
@@ -55,7 +56,8 @@ bool ARogueHUD::HandleStartupTelemetryClick(FName Id)
     bStartupTelemetryInputDrain = true;
     StartupTelemetryDecisionFrame = GFrameCounter;
     StartupTelemetryFocus = INDEX_NONE;
-    if (auto* Game = Mode()) Game->OpenSanctuaryMenu(0);
+    if (!IsLaunchInputBlocked())
+        if (auto* Game = Mode()) Game->OpenSanctuaryMenu(0);
     FRogueAudio::Play(this,TEXT("Menu"));
     return true;
 }

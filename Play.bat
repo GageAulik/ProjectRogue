@@ -1,4 +1,12 @@
 @echo off
+if exist "%~dp0Releases\ChroniclesOfStyx-0.29.0-main-menu-Windows-x64\ProjectRogue.exe" (
+    start "Chronicles of Styx" "%~dp0Releases\ChroniclesOfStyx-0.29.0-main-menu-Windows-x64\ProjectRogue.exe" -windowed -ResX=1600 -ResY=900
+    exit /b
+)
+if exist "%~dp0Releases\ChroniclesOfStyx-0.28.1-balance-Windows-x64\ProjectRogue.exe" (
+    start "Chronicles of Styx" "%~dp0Releases\ChroniclesOfStyx-0.28.1-balance-Windows-x64\ProjectRogue.exe" -windowed -ResX=1600 -ResY=900
+    exit /b
+)
 if exist "%~dp0Releases\ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64\ProjectRogue.exe" (
     start "Chronicles of Styx" "%~dp0Releases\ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64\ProjectRogue.exe" -windowed -ResX=1600 -ResY=900
     exit /b

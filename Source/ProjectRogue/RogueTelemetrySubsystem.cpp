@@ -179,6 +179,8 @@ void URogueTelemetrySubsystem::Initialize(FSubsystemCollectionBase& Collection)
     bRequireStartupDecision = !bAutomatedSession;
 #if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(), TEXT("RogueTelemetryConsentAudit"))) bRequireStartupDecision = true;
+    if (FParse::Param(FCommandLine::Get(), TEXT("RogueLaunchAudit"))
+        && FParse::Param(FCommandLine::Get(), TEXT("RogueLaunchConsentAudit"))) bRequireStartupDecision = true;
     RootDirectory /= TEXT("Development");
 #endif
     if (bAutomatedSession) RootDirectory /= TEXT("Automation");

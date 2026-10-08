@@ -1,0 +1,290 @@
+{
+  "tool": "built-in image_gen",
+  "reference_use": "Composition and motion only; no reference-game pixels imported.",
+  "original_scene": "Scene-Source.png",
+  "original_scene_prompt": "Scene-Prompt.txt",
+  "original_scene_sha256": "47c383f14eedead1d804368c0d018e2fb37e03e9e005bd3a8649baaf56c5aa04",
+  "original_hashes": {
+    "Atmosphere-Source.png": "ddc5e77f7267dedfb4012756934b7b90b1a77b2c074271a28bd9e5fb8e392a3c",
+    "FarRuins-Source.png": "0d15d7072bb071209a7f55653d82eabac8e886e8c64a0838e36f83bf57fece13",
+    "Foreground-Source.png": "f722aac44b0da1db38ba286ee5b876b27ce847d3f9aa235d84ea224af4118fd0",
+    "MidCliffs-Source.png": "070821b2b8e4e09702b3b1721046900ded5a73fc3b0dda8f59654131fe5a154c",
+    "NearTerrain-Source.png": "403a243d75a5e3ecfe55120e8b5a14837af0e3ede6c6aefe5209e65209bcf9a2",
+    "Scene-Source.png": "47c383f14eedead1d804368c0d018e2fb37e03e9e005bd3a8649baaf56c5aa04",
+    "Smoke-Source.png": "52b1c9d1dc8214eac7d29a4ec27ddbe40aa76a6041c7d0965c78ccf2571f212c"
+  },
+  "native_dimensions": [
+    768,
+    432
+  ],
+  "texture_sampling": "Nearest, no mipmaps, RGBA, clamp, never stream.",
+  "generation_workflow": "Original coherent source scene, followed by separate imagegen depth-plane extraction and hidden-base reconstruction.",
+  "processing": "Nearest native-grid sampling, shared 48-color palette without dithering, real alpha fringe threshold, documented MidCliffs upper overscan padding.",
+  "textures": [
+    {
+      "name": "Atmosphere",
+      "generated_source": "Atmosphere-Source.png",
+      "generated_dimensions": [
+        1671,
+        941
+      ],
+      "source_sha256": "ddc5e77f7267dedfb4012756934b7b90b1a77b2c074271a28bd9e5fb8e392a3c",
+      "prompt": "Atmosphere-Prompt.txt",
+      "production_source": "Atmosphere.png",
+      "production_sha256": "40751d439e50f03a7494a0e944a79d9337a2976e4edd62d3303193a8f40f9915",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_Atmosphere",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "transparent_pixels": 0,
+      "opaque_pixels": 331776,
+      "partial_pixels": 0,
+      "coverage_fraction": 1.0,
+      "occupied_bounds": [
+        0,
+        0,
+        768,
+        432
+      ]
+    },
+    {
+      "name": "FarRuins",
+      "generated_source": "FarRuins-Source.png",
+      "generated_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "0d15d7072bb071209a7f55653d82eabac8e886e8c64a0838e36f83bf57fece13",
+      "prompt": "FarRuins-Prompt.txt",
+      "production_source": "FarRuins.png",
+      "production_sha256": "102ade2081a96d02d1d6af04874f2a63ccffbb926c45cbd4017be62eaab38b42",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_FarRuins",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 202823,
+      "opaque_pixels": 128953,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.388675,
+      "occupied_bounds": [
+        0,
+        125,
+        768,
+        432
+      ]
+    },
+    {
+      "name": "MidCliffs",
+      "generated_source": "MidCliffs-Source.png",
+      "generated_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "070821b2b8e4e09702b3b1721046900ded5a73fc3b0dda8f59654131fe5a154c",
+      "prompt": "MidCliffs-Prompt.txt",
+      "production_source": "MidCliffs.png",
+      "production_sha256": "edcba4e6b7293cfed802c819892992a017d56cb9b75185e1615710e97c69bbc9",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        80
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_MidCliffs",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 258993,
+      "opaque_pixels": 72783,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.219374,
+      "occupied_bounds": [
+        12,
+        85,
+        384,
+        432
+      ]
+    },
+    {
+      "name": "NearTerrain",
+      "generated_source": "NearTerrain-Source.png",
+      "generated_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "403a243d75a5e3ecfe55120e8b5a14837af0e3ede6c6aefe5209e65209bcf9a2",
+      "prompt": "NearTerrain-Prompt.txt",
+      "production_source": "NearTerrain.png",
+      "production_sha256": "c208cdd8ac6ebb0a1963a217a61a65608abd3b425e3bd3f7fec5b8491199f44d",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_NearTerrain",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 250479,
+      "opaque_pixels": 81297,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.245036,
+      "occupied_bounds": [
+        0,
+        214,
+        725,
+        432
+      ]
+    },
+    {
+      "name": "Foreground",
+      "generated_source": "Foreground-Source.png",
+      "generated_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "f722aac44b0da1db38ba286ee5b876b27ce847d3f9aa235d84ea224af4118fd0",
+      "prompt": "Foreground-Prompt.txt",
+      "production_source": "Foreground.png",
+      "production_sha256": "db9fc227fecf1c9122587d3cdfb55c234a94580bd5bd6b40ddb9edba00d19036",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_Foreground",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 270576,
+      "opaque_pixels": 61200,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.184462,
+      "occupied_bounds": [
+        0,
+        0,
+        528,
+        432
+      ]
+    },
+    {
+      "name": "Smoke",
+      "generated_source": "Smoke-Source.png",
+      "generated_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "52b1c9d1dc8214eac7d29a4ec27ddbe40aa76a6041c7d0965c78ccf2571f212c",
+      "prompt": "Smoke-Prompt.txt",
+      "production_source": "Smoke.png",
+      "production_sha256": "ae0e52339d2bf615f9c246eb34fd6d491ad04a0d1a86f796910de76c635ccef2",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "palette_colors": 48,
+      "asset": "/Game/Art/MainMenu/T_MainMenu_Smoke",
+      "alpha_min": 0,
+      "alpha_max": 224,
+      "transparent_pixels": 262215,
+      "opaque_pixels": 0,
+      "partial_pixels": 69561,
+      "coverage_fraction": 0.209663,
+      "occupied_bounds": [
+        0,
+        0,
+        671,
+        432
+      ]
+    },
+    {
+      "name": "LavaGlow",
+      "generated_source": "NearTerrain-Source.png",
+      "source_sha256": "403a243d75a5e3ecfe55120e8b5a14837af0e3ede6c6aefe5209e65209bcf9a2",
+      "production_source": "LavaGlow.png",
+      "production_sha256": "30d098d57d8788d773a786a30053346f1650e1ac0c111d2b021d673c3049aeeb",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "emission_parent": "NearTerrain",
+      "processing": "Exact production terrain hot pixels only; no painted or expanded glow.",
+      "asset": "/Game/Art/MainMenu/T_MainMenu_LavaGlow",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 320762,
+      "opaque_pixels": 11014,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.033197,
+      "occupied_bounds": [
+        43,
+        246,
+        462,
+        432
+      ]
+    },
+    {
+      "name": "MidLavaGlow",
+      "generated_source": "MidCliffs-Source.png",
+      "source_sha256": "070821b2b8e4e09702b3b1721046900ded5a73fc3b0dda8f59654131fe5a154c",
+      "production_source": "MidLavaGlow.png",
+      "production_sha256": "6d6a80b783eb527b275653bb4369f8100c1dc6d15b9b0c476ed6b6b0a8fd3425",
+      "native_dimensions": [
+        768,
+        432
+      ],
+      "native_translation": [
+        0,
+        0
+      ],
+      "emission_parent": "MidCliffs",
+      "processing": "Exact production terrain hot pixels only; no painted or expanded glow.",
+      "asset": "/Game/Art/MainMenu/T_MainMenu_MidLavaGlow",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "transparent_pixels": 327447,
+      "opaque_pixels": 4329,
+      "partial_pixels": 0,
+      "coverage_fraction": 0.013048,
+      "occupied_bounds": [
+        40,
+        93,
+        317,
+        432
+      ]
+    }
+  ],
+  "review": "Native composite and simulated 1.12 cover framing at 1600x900,1920x1080,3440x1440. Actual game rendering remains required."
+}

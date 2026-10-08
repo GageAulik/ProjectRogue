@@ -14,6 +14,7 @@
 #include "RogueArena.h"
 #include "RogueAudio.h"
 #include "RogueSettings.h"
+#include "RogueLaunchFlow.h"
 #include "RogueVFX.h"
 #include "RogueRunReport.h"
 #include "RogueQuestTracker.h"
@@ -723,6 +724,12 @@ void ARogueHero::Tick(float DeltaSeconds)
     const FVector Shake=Camera->GetRightVector()*FMath::Sin(CameraImpulseTime*93.f)+Camera->GetUpVector()*FMath::Sin(CameraImpulseTime*71.f);
     Camera->SetRelativeLocation(RestLocation+Shake*CameraImpulse*ShakeScale*7.f);
     if (!Mode) return;
+    if (const UGameInstance* Instance = GetGameInstance())
+        if (const auto* LaunchFlow = Instance->GetSubsystem<URogueLaunchSubsystem>(); LaunchFlow && LaunchFlow->GetState().BlocksLobbyInput())
+        {
+            MoveInput = FVector2D::ZeroVector;
+            return;
+        }
     const bool bPlaying = Mode->Phase == ERoguePhase::Playing;
     if(bPlaying)NamedItemState.Tick(Mode);
     const bool bWalkingSanctuary = Mode->Phase == ERoguePhase::Preparation && Mode->bInSanctuary && !Mode->bSanctuaryMenuOpen;

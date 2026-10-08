@@ -132,7 +132,11 @@ void ARogueHUD::Button(FName Id, const FString& Value, float X, float Y, float W
     Label(Value,X+W*.5f,Y+(H-TextHeight)*.5f,TextSize,bEnabled?RogueUI::Ivory:RogueUI::Muted,InnerWidth,true,InnerHeight,true);
     bKeywordCaptureSuppressed=WasSuppressed;
     const bool bSalvageModalButton=Id==TEXT("ConfirmSalvageItem")||Id==TEXT("CancelSalvageItem");
-    if (bEnabled) AddHitBox(UIOrigin + FVector2D(X, Y) * UIScale, FVector2D(W, H) * UIScale, Id, true,bSalvageModalButton?210:bDrawingKeywordInspector?160:0);
+    if (bEnabled)
+    {
+        AddHitBox(UIOrigin + FVector2D(X, Y) * UIScale, FVector2D(W, H) * UIScale, Id, true,bSalvageModalButton?210:bDrawingKeywordInspector?160:0);
+        if (bLaunchSettings) LaunchSettingsRegions.Add(Id,FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+H)));
+    }
 }
 
 void ARogueHUD::Bar(float X, float Y, float W, float H, float Ratio, FLinearColor Color)
@@ -184,7 +188,18 @@ void ARogueHUD::DrawHUD()
     float MouseX = -1000.f, MouseY = -1000.f;
     if (PlayerOwner && PlayerOwner->GetMousePosition(MouseX, MouseY)) Pointer = (FVector2D(MouseX, MouseY) - UIOrigin) / UIScale;
     else Pointer = FVector2D(-1000.f, -1000.f);
-    ON_SCOPE_EXIT {DrawCustomCursor();};
+    ON_SCOPE_EXIT
+    {
+        const ERogueLaunchPhase LaunchPhase = GetLaunchPhase();
+        if (LaunchPhase==ERogueLaunchPhase::MainMenu || LaunchPhase==ERogueLaunchPhase::AwaitingConsent || LaunchPhase==ERogueLaunchPhase::Complete)
+            DrawCustomCursor();
+    };
+    LaunchSettingsRegions.Reset();
+    if (DrawLaunchScreen())
+    {
+        DrawLaunchSettingsFocus();
+        return;
+    }
     if (IsStartupTelemetryPromptOpen())
     {
         DrawStartupTelemetryPrompt();
@@ -227,6 +242,7 @@ void ARogueHUD::DrawHUD()
     DrawNearbyInteractionPrompt(Game);
     DrawGearOverlay();
     DrawEvolutionNotice(Game);
+    DrawLaunchLobbyFade();
 }
 
 void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression)
@@ -494,6 +510,7 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
     if(PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton)&&RogueSelectionStyle::IsActionableHit(BoxName))
         FRogueAudio::Play(this,TEXT("UIClick"));
     if (HandleStartupTelemetryClick(BoxName)) return;
+    if (HandleLaunchClick(BoxName)) return;
     if(bSalvageClickDrain) return;
     if(ConfirmSalvageItemId.IsValid()) { HandleSalvageClick(BoxName.ToString()); return; }
     if(HandleKeywordClick(BoxName))return;

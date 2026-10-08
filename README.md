@@ -14,11 +14,18 @@ See [the Causeway guide](Docs/MourningCauseway.md),
 
 ## Play
 
-The current packaged release is **0.23.0-evolutions**. Open
-`Releases/ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64/Play.bat`, or share
-`Releases/ChroniclesOfStyx-0.23.0-evolutions-r2-Windows-x64.zip`.
-The r2 package records its source commit. Earlier local builds remain available
-as launcher fallbacks.
+The new opening sequence fades in **Drugstore Studios**, then presents a new
+volcanic pixel-art title menu before the existing lobby. **Play** rises through
+layered scenery and fades into that lobby. The title remains replaceable text,
+and the main-menu choices are borderless. See [the opening menu guide](Docs/MainMenu.md)
+for title configuration and [verification](Docs/Validation-MainMenu-2026-10-08.md)
+for rendered evidence. The lobby's later visual rework is separate.
+
+The current packaged release is **0.29.0-main-menu**. Open
+`Releases/ChroniclesOfStyx-0.29.0-main-menu-Windows-x64/Play.bat`, or share
+`Releases/ChroniclesOfStyx-0.29.0-main-menu-Windows-x64.zip`.
+The package records its source commit. Earlier local builds remain available
+as launcher fallbacks. See [the new opening's patch notes](Docs/PatchNotes-0.29.0.md).
 Upgrade an acquired power three times, collect the yellow-marked Divine Spark,
 and choose one of two Evolutions from your Powers overview. There are 58
 branches across 29 ordinary powers, with one Spark on each map. Your weapon,
@@ -98,7 +105,7 @@ See [the Ashen Dunes guide](Docs/AshenDunes.md),
 
 Run **`Play.bat`**. Walk north to the gate, press **E**, then choose **Embark** or press **Enter**. The armory is west, talent shrine east, character memorial southwest and forge southeast. Closing a sanctuary panel restores safe walking. Every panel is also available through the menu tabs.
 
-The launcher first checks for `Releases/ChroniclesOfStyx-0.23.0-evolutions-Windows-x64`, then previous 0.22.1, 0.22.0, 0.21.4, 0.21.3, 0.21.2, 0.21.1, 0.21.0, 0.20.3, 0.20.2, 0.20.1, 0.20.0, 0.19.5, 0.19.4, 0.19.3, 0.19.2, 0.19.1, 0.19.0, 0.18.3, 0.18.2 and 0.18.1 releases, then `Packaged/Windows/ProjectRogue.exe`, and falls back to the installed Unreal engine. Keep the entire release folder together. Packages are snapshots and must be rebuilt after source or asset changes. For development, open `ProjectRogue.uproject` and play `/Game/Maps/ShoresOfStyx`. See [Docs/LobbyTypography.md](Docs/LobbyTypography.md) for the current blessing cards, typography and scenery fix. [Docs/Refinement.md](Docs/Refinement.md) retains world/effect provenance and focused validation commands; its earlier gift presentation is superseded. [Docs/Validation-UIPolish.md](Docs/Validation-UIPolish.md) and [Docs/Validation.md](Docs/Validation.md) retain dated evidence for earlier revisions; those results do not certify the current source or package.
+The launcher first checks for the new 0.29.0 main-menu release, then 0.28.1 balance, the retained 0.23.0 and earlier releases, then `Packaged/Windows/ProjectRogue.exe`, and falls back to the installed Unreal engine. Keep the entire release folder together. Packages are snapshots and must be rebuilt after source or asset changes. For development, open `ProjectRogue.uproject` and play `/Game/Maps/ShoresOfStyx`. See [Docs/LobbyTypography.md](Docs/LobbyTypography.md) for the current blessing cards, typography and scenery fix. [Docs/Refinement.md](Docs/Refinement.md) retains world/effect provenance and focused validation commands; its earlier gift presentation is superseded. [Docs/Validation-UIPolish.md](Docs/Validation-UIPolish.md) and [Docs/Validation.md](Docs/Validation.md) retain dated evidence for earlier revisions; those results do not certify the current source or package.
 
 | Input | Action |
 | --- | --- |

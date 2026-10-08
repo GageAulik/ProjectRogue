@@ -79,6 +79,7 @@ void ARogueHUD::DrawSettings(bool bFromPause)
         const float ThumbX=TrackX+4+(TrackWidth-8)*FractionValue;
         SelectionFrame(ThumbX-8,TrackY-7,16,30,Hover,FocusedSetting==Id,true,RogueSelectionStyle::Gold,2.f);
         AddHitBox(UIOrigin+FVector2D(TrackX-9,Y)*UIScale,FVector2D(TrackWidth+18,RowHeight)*UIScale,FName(*(TEXT("Slider_")+Id.ToString())),true);
+        if(bLaunchSettings)LaunchSettingsRegions.Add(FName(*(TEXT("Slider_")+Id.ToString())),FBox2D(FVector2D(TrackX-9,Y),FVector2D(TrackX+TrackWidth+9,Y+RowHeight)));
         const FString Value=I==2?FString::Printf(TEXT("%.2fx"),1800.f/P->CameraWidth):I==3?FString::Printf(TEXT("%.0f%%"),P->InterfaceScale*100):FString::Printf(TEXT("%.0f%%"),FractionValue*100);
         const float ValueHeight=MeasureLineHeight(17);
         Label(Value,1210,ControlCenter-ValueHeight*.5f,17,Ivory,90,true,ValueHeight+2.f);
@@ -146,13 +147,13 @@ bool ARogueHUD::HandleSettingClick(FName Id)
 void ARogueHUD::HandleSettingsDrag()
 {
     auto* G=Mode();auto* PC=GetOwningPlayerController();
-    const bool Visible=G&&((G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&PreparationTab==3)||(G->Phase==ERoguePhase::Paused&&bPauseSettings));
+    const bool Visible=bLaunchSettings||(G&&((G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&PreparationTab==3)||(G->Phase==ERoguePhase::Paused&&bPauseSettings)));
     if(!PC||!Visible||bTelemetrySettings||IsKeywordInputBlocked()){DraggedSetting=NAME_None;return;}
     if(!DraggedSetting.IsNone())
     {
         if(PC->IsInputKeyDown(EKeys::LeftMouseButton))SetSettingFromPointer(DraggedSetting);
         else {DraggedSetting=NAME_None;FRogueAudio::Play(this,TEXT("Menu"));}
     }
-    if(PC->WasInputKeyJustPressed(EKeys::Left))HandleSettingClick(FName(*(TEXT("SettingDown_")+FocusedSetting.ToString())));
-    if(PC->WasInputKeyJustPressed(EKeys::Right))HandleSettingClick(FName(*(TEXT("SettingUp_")+FocusedSetting.ToString())));
+    if(!bLaunchSettings&&PC->WasInputKeyJustPressed(EKeys::Left))HandleSettingClick(FName(*(TEXT("SettingDown_")+FocusedSetting.ToString())));
+    if(!bLaunchSettings&&PC->WasInputKeyJustPressed(EKeys::Right))HandleSettingClick(FName(*(TEXT("SettingUp_")+FocusedSetting.ToString())));
 }

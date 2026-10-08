@@ -42,9 +42,9 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
 {
     using namespace RogueEquipmentUI;
     ArtFrame(TEXT("StonePanel"),96,13,72,192,718,623);
-    Label(TEXT("SHARED COLLECTION"),104,213,21,Gold,410,false,34,true);
+    Label(TEXT("SHARED COLLECTION"),104,211,19,Gold,470,false,34,true);
     const auto& Visible=VisibleInventory(View);
-    Label(FString::Printf(TEXT("%d items"),Visible.Num()),710,218,13,Muted,108,true,25);
+    Label(FString::Printf(TEXT("%d items"),Visible.Num()),710,216,12,Muted,108,true,25);
     static const TCHAR* Filters[]={TEXT("All gear"),TEXT("Weapons"),TEXT("Armor"),TEXT("Boots"),TEXT("Necklaces"),TEXT("Belts"),TEXT("Gloves"),TEXT("Rings"),TEXT("Head")};
     static const TCHAR* Rarities[]={TEXT("All rarities"),TEXT("Common"),TEXT("Magic"),TEXT("Rare"),TEXT("Unique"),TEXT("Legendary")};
     static const TCHAR* Sorts[]={TEXT("Newest"),TEXT("Rarity"),TEXT("Slot"),TEXT("Name"),TEXT("Level")};
@@ -57,8 +57,14 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
     for(int32 Cell=0;Cell<RogueGearLayout::PerPage;++Cell)
     {
         const FBox2D B=RogueGearLayout::Cell(Cell); const FVector2D P=B.Min;
-        SelectionFrame(P.X,P.Y,74,74,false,false,true,RogueSelectionStyle::Bronze*.38f,3.f);
-        const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell; if(!Visible.IsValidIndex(Position)) continue;
+        const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell;
+        if(!Visible.IsValidIndex(Position))
+        {
+            Rect(P.X,P.Y,74,74,FLinearColor::Black);
+            TalentFrame(false,true,false,P.X,P.Y,74,FLinearColor(.27f,.19f,.085f,1));
+            continue;
+        }
+        SelectionFrame(P.X,P.Y,74,74,false,false,true,RogueSelectionStyle::Bronze,3.f);
         const int32 Index=Visible[Position]; const FRogueItem& Item=View->Inventory[Index];
         const bool bCompatible=IsSalvageOpen()?Profile()->GetSalvageItemReason(Item.Id).IsEmpty():View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
         Icon(URogueProgression::GetItemIconName(Item),P.X+6,P.Y+6,62,bCompatible?FLinearColor::White:FLinearColor(.17f,.17f,.17f,.70f));
@@ -77,20 +83,22 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
     Button(TEXT("PrevItems"),TEXT("<"),108,716,44,31,ItemPage>0);
     Label(FString::Printf(TEXT("%d / %d"),ItemPage+1,Pages),220,720,13,Muted,120,true,26);
     Button(TEXT("NextItems"),TEXT(">"),286,716,44,31,ItemPage+1<Pages);
-    Label(IsSalvageOpen()?(bSalvageHammer?TEXT("Click to salvage  /  Esc puts hammer away\nProtected items cannot be salvaged"):TEXT("Hover to inspect  /  Wheel to browse\nBulk salvage uses every matching page")):bGearReadOnly?TEXT("Hover to inspect  /  Wheel to browse"):TEXT("Right-click equip  /  Drag to a slot\nL lock  /  F favorite"),352,711,11,Muted,406,false,48);
+    Line(108,706,756,706,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f),1);
+    Label(IsSalvageOpen()?TEXT("Hover to inspect  /  Wheel: pages"):bGearForge?TEXT("Drag to anvil  /  L: lock  /  F: favorite"):bGearReadOnly?TEXT("Inspect equipment  /  Wheel: pages"):
+        TEXT("Right-click: equip  /  Drag to a slot"),352,716,11,Muted,406,false,29);
     SelectedItem=View->FindItemIndex(SelectedItemId);
     const FRogueItem* Selected=View->Inventory.IsValidIndex(SelectedItem)?&View->Inventory[SelectedItem]:nullptr;
     const FRogueGearRegion* Hover=IsSalvageOpen()?GearRegionAt(Pointer):nullptr;
     const int32 HoverIndex=Hover?View->FindItemIndex(Hover->ItemId):INDEX_NONE;
     const FRogueItem* Summary=View->Inventory.IsValidIndex(HoverIndex)?&View->Inventory[HoverIndex]:Selected;
-    FString SummaryText=Summary?Summary->Name:TEXT("Hover an item to inspect it");
+    FString SummaryText=Summary?Summary->Name:TEXT("Select an item to inspect it");
     if(IsSalvageOpen()&&Summary)
     {
         const FString Reason=Profile()->GetSalvageItemReason(Summary->Id);
         SummaryText+=Reason.IsEmpty()?FString::Printf(TEXT("  /  +%d obols"),Profile()->GetSalvageValue(Profile()->FindItemIndex(Summary->Id))):TEXT("  /  ")+Reason;
     }
-    Label(SummaryText,108,762,IsSalvageOpen()?12:14,Summary?URogueProgression::RarityColor(Summary->Rarity):Muted,bGearReadOnly||IsSalvageOpen()?640:276,false,36,!IsSalvageOpen());
-    if(!bGearReadOnly&&!IsSalvageOpen())
+    Label(SummaryText,108,754,IsSalvageOpen()?12:13,Summary?URogueProgression::RarityColor(Summary->Rarity):Muted,bGearReadOnly||IsSalvageOpen()||bGearForge?640:290,false,46,!IsSalvageOpen());
+    if(!bGearReadOnly&&!IsSalvageOpen()&&!bGearForge)
     {
         Button(TEXT("GoForge"),TEXT("TO FORGE"),400,762,126,33,Selected&&!Selected->bLocked&&!Selected->Affixes.IsEmpty()&&!View->HasPendingReroll());
         Button(TEXT("Salvage"),TEXT("OPEN SALVAGE"),544,762,212,33);
@@ -101,9 +109,9 @@ void ARogueHUD::DrawGearCharacterHeader(URogueProgression* View,float X,float W,
 {
     using namespace RogueEquipmentUI;
     const float C=X+W*.5f; const URogueCharacterDefinition* Character=View->GetCharacterDefinition();
-    Label(bCompact?TEXT("HEPHAESTUS' FORGE"):TEXT("EQUIPMENT"),C,211,17,Gold,W-56,true,31,true);
-    Button(TEXT("GearPrevHero"),TEXT("<"),X+24,251,36,40);
-    Button(TEXT("GearNextHero"),TEXT(">"),X+W-60,251,36,40);
+    Label(bCompact?TEXT("HEPHAESTUS' FORGE"):TEXT("CHARACTER LOADOUT"),X+30,211,17,Gold,W-60,false,31,true);
+    Button(TEXT("GearPrevHero"),TEXT("<"),X+30,260,36,38);
+    Button(TEXT("GearNextHero"),TEXT(">"),X+W-66,260,36,38);
     if(bCompact)
     {
         CharacterPortrait(InspectedCharacterId,X+72,246,54,48);
@@ -111,18 +119,19 @@ void ARogueHUD::DrawGearCharacterHeader(URogueProgression* View,float X,float W,
     }
     else
     {
-        CharacterPortrait(InspectedCharacterId,C-52,231,104,90);
-        Label(Character?Character->DisplayName.ToString():TEXT("The exile"),C,324,24,Ivory,W-58,true,40,true);
-        Label(Profile()->GetActiveCharacterId()==InspectedCharacterId?TEXT("PLAYING AS THIS HERO"):TEXT("BROWSING THIS HERO'S LOADOUT"),C,353,10,Muted,W-40,true,27);
+        CharacterPortrait(InspectedCharacterId,X+86,247,74,72);
+        Label(Character?Character->DisplayName.ToString():TEXT("The exile"),X+178,257,23,Ivory,W-264,false,38,true);
+        Label(Profile()->GetActiveCharacterId()==InspectedCharacterId?TEXT("Current character"):TEXT("Browsing loadout"),X+178,296,11,Muted,W-264,false,25);
+        Line(X+30,335,X+W-30,335,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f),1);
     }
 }
 
 void ARogueHUD::DrawGearSlots(URogueProgression* View)
 {
     using namespace RogueEquipmentUI;
-    ArtFrame(TEXT("StonePanel"),96,13,986,192,382,623);
-    DrawGearCharacterHeader(View,986,382,false);
-    EquipmentSymbol(1,1025,412,302,302,FLinearColor(.45f,.43f,.38f,.65f));
+    ArtFrame(TEXT("StonePanel"),96,13,816,192,552,623);
+    DrawGearCharacterHeader(View,816,552,false);
+    EquipmentSymbol(1,937,424,310,310,FLinearColor(.31f,.27f,.19f,.42f));
     for(int32 S=0;S<URogueProgression::GetEquipmentSlotCount();++S)
     {
         const FBox2D B=RogueGearLayout::Slot(S); const FVector2D P=B.Min;
@@ -140,11 +149,11 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
         else if(bHover) Frame=Gold;
         SelectionFrame(P.X,P.Y,72,72,bHover,false,true,Frame,3.f,false);
         if(Item&&Item->bLocked) EquipmentSymbol(9,P.X+47,P.Y+47,22,22);
-        Label(URogueProgression::EquipmentSlotName(S),P.X+36,P.Y+75,10,S>=6&&RingReplacementSlot==S?Gold:Muted,91,true,22);
+        Label(URogueProgression::EquipmentSlotName(S),P.X+36,P.Y+76,11,S>=6&&RingReplacementSlot==S?Gold:Muted,142,true,26);
         const FName Hit(*FString::Printf(TEXT("GearSlot%d"),S));
         GearRegions.Add({B,Item?Item->Id:FGuid(),S,Hit}); AddHitBox(UIOrigin+P*UIScale,FVector2D(72,72)*UIScale,Hit,true);
     }
-    Label(TEXT("Select a ring slot to choose its replacement."),1177,787,9,Muted,325,true,24);
+    Label(TEXT("Select Ring 1 or Ring 2 for item comparisons."),1092,785,10,Muted,488,true,24);
 }
 
 void ARogueHUD::DrawInventory(URogueProgression* Progression)

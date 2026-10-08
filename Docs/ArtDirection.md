@@ -1,5 +1,37 @@
 # Art direction
 
+## Complete menu rework — October 7, 2026
+
+The approved menu direction uses opaque black reading surfaces and the original
+Power/talent selection art as the shared Greek frame family. The former baked
+gray `StonePanel`/`Button` interiors and thin generic borders are superseded.
+Horizontal buttons and wide panels use measured corner and repeating meander
+samples from `BlessingNeutral`; never stretch the complete tall card to make a
+horizontal panel. Keep the original tall Power cards, overhanging diamond,
+painted laurels, aligned header and rarity treatments intact.
+
+Character selection uses a campfire gathering: real independent idle clips,
+fixed foot anchors, a living fire, a preview and a separate selection action.
+The campfire is original eight-frame bonfire art in `ArtSource/CampfireUI`, with
+crossed logs, a low stone ring, changing flames and sparks, preserved alpha and
+a 64-pixel native frame grid at eight frames per second. The reused sanctuary
+torch/brazier was rejected. Retain its generated original, prompt and measured
+sampling manifest. A restrained flickering amber field surrounds the fire;
+localized sprite shading catches nearby faces and characters turn toward it.
+Arrange the roster from available character definitions and page larger rosters.
+All four existing heroes remain available. Future definitions may opt out of
+the campfire without changing historical saved identities.
+
+Results follow the supplied Death Must Die composition: framed title and time,
+compact summary/damage table, narrow Power rail, diamond build gallery, selected
+details and an integrated Continue action. All values come from the detached
+finished run summary. Quests, Equipment, Forge, Salvage, Dealer, Settings,
+Difficulty, blessing charges, build inspection and offerings share this black
+and ornate frame system and a clearer selection/details/action hierarchy.
+Reference-game screenshots guide composition only; their artwork is not imported.
+This menu work remains the current pixel presentation and does not complete the
+planned illustrated, dimensional Spirit Wings overhaul.
+
 ## Unified selection and non-summon effects polish — October 7, 2026
 
 The original ornate UI artwork is the approved baseline. The October 7 flat

@@ -1,5 +1,21 @@
 # Player-facing naming and wording
 
+## Campfire and unified menu hierarchy — October 7, 2026
+
+Use **Campfire** for character selection. Clicking a gathered character previews
+their own name, level, weapon and innate traits; **Select** commits the character.
+Previewing does not change the active character or resolve a pending Forge choice.
+Keep Hoplite and Keiana as display names, with `FallenHoplite` and `StyxWolf` as
+stable identities. Forge remains shared and must not show a character selector.
+
+Use **Results**, **Your build**, **Settings** and **End Descent** consistently.
+Results show real run-average DPS and recorded totals, without invented ability
+uptime, streaks or clears. Victory names the actual chapter's guardian; retreat
+and defeat retain distinct outcomes. Keep report copying, save status and upload
+status truthful. Optional analytics consent remains equally weighted and never
+blocks play after declining. Black surfaces, ivory text and ornate Greek frames
+replace the previous generic gray presentation throughout interactive menus.
+
 ## Unified selection and Hoplite display name — October 7, 2026
 
 Use **Hoplite** as the playable soldier's display name throughout current menus,

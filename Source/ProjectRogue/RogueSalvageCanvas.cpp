@@ -1,6 +1,7 @@
 #include "RogueHUD.h"
 #include "RogueProgression.h"
 #include "RogueGameMode.h"
+#include "RogueSelectionStyle.h"
 #include "Engine/Canvas.h"
 
 void ARogueHUD::DrawSalvageHammer(float X,float Y,float Size,FLinearColor Tint)
@@ -21,11 +22,14 @@ void ARogueHUD::DrawSalvageHammer(float X,float Y,float Size,FLinearColor Tint)
 void ARogueHUD::DrawSalvage(URogueProgression* Account)
 {
     if(!Account) return;
-    const FLinearColor Ivory(.93f,.86f,.69f,1),Muted(.55f,.56f,.51f,1),Gold(.83f,.58f,.25f,1),Green(.23f,.8f,.47f,1);
-    Button(TEXT("SalvageHammer"),bSalvageHammer?TEXT("HAMMER ACTIVE"):TEXT("SALVAGE BY HAND"),846,310,492,66,true,bSalvageHammer);
-    DrawSalvageHammer(862,326,36);
-    Label(bSalvageHammer?TEXT("Click items to salvage. Esc or right-click puts the hammer away."):
-        TEXT("Take the hammer, then click individual items to salvage them."),846,386,13,Muted,492,false,44);
+    const auto Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold,Green=RogueSelectionStyle::Success;
+    Button(TEXT("SalvageHammer"),bSalvageHammer?TEXT("HAMMER ACTIVE"):TEXT("TAKE HAMMER"),846,310,492,50,true,bSalvageHammer);
+    DrawSalvageHammer(862,320,30);
+    Label(bSalvageHammer?TEXT("Click an item to salvage it. Right-click or Escape to stop."):
+        TEXT("Salvage individual items. Unique and Legendary gear require confirmation."),846,373,13,Muted,492,false,58);
+    Line(846,440,1338,440,Gold.CopyWithNewOpacity(.5f),1);
+    Label(TEXT("MATCHING ITEMS"),846,453,13,Gold,268,false,29,true);
+    Label(TEXT("All pages / Current filters"),1190,454,11,Muted,294,true,27);
     FRogueSalvageFilter Filter; Filter.SlotFilter=InventoryFilter-1; Filter.RarityFilter=InventoryRarity-1; Filter.bFavoritesOnly=bFavoritesOnly;
     const ERogueSalvageBatch Batches[]={ERogueSalvageBatch::Common,ERogueSalvageBatch::Magic,ERogueSalvageBatch::Rare,ERogueSalvageBatch::All};
     const TCHAR* Ids[]={TEXT("SalvageCommon"),TEXT("SalvageMagic"),TEXT("SalvageRare"),TEXT("SalvageAll")};
@@ -33,18 +37,19 @@ void ARogueHUD::DrawSalvage(URogueProgression* Account)
     for(int32 I=0;I<4;++I)
     {
         const FRogueSalvageQuote Quote=Account->GetSalvageQuote(Filter,Batches[I]);
-        const float Y=442+I*62.f;
-        Button(Ids[I],FString::Printf(TEXT("%s  /  %d %s"),Names[I],Quote.ItemIds.Num(),Quote.ItemIds.Num()==1?TEXT("ITEM"):TEXT("ITEMS")),846,Y,326,44,Quote.CanSalvage(),I==3);
-        Label(FString::Printf(TEXT("+%lld obols"),Quote.Obols),1258,Y+11,14,Quote.CanSalvage()?Green:Muted,156,true,28);
+        const float Y=490+I*52.f;
+        Button(Ids[I],FString::Printf(TEXT("%s  /  %d %s"),Names[I],Quote.ItemIds.Num(),Quote.ItemIds.Num()==1?TEXT("ITEM"):TEXT("ITEMS")),846,Y,326,40,Quote.CanSalvage(),I==3);
+        Label(FString::Printf(TEXT("+%lld obols"),Quote.Obols),1258,Y+8,14,Quote.CanSalvage()?Green:Muted,156,true,30);
     }
-    Label(TEXT("Uses your current filters across every page."),846,700,13,Gold,492,false,28);
-    Label(TEXT("Legendary and Unique: hammer only, with confirmation.\nEquipped, locked, favorite and waiting forge items are protected."),846,736,12,Muted,492,false,59);
+    Line(846,704,1338,704,Gold.CopyWithNewOpacity(.5f),1);
+    Label(TEXT("PROTECTED GEAR"),846,718,12,Gold,492,false,26,true);
+    Label(TEXT("Equipped, locked, favorite and pending reforge items are kept. Salvage All excludes Unique and Legendary gear."),846,747,12,Muted,492,false,54);
 }
 
 void ARogueHUD::DrawSalvageOverlay()
 {
     if(!IsSalvageOpen()) return;
-    const FLinearColor Ivory(.93f,.86f,.69f,1),Muted(.55f,.56f,.51f,1),Gold(.83f,.58f,.25f,1),Green(.23f,.8f,.47f,1);
+    const auto Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold,Green=RogueSelectionStyle::Success;
     URogueProgression* Account=Profile(); if(!Account) return;
     if(ConfirmSalvageItemId.IsValid())
     {
@@ -54,18 +59,20 @@ void ARogueHUD::DrawSalvageOverlay()
         ClearKeywordInspection();
         DrawRect(FLinearColor(0,0,0,.83f),0,0,Canvas->SizeX,Canvas->SizeY);
         AddHitBox(FVector2D::ZeroVector,FVector2D(Canvas->SizeX,Canvas->SizeY),TEXT("SalvageModalBlock"),true,200);
-        Rect(414,250,612,390,FLinearColor(.008f,.012f,.015f,.99f));
-        ArtFrame(TEXT("StonePanel"),96,18,410,246,620,398);
-        Label(TEXT("SALVAGE THIS ITEM?"),720,274,24,Gold,544,true,45,true);
-        Icon(URogueProgression::GetItemIconName(Item),684,333,72);
-        Label(Item.Name,720,417,23,URogueProgression::RarityColor(Item.Rarity),536,true,52,true);
-        Label(URogueProgression::RarityName(Item.Rarity),720,471,15,URogueProgression::RarityColor(Item.Rarity),536,true,30,true);
+        Rect(414,222,612,450,FLinearColor::Black);
+        ArtFrame(TEXT("StonePanel"),96,18,410,218,620,458);
+        Label(TEXT("SALVAGE THIS ITEM?"),720,246,23,Gold,544,true,48,true);
+        Icon(URogueProgression::GetItemIconName(Item),446,319,72);
+        Label(Item.Name,540,313,20,URogueProgression::RarityColor(Item.Rarity),450,false,69,true);
+        Label(URogueProgression::RarityName(Item.Rarity),540,393,13,URogueProgression::RarityColor(Item.Rarity),450,false,30,true);
+        Line(442,437,998,437,Gold.CopyWithNewOpacity(.5f),1);
         const FString Reason=Account->GetSalvageItemReason(Item.Id);
-        Label(Reason.IsEmpty()?FString::Printf(TEXT("Permanently destroys this item. Grants +%d obols."),Account->GetSalvageValue(Index)):Reason,
-            720,514,15,Reason.IsEmpty()?Ivory:Muted,536,true,49,false,true);
+        Label(Reason.IsEmpty()?TEXT("Permanently removes this item from the shared collection."):Reason,
+            442,459,15,Reason.IsEmpty()?Ivory:Muted,556,false,84);
+        if(Reason.IsEmpty())Label(FString::Printf(TEXT("+%d obols"),Account->GetSalvageValue(Index)),720,554,18,Green,536,true,40);
         // Modal hitboxes have priority over both the full-screen blocker and collection.
-        Button(TEXT("CancelSalvageItem"),TEXT("KEEP ITEM"),442,578,260,40);
-        Button(TEXT("ConfirmSalvageItem"),TEXT("SALVAGE ITEM"),738,578,260,40,Reason.IsEmpty(),true);
+        Button(TEXT("CancelSalvageItem"),TEXT("KEEP ITEM"),442,614,260,40);
+        Button(TEXT("ConfirmSalvageItem"),TEXT("SALVAGE ITEM"),738,614,260,40,Reason.IsEmpty(),true);
         return;
     }
     if(bSalvageHammer && Pointer.X>=0)

@@ -21,16 +21,19 @@ bool ARogueHUD::IsStartupTelemetryInputBlocked() const
 void ARogueHUD::DrawStartupTelemetryPrompt()
 {
     const FLinearColor Ivory(.93f,.88f,.77f,1), Muted(.67f,.69f,.65f,1), Gold(.83f,.58f,.25f,1);
-    DrawRect(FLinearColor(.006f,.009f,.012f,1),0,0,Canvas->SizeX,Canvas->SizeY);
+    DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Canvas->SizeY);
     DrawMenuBackdrop(3);
-    Panel(150,95,1140,720,true);
-    Label(TEXT("PLAYTEST DATA & GAME ANALYTICS"),720,150,28,Ivory,970,true,65,true);
-    Label(TEXT("Help shape Chronicles of Styx"),720,223,18,Gold,970,true,42);
-    Label(TEXT("Share run results to help us balance the game. Uploads start when a run ends: defeat, victory or End Descent."),240,294,16,Ivory,960,false,72);
-    Label(TEXT("Includes game version, gear, talents, powers, upgrades, combat results and their timing."),240,383,16,Muted,960,false,65);
-    Label(TEXT("Also includes a random installation ID, operating system, CPU, graphics card and memory."),240,459,16,Muted,960,false,65);
-    Label(TEXT("Sent to the developer's Supabase database and Google balance spreadsheet. You can change your choice in Settings > Playtest data."),240,535,16,Muted,960,false,88);
-    Label(TEXT("Sharing is optional. You can play with either choice."),720,637,15,Ivory,960,true,39);
+    Panel(150,95,1140,720);
+    MenuHeading(TEXT("PLAYTEST DATA"),TEXT("Optional game analytics"),720,91,740);
+    Label(TEXT("Help shape Chronicles of Styx"),720,246,23,Ivory,970,true,48,true);
+    Label(TEXT("Share a report when a run ends: defeat, victory or End Descent."),720,305,16,Ivory,960,true,62);
+    Line(720,390,720,563,Gold,.8f);
+    Label(TEXT("YOUR RUN"),240,389,16,Gold,415,false,34,true);
+    Label(TEXT("Game version, gear, talents, powers, upgrades, combat results and their timing."),240,437,15,Muted,415,false,114);
+    Label(TEXT("YOUR INSTALLATION"),785,389,16,Gold,415,false,34,true);
+    Label(TEXT("A random installation ID, operating system, CPU, graphics card and memory."),785,437,15,Muted,415,false,114);
+    Label(TEXT("Sent to the developer's Supabase database and Google balance spreadsheet. Change your choice in Settings > Playtest data."),240,582,14,Muted,960,false,73);
+    Label(TEXT("You can play with either choice."),720,655,14,Ivory,960,true,30);
     const auto* Instance = GetGameInstance();
     const auto* Telemetry = Instance ? Instance->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
     const bool Ready = Telemetry && Telemetry->AreSharingPreferencesLoaded();
@@ -88,15 +91,15 @@ void ARogueHUD::DrawTelemetrySettings()
     auto* Instance=GetGameInstance();
     auto* Telemetry=Instance?Instance->GetSubsystem<URogueTelemetrySubsystem>():nullptr;
     const bool Enabled=Telemetry&&Telemetry->IsSharingEnabled();
-    Panel(150,190,1140,628,true);
-    Art(TEXT("MenuOptions"),175,208,82,82);
-    Label(TEXT("Playtest data"),278,219,24,Ivory,904,false,45,true);
-    Label(TEXT("Help us balance Chronicles of Styx."),280,262,14,Muted,887,false,38);
-    Button(TEXT("TogglePlaytestData"),Enabled?TEXT("SHARE REPORTS: ON"):TEXT("SHARE REPORTS: OFF"),185,325,440,48,Telemetry!=nullptr,Enabled);
-    Label(Telemetry?Telemetry->GetStatusText():TEXT("Reporting is unavailable."),185,394,15,Ivory,1040,false,58);
-    Label(TEXT("When enabled before a run, uploads start when it ends: defeat, victory or End Descent."),185,475,15,Ivory,1040,false,58);
-    Label(TEXT("Reports include your build, upgrades, combat results and their timing."),185,543,14,Muted,1040,false,54);
-    Label(TEXT("A random installation ID, operating system, CPU, graphics card and memory identify the computer used."),185,604,14,Muted,1040,false,70);
-    Label(TEXT("Reports go to the developer's Supabase database and Google balance spreadsheet. Offline reports retry later. Turning sharing off removes unsent uploads."),185,682,13,Muted,1040,false,72);
+    Panel(150,190,1140,628);
+    MenuHeading(TEXT("PLAYTEST DATA"),TEXT("Help balance Chronicles of Styx"),720,187,630);
+    Button(TEXT("TogglePlaytestData"),Enabled?TEXT("SHARE REPORTS: ON"):TEXT("SHARE REPORTS: OFF"),185,325,460,54,Telemetry!=nullptr,Enabled);
+    Label(Telemetry?Telemetry->GetStatusText():TEXT("Reporting is unavailable."),185,410,15,Ivory,460,false,141);
+    Label(TEXT("When enabled before a run, uploads start at defeat, victory or End Descent. Offline reports retry later."),185,586,14,Muted,460,false,120);
+    Line(690,323,690,721,FLinearColor(.37f,.25f,.12f,1));
+    Label(TEXT("WHAT IS SHARED"),736,325,16,Ivory,500,false,34,true);
+    Label(TEXT("Your build, upgrades, combat results and their timing."),736,380,14,Muted,500,false,70);
+    Label(TEXT("A random installation ID, operating system, CPU, graphics card and memory identify the installation used."),736,469,14,Muted,500,false,106);
+    Label(TEXT("Sent to the developer's Supabase database and Google balance spreadsheet. Turning sharing off removes unsent uploads."),736,590,14,Muted,500,false,119);
     Button(TEXT("BackPlaytestData"),TEXT("BACK TO OPTIONS"),185,773,330,36);
 }

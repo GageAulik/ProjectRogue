@@ -1,4 +1,5 @@
 #include "RogueHUD.h"
+#include "RogueSelectionStyle.h"
 #include "RogueProgression.h"
 #include "RogueDivinity.h"
 #include "RogueAnimationProfile.h"
@@ -122,7 +123,7 @@ void ARogueHUD::PixelIconFrame(float X,float Y,float Size,bool bEmphasized)
         DrawRect(Color,Left,Top,Right-Left,Bottom-Top);
     };
     const float Edge=FMath::Clamp(FMath::RoundToFloat(Size*.045f),3.f,6.f),Step=FMath::Max(1.f,FMath::FloorToFloat(Edge*.5f));
-    const FLinearColor Shadow(.022f,.028f,.029f,1),Stone(.25f,.27f,.26f,1),Light(.49f,.48f,.40f,1),Recess(.006f,.010f,.012f,1);
+    const FLinearColor Shadow(0,0,0,1),Stone(.30f,.20f,.08f,1),Light(.64f,.47f,.22f,1),Recess(0,0,0,1);
     const FLinearColor Bronze=bEmphasized?FLinearColor(.72f,.54f,.25f,1):FLinearColor(.46f,.35f,.18f,1);
     Fill(X+Step,Y,Size-Step*2,Size,Shadow);Fill(X,Y+Step,Size,Size-Step*2,Shadow);
     Fill(X+Step,Y+Step,Size-Step*2,Size-Step*2,Stone);
@@ -153,6 +154,8 @@ void ARogueHUD::Art(FName Name,float X,float Y,float W,float H,FLinearColor Tint
 
 void ARogueHUD::ArtFrame(FName TextureName,float SourceInset,float BorderSize,float X,float Y,float W,float H,FLinearColor Tint)
 {
+    if(TextureName==TEXT("StonePanel")||TextureName==TEXT("Button"))
+    {SelectionFrame(X,Y,W,H,false,false,true,RogueSelectionStyle::Bronze);return;}
     UTexture2D* Texture=UIArt.FindRef(TextureName); if(!Texture) return;
     const bool bButton=TextureName==TEXT("Button"),bStone=TextureName==TEXT("StonePanel");
     // Keep the engraved source corners, but give them a slimmer display rail.

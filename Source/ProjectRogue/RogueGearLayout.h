@@ -8,10 +8,10 @@ namespace RogueGearLayout
     inline FBox2D Cell(int32 Index) { const FVector2D P(108+(Index%Columns)*82,294+(Index/Columns)*82); return FBox2D(P,P+FVector2D(74,74)); }
     inline FBox2D Slot(int32 Index)
     {
-        static const FVector2D Positions[]={ {1018,478},{1138,478},{1138,687},{1258,383},{1138,573},{1258,478},{1018,647},{1258,647},{1138,383} };
+        static const FVector2D Positions[]={ {858,469},{1056,469},{1056,687},{1254,359},{1056,578},{1254,469},{858,687},{1254,687},{1056,359} };
         const FVector2D P=Positions[FMath::Clamp(Index,0,8)]; return FBox2D(P,P+FVector2D(72,72));
     }
-    inline FBox2D Anvil() { return FBox2D(FVector2D(970,292),FVector2D(1210,454)); }
+    inline FBox2D Anvil() { return FBox2D(FVector2D(846,302),FVector2D(1338,420)); }
     inline bool Contains(const FBox2D& Box,FVector2D Point) { return Box.bIsValid && Point.X>=Box.Min.X&&Point.X<=Box.Max.X&&Point.Y>=Box.Min.Y&&Point.Y<=Box.Max.Y; }
 }
 

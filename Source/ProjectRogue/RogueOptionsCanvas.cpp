@@ -33,23 +33,22 @@ void ARogueHUD::DrawSettings(bool bFromPause)
     using namespace RogueOptionsUI;
     if(bFromPause)
     {
-        DrawRect(FLinearColor(.006f,.011f,.010f,.88f),0,0,Canvas->SizeX,Canvas->SizeY);
+        DrawRect(FLinearColor(0,0,0,.88f),0,0,Canvas->SizeX,Canvas->SizeY);
         DrawMenuBackdrop(4);
-        Label(TEXT("OPTIONS"),105,109,32,Ivory,840,false,48,true);
+        Label(TEXT("SETTINGS"),105,109,32,Ivory,840,false,48,true);
         Button(TEXT("BackPauseSettings"),TEXT("BACK  [ESC]"),1108,111,238,40);
     }
     auto* P=Settings();if(!P)return;
     if(bTelemetrySettings){DrawTelemetrySettings();return;}
-    Panel(150,190,1140,628,true);
-    Art(TEXT("MenuOptions"),175,208,82,82);
-    Label(TEXT("Make yourself at home"),278,219,24,Ivory,904,false,45,true);
-    Label(TEXT("Audio and display preferences save automatically."),280,262,13,Muted,887,false,29);
+    Panel(150,190,1140,628);
+    MenuHeading(TEXT("AUDIO & VIEW"),TEXT("Preferences save automatically"),720,190,600);
+    Label(TEXT("AUDIO"),185,284,12,Gold,450,false,24,true);
     const TCHAR* Names[]={TEXT("Master volume"),TEXT("Sound effects"),TEXT("Camera zoom"),TEXT("Interface text"),TEXT("Impact flashes"),TEXT("Camera shake")};
     const TCHAR* Details[]={TEXT("All game audio."),TEXT("Combat, warnings, pickups and interface sounds."),TEXT("Farther view to closer view."),TEXT("Adjust reading size."),TEXT("Decorative flashes; zero turns them off."),TEXT("Impact motion; zero keeps the view still.")};
     for(int32 I=0;I<6;++I)
     {
-        const float Y=304.f+I*55.f;const FName Id=Keys[I];const float FractionValue=Fraction(P,I);
-        if(I==2) Line(180,Y-3,1260,Y-3,FLinearColor(.40f,.33f,.19f,.7f));
+        const float Y=I<2?310.f+I*55.f:439.f+(I-2)*49.f;const FName Id=Keys[I];const float FractionValue=Fraction(P,I);
+        if(I==2){Line(180,414,1260,414,Gold,.8f);Label(TEXT("VIEW & EFFECTS"),185,414,12,Gold,450,false,24,true);}
         Label(Names[I],185,Y,16,Ivory,450,false,27);
         Label(Details[I],185,Y+28,11,Muted,587,false,23);
         const float TrackY=Y+17;
@@ -70,10 +69,9 @@ void ARogueHUD::DrawSettings(bool bFromPause)
     const bool ToggleValues[]={P->bShowDamageNumbers,P->bShowCriticalNumbers,P->bShowHealingNumbers};
     for(int32 I=0;I<3;++I)
         Button(FName(ToggleIds[I]),FString::Printf(TEXT("%s: %s"),ToggleNames[I],ToggleValues[I]?TEXT("ON"):TEXT("OFF")),184+I*370,679,338,43,true,ToggleValues[I]);
-    Label(TEXT("White damage, red critical hits, green healing."),185,733,12,Muted,1050,false,28);
+    Label(TEXT("White damage · Red critical hits · Green healing"),185,733,12,Muted,1050,false,28);
     Button(TEXT("ResetView"),TEXT("RESTORE DEFAULTS"),184,773,330,36);
     Button(TEXT("OpenPlaytestData"),TEXT("PLAYTEST DATA"),535,773,276,36);
-    Label(TEXT("Drag sliders or use arrow keys."),1040,778,11,Muted,425,true,27);
 }
 
 void ARogueHUD::SetSettingFromPointer(FName Id)

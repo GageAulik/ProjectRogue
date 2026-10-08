@@ -98,12 +98,8 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         ChapterButton(TEXT("QuestPreviousChapters"),TEXT("<"),Navigation.PreviousBounds,Navigation.bPrevious);
         ChapterButton(TEXT("QuestNextChapters"),TEXT(">"),Navigation.NextBounds,Navigation.bNext);
     }
-    if(UIArt.FindRef(TEXT("QuestBoardBackground")))
-        ArtRegion(TEXT("QuestBoardBackground"),FVector2D::ZeroVector,FVector2D(1,1),72,249,1296,578);
-    else {Panel(72,249,560,578);Panel(650,249,718,578);}
-    Rect(96,269,535,539,FLinearColor(.013f,.018f,.019f,.35f));
-    Rect(654,269,691,539,FLinearColor(.013f,.018f,.019f,.69f));
-    Line(642,275,642,802,FLinearColor(.45f,.37f,.23f,.8f),2);
+    Panel(72,249,1296,599);
+    Line(642,275,642,801,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.65f),1);
     const auto DrawFooter=[&]()
     {
         const auto& State=Progression->GetQuestState();
@@ -113,12 +109,10 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         while(TextSize>11.f&&(MeasureLabel(Count,TextSize,true)+MeasureLabel(Bonus,TextSize,true)>720.f||MeasureLineHeight(TextSize,true)>28.f))TextSize-=.5f;
         const float CountWidth=MeasureLabel(Count,TextSize,true)+4.f,BonusWidth=MeasureLabel(Bonus,TextSize,true)+4.f;
         const float Width=48.f+CountWidth+16.f+BonusWidth,Left=(1440.f-Width)*.5f;
-        // A compact laurel seal belongs to the board's lower trim; leave its
-        // artwork visible instead of adding another detached rectangular panel.
-        Ornament(15,Left,808,38,38,Gold);
-        Line(Left+48,841,Left+Width,841,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.65f),1);
-        Label(Count,Left+48,814,TextSize,Ivory,CountWidth,false,29,true);
-        Label(Bonus,Left+48+CountWidth+16,814,TextSize,Green,BonusWidth,false,29,true);
+        Line(108,813,1332,813,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.45f),1);
+        Ornament(15,Left,818,25,25,Gold);
+        Label(Count,Left+40,817,TextSize,Ivory,CountWidth,false,29,true);
+        Label(Bonus,Left+40+CountWidth+16,817,TextSize,Green,BonusWidth,false,29,true);
     };
     const auto* Board=RogueQuests::Board(QuestCategory,QuestPage);
     if(!Board)
@@ -140,8 +134,11 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     int32 BoardCompleted=0;for(FName Id:IDs)BoardCompleted+=RogueQuests::IsCompleted(State,Id)?1:0;
     Label(Pages>1?FString::Printf(TEXT("Board %d of %d  /  %d of %d complete"),QuestPage+1,Pages,BoardCompleted,IDs.Num()):
         FString::Printf(TEXT("%d of %d complete"),BoardCompleted,IDs.Num()),364,300,11,Muted,470,true,27);
-    const float DotStart=364-(Pages*13-5)*.5f;
-    for(int32 Page=0;Page<Pages;++Page)Rect(DotStart+Page*13,324,8,3,Page==QuestPage?Gold:FLinearColor(.29f,.30f,.27f,1));
+    if(RogueQuestNavigation::AllowsBoardPaging(QuestCategories(),QuestCategory))
+    {
+        const float DotStart=364-(Pages*13-5)*.5f;
+        for(int32 Page=0;Page<Pages;++Page)Rect(DotStart+Page*13,324,8,3,Page==QuestPage?Gold:FLinearColor(.29f,.30f,.27f,1));
+    }
 
     const auto DrawQuestIcon=[&](const FRogueQuestPresentation& View,float X,float Y,float Size)
     {
@@ -178,8 +175,18 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         else if(View.PowerIconIndex!=INDEX_NONE)PowerIcon(View.PowerIconIndex,X,Y,Size,FLinearColor(.6f,.62f,.6f,1));
         else Icon(View.Icon,X,Y,Size,FLinearColor(.6f,.62f,.6f,1));
     };
-    // Only real quest slots receive a frame. Unused cells retain the bare board
-    // artwork, so the complete branching silhouette is readable from the start.
+    // Discovery connections use the same live topology as revelation. They
+    // convey neighboring slots without revealing a hidden objective's data.
+    for(int32 Index=0;Index<IDs.Num();++Index)
+        for(FName Neighbor:RogueQuests::BoardNeighbors(State,IDs[Index]))
+        {
+            if(IDs.IndexOfByKey(Neighbor)<=Index)continue;
+            const FVector2D A=RogueQuestLayout::TileCenter(RogueQuests::BoardGrid(State,IDs[Index]));
+            const FVector2D B=RogueQuestLayout::TileCenter(RogueQuests::BoardGrid(State,Neighbor));
+            const bool bRevealing=RogueQuests::IsCompleted(State,IDs[Index])||RogueQuests::IsCompleted(State,Neighbor);
+            Line(A.X,A.Y,B.X,B.Y,(bRevealing?Gold:RogueSelectionStyle::Bronze).CopyWithNewOpacity(bRevealing?.65f:.3f),2);
+        }
+    // Only occupied slots receive a frame; the branching silhouette stays clear.
     for(FName Id:IDs)
     {
         const auto View=RogueQuests::Present(State,Id);
@@ -188,12 +195,13 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         const bool Hovered=Bounds.IsInsideOrOn(Pointer);
         const bool Focused=bQuestKeyboardFocus&&View.Id==FocusedQuest;
         if(Hovered)HoveredQuest=View.Id;
-        SelectionFrame(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,
-            Hovered,Selected||Focused,true,View.bCompleted?Gold:RogueSelectionStyle::Bronze);
-        if(!View.bRevealed)
+        if(!View.bRevealed&&!Hovered&&!Selected&&!Focused)
         {
-            Rect(At.X+5,At.Y+5,51,51,FLinearColor(.009f,.013f,.016f,.85f));
+            Rect(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,FLinearColor::Black);
+            TalentFrame(false,true,false,At.X,At.Y,RogueQuestLayout::TileSize,FLinearColor(.27f,.19f,.085f,1));
         }
+        else SelectionFrame(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,
+            Hovered,Selected||Focused,true,View.bCompleted?Gold:RogueSelectionStyle::Bronze);
         DrawQuestIcon(View,At.X+6,At.Y+6,49);
         if(View.bCompleted)
         {
@@ -226,24 +234,28 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
     else Label(BoardCompleted==IDs.Num()?TEXT("Every quest on this board is complete."):TEXT("Complete nearby quests to discover more."),116,787,11,BoardCompleted==IDs.Num()?Green:Muted,501,false,24);
 
     const auto Selected=RogueQuests::Present(State,SelectedQuest);
-    SelectionFrame(962,287,76,76,false,false,true,Selected.bCompleted?Gold:RogueSelectionStyle::Bronze);
-    DrawQuestIcon(Selected,970,295,60);
-    Label(Selected.Title,998,377,25,Ivory,610,true,65,true);
+    SelectionFrame(690,283,76,76,false,false,true,Selected.bCompleted?Gold:RogueSelectionStyle::Bronze);
+    DrawQuestIcon(Selected,698,291,60);
+    Label(Selected.Title,790,286,24,Ivory,524,false,96,true);
+    Line(690,389,1314,389,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f),1);
     if(!Selected.bRevealed)
     {
-        Label(TEXT("?"),1000,305,24,Muted,45,true,38,true);
-        Label(TEXT("A story waiting to be found."),998,494,21,Ivory,602,true,52);
-        Label(TEXT("Complete nearby quests to uncover this objective. Hidden quests still track your progress and can be completed at any time."),695,596,18,Muted,607,false,116);
+        Label(TEXT("?"),728,303,24,Muted,45,true,38,true);
+        Label(TEXT("A story waiting to be found."),690,424,21,Ivory,624,false,65);
+        Label(TEXT("Complete a connected quest to reveal this objective."),690,532,18,Muted,624,false,83);
+        Label(TEXT("Hidden quests still track progress and can be completed at any time."),690,665,15,Ivory,624,false,93);
     }
     else
     {
-        Label(Selected.Story,690,452,15,Muted,611,false,45);
-        Label(Selected.Description,690,507,19,Ivory,611,false,173);
-        Bar(691,694,610,10,float(Selected.Progress)/FMath::Max<int64>(1,Selected.Target),Selected.bCompleted?Green:Gold);
-        Label(Selected.bCompleted?TEXT("Completed"):FString::Printf(TEXT("%lld / %lld"),Selected.Progress,Selected.Target),691,714,16,Selected.bCompleted?Green:Ivory,355,false,30);
-        Label(Selected.bCompleted?FString::Printf(TEXT("%d obols received"),Selected.ObolReward):FString::Printf(TEXT("Reward: %d obols"),Selected.ObolReward),1103,716,14,Gold,199,false,28);
-        Label(TEXT("+0.25% XP earned during runs for all characters"),691,751,17,Green,610,false,29);
-        if(!Selected.UnlockDescription.IsEmpty())Label(Selected.UnlockDescription,691,788,14,Gold,610,false,27);
+        Label(Selected.Story,690,408,14,Muted,624,false,74);
+        Label(TEXT("OBJECTIVE"),690,495,12,Gold,624,false,27,true);
+        Label(Selected.Description,690,530,18,Ivory,624,false,112);
+        Bar(690,659,624,8,float(Selected.Progress)/FMath::Max<int64>(1,Selected.Target),Selected.bCompleted?Green:Gold);
+        Label(Selected.bCompleted?TEXT("Completed"):FString::Printf(TEXT("%lld / %lld"),Selected.Progress,Selected.Target),690,679,15,Selected.bCompleted?Green:Ivory,292,false,33);
+        Label(FString::Printf(TEXT("+%d obols%s"),Selected.ObolReward,Selected.bCompleted?TEXT(" received"):TEXT("")),1162,681,13,Green,300,true,30);
+        Line(690,719,1314,719,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.45f),1);
+        Label(TEXT("+0.25% XP earned during runs for all characters"),690,732,14,Green,624,false,37);
+        if(!Selected.UnlockDescription.IsEmpty())Label(Selected.UnlockDescription,690,773,12,Gold,624,false,35);
     }
     DrawFooter();
 }

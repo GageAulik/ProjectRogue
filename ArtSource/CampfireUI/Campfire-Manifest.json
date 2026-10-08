@@ -1,0 +1,355 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "source": "Campfire-Generated.png",
+  "source_dimensions": [
+    1774,
+    887
+  ],
+  "source_sha256": "9bc94393a8d978346b0aa2fa9cb079f1eadd7a9e3fc4bc950dc89ff4db4023a9",
+  "prompt": "Campfire-Prompt.txt",
+  "production_source": "Campfire.png",
+  "production_sha256": "f618ec43dad745acf703558eb0a10e49d4bfbf3780be717867e773337dced267",
+  "production_dimensions": [
+    256,
+    128
+  ],
+  "frame_dimensions": [
+    64,
+    64
+  ],
+  "columns": 4,
+  "rows": 2,
+  "frame_count": 8,
+  "frames_per_second": 8,
+  "asset": "/Game/Art/CampfireUI/T_Campfire",
+  "processing": "Equal source grid cells resized to 64x64 with NEAREST. Generated RGBA alpha retained; no palette repaint, alpha thresholding, synthetic frames or reused torch art.",
+  "frames": [
+    {
+      "index": 0,
+      "source_cell_pixels": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "source_visible_bounds_alpha96": [
+        59,
+        29,
+        377,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        4,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.0,
+        0.0
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "059cb2fd4f24b4b411764574b74fedf314636c4ee70767c0f8c116c03c7739ca"
+    },
+    {
+      "index": 1,
+      "source_cell_pixels": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "source_visible_bounds_alpha96": [
+        59,
+        72,
+        377,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        10,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        64,
+        0,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.25,
+        0.0
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "897a7fb5f2a16b2071593d99cfd8e73db3417013efccac06da2ea73581bcd4a9"
+    },
+    {
+      "index": 2,
+      "source_cell_pixels": [
+        887,
+        0,
+        1330,
+        444
+      ],
+      "source_visible_bounds_alpha96": [
+        60,
+        18,
+        377,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        3,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        128,
+        0,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.5,
+        0.0
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "d3ccc2b71949c6fe787e3937254564b7e8e10d7f6c8e6246c386eb427fe3a95c"
+    },
+    {
+      "index": 3,
+      "source_cell_pixels": [
+        1330,
+        0,
+        1774,
+        444
+      ],
+      "source_visible_bounds_alpha96": [
+        60,
+        68,
+        378,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        10,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        192,
+        0,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.75,
+        0.0
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "a16a110d453a51fc74a7fc01a236a3c553e828fdc4ae1138e31fcf575002de7c"
+    },
+    {
+      "index": 4,
+      "source_cell_pixels": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "source_visible_bounds_alpha96": [
+        59,
+        108,
+        378,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        16,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.0,
+        0.5
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "d1a483a12499b37499bdb7118845e013da2ef289bd1924522bc77635e2514a29"
+    },
+    {
+      "index": 5,
+      "source_cell_pixels": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "source_visible_bounds_alpha96": [
+        59,
+        65,
+        377,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        9,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        64,
+        64,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.25,
+        0.5
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "b2119bf47528f8fd242e28ae7f44c88e18506a684fb54aab82243ab0d41198eb"
+    },
+    {
+      "index": 6,
+      "source_cell_pixels": [
+        887,
+        444,
+        1330,
+        887
+      ],
+      "source_visible_bounds_alpha96": [
+        60,
+        34,
+        377,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        6,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        128,
+        64,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.5,
+        0.5
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "d832c416b88d2ed7fbd7b8771c3b2ddf75f124924285b37c35027a79e489b02d"
+    },
+    {
+      "index": 7,
+      "source_cell_pixels": [
+        1330,
+        444,
+        1774,
+        887
+      ],
+      "source_visible_bounds_alpha96": [
+        60,
+        28,
+        378,
+        427
+      ],
+      "native_visible_bounds_alpha96": [
+        9,
+        4,
+        54,
+        62
+      ],
+      "atlas_pixels": [
+        192,
+        64,
+        64,
+        64
+      ],
+      "uv_min": [
+        0.75,
+        0.5
+      ],
+      "uv_size": [
+        0.25,
+        0.5
+      ],
+      "anchor": [
+        0.5,
+        0.953125
+      ],
+      "native_frame_sha256": "9a0433633a02376db6ff56ef872517e335aed50250d47d5fbe759c17fcb9da70"
+    }
+  ],
+  "checks": {
+    "eight_unique_frames": true,
+    "fixed_native_baseline": true,
+    "genuine_transparency": true,
+    "no_source_overwrite": true
+  },
+  "limits": "Sampling checks establish source geometry and distinct poses only. Actual menu rendering and human review establish animation and glow quality. Review GIF uses a black matte only for inspection; production PNG remains transparent."
+}

@@ -258,7 +258,7 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
     if(!Nodes.Contains(SelectedTalent)) {SelectedTalent=Nodes[0];bTalentViewInitialized=false;}
     if(!bTalentViewInitialized) FitTalentBranch();
     const FName Character=Talents[Nodes[0]].CharacterId;
-    DrawRect(FLinearColor(.004f,.008f,.014f,1),0,0,Canvas->SizeX,Canvas->SizeY);
+    DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Canvas->SizeY);
     const float FullW=Canvas->SizeX/UIScale,FullH=Canvas->SizeY/UIScale;
     const float BackScale=FMath::Max(FullW/1440.f,FullH/900.f);
     Art(TEXT("AscensionTreeScene"),720.f-720.f*BackScale,450.f-450.f*BackScale,1440.f*BackScale,900.f*BackScale);
@@ -372,7 +372,7 @@ void ARogueHUD::DrawTalents(URogueProgression* Progression)
 
     if(bConfirmRespec)
     {
-        Rect(0,0,1440,900,FLinearColor(.002f,.004f,.009f,.82f));
+        Rect(0,0,1440,900,FLinearColor(0,0,0,.82f));
         Panel(465,346,510,351,true);
         Label(TEXT("Reset this character's talents?"),720,374,23,Ivory,450,true,69,true);
         Label(TEXT("Recover every spent talent point. Your character level and XP stay the same."),496,456,17,Muted,448,false,89);

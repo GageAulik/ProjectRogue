@@ -168,6 +168,8 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         if (!bInMenu && WasInputKeyJustPressed(EKeys::SpaceBar)) Hero->TryDodge();
     }
 
+    if(RogueHUD&&RogueHUD->HandleCharacterMenuInput()) return;
+    if(RogueHUD&&RogueHUD->HandleResultsInput()) return;
     if(RogueHUD&&RogueHUD->HandleQuestInput(DeltaTime)) return;
     if(RogueHUD&&RogueHUD->HandleDealerInput(DeltaTime)) return;
     if(RogueHUD&&RogueHUD->HandleGearInput(DeltaTime)) return;

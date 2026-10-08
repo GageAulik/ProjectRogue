@@ -23,6 +23,8 @@ public:
     URogueCharacterDefinition();
     UPROPERTY(EditAnywhere, BlueprintReadOnly) FName CharacterId = TEXT("FallenHoplite");
     UPROPERTY(EditAnywhere, BlueprintReadOnly) FText DisplayName;
+    /** Catalog visibility for future/prototype heroes; existing heroes remain available. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly) bool bAvailableInCampfire = true;
     UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(MultiLine=true)) FText Description;
     UPROPERTY(EditAnywhere, BlueprintReadOnly) FRogueStats BaseStats;
     UPROPERTY(EditAnywhere, BlueprintReadOnly) ERogueWeapon PrimaryWeapon = ERogueWeapon::Spear;

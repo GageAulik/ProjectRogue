@@ -111,7 +111,7 @@ bool ARogueHUD::PlaceOnAnvil(const FGuid& ItemId)
     else
     {
         AnvilItemId=ItemId; SelectedItemId=ItemId; CraftAffix=Item.Affixes.IsValidIndex(Item.RerollSlot)?Item.RerollSlot:0;
-        CraftPoolPage=0; bCraftPoolOpen=false; GearStatus=TEXT("Choose a modifier. Placing an item costs nothing."); GearStatusTime=3.f; return true;
+        CraftPoolPage=0; bCraftPoolOpen=false; GearStatus.Reset(); GearStatusTime=0.f; return true;
     }
     GearStatusTime=4.f; return false;
 }

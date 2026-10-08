@@ -70,7 +70,7 @@ void ARogueHUD::DrawRunPowerTooltip(ARogueGameMode* Game)
         if(PlayerOwner->WasInputKeyJustPressed(EKeys::MouseScrollUp))BuildTooltipScroll-=90.f;
     }
     BuildTooltipScroll=FMath::Clamp(BuildTooltipScroll,0.f,BuildTooltipMaxScroll);
-    Rect(X+6,Y+6,Width,Height,FLinearColor(0,0,0,.7f));Rect(X,Y,Width,Height,FLinearColor(.008f,.014f,.021f,1));
+    Rect(X+6,Y+6,Width,Height,FLinearColor(0,0,0,.7f));Rect(X,Y,Width,Height,FLinearColor::Black);
     ArtFrame(TEXT("StonePanel"),96,9,X,Y,Width,Height);Border(X+5,Y+5,Width-10,Height-10,FLinearColor(.40f,.30f,.17f,1),1);
     float TextY=Y+Padding;
     for(const auto& Row:Header){Label(Row.Text,X+Padding,TextY,Row.Size,Row.Color,TextWidth,false,Row.Height,Row.bDisplay);TextY+=Row.Height;}

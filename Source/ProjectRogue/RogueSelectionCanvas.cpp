@@ -6,6 +6,7 @@
 #include "RoguePlayerController.h"
 #include "RogueAudio.h"
 #include "Engine/Canvas.h"
+#include "CanvasItem.h"
 #include "Engine/Texture2D.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -38,31 +39,34 @@ void ARogueHUD::SelectionFrame(float X,float Y,float W,float H,bool bHover,bool 
         TalentFrame(false,Owned,bEnabled&&(bHover||bSelected),X,Y,W,FrameTint);
         return;
     }
-    const bool Compact=H<70.f;
-    if(!Compact&&bEnabled)
+    // Measured rails from the approved ability painting. Its black center is
+    // live, so no baked gray panel can leak through. Corners remain square;
+    // the Greek-key bands repeat at their native proportions instead of stretching.
+    if(bFill)Rect(X,Y,W,H,FLinearColor::Black);
+    UTexture2D* Texture=UIArt.FindRef(TEXT("BlessingNeutral"));if(!Texture)return;
+    const float Edge=FMath::Min(H<70.f?6.f:12.f,FMath::Min(W,H)*.22f);
+    const float Corner=Edge*1.35f;
+    const auto Sample=[&](float SX,float SY,float SW,float SH,float DX,float DY,float DW,float DH)
+    {ArtRegion(TEXT("BlessingNeutral"),FVector2D(SX/948.f,SY/1659.f),FVector2D(SW/948.f,SH/1659.f),DX,DY,DW,DH,Tint);};
+    Sample(79,157,42,51,X,Y,Corner,Corner);
+    Sample(829,157,42,51,X+W-Corner,Y,Corner,Corner);
+    Sample(79,1496,42,51,X,Y+H-Corner,Corner,Corner);
+    Sample(829,1496,42,51,X+W-Corner,Y+H-Corner,Corner,Corner);
+    const float HorizontalStep=Edge*4.f,VerticalStep=Edge*3.f;
+    for(float Offset=Corner;Offset<W-Corner;Offset+=HorizontalStep)
     {
-        Tint=bHover?FLinearColor(1.15f,1.10f,.95f,1):bSelected?FLinearColor(1.08f,1.02f,.89f,1):FLinearColor::White;
-        if(Pressed)Tint=Tint*FLinearColor(.86f,.86f,.86f,1.f);
+        const float Length=FMath::Min(HorizontalStep,W-Corner-Offset),Fraction=Length/HorizontalStep;
+        Sample(130,157,140*Fraction,51,X+Offset,Y,Length,Edge);
+        Sample(130,1496,140*Fraction,51,X+Offset,Y+H-Edge,Length,Edge);
     }
-    const FName ArtName=Compact?TEXT("Button"):TEXT("StonePanel");
-    const float SourceInset=Compact?24.f:96.f,BorderSize=Compact?10.f:20.f;
-    if(bFill){ArtFrame(ArtName,SourceInset,BorderSize,X,Y,W,H,Tint);return;}
-    // Border-only overlays use the same measured original nine-slice. Skipping
-    // its center preserves any icon, map preview or illustration already drawn.
-    UTexture2D* Texture=UIArt.FindRef(ArtName);if(!Texture)return;
-    const float Rail=BorderSize*(Compact?.55f:.64f);
-    const float BX=FMath::Min(Rail,W*.22f),BY=FMath::Min(Rail,H*.22f);
-    const float U=Compact?.10f:.20f,V=Compact?.24f:.20f;
-    const FVector2D Origin=Compact?FVector2D(.009f,.17f):FVector2D::ZeroVector,Span=Compact?FVector2D(.982f,.61f):FVector2D(1,1);
-    const float PX[]={X,X+BX,X+W-BX,X+W},PY[]={Y,Y+BY,Y+H-BY,Y+H};
-    const float TX[]={0,U,1-U,1},TY[]={0,V,1-V,1};
-    for(int32 Row=0;Row<3;++Row)for(int32 Col=0;Col<3;++Col)
+    for(float Offset=Corner;Offset<H-Corner;Offset+=VerticalStep)
     {
-        if(Row==1&&Col==1)continue;
-        FVector2D Start(TX[Col],TY[Row]),CellSpan(TX[Col+1]-TX[Col],TY[Row+1]-TY[Row]);
-        if(!Compact&&Col==1&&Row!=1){Start.X=.225;CellSpan.X=.12;}
-        ArtRegion(ArtName,Origin+Start*Span,CellSpan*Span,PX[Col],PY[Row],PX[Col+1]-PX[Col],PY[Row+1]-PY[Row],Tint);
+        const float Length=FMath::Min(VerticalStep,H-Corner-Offset),Fraction=Length/VerticalStep;
+        Sample(79,400,32,96*Fraction,X,Y+Offset,Edge,Length);
+        Sample(838,400,32,96*Fraction,X+W-Edge,Y+Offset,Edge,Length);
     }
+    if(bEnabled&&(bHover||bSelected))
+        Border(X+Edge,Y+Edge,W-2*Edge,H-2*Edge,Pressed?RogueSelectionStyle::Bronze:RogueSelectionStyle::Gold,Pressed?2.f:1.f);
 }
 
 void ARogueHUD::SelectionPowerIcon(int32 Index,float X,float Y,float Size,bool bHover,bool bSelected,FLinearColor Accent)
@@ -81,6 +85,39 @@ void ARogueHUD::SelectionChoiceHeader(const FString& Title,const FString& Detail
     while(Size>16.f&&(MeasureLineHeight(Size,true)>40.f||MeasureLabel(Title,Size,true)>550.f))Size-=.5f;
     Label(Title,RogueBlessingLayout::ChoiceCenterX,67.f-MeasureLineHeight(Size,true)*.5f,Size,Ivory,550,true,40,true);
     if(!Detail.IsEmpty())Label(Detail,RogueBlessingLayout::ChoiceCenterX,114.f-MeasureLineHeight(12.f)*.5f,12,Gold,550,true,26);
+}
+
+void ARogueHUD::MenuHeading(const FString& Title,const FString& Detail,float CenterX,float Top,float Width)
+{
+    const float Height=Width*368.f/2124.f;
+    ArtRegion(TEXT("BlessingHeader"),FVector2D(24.f/2171.f,140.f/724.f),FVector2D(2124.f/2171.f,368.f/724.f),
+        CenterX-Width*.5f,Top,Width,Height);
+    // Blacken only the measured inset (source y416..478); retain its carved
+    // gold rim, rather than putting a small black box on a gray metal plate.
+    Rect(CenterX-Width*.178f,Top+Height*.75f,Width*.356f,Height*.1685f,FLinearColor::Black);
+    float Size=29.f;
+    while(Size>16.f&&(MeasureLineHeight(Size,true)>Height*.32f||MeasureLabel(Title,Size,true)>Width*.70f))Size-=.5f;
+    Label(Title,CenterX,Top+Height*.42f-MeasureLineHeight(Size,true)*.5f,Size,RogueSelectionStyle::Ivory,Width*.70f,true,Height*.34f,true);
+    if(!Detail.IsEmpty())Label(Detail,CenterX,Top+Height*.84f-MeasureLineHeight(12.f)*.5f,12,RogueSelectionStyle::Gold,Width*.65f,true,Height*.20f);
+}
+
+void ARogueHUD::SelectionDiamondFrame(float X,float Y,float Size,bool bSelected)
+{
+    UTexture2D* Texture=UIArt.FindRef(TEXT("BlessingNeutral"));if(!Texture||!Texture->GetResource())return;
+    const FVector2D Points[]={FVector2D(.5,0),FVector2D(1,.5),FVector2D(.5,1),FVector2D(0,.5)};
+    const FVector2D Cell(314.f/948.f,12.f/1659.f),Span(322.f/948.f,322.f/1659.f);
+    const FLinearColor Tint=bSelected?FLinearColor(1.3f,1.16f,.9f,1):FLinearColor(.82f,.82f,.76f,1);
+    TArray<FCanvasUVTri> Triangles;
+    for(int32 I=0;I<4;++I)
+    {
+        FCanvasUVTri Tri;
+        Tri.V0_Pos=UIOrigin+(FVector2D(X,Y)+FVector2D(.5,.5)*Size)*UIScale;
+        Tri.V1_Pos=UIOrigin+(FVector2D(X,Y)+Points[I]*Size)*UIScale;
+        Tri.V2_Pos=UIOrigin+(FVector2D(X,Y)+Points[(I+1)%4]*Size)*UIScale;
+        Tri.V0_UV=Cell+FVector2D(.5,.5)*Span;Tri.V1_UV=Cell+Points[I]*Span;Tri.V2_UV=Cell+Points[(I+1)%4]*Span;
+        Tri.V0_Color=Tri.V1_Color=Tri.V2_Color=Tint;Triangles.Add(Tri);
+    }
+    FCanvasTriangleItem Item(Triangles,Texture->GetResource());Item.BlendMode=SE_BLEND_Translucent;Canvas->DrawItem(Item);
 }
 
 FName ARogueHUD::CursorHitAt(FVector2D ScreenPosition) const

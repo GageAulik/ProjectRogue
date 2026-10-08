@@ -13,7 +13,7 @@ FString ARogueHUD::KeywordScreenIdentity() const
     const auto* G=Mode(); if(!G)return FString();
     const auto* P=Profile();
     return FString::Printf(TEXT("%d:%d:%d:%d:%d:%s:%s:%s"),int32(G->Phase),G->bSanctuaryMenuOpen,PreparationTab,G->bRunOverviewOpen,RunOverviewTab,
-        P?*P->GetActiveCharacterId().ToString():TEXT(""),*InspectedCharacterId.ToString(),PreparationTab==7?*UpgradeCharacterId.ToString():TEXT(""));
+        P?*P->GetActiveCharacterId().ToString():TEXT(""),*InspectedCharacterId.ToString(),PreparationTab==7?*UpgradeCharacterId.ToString():PreparationTab==4?*CharacterPreviewId.ToString():TEXT(""));
 }
 
 void ARogueHUD::BeginKeywordFrame()
@@ -128,9 +128,11 @@ bool ARogueHUD::UpdateKeywordInspection(bool bAltDown,bool bFocused)
             FrozenKeywordSource=*Chosen;
             const URogueProgression* P=IsGearOpen()?EquipmentView():Profile();
             const bool Altar=Mode()&&Mode()->Phase==ERoguePhase::Preparation&&PreparationTab==7;
-            const auto* Character=Altar?URogueCharacterConfiguration::FindDefinition(UpgradeCharacterId):P?P->GetCharacterDefinition():nullptr;
-            KeywordCharacter=Altar?UpgradeCharacterId:P?P->GetActiveCharacterId():NAME_None;
-            KeywordWeapon=Altar&&Character?Character->PrimaryWeapon:P?P->GetPrimaryWeapon():ERogueWeapon::Spear;
+            const bool Campfire=Mode()&&Mode()->Phase==ERoguePhase::Preparation&&PreparationTab==4;
+            const FName Viewed=Altar?UpgradeCharacterId:Campfire?CharacterPreviewId:P?P->GetActiveCharacterId():NAME_None;
+            const auto* Character=(Altar||Campfire)?URogueCharacterConfiguration::FindDefinition(Viewed):P?P->GetCharacterDefinition():nullptr;
+            KeywordCharacter=Viewed;
+            KeywordWeapon=(Altar||Campfire)&&Character?Character->PrimaryWeapon:P?P->GetPrimaryWeapon():ERogueWeapon::Spear;
             KeywordContext=Character?Character->DisplayName.ToString():TEXT("Current view");
             bKeywordAwaitingSource=false;
         }

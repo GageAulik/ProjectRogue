@@ -18,7 +18,7 @@ namespace RogueSelectionStyle
     inline const FLinearColor Muted(.57f,.60f,.56f,1.f);
     inline const FLinearColor Bronze(.70f,.48f,.23f,1.f);
     inline const FLinearColor Gold(.93f,.71f,.36f,1.f);
-    inline const FLinearColor Recess(.012f,.026f,.031f,.97f);
+    inline const FLinearColor Recess(0,0,0,1);
     inline const FLinearColor Success(.49f,.76f,.65f,1.f);
-    inline const FLinearColor Shadow(.004f,.008f,.011f,1.f);
+    inline const FLinearColor Shadow(0,0,0,1.f);
 }

@@ -1,11 +1,14 @@
 param(
     [string]$Label='Review01',
     [switch]$DestinationArtOnly,
+    [switch]$InteractiveMenusOnly,
+    [switch]$MenuReworkReview,
     [string]$Editor='B:/Unreal Engine/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
 )
 $ErrorActionPreference='Stop'
 $project=[System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if($Label -notmatch '^[A-Za-z0-9_-]+$'){throw 'Use a simple unique review label.'}
+if((@($DestinationArtOnly.IsPresent,$InteractiveMenusOnly.IsPresent,$MenuReworkReview.IsPresent) | Where-Object {$_}).Count -gt 1){throw 'Choose one capture mode.'}
 if(!(Test-Path -LiteralPath $Editor)){throw 'Build the project editor before capturing production UI.'}
 $workingBinaries=(Join-Path $project 'Binaries')+[IO.Path]::DirectorySeparatorChar
 if(Get-CimInstance Win32_Process | Where-Object {
@@ -42,7 +45,9 @@ $arguments=@(
     ('-UserDir="'+$userDir+'"'),('-abslog="'+$log+'"')
 )
 if($DestinationArtOnly){$arguments+='-RogueDestinationArtOnly'}
+if($InteractiveMenusOnly){$arguments+='-RogueInteractiveMenusOnly'}
+if($MenuReworkReview){$arguments+='-RogueMenuReworkReview'}
 $process=Start-Process -FilePath $Editor -ArgumentList $arguments -PassThru -WindowStyle Hidden
-$record=[pscustomobject]@{Pid=$process.Id;Label=$Label;DestinationArtOnly=$DestinationArtOnly.IsPresent;Output=$output;Report=(Join-Path $output 'Report.json');ProtectedBefore=$baselinePath;UserDir=$userDir;Log=$log;Executable=$Editor}
+$record=[pscustomobject]@{Pid=$process.Id;Label=$Label;DestinationArtOnly=$DestinationArtOnly.IsPresent;InteractiveMenusOnly=$InteractiveMenusOnly.IsPresent;MenuReworkReview=$MenuReworkReview.IsPresent;Output=$output;Report=(Join-Path $output 'Report.json');ProtectedBefore=$baselinePath;UserDir=$userDir;Log=$log;Executable=$Editor}
 $record | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $validation ($Label+'-Process.json'))
 $record | ConvertTo-Json

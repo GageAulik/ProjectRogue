@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.26.2-delivery - October 7, 2026
+Windows 64-bit early playtest - 0.28.0-menus - October 7, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -10,8 +10,29 @@ Engine\Extras\Redist\en-us\vc_redist.x64.exe
 
 If the game has a graphics-related launch problem, try Play-DX11.bat.
 
+NEW IN 0.28.0: CAMPFIRE AND MENU REWORK
+The Campfire gathers the four heroes around an original animated bonfire,
+with warm light and each hero's own idle animation. Click a hero to preview
+their name, level, weapon and innate traits. Select commits your choice.
+Previewing does not change your played hero. Resolve a pending Forge choice
+before changing characters or embarking.
+
+Menus share black reading surfaces, ivory text and ornate Greek frames.
+Talent, Power, upgrade and Evolution choices retain their original painted
+cards and diamond icons. Quest icons, details and tooltips are clearer.
+Results now has Overview, Damage, Final Build and Loot tabs, with selectable
+build icons, recorded damage, run-average DPS and collected equipment.
+Victory names the chapter's guardian; defeat and End Descent remain distinct.
+Save and optional report-upload status remain visible at enlarged text sizes.
+
+The menu review used controlled scenes and disposable example builds.
+This release still needs human keyboard/controller, sound and full gameplay
+playtests. Destination portraits show fixed examples; actual map layouts vary.
+Dense late Causeway crowds retain the CPU limitation from the previous release.
+See PATCH-NOTES.md for the change list and known limitations.
+
 FIRST EXPEDITION
-Walk to the blue portal, press E, then choose Embark.
+Walk to the blue portal, press E, select the Shores of Styx and choose Enter.
 Attacks aim and fire automatically. Find two Power Scrolls by following their
 edge markers; four timed champions also drop scrolls. Each scroll grants one
 new power, up to six. Your weapon uses no power slot. XP levels improve your
@@ -19,7 +40,7 @@ weapon, acquired powers and passives. Defeat the Stygian Warden to win.
 Gear, obols, and permanent talents carry between expeditions; run upgrades
 start fresh each time.
 
-NEW IN 0.26.2: IMMEDIATE RUN REPORT UPLOADS
+OPTIONAL PLAYTEST REPORTS
 On first launch, choose I accept or I decline on the Playtest data & game
 analytics screen before the menu. Either choice lets you play, and the game
 remembers your decision. Existing sharing choices are kept when updating.
@@ -47,7 +68,7 @@ The Causeway extends indefinitely in both directions; Aeacus still arrives
 at thirty minutes. Discoveries are farther away, and Divine Sparks are guarded.
 Newly arriving enemies gain more Life as an expedition progresses. Bird Swarm
 and Stone Ward have lower base damage and more gradual attack-speed growth.
-Basic weapon attack rates are halved except Fallen Hoplite's, which is reduced
+Basic weapon attack rates are halved except Hoplite's, which is reduced
 by one quarter. Existing attack-speed upgrades still improve these rates.
 Thunderbolt's two Evolutions remain very strong against dense crowds and need
 further balancing. See PATCH-NOTES.md for the changes and known limitations.
@@ -74,12 +95,16 @@ in moving crowds, animation continuity and late-run performance.
 See PATCH-NOTES.md for the full change list and known limitations.
 
 POWER EVOLUTIONS
-Upgrade an acquired power three times to make it eligible for Evolution.
-Follow the yellow-outlined Divine Spark marker and defeat the vessel's five
-guardians before collection. Then open your Powers overview to spend the
-Spark on one of two Evolutions. The Dunes contains one Spark and the Causeway
-contains two; there are none on the Shores. You can collect a Spark before a
-power is ready; canceling a choice keeps it.
+Upgrade an acquired, unevolved power three times to make it eligible for
+Evolution. Initial acquisition does not count. Follow the yellow-outlined
+Divine Spark marker and defeat the vessel's five guardians. Its yellow bubble
+stays sealed until a power is eligible and its guardians are defeated.
+Collecting an available Spark immediately pauses combat and opens Choose an
+Evolution. Choose an eligible power and one of its Evolutions to resume.
+This choice cannot be canceled, closed or deferred; you may switch between
+eligible powers before selecting. Available Sparks reserve eligible powers,
+so another Spark needs another eligible power. The Dunes contains one Spark
+and the Causeway contains two; there are none on the Shores.
 Your six Power Scrolls remain separate.
 There are 58 branches across 29 ordinary powers. Legendary-only signature
 powers will receive Evolutions later. Ordinary powers at Legendary rarity
@@ -191,6 +216,12 @@ Home                Fit the whole talent tree
 F8                  Save a screenshot
 Alt+F4              Exit the game
 
+Required Evolution choices cannot be closed with Escape or Tab.
+In the Campfire, arrows or D-pad preview heroes; Enter or A selects.
+In Results, Q / E changes tabs, arrows select entries and PgUp / PgDn changes
+pages. Detail arrows reveal longer descriptions. C copies the report;
+Continue or Enter returns to the sanctuary.
+
 INDEPENDENT ENCOUNTERS AND CLOSING RINGS
 Scheduled encounters follow their own timers. Champions, rings and the final
 boss do not wait for earlier enemies to appear or die. On the Shores of Styx,
@@ -286,7 +317,8 @@ Legendary and Unique items. Check the item count and obol return first.
 Browsing another hero's equipment does not change the hero you play.
 All recovered gear enters a shared collection. Each character keeps a
 separate loadout and can equip compatible items from that collection.
-Change your active hero through Characters in the sanctuary.
+Change your active hero through the Campfire in the sanctuary.
+Preview a hero, then choose Select. A pending Forge choice must be resolved.
 Equipment and talents can be changed in the sanctuary.
 
 DIFFICULTY AND BLESSING CHARGES
@@ -303,18 +335,19 @@ available charge. Opening the other kind of choice preserves the reservation.
 
 PROGRESS AND FEEDBACK
 To end an expedition and retain earned rewards, open the pause menu and
-choose End & keep rewards before exiting. Progress saves automatically.
+choose End Descent before exiting. Progress saves automatically; check the
+Results save status if a disk-save problem is reported.
 
-The end-of-run screen has Overview, Damage, and Final Build tabs.
-Click COPY PLAYTEST REPORT to copy the version, seed, damage breakdown,
-and your final build. Paste it alongside your notes when giving feedback.
+Results has Overview, Damage, Final Build and Loot tabs.
+Click COPY REPORT or press C to copy the version, seed, damage breakdown and
+your final build. Paste it alongside your notes when giving feedback.
 Automatic sharing is optional; see Playtest data in Settings and the notes
 above. A seed identifies a run; it is not a replay.
 
 This is an early playtest. When reporting an issue, include what you were
 doing, what you expected, a screenshot if possible, and how to reproduce it.
 
-IN THIS BUILD
+OTHER EXISTING FEATURES
 This balance pass adds the shared Echo rule, uncapped armies and passive Bound
 Shades. Keiana and Hecate's strongest permanent scaling routes were retuned,
 and weapon damage, speed and range upgrades now require greater commitment.

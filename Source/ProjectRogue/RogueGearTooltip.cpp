@@ -3,6 +3,7 @@
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueHero.h"
+#include "RogueSelectionStyle.h"
 #include "Engine/Canvas.h"
 #include "CanvasTypes.h"
 
@@ -14,10 +15,12 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     if(!View->Inventory.IsValidIndex(Index)) return;
     const FRogueItem& Item=View->Inventory[Index];
     if(TooltipItemId!=Item.Id) { TooltipItemId=Item.Id; TooltipScroll=0.f; }
-    const FLinearColor Ivory(.94f,.89f,.77f,1),Muted(.65f,.67f,.63f,1),Gold(.94f,.72f,.35f,1);
-    const FLinearColor Gain(.38f,.86f,.57f,1),Loss(.98f,.43f,.39f,1),Rule(.34f,.25f,.14f,1);
+    const auto Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
+    const FLinearColor Gain=RogueSelectionStyle::Success,Loss(.98f,.43f,.39f,1),Rule=RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f);
     const FLinearColor Rarity=URogueProgression::RarityColor(Item.Rarity);
-    constexpr float Width=430.f,Padding=18.f,BodyWidth=Width-Padding*2.f-10.f;
+    const float Width=Context.IsEmpty()?468.f:430.f;
+    constexpr float Padding=20.f;
+    const float BodyWidth=Width-Padding*2.f-10.f;
     const auto Wrap=[&](const FString& Text,float Size,bool bDisplay,float AvailableWidth)
     {
         TArray<FString> Result,Paragraphs; Text.ParseIntoArray(Paragraphs,TEXT("\n"),false);
@@ -92,12 +95,13 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
 
     if(bCompatible && WornSlot==INDEX_NONE)
     {
-        Add(TEXT("IF EQUIPPED"),13.f,Gold,true,4.f);
+        if(!Rows.IsEmpty())Rows.Last().Height+=10.f;
+        Add(TEXT("IF EQUIPPED"),13.f,Gold,true,8.f);
         int32 TargetSlot=!Context.IsEmpty()&&Region.Slot!=INDEX_NONE?Region.Slot:GearReplacementSlot(Item);
         if(TargetSlot==INDEX_NONE) TargetSlot=View->ResolveEquipSlot(Index);
         const FRogueItem* Replaced=View->GetEquippedItemAtSlot(TargetSlot);
         Add(URogueProgression::EquipmentSlotName(TargetSlot)+TEXT(": ")+(Replaced?Replaced->Name:TEXT("empty")),12.f,Muted);
-        Add(TEXT("Gear and talents only; excludes run powers."),11.f,Muted,false,7.f);
+        Add(TEXT("Gear and talents; run powers excluded."),11.f,Muted,false,12.f);
         const FRogueItem* Weapon=View->GetEquippedItem(ERogueSlot::Weapon);
         const ERogueWeapon BeforeWeapon=Weapon?Weapon->WeaponType:Character?Character->PrimaryWeapon:ERogueWeapon::Spear;
         const FRogueStats Before=ARogueHero::ApplyWeaponProfile(View->CalculateStats({}),BeforeWeapon,View->GetActiveCharacterId());
@@ -154,9 +158,10 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
             const TCHAR* DeltaUnit=Unit;
             const FString Delta=(Difference>0.f?TEXT("+"):TEXT(""))+CompactNumber(Difference,Decimals);
             const FString Values=Stat.bInteger||Stat.bPercent?
-                FString(Stat.Name)+TEXT("  ")+RogueNumberFormatting::WholeComparison(Stat.Before,Stat.After,Unit):
-                FString::Printf(TEXT("%s  %s%s  (%s%s → %s%s)"),Stat.Name,*Delta,DeltaUnit,*CompactNumber(Stat.Before,Decimals),Unit,*CompactNumber(Stat.After,Decimals),Unit);
-            Add(Values,13.f,Color,false,3.f);
+                RogueNumberFormatting::WholeComparison(Stat.Before,Stat.After,Unit):
+                FString::Printf(TEXT("%s%s  (%s%s → %s%s)"),*Delta,DeltaUnit,*CompactNumber(Stat.Before,Decimals),Unit,*CompactNumber(Stat.After,Decimals),Unit);
+            Add(Stat.Name,12.f,Ivory,false,1.f);
+            Add(Values,14.f,Color,false,10.f);
         }
         if(ChangedCount==0) Add(TEXT("No stat changes."),13.f,Muted);
         if(Before.WolfLimitOverride!=After.WolfLimitOverride)
@@ -176,7 +181,7 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     const float HeaderHeight=FMath::Max(74.f,TitleLines.Num()*(TitleLineHeight+1.f)+MetaLines.Num()*(MetaLineHeight+1.f)+7.f)+Padding*2.f;
     float ContentHeight=0.f; for(const FTextRow& Row:Rows) ContentHeight+=Row.Height;
     const float FooterHeight=MeasureLineHeight(11.f)+16.f;
-    const float Height=FMath::Min(Context.IsEmpty()?744.f:492.f,HeaderHeight+ContentHeight+FooterHeight+16.f);
+    const float Height=FMath::Min(Context.IsEmpty()?744.f:496.f,HeaderHeight+ContentHeight+FooterHeight+16.f);
     const float ContentViewport=FMath::Max(40.f,Height-HeaderHeight-FooterHeight-10.f);
     TooltipMaxScroll=FMath::Max(0.f,ContentHeight-ContentViewport);
     TooltipScroll=FMath::Clamp(TooltipScroll,0.f,TooltipMaxScroll);
@@ -184,12 +189,12 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     if(X+Width>1422.f) X=Region.Bounds.Min.X-Width-12.f;
     X=FMath::Clamp(X,18.f,1422.f-Width);
     if(!Context.IsEmpty())X=918.f;
-    const float Y=Context.IsEmpty()?FMath::Clamp(float(Region.Bounds.Min.Y)-10.f,18.f,882.f-Height):278.f;
+    const float Y=Context.IsEmpty()?FMath::Clamp(float(Region.Bounds.Min.Y)-10.f,18.f,882.f-Height):294.f;
     GearTooltipBounds=FBox2D(FVector2D(X,Y),FVector2D(X+Width,Y+Height));
     FString InspectText=Metadata;
     for(const FTextRow& Row:Rows)InspectText+=TEXT("\n")+Row.Text;
     BeginKeywordSource(TEXT("GearTooltip"),Item.Name,GearTooltipBounds,InspectText);
-    Rect(X+3.f,Y+3.f,Width-6.f,Height-6.f,FLinearColor(.008f,.011f,.011f,.99f));
+    Rect(X,Y,Width,Height,FLinearColor::Black);
     ArtFrame(TEXT("StonePanel"),96.f,9.f,X,Y,Width,Height);
     Icon(URogueProgression::GetItemIconName(Item),X+Padding,Y+Padding+3.f,64.f);
     float HeaderY=Y+Padding;
@@ -208,8 +213,15 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     float CursorY=BodyTop-TooltipScroll;
     for(const FTextRow& Row:Rows)
     {
-        if(CursorY+Row.Height>=BodyTop && CursorY<BodyBottom)
+        // Keep complete baselines visible at the scrolling edge; a partly cut
+        // numerical value is harder to read than the small remaining gutter.
+        if(CursorY>=BodyTop-.1f && CursorY+MeasureLineHeight(Row.Size,Row.bDisplay)<=BodyBottom+.1f)
         {
+            if(Row.bDisplay)
+            {
+                Rect(X+Padding-4.f,CursorY-3.f,BodyWidth+4.f,Row.Height,Gold.CopyWithNewOpacity(.085f));
+                Line(X+Padding-4.f,CursorY-5.f,X+Width-Padding-10.f,CursorY-5.f,Rule,1.f);
+            }
             const bool WasSuppressed=bKeywordCaptureSuppressed;bKeywordCaptureSuppressed=true;
             Label(Row.Text,X+Padding,CursorY,Row.Size,Row.Color,BodyWidth,false,Row.Height+1.f,Row.bDisplay);
             bKeywordCaptureSuppressed=WasSuppressed;
@@ -232,9 +244,10 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
         Rect(RailX,BodyTop,3.f,RailHeight,FLinearColor(.13f,.14f,.12f,1));
         Rect(RailX,BodyTop+(RailHeight-ThumbHeight)*TooltipScroll/TooltipMaxScroll,3.f,ThumbHeight,Gold);
     }
-    FString Footer=!Context.IsEmpty()?TEXT("Inspect offer"):bGearReadOnly?TEXT("Read only"):(Item.bLocked?TEXT("L: unlock"):TEXT("L: lock"));
-    Footer+=TEXT(" · ALT: inspect");
-    if(TooltipMaxScroll>0.f) Footer+=TEXT(" · Scroll");
-    Label(Footer,X+Width*.5f,Y+Height-FooterHeight+3.f,11.f,Gold,Width-Padding*2.f,true,FooterHeight-6.f);
+    FString Footer=TEXT("ALT: inspect terms");
+    if(Context.IsEmpty()&&!bGearReadOnly)Footer=(Item.bLocked?TEXT("L: unlock"):TEXT("L: lock"))+FString(TEXT(" / F: favorite / "))+Footer;
+    if(TooltipMaxScroll>0.f) Footer+=TEXT(" / Wheel: scroll");
+    Line(X+Padding,Y+Height-FooterHeight-4.f,X+Width-Padding,Y+Height-FooterHeight-4.f,Rule,1.f);
+    Label(Footer,X+Width*.5f,Y+Height-FooterHeight+3.f,10.f,Gold,Width-Padding*2.f,true,FooterHeight-6.f);
     EndKeywordSource();
 }

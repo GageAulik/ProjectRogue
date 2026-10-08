@@ -68,11 +68,10 @@ void ARogueHUD::DrawRunOverview(ARogueGameMode* Game,URogueProgression* Progress
     if(bEvolutionSelectionOpen){DrawEvolutionChoices(Game);return;}
     if (RunOverviewTab==2 && Progression) { DrawTalents(Progression); return; }
     using namespace RogueOverviewUI;
-    DrawRect(FLinearColor(.003f,.006f,.009f,.91f),0,0,Canvas->SizeX,Canvas->SizeY);
+    DrawRect(FLinearColor(0,0,0,.91f),0,0,Canvas->SizeX,Canvas->SizeY);
     DrawMenuBackdrop(RunOverviewTab==1?1:2);
     Panel(72,38,1296,142,true);
-    Ornament(0,650,23,140,58);
-    Label(TEXT("THE CURRENT DESCENT"),98,63,28,Ivory,1050,false,43,true);
+    Label(TEXT("YOUR BUILD"),98,63,28,Ivory,1050,false,43,true);
     const URogueCharacterDefinition* Character=Progression?Progression->GetCharacterDefinition():nullptr;
     Label(FString::Printf(TEXT("%s  /  Run level %d  /  %d slain  /  %d obols  /  %d gear"),Character?*Character->DisplayName.ToString():TEXT("The exile"),Game->Level,Game->Kills,Game->RunObols,Game->RunLoot.Num()),100,103,13,Muted,1120,false,25);
     const TCHAR* Tabs[]={TEXT("Powers"),TEXT("Equipment"),TEXT("Permanent talents")};
@@ -81,7 +80,7 @@ void ARogueHUD::DrawRunOverview(ARogueGameMode* Game,URogueProgression* Progress
     if(RunOverviewTab==0) DrawRunPowers(Game);
     else if(RunOverviewTab==1) DrawRunEquipment(Game,Progression);
     else DrawTalents(Progression);
-    Label(TEXT("Hold ALT to inspect underlined terms. Equipment and talents stay fixed during the descent."),720,849,13,Gold,1170,true,27);
+    Label(TEXT("Hold ALT to inspect · Equipment and talents remain fixed during this descent"),720,849,11,Muted,1170,true,27);
     if(RunOverviewTab==0)DrawRunPowerTooltip(Game);
 }
 

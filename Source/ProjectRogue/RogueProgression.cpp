@@ -670,7 +670,9 @@ const URogueCharacterDefinition* URogueProgression::GetCharacterDefinition() con
 
 TArray<const URogueCharacterDefinition*> URogueProgression::GetAvailableCharacters()
 {
-    return URogueCharacterConfiguration::GetDefinitions();
+    auto Definitions=URogueCharacterConfiguration::GetDefinitions();
+    Definitions.RemoveAll([](const URogueCharacterDefinition* Definition){return !Definition||!Definition->bAvailableInCampfire;});
+    return Definitions;
 }
 
 FRogueCharacterSaveData URogueProgression::CreateCharacterProfile(const URogueCharacterDefinition& Definition) const

@@ -16,7 +16,7 @@ void ARogueHUD::DrawSanctuaryDifficulty(URogueProgression* Progression)
     using namespace RogueUpgradeUI;
     if(!Progression) return;
     Panel(72,188,1296,640);
-    Label(TEXT("+ buys a rank. − refunds what you paid."),104,212,16,Ivory,805,false,34);
+    Label(TEXT("CHALLENGE YOUR NEXT DESCENT"),104,210,20,Ivory,805,false,38,true);
     const FRogueDifficultyEffects Effects=Progression->GetDifficultyEffects();
     BeginKeywordSource(TEXT("DifficultyTotal"),TEXT("Equipment rarity"),FBox2D(FVector2D(970,207),FVector2D(1338,247)),
         TEXT("Increases the relative chance of Magic or better equipment. Does not add drops or guarantee a rarity."));
@@ -29,8 +29,7 @@ void ARogueHUD::DrawSanctuaryDifficulty(URogueProgression* Progression)
         const int32 Rank=Progression->GetDifficultySelectedRank(D.Id);
         const int32 Cost=Progression->GetDifficultyPurchaseCost(D.Id);
         const FString Reason=Progression->GetDifficultyPurchaseReason(D.Id);
-        Rect(100,Y,1238,80,FLinearColor(.020f,.014f,.012f,.52f));
-        Line(116,Y+79,1322,Y+79,FLinearColor(.31f,.25f,.14f,.68f));
+        SelectionFrame(100,Y,1238,80,false,Rank>0,true,Gold,4.f);
         BeginKeywordSource(FName(*(TEXT("Difficulty_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(112,Y+5),FVector2D(756,Y+76)));
         Label(D.Name,122,Y+6,19,Ivory,625,false,28,true);
         Label(D.Description,122,Y+35,13,Muted,625,false,40);
@@ -63,7 +62,7 @@ void ARogueHUD::DrawSanctuaryBlessingUpgrades(URogueProgression* Progression)
     Button(TEXT("UpgradeCharacterPrev"),TEXT("‹"),177,224,44,42,Characters.Num()>1);
     CharacterPortrait(Viewed->CharacterId,244,207,76,96);
     Label(Viewed->DisplayName.ToString(),346,213,27,Ivory,654,false,45,true);
-    Label(TEXT("Buy another charge. Refilled at the start of every run."),348,262,14,Muted,820,false,32);
+    Label(TEXT("Charges refill at the start of every run."),348,262,14,Muted,820,false,32);
     Button(TEXT("UpgradeCharacterNext"),TEXT("›"),1033,224,44,42,Characters.Num()>1);
     const auto* Active=Progression->GetCharacterDefinition();
     if(Active&&Viewed->CharacterId!=Active->CharacterId)
@@ -72,26 +71,26 @@ void ARogueHUD::DrawSanctuaryBlessingUpgrades(URogueProgression* Progression)
     const FName Illustrations[]={TEXT("MenuReroll"),TEXT("MenuBanish"),TEXT("MenuLock")};
     for(int32 I=0;I<Catalog.Num();++I)
     {
-        const auto& D=Catalog[I];const float X=174.f+I*368.f;constexpr float W=352.f;
+        const auto& D=Catalog[I];const float X=246.f+I*316.f;constexpr float W=264.f;
         const FLinearColor Accent=ActionColor(D.Id);
         const int32 Capacity=Progression->GetBlessingCapacity(UpgradeCharacterId,D.Id);
         const int32 Maximum=D.BaseCapacity+D.RankCosts.Num(),Cost=Progression->GetBlessingPurchaseCost(UpgradeCharacterId,D.Id);
         const FString Reason=Progression->GetBlessingPurchaseReason(UpgradeCharacterId,D.Id);
-        ArtFrame(TEXT("StonePanel"),96,11,X,324,W,411);
-        Art(Illustrations[FMath::Min(I,2)],X+126,339,100,100);
-        BeginKeywordSource(FName(*(TEXT("BlessingUpgrade_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(X+22,440),FVector2D(X+W-22,645)));
-        Label(D.Name,X+W*.5f,444,23,Accent,W-48,true,42,true);
-        Label(D.Description,X+25,493,14,Ivory,W-50,false,92);
-        Label(FString::Printf(TEXT("%d %s each run"),Capacity,Capacity==1?TEXT("charge"):TEXT("charges")),X+W*.5f,590,17,Ivory,W-48,true,33);
+        SelectionFrame(X,316,W,462,false,false,true,Accent);
+        Art(Illustrations[FMath::Min(I,2)],X+100,335,64,64);
+        BeginKeywordSource(FName(*(TEXT("BlessingUpgrade_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(X+22,425),FVector2D(X+W-22,697)));
+        Label(D.Name,X+W*.5f,435,22,Accent,W-74,true,42,true);
+        Label(D.Description,X+37,493,13,Ivory,W-74,false,102);
+        Label(FString::Printf(TEXT("%d %s each run"),Capacity,Capacity==1?TEXT("charge"):TEXT("charges")),X+W*.5f,604,16,Ivory,W-74,true,38);
         Label(Capacity>=Maximum?TEXT("Maximum capacity"):FString::Printf(TEXT("Next: %d each run"),Capacity+1),
-            X+W*.5f,628,12,Muted,W-48,true,27);
+            X+W*.5f,650,12,Muted,W-74,true,32);
         EndKeywordSource();
         Button(FName(*(TEXT("BlessingBuy_")+D.Id.ToString())),Capacity>=Maximum?TEXT("Fully upgraded"):
-            FString::Printf(TEXT("Buy +1 / %d obols"),Cost),X+22,668,W-44,41,Reason.IsEmpty(),true);
-        if(!Reason.IsEmpty()&&Capacity<Maximum)Label(Reason,X+W*.5f,711,10,Muted,W-40,true,20);
+            FString::Printf(TEXT("Buy +1 / %d obols"),Cost),X+37,699,W-74,41,Reason.IsEmpty(),true);
+        if(!Reason.IsEmpty()&&Capacity<Maximum)Label(Reason,X+W*.5f,744,10,Muted,W-74,true,22);
     }
     Label(SanctuaryUpgradeStatus.IsEmpty()?TEXT("Permanent upgrades for the displayed character. Spending run charges does not reduce this capacity."):SanctuaryUpgradeStatus,
-        720,759,12,SanctuaryUpgradeStatus.IsEmpty()?Muted:Gold,1080,true,29);
+        720,804,12,SanctuaryUpgradeStatus.IsEmpty()?Muted:Gold,1080,true,29);
 
 }
 

@@ -16,8 +16,12 @@ amount=lib.create_material_expression(material,unreal.MaterialExpressionConstant
 amount.set_editor_property('r',1.0)
 vertex=lib.create_material_expression(material,unreal.MaterialExpressionVertexColor)
 color=lib.create_material_expression(material,unreal.MaterialExpressionMultiply)
+contrast=lib.create_material_expression(material,unreal.MaterialExpressionScalarParameter)
+contrast.set_editor_property('parameter_name','RevealedContrast')
+contrast.set_editor_property('default_value',1.8)
+readable=lib.create_material_expression(material,unreal.MaterialExpressionMultiply)
 alpha=lib.create_material_expression(material,unreal.MaterialExpressionMultiply)
-for source,output,target,pin in [(sample,'',desaturate,''),(amount,'',desaturate,'Fraction'),(desaturate,'',color,'A'),(vertex,'',color,'B'),(sample,'A',alpha,'A'),(vertex,'A',alpha,'B')]:
+for source,output,target,pin in [(sample,'',desaturate,''),(amount,'',desaturate,'Fraction'),(desaturate,'',readable,'A'),(contrast,'',readable,'B'),(readable,'',color,'A'),(vertex,'',color,'B'),(sample,'A',alpha,'A'),(vertex,'A',alpha,'B')]:
     assert lib.connect_material_expressions(source,output,target,pin)
 assert lib.connect_material_property(color,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 assert lib.connect_material_property(alpha,'',unreal.MaterialProperty.MP_OPACITY)

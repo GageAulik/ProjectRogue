@@ -30,9 +30,8 @@ void ARogueHUD::DrawFruitInteraction(ARogueGameMode* Game)
 {
     DrawMenuBackdrop(6);
     const FLinearColor Ivory(.94f,.90f,.78f,1),Gold(.89f,.69f,.30f,1),Muted(.64f,.66f,.56f,1);
-    Panel(305,170,830,570,true);
-    Label(TEXT("FRUIT TREE"),720,208,30,Ivory,700,true,56,true);
-    Label(TEXT("An ordinary-looking tree. An unexpected temptation."),720,276,15,Muted,730,true,66);
+    Panel(305,170,830,570);
+    MenuHeading(TEXT("FRUIT TREE"),TEXT("An unexpected temptation"),720,153,690);
     const auto Choices=Game->GetRunInteractionChoices();
     TArray<int32> Current;for(const auto& C:Choices)Current.Add(C.ChoiceId);
     if(Current!=PresentedWorldChoices){PresentedWorldChoices=Current;WorldChoiceFocus=0;WorldChoiceKeyboardFocus=false;}
@@ -40,16 +39,14 @@ void ARogueHUD::DrawFruitInteraction(ARogueGameMode* Game)
     WorldChoiceLastPointer=Pointer;
     for(int32 I=0;I<Choices.Num();++I)
     {
-        const auto& C=Choices[I];const float Y=363+I*143.f;
-        const FBox2D Bounds(FVector2D(343,Y),FVector2D(1097,Y+127));
+        const auto& C=Choices[I];const float Y=326+I*149.f;
+        const FBox2D Bounds(FVector2D(343,Y),FVector2D(1097,Y+130));
         if(!WorldChoiceKeyboardFocus&&Bounds.IsInside(Pointer))WorldChoiceFocus=I;
-        Panel(343,Y,754,127,WorldChoiceFocus==I&&C.bAvailable);
-        if(WorldChoiceFocus==I)Border(349,Y+6,742,115,Gold,2);
+        SelectionFrame(343,Y,754,130,WorldChoiceFocus==I,false,C.bAvailable,Gold);
         Label(FString::Printf(TEXT("[%d]  %s"),I+1,*C.Title),365,Y+12,20,C.bAvailable?Ivory:Muted,705,false,36,true);
         Label(C.Description,365,Y+48,16,Ivory,705,false,40,false,true);
         Label(C.CostText,365,Y+93,13,Muted,705,false,28,false,true);
         if(C.bAvailable)AddHitBox(UIOrigin+Bounds.Min*UIScale,Bounds.GetSize()*UIScale,FName(*FString::Printf(TEXT("WorldChoice%d"),C.ChoiceId)),true);
     }
     Button(TEXT("CancelWorldChoice"),TEXT("LEAVE  [ESC]"),525,672,390,38);
-    Label(TEXT("Choose once. Combat waits."),720,765,14,Ivory,730,true,35);
 }

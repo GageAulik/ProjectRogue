@@ -9,6 +9,8 @@
 #include "RogueQuestNavigation.h"
 #include "RogueHUD.generated.h"
 
+class URogueCharacterDefinition;
+
 class ARogueGameMode;
 class URogueProgression;
 class URogueSettings;
@@ -82,6 +84,8 @@ public:
     bool HandleGearInput(float DeltaTime);
     bool HandleDealerInput(float DeltaTime);
     bool HandleQuestInput(float DeltaTime);
+    bool HandleCharacterMenuInput();
+    bool HandleResultsInput();
     void SelectInventoryItem(const FGuid& ItemId);
     FGuid GetSelectedInventoryItemId() const { return SelectedItemId; }
     int32 GetSelectedCraftAffix() const { return CraftAffix; }
@@ -104,6 +108,8 @@ private:
     int32 MenuTheme=INDEX_NONE;
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> MenuSceneMaterials;
     void DrawMenuBackdrop(int32 Theme);
+    void MenuHeading(const FString& Title,const FString& Detail=FString(),float CenterX=720.f,float Top=12.f,float Width=720.f);
+    void SelectionDiamondFrame(float X,float Y,float Size,bool bSelected=false);
     void DrawBackdropArtCover(FName Name,FVector2D UV=FVector2D::ZeroVector,FVector2D UVSize=FVector2D(1,1));
     FName DestinationPreviewMap=NAME_None;
     FName DestinationPreviousArt=NAME_None;
@@ -183,6 +189,10 @@ private:
     friend class URogueChronicleValidationSubsystem;
     int32 ResultsTab=0;
     int32 ResultsPage=0;
+    int32 ResultsSelection=0;
+    int32 ResultsDetailPage=0;
+    bool bResultsKeyboardFocus=false;
+    FVector2D ResultsLastPointer=FVector2D(-1000,-1000);
     FGuid ResultsRunId;
     bool bReportCopied=false;
     UPROPERTY() TObjectPtr<UTexture2D> ChronicleMeters;
@@ -191,6 +201,10 @@ private:
     UPROPERTY() TObjectPtr<URogueProgression> GearView;
     UPROPERTY() TObjectPtr<URogueProgression> GearOwner;
     FName InspectedCharacterId;
+    FName CharacterPreviewId;
+    int32 CharacterRosterPage=0;
+    bool bCharacterKeyboardFocus=false;
+    FVector2D CharacterLastPointer=FVector2D(-1000,-1000);
     TArray<FRogueGearRegion> GearRegions;
     FGuid AnvilItemId;
     int32 RingReplacementSlot=6;
@@ -373,6 +387,11 @@ private:
     bool HandleSettingClick(FName Id);
     void SetSettingFromPointer(FName Id);
     void DrawCharacters(URogueProgression* Progression);
+    void ResetCharacterPreview();
+    void StepCharacterPreview(int32 Direction);
+    void StepCharacterRosterPage(int32 Direction);
+    bool HandleCharacterMenuClick(const FString& Id, URogueProgression* Progression);
+    void DrawCharacterIdle(const URogueCharacterDefinition* Character,float FootX,float FootY,float MaxWidth,float MaxHeight,float Time,FLinearColor Tint=FLinearColor::White);
     void DrawSanctuaryDifficulty(URogueProgression* Progression);
     void DrawSanctuaryBlessingUpgrades(URogueProgression* Progression);
     void HandleSanctuaryUpgradeClick(const FString& Id,URogueProgression* Progression);

@@ -221,11 +221,13 @@ void URogueMenuOverhaulAudit::TickStartupConsent(ARogueGameMode* G,ARogueHUD* H,
     {
         if(!Shot(H,TEXT("03-Consent-Embark-Menu.png")))return;
         Check(G->Phase==ERoguePhase::Preparation&&G->bSanctuaryMenuOpen&&H->GetPreparationTab()==0&&H->GetHitBoxWithName(TEXT("Start")),TEXT("Normal embark menu is available after the explicit decision"));
-        Click(H,TEXT("Tab3"),FVector2D(895,142));Advance();return;
+        // Destination selection is standalone. Open Settings through the same
+        // production station action; this frozen fixture does not tick input.
+        G->OpenSanctuaryMenu(3);Advance();return;
     }
     if(Stage==206)
     {
-        Check(H->GetPreparationTab()==3&&!H->IsStartupTelemetryPromptOpen(),TEXT("Rendered menu navigation works after startup consent"));
+        Check(H->GetPreparationTab()==3&&!H->IsStartupTelemetryPromptOpen(),TEXT("Production Settings opens after startup consent"));
         if(!Shot(H,TEXT("04-Consent-Settings.png")))return;
         Click(H,TEXT("OpenPlaytestData"),FVector2D(675,790));Advance();return;
     }

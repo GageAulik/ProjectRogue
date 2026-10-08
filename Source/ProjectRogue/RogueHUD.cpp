@@ -35,16 +35,16 @@
 
 namespace RogueUI
 {
-    const FLinearColor Ink(.012f, .018f, .018f, .96f);
-    const FLinearColor Panel(.027f, .035f, .032f, .98f);
-    const FLinearColor Raised(.058f, .063f, .047f, 1.f);
+    const FLinearColor Ink(0,0,0,1);
+    const FLinearColor Panel(0,0,0,1);
+    const FLinearColor Raised(0,0,0,1);
     const FLinearColor Ivory=RogueSelectionStyle::Ivory;
     const FLinearColor Muted=RogueSelectionStyle::Muted;
     const FLinearColor Bronze=RogueSelectionStyle::Bronze;
     const FLinearColor Gold=RogueSelectionStyle::Gold;
     const FLinearColor Teal(.16f, .65f, .51f, 1.f);
     const FLinearColor Red(.79f, .23f, .23f, 1.f);
-    const FLinearColor Rule(.16f, .22f, .23f, 1.f);
+    const FLinearColor Rule(.37f,.25f,.12f,1);
 
     FString Clock(float Time)
     {
@@ -86,6 +86,7 @@ void ARogueHUD::SetPreparationTab(int32 Tab)
     if(NewTab==5 && PreparationTab!=5) ForgeTab=0;
     if(NewTab==0&&PreparationTab!=0)DestinationPreviewMap=NAME_None;
     PreparationTab = NewTab;
+    if(NewTab==4)ResetCharacterPreview();
     SanctuaryUpgradeStatus.Reset();
     if(NewTab==7&&Profile()&&UpgradeCharacterId.IsNone()) UpgradeCharacterId=Profile()->GetActiveCharacterId();
     if(NewTab==1||NewTab==5) RefreshEquipmentView();
@@ -232,15 +233,15 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
 {
     if (PreparationTab==2 && Progression) { DrawTalents(Progression); return; }
     if (PreparationTab==0 && Progression) { DrawEmbark(Game,Progression); return; }
-    DrawRect(FLinearColor(.006f,.011f,.010f,(PreparationTab==1||PreparationTab==5)?.36f:PreparationTab==0?.42f:.72f),0,0,Canvas->SizeX,Canvas->SizeY);
+    if (PreparationTab==4 && Progression) { DrawCharacters(Progression); return; }
+    DrawRect(FLinearColor(0,0,0,.72f),0,0,Canvas->SizeX,Canvas->SizeY);
     const int32 Themes[]={3,1,4,4,4,1,0,2,7,5};
     DrawMenuBackdrop(Themes[FMath::Clamp(PreparationTab,0,9)]);
     Panel(72,38,1296,138,true);
 
     const bool bUpgradeMenu=PreparationTab>=6;
-    Label(PreparationTab==6?TEXT("DIFFICULTY"):PreparationTab==7?TEXT("BLESSING UPGRADES"):PreparationTab==8?TEXT("SHADY DEALER"):PreparationTab==9?TEXT("QUESTS"):TEXT("CHRONICLES OF STYX"),102,60,28,RogueUI::Ivory,830,false,43,true);
-    const URogueCharacterDefinition* Character=Progression?Progression->GetCharacterDefinition():nullptr;
-    Label(bUpgradeMenu?(PreparationTab==6?TEXT("Sanctuary  /  Difficulty"):PreparationTab==8?TEXT("Sanctuary  /  Equipment trader"):PreparationTab==9?TEXT("Sanctuary  /  Chapters and stories"):TEXT("Sanctuary  /  Permanent upgrades")):Character?Character->DisplayName.ToString()+TEXT("  /  Sanctuary"):TEXT("Sanctuary"),104,100,13,RogueUI::Muted,820,false,24);
+    const TCHAR* Titles[]={TEXT("DESTINATIONS"),TEXT("EQUIPMENT"),TEXT("TALENTS"),TEXT("SETTINGS"),TEXT("CAMPFIRE"),TEXT("FORGE"),TEXT("DIFFICULTY"),TEXT("BLESSING UPGRADES"),TEXT("SHADY DEALER"),TEXT("QUESTS")};
+    MenuHeading(Titles[FMath::Clamp(PreparationTab,0,9)],FString(),720,20,590);
     Label(TEXT("OBOLS"),1232,53,11,RogueUI::Gold,108,true,27);
     Label(Progression?FString::FromInt(Progression->Obols):TEXT("--"),1232,80,26,RogueUI::Ivory,150,true,37);
     struct FTab { const TCHAR* Name; int32 Id; float Width; };
@@ -266,7 +267,7 @@ void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progres
     else if(Progression->LastSaveSucceeded&&PreparationTab==9)
         Label(TEXT("Arrows / D-pad: Focus     Enter / A: Select     Q,E / LB,RB: Category     Esc / B: Back"),720,851,11,RogueUI::Muted,1210,true,25);
     else if(Progression->LastSaveSucceeded&&(PreparationTab==1||PreparationTab==2||PreparationTab==5||bUpgradeMenu))
-        Label(TEXT("Hold ALT to inspect dotted-underlined terms."),720,851,13,RogueUI::Gold,1210,true,25);
+        Label(TEXT("ALT  Inspect"),1245,851,10,RogueUI::Muted,130,false,24);
     else if(!Progression->LastSaveSucceeded)Label(TEXT("Progress is held this session; the latest disk save failed."),720,851,12,RogueUI::Gold,1210,true,25);
 }
 void ARogueHUD::Icon(FName Name, float X, float Y, float Size, FLinearColor Tint)
@@ -475,18 +476,18 @@ void ARogueHUD::HandleGiftInput()
 
 void ARogueHUD::DrawPause()
 {
-    DrawRect(FLinearColor(.004f,.008f,.009f,.84f),0,0,Canvas->SizeX,Canvas->SizeY);
+    DrawRect(FLinearColor(0,0,0,.88f),0,0,Canvas->SizeX,Canvas->SizeY);
     DrawMenuBackdrop(3);
-    Panel(242,156,956,634,true); Ornament(0,639,117,162,92);
-    Label(TEXT("A MOMENT BETWEEN BATTLES"),720,220,14,RogueUI::Gold,800,true,30,true);
-    Label(TEXT("The descent waits"),720,265,37,RogueUI::Ivory,790,true,65,true);
+    Panel(242,126,956,664);MenuHeading(TEXT("PAUSED"),TEXT("The descent waits"),720,111,650);
     const URogueCharacterDefinition* Character=Profile()?Profile()->GetCharacterDefinition():nullptr;
-    CharacterPortrait(Character?Character->CharacterId:TEXT("Hoplite"),290,380,246,286);
-    Label(TEXT("Your weapon attacks automatically. WASD moves, Space spends a dodge charge, B toggles cursor aiming, and E interacts. Dodge charges refill over time."),571,370,18,RogueUI::Muted,565,false,98);
-    Button(TEXT("Resume"),TEXT("RESUME  [ESC / ENTER]"),573,490,564,48,true,true);
-    Button(TEXT("InspectRun"),TEXT("INSPECT YOUR BUILD  [TAB]"),573,555,564,44);
-    Button(TEXT("PauseSettings"),TEXT("OPTIONS"),573,620,564,44);
-    Button(TEXT("EndDescent"),TEXT("END & KEEP REWARDS"),573,700,564,43);
+    CharacterPortrait(Character?Character->CharacterId:TEXT("FallenHoplite"),305,304,224,294);
+    if(Character)Label(Character->DisplayName.ToString(),417,625,23,RogueUI::Gold,240,true,42,true);
+    Line(552,292,552,694,RogueUI::Bronze);
+    Button(TEXT("Resume"),TEXT("RESUME  [ESC / ENTER]"),601,307,514,59,true,true);
+    Button(TEXT("InspectRun"),TEXT("YOUR BUILD  [TAB]"),601,389,514,51);
+    Button(TEXT("PauseSettings"),TEXT("SETTINGS"),601,464,514,51);
+    Button(TEXT("EndDescent"),TEXT("END DESCENT"),601,622,514,51);
+    Label(TEXT("Keep earned rewards and return to the Sanctuary."),858,684,12,RogueUI::Muted,490,true,43);
 }
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
@@ -586,17 +587,7 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
         else if (Progression && PreparationTab==8) HandleDealerClick(Id,Progression);
         else if (Progression && PreparationTab==9) HandleQuestClick(Id,Progression);
         else if (Progression && PreparationTab>=6) HandleSanctuaryUpgradeClick(Id,Progression);
-        else if (Progression && PreparationTab == 4 && Id.StartsWith(TEXT("Character_")) && !Progression->HasAnyPendingReroll())
-        {
-            if(Progression->SelectCharacter(FName(*Id.Mid(10))))
-            {
-                InspectedCharacterId=Progression->GetActiveCharacterId(); RefreshEquipmentView();
-                SelectInventoryItem(FGuid()); InvalidateInventoryView(); ItemPage=0;
-                bTalentViewInitialized=false; SelectedTalent=INDEX_NONE;
-                if(IsValid(Game->Hero)) Game->Hero->RefreshStats();
-                FRogueAudio::Play(this,TEXT("Menu"));
-            }
-        }
+        else if (Progression && PreparationTab == 4) HandleCharacterMenuClick(Id,Progression);
         else if (Progression && PreparationTab == 2) HandleTalentClick(Id,Progression,false);
     }
     else if (Game->Phase == ERoguePhase::ChoosingBoon && Id.StartsWith(TEXT("GiftAction_")))

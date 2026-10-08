@@ -4,16 +4,17 @@
 #include "RogueCharacterDefinition.h"
 #include "RogueGameMode.h"
 #include "RogueAudio.h"
+#include "RogueSelectionStyle.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 
 namespace RogueDealerUI
 {
-const FLinearColor Ivory(.94f,.89f,.78f,1),Muted(.62f,.65f,.61f,1),Gold(.94f,.73f,.34f,1),Red(.94f,.41f,.33f,1);
+const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
 FBox2D Card(int32 Index)
 {
-    const FVector2D Position(86.f+(Index%3)*268.f,338.f+(Index/3)*210.f);
-    return FBox2D(Position,Position+FVector2D(250,196));
+    const FVector2D Position(92.f+(Index%3)*270.f,294.f+(Index/3)*235.f);
+    return FBox2D(Position,Position+FVector2D(250,219));
 }
 }
 
@@ -35,7 +36,7 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
 {
     using namespace RogueDealerUI;
     if(!Progression)return;
-    Panel(62,192,1316,650);
+    Panel(72,192,824,650);
     if(!Progression->EnsureDealerStock())
     {
         Label(TEXT("The dealer's stock could not be saved. Try again before purchasing."),720,365,18,Ivory,1050,true,64);
@@ -47,40 +48,47 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
     if(!DealerCharacterView||DealerCharacterView->GetActiveCharacterId()!=DealerCharacterId||
         DealerViewRotation!=Stock.RotationId||DealerViewObols!=Progression->Obols||DealerViewItemCount!=Progression->Inventory.Num())RefreshDealerView(Progression);
     if(!DealerCharacterView)return;
+    if(Stock.Offers.IsEmpty())
+    {
+        Label(TEXT("No offers are available."),484,355,20,Muted,730,true,64);
+        return;
+    }
     DealerSelectedOffer=FMath::Clamp(DealerSelectedOffer,0,Stock.Offers.Num()-1);
-    Label(TEXT("SHADY DEALER"),108,220,29,Ivory,725,false,50,true);
-    Label(TEXT("What you see is what you buy. Added to your shared collection."),108,273,14,Muted,752,false,45);
+    Label(TEXT("AVAILABLE OFFERS"),108,214,19,Gold,752,false,34,true);
+    Label(TEXT("Purchases go to the shared collection."),108,256,13,Muted,752,false,28);
+    Panel(918,192,430,91);
+    Label(TEXT("COMPARE LOADOUT"),1133,207,12,Gold,378,true,25,true);
     const auto* Character=DealerCharacterView->GetCharacterDefinition();
-    Button(TEXT("DealerCharacterPrev"),TEXT("‹"),930,215,36,38);
-    Label(Character?Character->DisplayName.ToString():DealerCharacterId.ToString(),1135,218,21,Ivory,310,true,36,true);
-    Button(TEXT("DealerCharacterNext"),TEXT("›"),1304,215,36,38);
-    Label(TEXT("Compare equipment for this character"),1135,251,11,Muted,410,true,23);
+    Button(TEXT("DealerCharacterPrev"),TEXT("‹"),934,241,36,30);
+    Label(Character?Character->DisplayName.ToString():DealerCharacterId.ToString(),1133,240,19,Ivory,302,true,32,true);
+    Button(TEXT("DealerCharacterNext"),TEXT("›"),1296,241,36,30);
     for(int32 I=0;I<Stock.Offers.Num();++I)
     {
         const auto& Offer=Stock.Offers[I];const auto& Item=Offer.Item;
         const FBox2D Bounds=Card(I);const float X=Bounds.Min.X,Y=Bounds.Min.Y,W=Bounds.GetSize().X;
         const FLinearColor Rarity=Progression->RarityColor(Item.Rarity);
-        ArtFrame(TEXT("StonePanel"),96,8,X,Y,W,196);
-        if(I==DealerSelectedOffer)Border(X+4,Y+4,W-8,188,Gold,2);
+        ArtFrame(TEXT("StonePanel"),96,8,X,Y,W,Bounds.GetSize().Y);
+        if(I==DealerSelectedOffer)Border(X+4,Y+4,W-8,Bounds.GetSize().Y-8,Gold,2);
         PixelIconFrame(X+12,Y+13,72,I==DealerSelectedOffer);
         Icon(URogueProgression::GetItemIconName(Item),X+16,Y+17,64,Offer.bSold?FLinearColor(.48f,.48f,.48f,1):FLinearColor::White);
-        Label(Item.Name,X+90,Y+16,17,Rarity,W-105,false,66,true);
+        Label(Item.Name,X+16,Y+100,16,Rarity,W-32,false,67,true);
         const FString Category=Item.Slot==ERogueSlot::Weapon?Progression->WeaponName(Item.WeaponType):Progression->SlotName(Item.Slot);
-        Label(Progression->RarityName(Item.Rarity)+TEXT(" · ")+Category,X+16,Y+89,12,Muted,W-32,false,28);
-        Label(FString::Printf(TEXT("Item level %d"),Item.ItemLevel),X+16,Y+116,12,Muted,W-32,false,24);
-        AddHitBox(UIOrigin+Bounds.Min*UIScale,FVector2D(W,143)*UIScale,FName(*FString::Printf(TEXT("DealerSelect_%d"),I)),true,2);
+        Label(Progression->RarityName(Item.Rarity)+TEXT("\n")+Category,X+98,Y+17,12,Muted,W-114,false,51);
+        Label(FString::Printf(TEXT("Level %d"),Item.ItemLevel),X+98,Y+72,11,Muted,W-114,false,25);
+        AddHitBox(UIOrigin+Bounds.Min*UIScale,FVector2D(W,175)*UIScale,FName(*FString::Printf(TEXT("DealerSelect_%d"),I)),true,2);
         const FString Reason=Progression->GetDealerPurchaseReason(I);
         Button(FName(*FString::Printf(TEXT("DealerBuy_%d"),I)),Offer.bSold?TEXT("Sold"):
-            FString::Printf(TEXT("Buy · %d obols"),Offer.Price),X+15,Y+148,W-30,34,Reason.IsEmpty(),I==DealerSelectedOffer);
+            FString::Printf(TEXT("Buy · %d obols"),Offer.Price),X+15,Y+178,W-30,30,Reason.IsEmpty(),I==DealerSelectedOffer);
     }
     const auto& Selected=Stock.Offers[DealerSelectedOffer];
     if(Selected.Item.Slot==ERogueSlot::Ring)
     {
-        Button(TEXT("DealerRing1"),TEXT("Compare ring 1"),935,787,192,34,true,DealerRingReplacementSlot==6);
-        Button(TEXT("DealerRing2"),TEXT("Compare ring 2"),1142,787,192,34,true,DealerRingReplacementSlot==7);
+        Button(TEXT("DealerRing1"),TEXT("Ring 1"),934,799,192,34,true,DealerRingReplacementSlot==6);
+        Button(TEXT("DealerRing2"),TEXT("Ring 2"),1140,799,192,34,true,DealerRingReplacementSlot==7);
     }
-    Label(DealerStatus.IsEmpty()?TEXT("New stock after a completed descent with enough progress. No paid refresh."):DealerStatus,
-        484,779,13,DealerStatus.IsEmpty()?Muted:Gold,775,true,48);
+    Line(108,767,860,767,Gold.CopyWithNewOpacity(.45f),1);
+    Label(DealerStatus.IsEmpty()?TEXT("Stock refreshes after a completed descent with enough progress. No paid refresh."):DealerStatus,
+        108,784,13,DealerStatus.IsEmpty()?Muted:Gold,752,false,46);
     // Preserve all normal equipment-menu state while using its authoritative
     // comparison and correctly targeted ring-replacement helper.
     TGuardValue<TObjectPtr<URogueProgression>> ViewGuard(GearView,DealerCharacterView);

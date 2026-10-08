@@ -1,5 +1,21 @@
 # Art direction
 
+## Banner and menu alignment refinement
+
+The original red laurel banner is modular at draw time. Its main painted bar
+and complete side laurels remain visible; the lower center plate appears only
+when a meaningful subtitle occupies it. Sample the original artwork without
+repainting it or masking the empty plate with a background-colored rectangle.
+Center title and subtitle text within their measured painted reading areas.
+Use one primary painted banner per screen. Inside an already titled menu,
+secondary headings such as Audio & View and Playtest Data use plain text.
+
+Campfire names and weapon/level subtitles share the center of the character
+detail panel. World interaction keys use a plain gold glyph beside the action,
+without a separate key frame. Keep the ornate outer prompt and its HUD clearance.
+Upgrade rows use even interior margins and measured font heights for descriptions,
+rank controls and costs, including enlarged text and ultrawide presentation.
+
 ## Complete menu rework — October 7, 2026
 
 The approved menu direction uses opaque black reading surfaces and the original

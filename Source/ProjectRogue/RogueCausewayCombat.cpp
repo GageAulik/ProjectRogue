@@ -1,4 +1,5 @@
 #include "RogueCausewayCombat.h"
+#include "RogueBossHealthBalance.h"
 #include "RogueEnemy.h"
 #include "RogueCausewayArt.h"
 #include "RogueCausewayCorpses.h"
@@ -34,7 +35,7 @@ FRogueEnemySpec Archetype(int32 Kind)
         {115,115,15,29,90,TEXT("Gorgon")},{150,140,16,32,98,TEXT("Shield")},{125,90,14,30,96,TEXT("Oracle")},
         {185,185,18,31,100,TEXT("Harpy")},{270,85,22,48,142,TEXT("Minotaur")},{200,100,19,32,106,TEXT("Oracle")},
         {1800,140,22,43,145,TEXT("Shield")},{2100,165,24,50,160,TEXT("Beast")},
-        {1700,100,22,40,138,TEXT("Gorgon")},{2300,115,25,52,172,TEXT("Hound")},{24000,90,30,62,220,TEXT("Warden")}};
+        {1700,100,22,40,138,TEXT("Gorgon")},{2300,115,25,52,172,TEXT("Hound")},{RogueBossHealthBalance::AeacusBaseHealth,90,30,62,220,TEXT("Warden")}};
     FRogueEnemySpec Spec;if(Kind<FirstKind||Kind>LastKind)return Spec;
     const auto& S=Stats[Kind-FirstKind];Spec.BaseHealth=S.Life;Spec.MoveSpeed=S.Speed;Spec.ContactDamage=S.Damage;
     Spec.Radius=S.Radius;Spec.SpriteWidth=S.Width;Spec.SpriteName=S.Fallback;

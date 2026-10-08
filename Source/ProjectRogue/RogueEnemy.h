@@ -38,6 +38,8 @@ class PROJECTROGUE_API ARogueEnemy : public AActor
     GENERATED_BODY()
     friend class FRogueAscensionBalanceTest;
     friend class FRogueEvolutionMaxDamageAuditTest;
+    friend class FRogueBossHealthBalanceTest;
+    friend class FRogueBossBalanceAuditTest;
 public:
     static constexpr float EliteShieldHalfAngle=65.f;
     static constexpr float EliteBashRange=270.f;
@@ -92,6 +94,13 @@ public:
     virtual void ApplyWorldOffset(const FVector& InOffset, bool bWorldShift) override;
     UPROPERTY(BlueprintReadOnly) float Health = 35.f;
     UPROPERTY(BlueprintReadOnly) float MaxHealth = 35.f;
+    // Float presentation pools retain their existing Blueprint/UI interface.
+    // Talos/Aeacus preserve sub-ULP damage in a bounded signed rounding remainder.
+    double GetPreciseHealth() const
+    {
+        return (Kind==TalosKind||Kind==AeacusKind)&&Health==HealthRoundingSnapshot&&MaxHealth==HealthRoundingMaxSnapshot?
+            double(Health)-HealthRoundingRemainder:double(Health);
+    }
     UPROPERTY(BlueprintReadOnly) float Shield = 0.f;
     UPROPERTY(BlueprintReadOnly) float MaxShield = 0.f;
     UPROPERTY(BlueprintReadOnly) int32 Kind = 0;
@@ -279,6 +288,8 @@ private:
     friend class FRogueDunesLateVariantTest;
     friend class URogueDunesLateAudit;
     UPROPERTY() TObjectPtr<ARogueGameMode> Mode;
+    double HealthRoundingRemainder=0.;
+    float HealthRoundingSnapshot=35.f,HealthRoundingMaxSnapshot=35.f;
     float MoveSpeed = 110.f;
     float ContactDamage = 9.f;
     float PhysicalResistance = 0.f;

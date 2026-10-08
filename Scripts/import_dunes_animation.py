@@ -83,7 +83,7 @@ def lighting(m,base,actor=False):
     inputs={'Base':(base,''),'Position':(position,''),'Enabled':(parameter('LightingEnabled'),''),
         'Receive':(scalar(m,'LightingReceive',1),'')}
     code='if(Enabled*Receive<.001) return Base; float2 at=(floor(Position.xy/3)+.5)*3; float3 light=0;\n'
-    for i in range(12):
+    for i in range(sum(str(v.get_editor_property('parameter_name')).startswith('LightPosition') for v in collection.get_editor_property('vector_parameters'))):
         inputs[f'P{i}']=(parameter(f'LightPosition{i}'),'');inputs[f'C{i}']=(parameter(f'LightColor{i}'),'')
         code+=f'if(C{i}.a>.001){{float t=saturate(1-length(at-P{i}.xy)/max(1,P{i}.w));light+=C{i}.rgb*C{i}.a*t*t*(3-2*t);}}\n'
     ambient='float3(.91,.95,1)' if actor else 'float3(.86,.91,.98)'

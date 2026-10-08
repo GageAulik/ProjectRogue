@@ -134,7 +134,7 @@ void URogueRunReport::BeginRun(const ARogueGameMode* Mode)
     Telemetry.Event(0.f, TEXT("run_started"), Data);
 }
 
-void URogueRunReport::RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type,ERogueDamageDelivery Delivery,
+void URogueRunReport::RecordDamage(FName SourceId, double ActualHpLost,ERogueDamageType Type,ERogueDamageDelivery Delivery,
     FName TargetCategory,float ShieldDamage,float Overkill,int32 Critical)
 {
     if (bRecording)

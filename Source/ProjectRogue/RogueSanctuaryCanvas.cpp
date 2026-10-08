@@ -206,26 +206,18 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
         720-FireSize*.5f,399-FireSize*.953125f,FireSize,FireSize);
     Meander(402,432,636,Gold);
     PixelIconFrame(420,450,72,true);CharacterPortrait(Preview->CharacterId,428,458,56,56);
+    // Center both identity lines on the panel, independently of the portrait.
+    constexpr float IdentityWidth=440.f;
     float NameSize=27.f;
-    while(NameSize>16.f&&(MeasureLabel(Preview->DisplayName.ToString(),NameSize,true)>506.f||MeasureLineHeight(NameSize,true)>47.f))NameSize-=.5f;
-    Label(Preview->DisplayName.ToString(),750,448,NameSize,Gold,506,true,47,true);
-    Label(FString::Printf(TEXT("%s  /  Level %d"),*URogueProgression::WeaponName(Preview->PrimaryWeapon),Progression->GetCharacterLevel(Preview->CharacterId)),750,501,14,Muted,506,true,30);
+    while(NameSize>16.f&&(MeasureLabel(Preview->DisplayName.ToString(),NameSize,true)>IdentityWidth||MeasureLineHeight(NameSize,true)>42.f))NameSize-=.5f;
+    Label(Preview->DisplayName.ToString(),720,477-MeasureLineHeight(NameSize,true)*.5f,NameSize,Gold,IdentityWidth,true,42,true);
+    const FString Subtitle=FString::Printf(TEXT("%s  /  Level %d"),*URogueProgression::WeaponName(Preview->PrimaryWeapon),Progression->GetCharacterLevel(Preview->CharacterId));
+    float SubtitleSize=14.f;
+    while(SubtitleSize>10.f&&(MeasureLabel(Subtitle,SubtitleSize)>IdentityWidth||MeasureLineHeight(SubtitleSize)>26.f))SubtitleSize-=.5f;
+    Label(Subtitle,720,516-MeasureLineHeight(SubtitleSize)*.5f,SubtitleSize,Muted,IdentityWidth,true,26);
     BeginKeywordSource(TEXT("CharacterDescription"),Preview->DisplayName.ToString(),FBox2D(FVector2D(422,547),FVector2D(1018,641)),Preview->Description.ToString());
-    const auto WrappedHeight=[&](float Size)
-    {
-        int32 Lines=0;TArray<FString> Paragraphs;Preview->Description.ToString().ParseIntoArrayLines(Paragraphs,false);
-        for(const FString& Paragraph:Paragraphs)
-        {
-            TArray<FString> Words;Paragraph.ParseIntoArrayWS(Words);FString Current;++Lines;
-            for(const FString& Word:Words)
-            {
-                const FString Trial=Current.IsEmpty()?Word:Current+TEXT(" ")+Word;
-                if(!Current.IsEmpty()&&MeasureLabel(Trial,Size)>592.f){++Lines;Current=Word;}else Current=Trial;
-            }
-        }
-        return FMath::Max(1,Lines)*MeasureLineHeight(Size);
-    };
-    float DescriptionSize=16.f;while(DescriptionSize>11.f&&WrappedHeight(DescriptionSize)>86.f)DescriptionSize-=.5f;
+    float DescriptionSize=16.f;
+    while(DescriptionSize>11.f&&MeasureKeywordTextHeight(Preview->Description.ToString(),592,DescriptionSize,false)>86.f)DescriptionSize-=.5f;
     Label(Preview->Description.ToString(),424,548,DescriptionSize,Ivory,592,false,88,false,true);EndKeywordSource();
     const int32 WeaponIcon=Preview->PrimaryWeapon==ERogueWeapon::Spear?99:Preview->PrimaryWeapon==ERogueWeapon::Bow?98:Preview->PrimaryWeapon==ERogueWeapon::Staff?100:101;
     struct FTrait{FString Label,Value,Detail;int32 Icon;};
@@ -243,10 +235,15 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
         // Preserve the original painted diamond socket and icon proportions.
         SelectionDiamondFrame(X-36,650,72);
         DiamondPowerIcon(Traits[Index].Icon,X-27,659,54);
-        Label(Traits[Index].Label,X,725,11,Muted,134,true,23,true);
-        Label(Traits[Index].Value,X,750,12,Ivory,144,true,31);EndKeywordSource();
+        float TraitLabelSize=11.f,TraitValueSize=12.f;
+        while(TraitLabelSize>9.f&&(MeasureLabel(Traits[Index].Label,TraitLabelSize,true)>134.f||MeasureLineHeight(TraitLabelSize,true)>22.f))TraitLabelSize-=.5f;
+        while(TraitValueSize>9.f&&(MeasureLabel(Traits[Index].Value,TraitValueSize)>144.f||MeasureLineHeight(TraitValueSize)>26.f))TraitValueSize-=.5f;
+        Label(Traits[Index].Label,X,736-MeasureLineHeight(TraitLabelSize,true)*.5f,TraitLabelSize,Muted,134,true,22,true);
+        Label(Traits[Index].Value,X,765-MeasureLineHeight(TraitValueSize)*.5f,TraitValueSize,Ivory,144,true,26);EndKeywordSource();
     }
     Button(TEXT("CharacterSelect"),Active?TEXT("SELECTED"):TEXT("SELECT"),506,805,428,51,!Active&&!Pending,true);
-    if(Pending)Label(TEXT("Resolve your pending Forge choice to change characters."),720,867,12,Gold,1040,true,25);
-    else Label(TEXT("Click a character to preview  /  Arrows or D-pad  /  Enter or A to select"),720,867,11,Muted,1110,true,25);
+    const FString Navigation=Pending?TEXT("Resolve your pending Forge choice to change characters."):TEXT("Click a character to preview  /  Arrows or D-pad  /  Enter or A to select");
+    float NavigationSize=Pending?12.f:11.f;
+    while(NavigationSize>9.f&&(MeasureLabel(Navigation,NavigationSize)>1110.f||MeasureLineHeight(NavigationSize)>25.f))NavigationSize-=.5f;
+    Label(Navigation,720,879-MeasureLineHeight(NavigationSize)*.5f,NavigationSize,Pending?Gold:Muted,1110,true,25);
 }

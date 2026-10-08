@@ -50,7 +50,7 @@ for name,grid in [('MenuAtlas',(640,800)),('WorldAtlas',(288,96))]:
    return expression
   position=node(unreal.MaterialExpressionWorldPosition)
   inputs={'Base':(color,''),'Position':(position,''),'Enabled':(lighting_parameter('LightingEnabled'),''),'Receive':(scalar('LightingReceive',1),'')}
-  for index in range(12):
+  for index in range(sum(str(v.get_editor_property('parameter_name')).startswith('LightPosition') for v in collection.get_editor_property('vector_parameters'))):
    inputs[f'P{index}']=(lighting_parameter(f'LightPosition{index}'),'')
    inputs[f'C{index}']=(lighting_parameter(f'LightColor{index}'),'')
   color=custom(receiver.get_editor_property('code'),inputs,unreal.CustomMaterialOutputType.CMOT_FLOAT3)

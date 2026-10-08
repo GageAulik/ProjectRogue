@@ -189,9 +189,9 @@ void FRogueScarcityItemState::ModifyHit(ARogueGameMode* Mode,ARogueEnemy* Enemy,
 }
 
 void FRogueScarcityItemState::AfterHit(ARogueGameMode* Mode,ARogueEnemy* Enemy,const FRogueDamageHit& Hit,
-    float LifeBefore,float ShieldBefore,bool bWasBleeding,bool bWasBurning)
+    double LifeBefore,float ShieldBefore,bool bWasBleeding,bool bWasBurning)
 {
-    if(!Mask||!CanRun(Mode)||!IsValid(Enemy)||ShieldBefore>0.f||LifeBefore<=Enemy->Health||!Hit.bAllowEquipmentProcs||
+    if(!Mask||!CanRun(Mode)||!IsValid(Enemy)||ShieldBefore>0.f||LifeBefore<=Enemy->GetPreciseHealth()||!Hit.bAllowEquipmentProcs||
         EnumHasAnyFlags(Hit.Delivery,ERogueDamageDelivery::DamageOverTime))return;
     const float Now=Mode->RunTime,Base=Mode->Hero->GetCombatStats().Damage;
     const bool Spear=WeaponHit(Hit,ERogueWeapon::Spear),Staff=WeaponHit(Hit,ERogueWeapon::Staff),

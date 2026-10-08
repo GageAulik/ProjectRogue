@@ -114,6 +114,7 @@ void ARogueEnemy::Initialize(int32 InKind, float DifficultyScale)
     const bool bDunesOrdinary=Mode&&Mode->IsAshenDunes()&&((Kind>=DuneHopliteKind&&Kind<=SandboundShadeKind)||Kind==ShieldSkeletonKind);
     if(bDunesOrdinary)MaxHealth*=RogueMaps::OrdinaryHealth(Progress);
     Health = MaxHealth;
+    HealthRoundingRemainder=0.;HealthRoundingSnapshot=Health;HealthRoundingMaxSnapshot=MaxHealth;
     MaxShield=Kind==ShieldSkeletonKind?FMath::Max(1.f,Spec.BaseShield*HealthScale*RogueEncounterDirector::DurabilityForStage(Kind,Progress)*Challenge.HealthMultiplier):0.f;
     if(bDunesOrdinary)MaxShield*=RogueMaps::OrdinaryHealth(Progress);
     Shield=MaxShield; ShieldBreakStaggerRemaining=0.f; ShieldBreakRetreatDirection=FVector::ZeroVector; ShieldMeleeRecoveryRemaining=0.f; ShieldVisualStage=INDEX_NONE;
@@ -191,7 +192,7 @@ void ARogueEnemy::TakeTypedHit(const FRogueDamageHit& InHit)
         Hit.bAllowEquipmentProcs=false;Hit.bAllowStatus=false;Hit.bAllowEcho=false;Hit.BleedDPS=0.f;
         Hit.SecondaryBleedSource=NAME_None;Hit.SecondaryBleedDPS=0.f;Hit.Status=FRogueStatusPayload();
     }
-    const float LifeBeforeItemHit=Health,ShieldBeforeItemHit=Shield;
+    const double LifeBeforeItemHit=GetPreciseHealth();const float ShieldBeforeItemHit=Shield;
     const bool bBleedingBeforeItemHit=IsBleeding(),bBurningBeforeItemHit=Burning.Remaining>0.f;
     if(Mode->Hero)Mode->Hero->NamedItemState.ModifyHit(Mode,this,Hit);
     if(Mode->Divinity)Mode->Divinity->QueuePowerHitEcho(this,Hit);

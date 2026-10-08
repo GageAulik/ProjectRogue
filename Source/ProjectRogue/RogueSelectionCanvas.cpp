@@ -78,27 +78,63 @@ void ARogueHUD::SelectionPowerIcon(int32 Index,float X,float Y,float Size,bool b
 
 void ARogueHUD::SelectionChoiceHeader(const FString& Title,const FString& Detail)
 {
-    using namespace RogueSelectionStyle;
-    ArtRegion(TEXT("BlessingHeader"),FVector2D(24.f/2171.f,140.f/724.f),FVector2D(2124.f/2171.f,368.f/724.f),
-        RogueBlessingLayout::ChoiceCenterX-380.f,5,760,760.f*368.f/2124.f);
-    float Size=27.f;
-    while(Size>16.f&&(MeasureLineHeight(Size,true)>40.f||MeasureLabel(Title,Size,true)>550.f))Size-=.5f;
-    Label(Title,RogueBlessingLayout::ChoiceCenterX,67.f-MeasureLineHeight(Size,true)*.5f,Size,Ivory,550,true,40,true);
-    if(!Detail.IsEmpty())Label(Detail,RogueBlessingLayout::ChoiceCenterX,114.f-MeasureLineHeight(12.f)*.5f,12,Gold,550,true,26);
+    MenuHeading(Title,Detail,RogueBlessingLayout::ChoiceCenterX,5.f,760.f);
+}
+
+void ARogueHUD::SelectionBannerArt(float CenterX,float Top,float Width,bool bHasDetail)
+{
+    // Draw independently sampled parts of the original painting. The red main
+    // banner ends at source y416; the laurels continue at either side. Only a
+    // meaningful subtitle draws the center's hanging plate (y416..508).
+    const float Scale=Width/2124.f,Left=CenterX-Width*.5f;
+    const auto Sample=[&](float SX,float SY,float SW,float SH)
+    {
+        ArtRegion(TEXT("BlessingHeader"),FVector2D(SX/2171.f,SY/724.f),FVector2D(SW/2171.f,SH/724.f),
+            Left+(SX-24.f)*Scale,Top+(SY-140.f)*Scale,SW*Scale,SH*Scale);
+    };
+    Sample(24,140,2124,276);
+    Sample(24,416,626,92);
+    Sample(1518,416,630,92);
+    if(bHasDetail)
+    {
+        const float PlateHeight=FMath::Max(92.f*Scale,(MeasureLineHeight(8.f)+4.f)*92.f/62.f);
+        ArtRegion(TEXT("BlessingHeader"),FVector2D(650.f/2171.f,416.f/724.f),FVector2D(868.f/2171.f,92.f/724.f),
+            Left+626.f*Scale,Top+276.f*Scale,868.f*Scale,PlateHeight);
+        // Preserve the carved rim while keeping its reading surface black.
+        // The separate plate must hold the minimum legible font even when a
+        // narrow heading meets enlarged text. Never leave a populated plate blank.
+        Rect(CenterX-Width*.178f,Top+276.f*Scale,Width*.356f,PlateHeight*62.f/92.f,FLinearColor::Black);
+    }
+    else
+    {
+        // The hanging plate interrupts the main bar's lower rail in the source.
+        // Rejoin that shallow strip using the original lateral meander, so
+        // removing the plate cannot leave a six-pixel step in the frame.
+        for(float Offset=0.f;Offset<868.f;Offset+=160.f)
+        {
+            const float Length=FMath::Min(160.f,868.f-Offset);
+            ArtRegion(TEXT("BlessingHeader"),FVector2D(480.f/2171.f,394.f/724.f),FVector2D(Length/2171.f,40.f/724.f),
+                Left+(626.f+Offset)*Scale,Top+254.f*Scale,Length*Scale,40.f*Scale);
+        }
+    }
 }
 
 void ARogueHUD::MenuHeading(const FString& Title,const FString& Detail,float CenterX,float Top,float Width)
 {
-    const float Height=Width*368.f/2124.f;
-    ArtRegion(TEXT("BlessingHeader"),FVector2D(24.f/2171.f,140.f/724.f),FVector2D(2124.f/2171.f,368.f/724.f),
-        CenterX-Width*.5f,Top,Width,Height);
-    // Blacken only the measured inset (source y416..478); retain its carved
-    // gold rim, rather than putting a small black box on a gray metal plate.
-    Rect(CenterX-Width*.178f,Top+Height*.75f,Width*.356f,Height*.1685f,FLinearColor::Black);
+    const FString Subtitle=Detail.TrimStartAndEnd();
+    const float Scale=Width/2124.f,TitleHeight=96.f*Scale;
+    SelectionBannerArt(CenterX,Top,Width,!Subtitle.IsEmpty());
     float Size=29.f;
-    while(Size>16.f&&(MeasureLineHeight(Size,true)>Height*.32f||MeasureLabel(Title,Size,true)>Width*.70f))Size-=.5f;
-    Label(Title,CenterX,Top+Height*.42f-MeasureLineHeight(Size,true)*.5f,Size,RogueSelectionStyle::Ivory,Width*.70f,true,Height*.34f,true);
-    if(!Detail.IsEmpty())Label(Detail,CenterX,Top+Height*.84f-MeasureLineHeight(12.f)*.5f,12,RogueSelectionStyle::Gold,Width*.65f,true,Height*.20f);
+    while(Size>12.f&&(MeasureLineHeight(Size,true)>TitleHeight||MeasureLabel(Title,Size,true)>Width*.70f-2.f))Size-=.5f;
+    Label(Title,CenterX,Top+174.f*Scale-MeasureLineHeight(Size,true)*.5f,Size,RogueSelectionStyle::Ivory,Width*.70f,true,TitleHeight,true);
+    if(!Subtitle.IsEmpty())
+    {
+        float DetailSize=12.f;
+        const float PlateHeight=FMath::Max(92.f*Scale,(MeasureLineHeight(8.f)+4.f)*92.f/62.f);
+        const float DetailWidth=Width*.34f,DetailHeight=PlateHeight*62.f/92.f-2.f;
+        while(DetailSize>8.f&&(MeasureLineHeight(DetailSize)>DetailHeight||MeasureLabel(Subtitle,DetailSize)>DetailWidth-2.f))DetailSize-=.5f;
+        Label(Subtitle,CenterX,Top+276.f*Scale+PlateHeight*31.f/92.f-MeasureLineHeight(DetailSize)*.5f,DetailSize,RogueSelectionStyle::Gold,DetailWidth,true,DetailHeight);
+    }
 }
 
 void ARogueHUD::SelectionDiamondFrame(float X,float Y,float Size,bool bSelected)

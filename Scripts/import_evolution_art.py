@@ -62,7 +62,7 @@ collection=unreal.load_asset('/Game/Art/Lighting/MPC_RogueLighting');assert coll
 def light_parameter(name):
     n=node(m,unreal.MaterialExpressionCollectionParameter);n.set_editor_property('collection',collection);n.set_editor_property('parameter_name',name);return n
 inputs={'Base':(base,''),'Position':(node(m,unreal.MaterialExpressionWorldPosition),''),'Enabled':(light_parameter('LightingEnabled'),''),'Receive':(scalar(m,'LightingReceive',1),'')}
-for i in range(12):inputs[f'P{i}']=(light_parameter(f'LightPosition{i}'),'');inputs[f'C{i}']=(light_parameter(f'LightColor{i}'),'')
+for i in range(sum(str(v.get_editor_property('parameter_name')).startswith('LightPosition') for v in collection.get_editor_property('vector_parameters'))):inputs[f'P{i}']=(light_parameter(f'LightPosition{i}'),'');inputs[f'C{i}']=(light_parameter(f'LightColor{i}'),'')
 color=custom(m,receiver.get_editor_property('code'),inputs,unreal.CustomMaterialOutputType.CMOT_FLOAT3);color.set_editor_property('desc','StyxLightingOutput')
 cut0=vector(m,'FrameCut0',(0,0,0,0));cut1=vector(m,'FrameCut1',(0,0,0,0))
 alpha=custom(m,'bool cut=(UV.x>=C0.x&&UV.x<C0.z&&UV.y>=C0.y&&UV.y<C0H)||(UV.x>=C1.x&&UV.x<C1.z&&UV.y>=C1.y&&UV.y<C1H);return step(.55,A)*T*(!cut&&all(UV>=Min.xy)&&all(UV<Max.xy)&&all(UV>=0)&&all(UV<=1)?1:0);',

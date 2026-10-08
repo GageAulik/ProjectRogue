@@ -60,7 +60,7 @@ collection=unreal.load_asset('/Game/Art/Lighting/MPC_RogueLighting');assert coll
 def lighting_parameter(name):
     n=node(unreal.MaterialExpressionCollectionParameter);n.set_editor_property('collection',collection);n.set_editor_property('parameter_name',name);return n
 inputs={'Base':(color,''),'Position':(node(unreal.MaterialExpressionWorldPosition),''),'Enabled':(lighting_parameter('LightingEnabled'),''),'Receive':(scalar('LightingReceive',0),'')}
-for index in range(12):
+for index in range(sum(str(v.get_editor_property('parameter_name')).startswith('LightPosition') for v in collection.get_editor_property('vector_parameters'))):
     inputs[f'P{index}']=(lighting_parameter(f'LightPosition{index}'),'')
     inputs[f'C{index}']=(lighting_parameter(f'LightColor{index}'),'')
 color=custom(receiver.get_editor_property('code'),inputs,unreal.CustomMaterialOutputType.CMOT_FLOAT3)

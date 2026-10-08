@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.28.0-menus - October 7, 2026
+Windows 64-bit early playtest - 0.28.1-balance - October 8, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -10,7 +10,20 @@ Engine\Extras\Redist\en-us\vc_redist.x64.exe
 
 If the game has a graphics-related launch problem, try Play-DX11.bat.
 
-NEW IN 0.28.0: CAMPFIRE AND MENU REWORK
+NEW IN 0.28.1: BOSS HEALTH, UI ALIGNMENT AND DISTANT LIGHTS
+Talos and Aeacus now have about four million Life at their scheduled arrivals,
+before optional difficulty bonuses. Small fractional hits remain accurate at
+these larger health values. Optimized builds can still defeat them quickly;
+their damage needs further balancing.
+Empty banner subtitle plates are hidden, Campfire names are centered, and
+interaction prompts show an unframed input key. Upgrade text has even margins,
+equipment details are clearer, and Settings avoids a second decorative banner.
+Visible torches and other stylized lights illuminate the edge of the view
+without waiting for you to approach. Causeway ground and walls receive light.
+Lighting performance in moving late-game crowds still needs human testing.
+See PATCH-NOTES.md for validation and known limitations.
+
+FROM 0.28.0: CAMPFIRE AND MENU REWORK
 The Campfire gathers the four heroes around an original animated bonfire,
 with warm light and each hero's own idle animation. Click a hero to preview
 their name, level, weapon and innate traits. Select commits your choice.

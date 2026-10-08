@@ -109,6 +109,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> MenuSceneMaterials;
     void DrawMenuBackdrop(int32 Theme);
     void MenuHeading(const FString& Title,const FString& Detail=FString(),float CenterX=720.f,float Top=12.f,float Width=720.f);
+    void SelectionBannerArt(float CenterX,float Top,float Width,bool bHasDetail);
     void SelectionDiamondFrame(float X,float Y,float Size,bool bSelected=false);
     void DrawBackdropArtCover(FName Name,FVector2D UV=FVector2D::ZeroVector,FVector2D UVSize=FVector2D(1,1));
     FName DestinationPreviewMap=NAME_None;

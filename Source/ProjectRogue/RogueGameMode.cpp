@@ -1,4 +1,5 @@
 #include "RogueGameMode.h"
+#include "RogueBossHealthBalance.h"
 #include "RogueMaps.h"
 #include "RogueCausewaySchedule.h"
 #include "RogueCausewayCombat.h"
@@ -99,7 +100,7 @@ ARogueGameMode::ARogueGameMode()
     AddEnemySpec(TEXT("ScorpionKing"),3400.f,115.f,27.f,60.f,215.f,.08f);
     AddEnemySpec(TEXT("OracleLamia"),780.f,108.f,20.f,38.f,156.f);
     AddEnemySpec(TEXT("BronzeGuardian"),1050.f,100.f,26.f,48.f,174.f,.16f);
-    AddEnemySpec(TEXT("Talos"),33000.f,94.f,28.f,72.f,260.f,.08f);
+    AddEnemySpec(TEXT("Talos"),RogueBossHealthBalance::TalosBaseHealth,94.f,28.f,72.f,260.f,.08f);
     for(int32 Kind=RogueCausewayCombat::FirstKind;Kind<=RogueCausewayCombat::LastKind;++Kind)
         EnemyArchetypes.Add(RogueCausewayCombat::Archetype(Kind));
     // Modest elemental affinities reward varied builds without granting immunities.

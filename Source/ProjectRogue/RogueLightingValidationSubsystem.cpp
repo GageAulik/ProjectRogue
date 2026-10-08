@@ -43,6 +43,7 @@
 #include "Materials/Material.h"
 #include "Engine/Texture2D.h"
 #include "UnrealClient.h"
+#include "ShaderCompiler.h"
 
 namespace RogueLightingReview
 {
@@ -121,6 +122,7 @@ void URogueLightingValidationSubsystem::FreezePresentation()
 
 void URogueLightingValidationSubsystem::PrepareScene(ARogueGameMode* Game)
 {
+    if(bViewportAudit){PrepareViewportScene(Game);return;}
     static const TCHAR* Names[]={TEXT("01-Sanctuary"),TEXT("02-Ground-And-Flying"),TEXT("03-Dense-Wave"),TEXT("04-Boss-Warnings")};
     SceneName=Names[Scene];SetEnabled(true);
     for(ARogueEnemy* E:Game->Enemies)if(IsValid(E))E->Destroy();Game->Enemies.Reset();Game->Boss=nullptr;
@@ -235,6 +237,52 @@ void URogueLightingValidationSubsystem::PrepareScene(ARogueGameMode* Game)
     Round=0;BeginRound();bPrepared=true;
 }
 
+void URogueLightingValidationSubsystem::PrepareViewportScene(ARogueGameMode* Game)
+{
+    static const TCHAR* Names[]={TEXT("01-Sanctuary-Viewport"),TEXT("02-Shores-Viewport"),TEXT("03-Dunes-Viewport"),TEXT("04-Causeway-Viewport")};
+    SceneName=Names[Scene];SetEnabled(true);
+    for(const auto& Fixture:ViewportFixtures)if(Fixture.IsValid())Fixture->Destroy();
+    ViewportFixtures.Reset();ViewportEmitters.Reset();
+    if(!Game->bInSanctuary){Game->EndRun(false);Game->ReturnToPreparation();}
+    if(Scene>0)
+    {
+        Game->Progression->RecordExpeditionVictory(TEXT("ShoresOfStyx"));
+        Game->Progression->RecordExpeditionVictory(TEXT("AshenDunes"));
+        const FName Map=Scene==1?TEXT("ShoresOfStyx"):Scene==2?TEXT("AshenDunes"):TEXT("MourningCauseway");
+        Check(Game->SelectExpedition(Map),TEXT("Production map selection accepts viewport fixture: ")+Map.ToString());
+        Game->StartRun();Check(Game->GetActiveMapId()==Map,TEXT("The intended chapter owns the actual receiver materials"));
+    }
+    Game->CloseSanctuaryMenu();Game->AnnouncementRemaining=0.f;
+    Game->Hero->SetActorLocation(FVector::ZeroVector);Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+    const float Width=Scene==0?1500.f:RogueWorldProjection::CameraWidthFromPreference(1500.f);
+    Game->Hero->Camera->SetOrthoWidth(Width);
+    for(TActorIterator<ARogueArena> It(GetWorld());It;++It)It->RefreshStreaming(FVector::ZeroVector,true);
+    int32 W=0,H=0;if(auto* PC=GetWorld()->GetFirstPlayerController())PC->GetViewportSize(W,H);
+    const float Aspect=W>0&&H>0?float(W)/H:16.f/9.f;
+    // A complete twelve-source perimeter reproduces the former eight-slot
+    // failure. These are real imported, lit props over each chapter's actual
+    // ground; no fake screenshot lights or modified gameplay proximity rules.
+    for(int32 I=0;I<12;++I)
+    {
+        const float Angle=I*UE_TWO_PI/12.f;
+        const FVector P=RogueWorldProjection::Right()*(FMath::Cos(Angle)*(Width*.5f-35.f))+
+            RogueWorldProjection::Up().GetSafeNormal2D()*(FMath::Sin(Angle)*(Width*.5f/Aspect-35.f)/RogueWorldProjection::Up().Size2D());
+        auto* Site=GetWorld()->SpawnActor<ARogueWorldInteractable>(P,FRotator::ZeroRotator);
+        if(!Site){Check(false,TEXT("Perimeter prop spawned"));continue;}
+        // A memorial's consumed flag represents a deliberately lit fixture;
+        // ordinary unlit memorials retain their production activation behavior.
+        Site->Initialize({1000+I,1000},Scene==3?ERogueWorldSite::MemorialBrazier:ERogueWorldSite::Shrine,Scene==3);
+        ViewportFixtures.Add(Site);ViewportEmitters.Add(Site->Flame);
+    }
+    for(ARogueEnemy* Enemy:Game->Enemies)if(IsValid(Enemy))Enemy->Destroy();Game->Enemies.Reset();Game->Boss=nullptr;
+    for(TActorIterator<ARogueProjectile> It(GetWorld());It;++It)It->Destroy();
+    ARogueVFXSystem::ResetWorld(this);
+    Game->SetActorTickEnabled(false);FreezePresentation();Fingerprint=SceneFingerprint();
+    SceneRecords.Add(FString::Printf(TEXT("{\"scene\":%s,\"camera_width\":%.2f,\"aspect\":%.4f,\"perimeter_emitters\":%d,\"fixture\":\"real imported perimeter props over actual chapter ground\"}"),
+        *RogueLightingReview::Json(SceneName),Width,Aspect,ViewportEmitters.Num()));
+    Round=0;BeginRound();bPrepared=true;
+}
+
 void URogueLightingValidationSubsystem::BeginRound()
 {
     SetEnabled(RogueLightingReview::EnabledForRound(Round)!=0);Frames=0;Mode=0;
@@ -276,7 +324,7 @@ void URogueLightingValidationSubsystem::RecordMaterialState(const FString& Name)
         Slots+=FString::Printf(TEXT("{\"slot\":%d,\"position_radius\":[%.3f,%.3f,%.3f,%.3f],\"color_intensity\":[%.5f,%.5f,%.5f,%.5f]}"),Slot,
             Position.R,Position.G,Position.B,Position.A,Color.R,Color.G,Color.B,Color.A);
     }
-    Check(Valid,TEXT("Actual world material parameters contain expected enable state and all twelve named slots: ")+Name);
+    Check(Valid,TEXT("Actual world material parameters contain expected enable state and every bounded light slot: ")+Name);
     if(Scene==0&&Round==1)
         Check(PopulatedSources>0,TEXT("The renderer's current sanctuary material collection contains populated local-light slots"));
     if(Round==0)
@@ -314,7 +362,7 @@ void URogueLightingValidationSubsystem::Finish()
     if(bFinished)return;bFinished=true;SetEnabled(true);
     Check(Shots.Num()==8&&SceneRecords.Num()==4&&Timings.Num()==16,TEXT("All four paired scenes and sixteen timing samples completed"));
     for(const FString& Name:Shots)Check(IFileManager::Get().FileSize(*(Folder/Name))>1024,TEXT("Rendered screenshot exists: ")+Name);
-    FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"fixture\":\"Opt-in transient profile; production terrain, actors and renderer; gameplay poses held fixed for identical paired scenes; normal camera; no claims about human difficulty or complete moving-run performance\",\"timing_method\":\"Platform-clock frame intervals, 60 warmup frames before each %d-frame sample; balanced disabled/enabled/enabled/disabled order; screenshots outside measured samples; includes renderer and presentation subsystem cost, excludes moving enemy AI\",\"baseline_switch\":\"rogue.Lighting.Enabled=0\",\"scenes\":[%s],\"timings\":["),
+    FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"passed\":%d,\"failures\":%d,\"fixture\":\"Opt-in transient profile; production terrain, actors and renderer; gameplay poses held fixed for identical paired scenes; normal camera; no claims about human difficulty or complete moving-run performance\",\"timing_method\":\"Platform-clock frame intervals, shader readiness and at least 3 seconds plus 60 warmup frames before each %d-frame sample; balanced disabled/enabled/enabled/disabled order; screenshots outside measured samples; includes renderer and presentation subsystem cost, excludes moving enemy AI\",\"baseline_switch\":\"rogue.Lighting.Enabled=0\",\"scenes\":[%s],\"timings\":["),
         *RogueLightingReview::Json(FDateTime::UtcNow().ToIso8601()),Checks.Num()-Failures,Failures,SampleFrames,*FString::Join(SceneRecords,TEXT(",")));
     for(int32 Index=0;Index<Timings.Num();++Index)
     {
@@ -337,7 +385,7 @@ void URogueLightingValidationSubsystem::Finish()
 void URogueLightingValidationSubsystem::Tick(float DeltaTime)
 {
     if(bFinished)return;const double Now=FPlatformTime::Seconds();if(!Started)Started=Now;
-    if(Now-Started>240){Check(false,TEXT("Lighting review completes inside four minutes"));Finish();return;}
+    if(Now-Started>360){Check(false,TEXT("Lighting review completes inside six minutes"));Finish();return;}
     auto* Game=GetWorld()->GetAuthGameMode<ARogueGameMode>();auto* PC=UGameplayStatics::GetPlayerController(this,0);
     auto* Settings=GetWorld()->GetGameInstance()?GetWorld()->GetGameInstance()->GetSubsystem<URogueSettings>():nullptr;
     if(!Game||!PC||!Settings||!Game->Progression||!Game->Hero||Now-Started<4)return;
@@ -351,6 +399,7 @@ void URogueLightingValidationSubsystem::Tick(float DeltaTime)
         Check(IConsoleManager::Get().FindConsoleVariable(TEXT("rogue.Lighting.Enabled"))!=nullptr,TEXT("Lighting comparison switch is registered"));
         if(!IConsoleManager::Get().FindConsoleVariable(TEXT("rogue.Lighting.Enabled"))){Finish();return;}
         FParse::Value(FCommandLine::Get(),TEXT("RogueLightingSampleFrames="),SampleFrames);SampleFrames=FMath::Clamp(SampleFrames,120,600);
+        bViewportAudit=FParse::Param(FCommandLine::Get(),TEXT("RogueLightingViewportAudit"));
         Settings->SetCameraShakeScale(0.f);Settings->SetInterfaceScale(1.f);
         if(auto* Limit=IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS")))Limit->Set(0,ECVF_SetByCode);
         if(auto* VSync=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync")))VSync->Set(0,ECVF_SetByCode);
@@ -360,6 +409,10 @@ void URogueLightingValidationSubsystem::Tick(float DeltaTime)
     if(!bPrepared){PrepareScene(Game);return;}
     if(Mode==0)
     {
+        // Fast offscreen frames do not establish first-use shader readiness.
+        // Keep identical prop artwork loaded before either paired sample.
+        if(Now-PhaseStarted<3.0 || (GShaderCompilingManager&&GShaderCompilingManager->IsCompiling()))
+        {Frames=0;return;}
         if(++Frames<60)return;Frames=0;Mode=1;LastFrame=Now;return;
     }
     if(Mode==1)
@@ -374,6 +427,14 @@ void URogueLightingValidationSubsystem::Tick(float DeltaTime)
                 TEXT("Visible light/pulse budgets remain bounded: ")+SceneName+TEXT(" round ")+FString::FromInt(Round));
             if(Scene==0&&CurrentTiming.Enabled)
                 Check(Lighting->GetSourceCount()>0&&Lighting->GetActiveLightCount()>0,TEXT("Real sanctuary emitters are registered and active: round ")+FString::FromInt(Round));
+            if(bViewportAudit&&CurrentTiming.Enabled)
+            {
+                for(const auto& Emitter:ViewportEmitters)
+                    Check(Emitter.IsValid()&&Emitter->IsVisible()&&Lighting->HasPersistentLight(Emitter.Get()),
+                        TEXT("A visible perimeter source is illuminated before approaching it: ")+SceneName);
+                Check(Lighting->GetVisibleCandidateCount()<=URogueLightingSubsystem::MaximumPersistentLights,
+                    TEXT("The representative viewport fits the persistent-light budget: ")+SceneName);
+            }
             if(!CurrentTiming.Enabled)Check(Lighting->GetActiveLightCount()==0,TEXT("Comparison baseline disables active lights: ")+SceneName+TEXT(" round ")+FString::FromInt(Round));
         }
         if(auto* Shadows=GetWorld()->GetSubsystem<URogueActorShadowSubsystem>())

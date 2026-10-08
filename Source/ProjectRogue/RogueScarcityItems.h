@@ -31,7 +31,7 @@ struct PROJECTROGUE_API FRogueScarcityItemState
     void Tick(ARogueGameMode* Mode);
     void ModifyHit(ARogueGameMode* Mode, ARogueEnemy* Enemy, FRogueDamageHit& Hit);
     void AfterHit(ARogueGameMode* Mode, ARogueEnemy* Enemy, const FRogueDamageHit& Hit,
-        float LifeBefore, float ShieldBefore, bool bWasBleeding, bool bWasBurning);
+        double LifeBefore, float ShieldBefore, bool bWasBleeding, bool bWasBurning);
     int32 PendingCount() const { return Pending.Num(); }
     bool Has(FName Id) const;
 private:

@@ -16,7 +16,7 @@ struct PROJECTROGUE_API FRogueTelemetryRecording
 
     void Reset();
     void Event(float Time, FName Kind, const TSharedRef<FJsonObject>& Data);
-    void Damage(float Time, FName SourceId, float Life, ERogueDamageType Type,
+    void Damage(float Time, FName SourceId, double Life, ERogueDamageType Type,
         ERogueDamageDelivery Delivery, FName TargetCategory = NAME_None,
         float Shield = -1.f, float Overkill = -1.f, int32 Critical = -1);
     void CloseWindows(float Time, bool bBuildChanged = false);

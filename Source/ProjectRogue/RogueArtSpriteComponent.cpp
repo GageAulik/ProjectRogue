@@ -156,7 +156,10 @@ void URogueArtSpriteComponent::TickComponent(float DeltaTime,ELevelTick TickType
     if(const ARogueGameMode* Mode=GetWorld()?GetWorld()->GetAuthGameMode<ARogueGameMode>():nullptr)
     {
         if(Mode->Phase!=ERoguePhase::Playing&&Mode->Phase!=ERoguePhase::Preparation) return;
-        if(AnimationCullDistance>0&&IsValid(Mode->Hero)&&FVector::DistSquared2D(GetComponentLocation(),Mode->Hero->GetActorLocation())>FMath::Square(AnimationCullDistance)) return;
+        // A visible flame/portal keeps animating at wide zoom or tall aspect
+        // ratios. Distance is only a CPU fallback for genuinely offscreen art.
+        if(AnimationCullDistance>0&&IsValid(Mode->Hero)&&!WasRecentlyRendered(.2f)&&
+            FVector::DistSquared2D(GetComponentLocation(),Mode->Hero->GetActorLocation())>FMath::Square(AnimationCullDistance)) return;
     }
     AdvanceFlipbook(DeltaTime);
 }

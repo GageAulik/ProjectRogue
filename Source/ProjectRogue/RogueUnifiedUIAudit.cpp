@@ -57,11 +57,34 @@ namespace RogueUnifiedReview
 {
 bool ArtOnly(){return FParse::Param(FCommandLine::Get(),TEXT("RogueDestinationArtOnly"));}
 bool ReworkReview(){return FParse::Param(FCommandLine::Get(),TEXT("RogueMenuReworkReview"));}
-bool MenusOnly(){return ReworkReview()||FParse::Param(FCommandLine::Get(),TEXT("RogueInteractiveMenusOnly"));}
+bool CleanupReview(){return FParse::Param(FCommandLine::Get(),TEXT("RogueUICleanupReview"));}
+bool MenusOnly(){return CleanupReview()||ReworkReview()||FParse::Param(FCommandLine::Get(),TEXT("RogueInteractiveMenusOnly"));}
 constexpr int32 Seed=736429;
 struct FScene { const TCHAR* Name; int32 Kind,Index,Width,Height; float Reading; };
 const TArray<FScene>& Scenes()
 {
+    if(CleanupReview())
+    {
+        static const TArray<FScene> Cleanup={
+            {TEXT("Cleanup-Campfire-Keiana"),107,3,1920,1080,1.f},{TEXT("Cleanup-Campfire-Hecate-Text135"),107,1,1600,900,1.35f},
+            {TEXT("Cleanup-Equipment"),100,1,1920,1080,1.f},{TEXT("Cleanup-Equipment-Text135-Ultrawide"),100,1,2560,1080,1.35f},
+            {TEXT("Cleanup-Difficulty"),100,6,1920,1080,1.f},{TEXT("Cleanup-Difficulty-Text135"),100,6,1600,900,1.35f},
+            {TEXT("Cleanup-Blessing-Charges"),100,7,1920,1080,1.f},{TEXT("Cleanup-Blessing-Charges-Text135"),100,7,1600,900,1.35f},
+            {TEXT("Cleanup-Blessing-Max-Blocked-Text135"),100,13,1600,900,1.35f},
+            {TEXT("Cleanup-Power-Acquisition-Empty-Subtitle"),2,0,1920,1080,1.f},
+            {TEXT("Cleanup-Power-Acquisition-Text135"),2,0,1600,900,1.35f},{TEXT("Cleanup-Power-Upgrade-Text135"),2,1,1600,900,1.35f},
+            {TEXT("Cleanup-Evolution-Subtitle-Text135"),3,1,1600,900,1.35f},
+            {TEXT("Cleanup-Armory-Key-Text135"),7,1,1600,900,1.35f},{TEXT("Cleanup-Golden-Light-Key-Text135"),7,0,1600,900,1.35f},
+            {TEXT("Cleanup-Forge-Outcomes"),101,2,1920,1080,1.f},{TEXT("Cleanup-Forge-Paid-Choice-Text135"),101,3,1600,900,1.35f},
+            {TEXT("Cleanup-Salvage"),101,4,1920,1080,1.f},{TEXT("Cleanup-Salvage-Confirmation-Text135"),101,5,1600,900,1.35f},
+            {TEXT("Cleanup-Dealer-Text135-Ultrawide"),100,8,2560,1080,1.35f},
+            {TEXT("Cleanup-Settings"),100,3,1920,1080,1.f},{TEXT("Cleanup-Settings-Text135"),100,3,1600,900,1.35f},
+            {TEXT("Cleanup-Playtest-Data-Text135"),100,11,1600,900,1.35f},
+            {TEXT("Cleanup-Quests-Completed-Text135"),4,1,1600,900,1.35f},
+            {TEXT("Cleanup-Results-Detail-Page2-Text135"),108,107,1600,900,1.35f},
+            {TEXT("Cleanup-Run-Equipment-Text135"),103,7,1600,900,1.35f}
+        };return Cleanup;
+    }
     if(ReworkReview())
     {
         static const TArray<FScene> Review={
@@ -298,7 +321,7 @@ bool URogueUnifiedUIAuditSubsystem::PreparePowerRun(ARogueGameMode* Game,bool bA
 void URogueUnifiedUIAuditSubsystem::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,URogueSettings* Settings)
 {
     using namespace RogueUnifiedReview;
-    if(MenusOnly()){PrepareInteractiveMenus(Game,HUD,Settings);return;}
+    if(MenusOnly()&&Scenes()[Scene].Kind>=100){PrepareInteractiveMenus(Game,HUD,Settings);return;}
     ReturnToSanctuary(Game);Game->Progression=URogueProgression::CreateTransientProfile(GetWorld()->GetGameInstance());
     auto* P=Game->Progression.Get();Check(!P->IsPersistentProfile()&&!Settings->bPersistent,TEXT("Fixture has no persistent profile or preferences"));
     if(P->IsPersistentProfile()||Settings->bPersistent){Finish();return;}
@@ -401,8 +424,8 @@ void URogueUnifiedUIAuditSubsystem::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,
         else if(S.Kind==5){Game->OpenSanctuaryMenu(1);HUD->SelectInventoryItem(P->Inventory.IsEmpty()?FGuid():P->Inventory[0].Id);}
         else if(S.Kind==6)Game->OpenSanctuaryMenu(3);
         else
-        {Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(FVector(0,70,0));Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
-            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==TEXT("DifficultyLight")&&Prompt.ObjectName==TEXT("Golden Light"),TEXT("Actual Golden Light focus drives the nearby prompt"));}
+        {Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(S.Index==1?FVector(-390,70,0):FVector(0,70,0));Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
+            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==(S.Index==1?FName(TEXT("Armory")):FName(TEXT("DifficultyLight"))),TEXT("Actual sanctuary focus drives the requested nearby prompt"));}
         FreezeActors();
     }
     PreparedQuestState=QuestText(P->GetQuestState());PreparedObols=P->Obols;PreparedTalentRanks=P->TalentRanks;PreparedEquipped=P->Equipped;
@@ -486,9 +509,27 @@ void URogueUnifiedUIAuditSubsystem::PrepareInteractiveMenus(ARogueGameMode* Game
         if(S.Index==12){Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(FVector(0,70,0));Game->RefreshInteractionFocus();}
         else
         {
-            Game->OpenSanctuaryMenu(S.Index==11?3:S.Index);
+            Game->OpenSanctuaryMenu(S.Index==11?3:S.Index==13?7:S.Index);
             if(S.Index==8)P->EnsureDealerStock();
             if(S.Index==11)HUD->bTelemetrySettings=true;
+            if(CleanupReview()&&S.Index==1)
+            {
+                const FRogueItem* Longest=nullptr;
+                for(const auto& Item:P->Inventory)if(!Longest||Item.Name.Len()>Longest->Name.Len())Longest=&Item;
+                if(Longest)HUD->SelectInventoryItem(Longest->Id);
+                bool Incompatible=false;for(const auto& Item:P->Inventory)Incompatible|=Item.Slot==ERogueSlot::Weapon&&Item.WeaponType!=P->GetPrimaryWeapon();
+                Check(Incompatible,TEXT("Equipment cleanup fixture includes an incompatible weapon for its readable disabled icon"));
+            }
+            if(CleanupReview()&&S.Index==13)
+            {
+                // One real maximum capacity and two unaffordable offers, solely
+                // on the detached fixture. No production purchase UI is clicked.
+                const auto& Catalog=RogueSanctuaryUpgrades::BlessingCatalog();
+                if(!Catalog.IsEmpty())for(int32 Rank=0;Rank<Catalog[0].RankCosts.Num();++Rank)
+                    Check(P->PurchaseBlessingCapacity(P->GetActiveCharacterId(),Catalog[0].Id),TEXT("Transient fixture buys one real maximum blessing capacity"));
+                P->Obols=0;HUD->UpgradeCharacterId=P->GetActiveCharacterId();
+                Check(Catalog.Num()>1&&!P->GetBlessingPurchaseReason(HUD->UpgradeCharacterId,Catalog[1].Id).IsEmpty(),TEXT("Remaining blessing offers expose actual insufficient-obols reasons"));
+            }
         }
     }
     else if(S.Kind==101)
@@ -630,6 +671,12 @@ void URogueUnifiedUIAuditSubsystem::PrepareMenuPointer(ARogueGameMode* Game,ARog
     }
     const FVector2D Pixel=HUD->UIOrigin+Logical*HUD->UIScale;
     PC->SetMouseLocation(FMath::RoundToInt(Pixel.X),FMath::RoundToInt(Pixel.Y));HUD->Pointer=Logical;
+    if(CleanupReview()&&S.Kind==4&&S.Index==1)
+    {
+        if(const auto* Board=RogueQuests::Board(HUD->QuestCategory,HUD->QuestPage))
+            for(FName Id:Board->QuestIds)if(Id!=HUD->SelectedQuest)
+            {HUD->FocusedQuest=Id;HUD->bQuestKeyboardFocus=true;HUD->QuestLastPointer=Logical;break;}
+    }
     if(S.Kind==103&&S.Index==6)HUD->UpdateKeywordInspection(true,true);
     bCursorPrepared=true;MenuPointerStage=1;PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;
 }
@@ -656,7 +703,7 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
     Check(!Game->Progression->IsPersistentProfile(),TEXT("Capture uses a disposable profile"));
     if(!ArtOnly())
     {
-        if(!MenusOnly())Check(HUD->GetTextOverflowCount()==0,TEXT("Text fits allocated surfaces: ")+CurrentShot);
+        if(!MenusOnly()||CleanupReview())Check(HUD->GetTextOverflowCount()==0,TEXT("Text fits allocated surfaces: ")+CurrentShot);
         Check(FMath::IsNearlyEqual(HUD->ReadingScale,Scenes()[Scene].Reading),TEXT("Requested reading scale is rendered"));
         const FVector2D Bottom=HUD->UIOrigin+FVector2D(1440,900)*HUD->UIScale;
         Check(HUD->UIOrigin.X>=-.5f&&HUD->UIOrigin.Y>=-.5f&&Bottom.X<=W+.5f&&Bottom.Y<=H+.5f,TEXT("Complete logical UI remains inside the viewport"));
@@ -686,9 +733,10 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
         if(S.Kind==7)
         {
             FRogueInteractionPrompt Prompt;FVector2D FootPixel;
-            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==TEXT("DifficultyLight")&&Prompt.ObjectName==TEXT("Golden Light")&&Prompt.Action==TEXT("Choose difficulty")&&
+            const bool Armory=S.Index==1;
+            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==(Armory?FName(TEXT("Armory")):FName(TEXT("DifficultyLight")))&&Prompt.ObjectName==(Armory?TEXT("Armory"):TEXT("Golden Light"))&&Prompt.Action==(Armory?TEXT("Manage equipment"):TEXT("Choose difficulty"))&&
                 PC->ProjectWorldLocationToScreen(Prompt.WorldPosition,FootPixel,false)&&FootPixel.X>=0&&FootPixel.Y>=0&&FootPixel.X<W&&FootPixel.Y<H,
-                TEXT("Actual Golden Light name/action and grounded prompt remain in the requested normal/enlarged viewport"));
+                TEXT("Actual sanctuary name/action and grounded prompt remain in the requested normal/enlarged viewport"));
         }
         if(S.Kind==107)
         {
@@ -736,6 +784,7 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
 void URogueUnifiedUIAuditSubsystem::AfterCapture(ARogueGameMode* Game,ARogueHUD* HUD)
 {
     using namespace RogueUnifiedReview;const auto& S=Scenes()[Scene];auto* P=Game->Progression.Get();
+    if(CleanupReview())return;
     if(ReworkReview())
     {
         if(S.Kind==107&&S.Index==1&&S.Reading==1.f)
@@ -841,12 +890,12 @@ void URogueUnifiedUIAuditSubsystem::Finish()
     {TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/Directory),TEXT("*"),true,false);for(const auto& File:Files)Check(ExistingProtectedFiles.Contains(File),TEXT("No player save or run report created: ")+File);}
     TArray<FString> CheckJson,ShotJson;for(const auto& C:Checks)CheckJson.Add(Json(C));for(const auto& S:Shots)ShotJson.Add(Json(S));
     const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"mode\":%s,\"seed\":%d,\"passed\":%d,\"failures\":%d,\"checks\":%s,\"screenshots\":%s,\"observations\":%s,\"before_references\":%s,\"protected_file_evidence\":%s,\"coverage\":%s,\"limits\":%s}"),
-        *Json(FDateTime::UtcNow().ToIso8601()),*Json(ArtOnly()?TEXT("destination_art_only"):ReworkReview()?TEXT("menu_rework_review"):MenusOnly()?TEXT("interactive_menu_photographs"):TEXT("unified_ui")),Seed,Checks.Num()-Failures,Failures,
+        *Json(FDateTime::UtcNow().ToIso8601()),*Json(ArtOnly()?TEXT("destination_art_only"):CleanupReview()?TEXT("ui_cleanup_review"):ReworkReview()?TEXT("menu_rework_review"):MenusOnly()?TEXT("interactive_menu_photographs"):TEXT("unified_ui")),Seed,Checks.Num()-Failures,Failures,
         *Array(CheckJson),*Array(ShotJson),*Array(Observations),*Array(BeforeReferences),*Array(FileEvidence),
-        *Json(ReworkReview()?TEXT("37 production HUD photographs: four current campfire previews, two observed idle poses, pending Forge guard, six-hero pagination with an unavailable prototype omitted; 1600x900 text135 and 2560x1080 samples; defeat, each chapter's victory, retreat, damage, final build, loot, power/gear detail, clicked second detail page, enlarged save-failure footer and empty loot Results; representative Settings, Equipment, Difficulty, blessings, Dealer, talent detail, data preferences, Pause, shrine, Chapter III quests, paid Forge choice and salvage confirmation. Focused screen-click checks cover character commitment, pending Forge protection, roster pagination and Results tabs. Startup consent requires a separate fresh isolated RogueTelemetryConsentAudit process and is deliberately not fabricated here. Original24 and interactive42 capture modes remain separate and unchanged."):MenusOnly()?TEXT("42 production HUD photographs at 1920x1080 and normal text scale: Characters, Difficulty, permanent blessing charges, Dealer; empty/selected/outcome/pending Forge, Salvage and Unique/protected confirmation; talent detail/reset; data preferences; Pause/options; run Powers/Passives/Weapon Upgrades, power detail, glossary, equipment and talents; shrine, spring, fruit available/insufficient Life, altar, burial trial, reliquary, Dunes oracle and Causeway bell; Defeat overview, Victory damage and Final Build; three chapter quest graphs, Hecate/Atalanta/Keiana story graphs; sanctuary station prompt. World sites use the same production card drawer except Fruit Tree; other trials/treasuries/braziers/alcoves vary their text and availability on that shared layout. Results tabs share their layout across victory, defeat and retreat. Startup consent and the default 24 approved UnifiedUI samples are separate."):
+        *Json(CleanupReview()?TEXT("26 focused cleanup photographs at 100/135 percent reading size and 16:9/ultrawide: Keiana/Hecate campfire; Equipment with a long selected item and incompatible weapon; Difficulty; ordinary and real max/blocked blessing charges; ordinary Power acquisition/upgrades with empty banner subtitles; required Evolution branch subtitle; actual Armory/Golden Light nearby keys; Forge outcomes/paid choice; Salvage/Unique confirmation; Dealer; measured Settings rows and nested Playtest Data; completed quests with separate keyboard focus; clicked second Results detail page; read-only run Equipment."):ReworkReview()?TEXT("37 production HUD photographs: four current campfire previews, two observed idle poses, pending Forge guard, six-hero pagination with an unavailable prototype omitted; 1600x900 text135 and 2560x1080 samples; defeat, each chapter's victory, retreat, damage, final build, loot, power/gear detail, clicked second detail page, enlarged save-failure footer and empty loot Results; representative Settings, Equipment, Difficulty, blessings, Dealer, talent detail, data preferences, Pause, shrine, Chapter III quests, paid Forge choice and salvage confirmation. Focused screen-click checks cover character commitment, pending Forge protection, roster pagination and Results tabs. Startup consent requires a separate fresh isolated RogueTelemetryConsentAudit process and is deliberately not fabricated here. Original24 and interactive42 capture modes remain separate and unchanged."):MenusOnly()?TEXT("42 production HUD photographs at 1920x1080 and normal text scale: Characters, Difficulty, permanent blessing charges, Dealer; empty/selected/outcome/pending Forge, Salvage and Unique/protected confirmation; talent detail/reset; data preferences; Pause/options; run Powers/Passives/Weapon Upgrades, power detail, glossary, equipment and talents; shrine, spring, fruit available/insufficient Life, altar, burial trial, reliquary, Dunes oracle and Causeway bell; Defeat overview, Victory damage and Final Build; three chapter quest graphs, Hecate/Atalanta/Keiana story graphs; sanctuary station prompt. World sites use the same production card drawer except Fruit Tree; other trials/treasuries/braziers/alcoves vary their text and availability on that shared layout. Results tabs share their layout across victory, defeat and retreat. Startup consent and the default 24 approved UnifiedUI samples are separate."):
             ArtOnly()?TEXT("Three real production destinations at normal fixed camera, chosen seed, actors/HUD hidden. Shores seeded river crossing; Dunes production Greek arch near dry river; Causeway logical x=6000 beside its +Y exterior wall and depths. Scenic anchors are recorded; screenshot inspection still establishes composition quality."):
             TEXT("Four character talent trees; three distinct loaded destination pictures with real individual click selection, unlocked/locked previews and previous/next controls; actual scroll acquisition; purchased upgrades; real three-purchase eligibility and required Spark Evolution; fresh/completed/Mastery quest boards; future chapter overflow; equipment; settings; Golden Light; 1920x1080,1600x900,2560x1080 and text scales 1,1.35,1.6.")),
-        *Json(ReworkReview()?TEXT("Bounded UI review, not gameplay or measured balance. All profiles, preferences and roster prototypes are disposable; the process-only character configuration is restored without SaveConfig. Damage, powers and loot are demo fixtures. Genuine character commitment and one Forge transaction run only on transient state. No offering, salvage, reset, reward or return transaction is accepted; no EndRun, report export or telemetry upload. Current idle assets animate via the actual UI clock; screenshot inspection establishes visual quality. The original24 mode supplies power/evolution/talent frame coverage; separate consent capture supplies the real startup prompt."):MenusOnly()?TEXT("Capture-only disposable fixtures, not gameplay, balance or transaction tests. Powers, damage totals, loot and progression shown in these menu photographs are demonstration values, not measured playtest results. Protected-item confirmation intentionally shows the production disabled drawer for a locked Unique item, which normal hammer input cannot open. Telemetry stays disabled and its automated-session status is captured honestly; no report is submitted or exported. No player profile/preferences/reports are changed, EndRun is never called and no offering, salvage, reset or result action is accepted. Reforge preview needs one genuine transaction solely on the transient fixture. Shared choice/result permutations and startup consent are documented separately."):
+        *Json(CleanupReview()?TEXT("Bounded typography and placement review, not gameplay/balance evidence or every possible string. Fixtures, preferences, powers, damage totals and loot are disposable. One real transient Forge preview and one maximum blessing capacity are prepared solely for presentation. No destructive confirmation, reward, run completion, report export or upload is accepted. Required Evolution is photographed without spending its Spark. Existing baseline and menu modes remain unchanged. Screenshots establish alignment and contrast; zero text overflows alone does not certify every overlap."):ReworkReview()?TEXT("Bounded UI review, not gameplay or measured balance. All profiles, preferences and roster prototypes are disposable; the process-only character configuration is restored without SaveConfig. Damage, powers and loot are demo fixtures. Genuine character commitment and one Forge transaction run only on transient state. No offering, salvage, reset, reward or return transaction is accepted; no EndRun, report export or telemetry upload. Current idle assets animate via the actual UI clock; screenshot inspection establishes visual quality. The original24 mode supplies power/evolution/talent frame coverage; separate consent capture supplies the real startup prompt."):MenusOnly()?TEXT("Capture-only disposable fixtures, not gameplay, balance or transaction tests. Powers, damage totals, loot and progression shown in these menu photographs are demonstration values, not measured playtest results. Protected-item confirmation intentionally shows the production disabled drawer for a locked Unique item, which normal hammer input cannot open. Telemetry stays disabled and its automated-session status is captured honestly; no report is submitted or exported. No player profile/preferences/reports are changed, EndRun is never called and no offering, salvage, reset or result action is accepted. Reforge preview needs one genuine transaction solely on the transient fixture. Shared choice/result permutations and startup consent are documented separately."):
             TEXT("Graphics review is bounded to these samples, not all animation poses or a gameplay balance suite. Cursor images use an explicit transient pointer/hand/grasp graphics fixture; screen hit dispatch is checked separately. Offscreen unattended audio policy checks do not certify audibility, audio output latency or human keyboard/controller operation. No EndRun, packaging or final playable game launch is performed by this audit.")));
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE UNIFIED UI COMPLETE shots=%d failures=%d report=%s"),Shots.Num(),Failures,*(Folder/TEXT("Report.json")));
@@ -907,7 +956,7 @@ void URogueUnifiedUIAuditSubsystem::Tick(float DeltaTime)
         Check(Found&&HUD->IsKeywordSourceCaptured(),TEXT("Glossary photograph uses the actual rendered basic-damage keyword"));
         MenuPointerStage=2;PreparedAt=Now;PreparedFrame=GFrameCounter;return;
     }
-    if(ReworkReview()&&!bShot&&Scenes()[Scene].Kind==108&&Scenes()[Scene].Index==107&&MenuPointerStage==1)
+    if((ReworkReview()||CleanupReview())&&!bShot&&Scenes()[Scene].Kind==108&&Scenes()[Scene].Index==107&&MenuPointerStage==1)
     {
         const int32 Before=HUD->ResultsDetailPage;
         const bool Clicked=Click(HUD,TEXT("ResultsDetailNext"));

@@ -60,7 +60,7 @@ void FRogueTelemetryRecording::CloseWindows(float Time, bool bBuildChanged)
     if (bBuildChanged) { ++Revision; SegmentStart = Time; }
 }
 
-void FRogueTelemetryRecording::Damage(float Time, FName SourceId, float Life, ERogueDamageType Type,
+void FRogueTelemetryRecording::Damage(float Time, FName SourceId, double Life, ERogueDamageType Type,
     ERogueDamageDelivery Delivery, FName TargetCategory, float Shield, float Overkill, int32 Critical)
 {
     if (!FMath::IsFinite(Time) || Time < 0.f || !FMath::IsFinite(Life) || Life < 0.f ||

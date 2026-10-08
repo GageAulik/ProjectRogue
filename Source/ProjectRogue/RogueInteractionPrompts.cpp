@@ -24,12 +24,13 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     const FString Key=ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
     const FString Action=Prompt.Action;
     float NameSize=15.f,ActionSize=14.f;
-    constexpr float Padding=16.f,MinimumWidth=230.f,MaximumWidth=380.f;
+    constexpr float Padding=16.f,VerticalPadding=12.f,RowGap=6.f,KeyGap=10.f,MinimumWidth=230.f,MaximumWidth=380.f;
     while(NameSize>10.f && MeasureLabel(Prompt.ObjectName,NameSize,true)>MaximumWidth-Padding*2.f) NameSize-=.5f;
-    while(ActionSize>10.f && MeasureLabel(Action,ActionSize)>MaximumWidth-Padding*2.f) ActionSize-=.5f;
+    while(ActionSize>10.f && MeasureLabel(Action,ActionSize)+MeasureLabel(Key,ActionSize)+KeyGap>MaximumWidth-Padding*2.f) ActionSize-=.5f;
     const float NameHeight=MeasureLineHeight(NameSize,true),ActionHeight=MeasureLineHeight(ActionSize);
-    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),MeasureLabel(Action,ActionSize)+42.f)+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
-    const float Height=NameHeight+ActionHeight+28.f;
+    const float KeyWidth=MeasureLabel(Key,ActionSize),ActionWidth=MeasureLabel(Action,ActionSize),RowWidth=KeyWidth+KeyGap+ActionWidth;
+    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),RowWidth)+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
+    const float Height=NameHeight+ActionHeight+VerticalPadding*2.f+RowGap;
     const bool bPlaying=Game->Phase==ERoguePhase::Playing;
     const float SafeTop=bPlaying?18.f:90.f,SafeBottom=bPlaying?882.f:832.f;
     const FVector2D Preferred(FMath::Clamp(float(Anchor.X)-Width*.5f,18.f,1422.f-Width),
@@ -81,12 +82,11 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
         if(BestDistance==TNumericLimits<double>::Max()) return;
     }
     const float X=Position.X,Y=Position.Y;
-    // A compact dark center and the existing thin stone frame preserve contrast
-    // against marble and spell flashes without adding another screen-wide footer.
+    // The shared outer frame protects the compact reading surface. The key and
+    // action form one centered text row, without a separate ornamental keycap.
     SelectionFrame(X,Y,Width,Height,false,false,true,RogueSelectionStyle::Bronze,3.f);
-    Label(Prompt.ObjectName,X+Width*.5f,Y+10.f,NameSize,RogueSelectionStyle::Ivory,Width-Padding*2.f,true,NameHeight+1.f,true);
-    const float ActionY=Y+NameHeight+14.f;
-    SelectionFrame(X+Padding,ActionY,27.f,ActionHeight+3.f,false,false,true,RogueSelectionStyle::Gold,2.f);
-    Label(Key,X+Padding+13.5f,ActionY,11.f,RogueSelectionStyle::Gold,24.f,true,ActionHeight+2.f);
-    Label(Action,X+Padding+38.f,ActionY,ActionSize,RogueSelectionStyle::Muted,Width-Padding*2.f-38.f,false,ActionHeight+1.f);
+    Label(Prompt.ObjectName,X+Width*.5f,Y+VerticalPadding,NameSize,RogueSelectionStyle::Ivory,Width-Padding*2.f,true,NameHeight+1.f,true);
+    const float ActionY=Y+VerticalPadding+NameHeight+RowGap,RowX=X+(Width-RowWidth)*.5f;
+    Label(Key,RowX,ActionY,ActionSize,RogueSelectionStyle::Gold,KeyWidth+2.f,false,ActionHeight+1.f);
+    Label(Action,RowX+KeyWidth+KeyGap,ActionY,ActionSize,RogueSelectionStyle::Muted,ActionWidth+2.f,false,ActionHeight+1.f);
 }

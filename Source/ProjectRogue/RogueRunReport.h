@@ -151,7 +151,9 @@ class PROJECTROGUE_API URogueRunReport : public UObject
     GENERATED_BODY()
 public:
     void BeginRun(const ARogueGameMode* Mode);
-    void RecordDamage(FName SourceId, float ActualHpLost,ERogueDamageType Type=ERogueDamageType::Physical,
+    // Preserve resolved fractional Life loss against large boss pools. The
+    // existing report/JSON totals already use doubles; schemas remain unchanged.
+    void RecordDamage(FName SourceId, double ActualHpLost,ERogueDamageType Type=ERogueDamageType::Physical,
         ERogueDamageDelivery Delivery=ERogueDamageDelivery::None, FName TargetCategory=NAME_None,
         float ShieldDamage=-1.f, float Overkill=-1.f, int32 Critical=-1);
     void RecordIncoming(FName SourceId, float ActualHpLost, float RunTime, bool bFatal);

@@ -8,13 +8,24 @@ class USceneComponent;
 class UMaterialParameterCollection;
 class UMaterialParameterCollectionInstance;
 
+/** Orthographic presentation bounds, in world units along the camera axes. */
+struct FRogueLightingView
+{
+    FVector Center=FVector::ZeroVector;
+    FVector Right=FVector::RightVector,Up=FVector::UpVector;
+    FVector2D HalfSize=FVector2D(750,421.875);
+    static constexpr float PreloadMargin=120.f;
+    bool Intersects(const FVector& Position,float Radius,float Margin=0.f) const;
+    float Coverage(const FVector& Position,float Radius) const;
+};
+
 /** Bounded presentation-only lighting for painted sprites and ground. */
 UCLASS()
 class PROJECTROGUE_API URogueLightingSubsystem : public UTickableWorldSubsystem
 {
     GENERATED_BODY()
 public:
-    static constexpr int32 MaximumPersistentLights=8;
+    static constexpr int32 MaximumPersistentLights=32;
     static constexpr int32 MaximumPulses=4;
     static constexpr int32 MaximumLights=MaximumPersistentLights+MaximumPulses;
     static bool IsEnabled();
@@ -30,11 +41,14 @@ public:
     int32 GetActiveLightCount() const { return ActiveLightCount; }
     int32 GetPulseCount() const { return Pulses.Num(); }
     int32 GetSourceCount() const { return Sources.Num(); }
+    int32 GetVisibleCandidateCount() const { return VisibleCandidateCount; }
+    bool HasPersistentLight(const USceneComponent* Source) const;
     bool HasLightingMaterial() const { return Parameters!=nullptr; }
     void ClearPulses() { Pulses.Reset(); }
     void ShiftTransientLights(const FVector& Offset);
 private:
     friend class FRogueLightingLifecycleTest;
+    friend class FRogueLightingViewportTest;
     struct FSource
     {
         TWeakObjectPtr<USceneComponent> Component;
@@ -48,12 +62,21 @@ private:
         FLinearColor Color=FLinearColor::White;
         float Radius=200,Intensity=.5f,Age=0,Duration=.3f;
     };
+    struct FPersistentSlot
+    {
+        TWeakObjectPtr<USceneComponent> Component;
+        float Blend=0.f;
+    };
     UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Collection;
     UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollectionInstance> Parameters;
     TArray<FSource> Sources;
     TArray<FPulse> Pulses;
+    FPersistentSlot PersistentSlots[MaximumPersistentLights];
     float Clock=0.f;
     int32 ActiveLightCount=0;
+    int32 VisibleCandidateCount=0;
     FDelegateHandle RebaseHandle;
     void OnRebase(UWorld* World,FIntVector Previous,FIntVector Current);
+    FRogueLightingView CurrentView() const;
+    void SelectPersistentLights(const FRogueLightingView& View,float DeltaTime);
 };

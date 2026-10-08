@@ -92,7 +92,12 @@ void ARogueHUD::DrawTelemetrySettings()
     auto* Telemetry=Instance?Instance->GetSubsystem<URogueTelemetrySubsystem>():nullptr;
     const bool Enabled=Telemetry&&Telemetry->IsSharingEnabled();
     Panel(150,190,1140,628);
-    MenuHeading(TEXT("PLAYTEST DATA"),TEXT("Help balance Chronicles of Styx"),720,187,630);
+    // Settings already owns the screen's painted title. Secondary sections
+    // use plain text instead of stacking another laurel banner underneath it.
+    float TitleSize=26.f;
+    while(TitleSize>14.f&&MeasureLineHeight(TitleSize,true)>42.f)TitleSize-=.5f;
+    Label(TEXT("PLAYTEST DATA"),720,238.f-MeasureLineHeight(TitleSize,true)*.5f,TitleSize,Ivory,900,true,42,true);
+    Label(TEXT("Help balance Chronicles of Styx"),720,281.f-MeasureLineHeight(14.f)*.5f,14,Muted,900,true,30);
     Button(TEXT("TogglePlaytestData"),Enabled?TEXT("SHARE REPORTS: ON"):TEXT("SHARE REPORTS: OFF"),185,325,460,54,Telemetry!=nullptr,Enabled);
     Label(Telemetry?Telemetry->GetStatusText():TEXT("Reporting is unavailable."),185,410,15,Ivory,460,false,141);
     Label(TEXT("When enabled before a run, uploads start at defeat, victory or End Descent. Offline reports retry later."),185,586,14,Muted,460,false,120);

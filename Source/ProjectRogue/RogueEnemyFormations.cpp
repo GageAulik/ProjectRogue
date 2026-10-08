@@ -505,17 +505,36 @@ void ARogueEnemy::ApplyDamageToPools(float Amount,FName SourceId,bool bCritical,
     const float WardenFloor=Kind!=5?0.f:WardenPhase==1?MaxHealth*(bWardenPhasePatternComplete?.33f:.66f):
         WardenPhase==2?(bWardenPhasePatternComplete?1.f:MaxHealth*.33f):bWardenPhasePatternComplete?0.f:1.f;
     const float PhaseFloor=Kind==AeacusKind?GetCausewayPhaseDamageFloor():Kind==TalosKind?GetDunesPhaseDamageFloor():WardenFloor;
-    const float Before=Health;Health=FMath::Max(FMath::Min(Health,PhaseFloor),Health-Amount);
-    const float Actual=FMath::Clamp(Before-Health,0.f,Before);
-    URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),Actual,bCritical,false,
+    const bool bPreciseBoss=Kind==TalosKind||Kind==AeacusKind;
+    const double Before=bPreciseBoss?GetPreciseHealth():double(Health);
+    double Actual=0.;
+    if(bPreciseBoss)
+    {
+        // A multi-million float pool can absorb small hits without changing its
+        // displayed value. Preserve the rounding difference, not blocked damage:
+        // phase-floor excess is discarded immediately and can never be banked.
+        const double After=FMath::Max(FMath::Min(Before,double(PhaseFloor)),Before-double(Amount));
+        Health=float(After);HealthRoundingRemainder=double(Health)-After;
+        HealthRoundingSnapshot=Health;HealthRoundingMaxSnapshot=MaxHealth;
+        Actual=FMath::Clamp(Before-After,0.,Before);
+    }
+    else
+    {
+        const float DisplayBefore=Health;
+        Health=FMath::Max(FMath::Min(Health,PhaseFloor),Health-Amount);
+        Actual=FMath::Clamp(DisplayBefore-Health,0.f,DisplayBefore);
+    }
+    URogueCombatTextSubsystem::AddDamage(this,GetActorLocation(),float(Actual),bCritical,false,
         EnumHasAnyFlags(Delivery,ERogueDamageDelivery::DamageOverTime));
     if(Mode&&Mode->RunReport)
     {
         if(IsMajorBossKind(Kind)&&Actual>0.f)
             Mode->RunReport->RecordBossHit(GetUniqueID(),BossId,Mode->RunTime,Health<=0.f);
-        const float Overkill=FMath::Max(0.f,Amount-FMath::Max(0.f,Before));
-        Mode->RunReport->RecordDamage(SourceId,Actual*(1.f-SecondaryFraction),Type,Delivery,TelemetryTarget,0.f,Overkill*(1.f-SecondaryFraction),bCritical?1:0);
-        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,Actual*SecondaryFraction,Type,Delivery,TelemetryTarget,0.f,Overkill*SecondaryFraction,bCritical?1:0);
+        const float Overkill=float(FMath::Max(0.,double(Amount)-FMath::Max(0.,Before)));
+        const double PrimaryActual=bPreciseBoss?Actual*(1.-double(SecondaryFraction)):double(float(Actual)*(1.f-SecondaryFraction));
+        const double SecondaryActual=bPreciseBoss?Actual*double(SecondaryFraction):double(float(Actual)*SecondaryFraction);
+        Mode->RunReport->RecordDamage(SourceId,PrimaryActual,Type,Delivery,TelemetryTarget,0.f,Overkill*(1.f-SecondaryFraction),bCritical?1:0);
+        if(SecondaryFraction>0.f)Mode->RunReport->RecordDamage(SecondarySource,SecondaryActual,Type,Delivery,TelemetryTarget,0.f,Overkill*SecondaryFraction,bCritical?1:0);
     }
 #if WITH_DEV_AUTOMATION_TESTS
     if(RogueEvolutionDamageAudit::Observer)

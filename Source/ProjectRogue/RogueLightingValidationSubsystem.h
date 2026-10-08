@@ -6,6 +6,8 @@
 
 class ARogueGameMode;
 class ARogueEnemy;
+class USceneComponent;
+class AActor;
 
 /** Explicitly opted-in, transient-profile paired presentation/performance review. */
 UCLASS()
@@ -27,6 +29,9 @@ private:
     int32 Scene=0,Round=0,Mode=0,Frames=0,Failures=0,SampleFrames=240;
     double Started=0,LastFrame=0,PhaseStarted=0;
     bool bPrepared=false,bFinished=false;
+    bool bViewportAudit=false;
+    TArray<TWeakObjectPtr<AActor>> ViewportFixtures;
+    TArray<TWeakObjectPtr<USceneComponent>> ViewportEmitters;
     FString Folder,Fingerprint,SceneName;
     FVector ArenaCenter=FVector::ZeroVector;
     TArray<FString> Checks,Shots,SceneRecords,MaterialRecords;
@@ -34,6 +39,7 @@ private:
     FTiming CurrentTiming;
     void Check(bool Passed,const FString& Description);
     void PrepareScene(ARogueGameMode* Game);
+    void PrepareViewportScene(ARogueGameMode* Game);
     void FreezePresentation();
     FString SceneFingerprint() const;
     void SetEnabled(bool Enabled);

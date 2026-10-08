@@ -163,3 +163,8 @@ out.mkdir(parents=True, exist_ok=True)
     'sharedMaterialsChanged': False, 'materials': records
 }, indent=2), encoding='utf-8')
 unreal.log('CAUSEWAY ENVIRONMENT IMPORT COMPLETE')
+
+# Preserve local-light integration when these original environment graphs are
+# regenerated later. This only wraps their color output; alpha and art remain.
+import runpy
+runpy.run_path(str(ROOT/'Scripts/import_causeway_lighting.py'), run_name='__main__')

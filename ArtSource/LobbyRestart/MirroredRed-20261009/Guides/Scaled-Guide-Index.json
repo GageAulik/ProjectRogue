@@ -1,0 +1,198 @@
+{
+  "schema": "mirrored-red-scaled-native-guides-v1",
+  "generator_sha256": "09e8d761716261488ae41e460f74eaae0cc3e29153e8cf0b58444497611432f7",
+  "camera_pitch_yaw_roll": [
+    -50,
+    -45,
+    0
+  ],
+  "world_units_per_native_pixel": 2.34375,
+  "native_art_resized": false,
+  "scope": "Scaled mathematical construction data. Actual larger native renders and runtime placement require separate verification.",
+  "families": [
+    {
+      "name": "Monument",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Monument-Projection160x200.json",
+      "source_sha256": "bb17d6196bbabce4bdf32d17399c4c6123e4299f4611352e9005128d68cc4a9a",
+      "world_scale": 1.55,
+      "native_canvas": [
+        256,
+        312
+      ],
+      "padding_native": [
+        4.0,
+        1.0
+      ],
+      "ground_pivot_native": [
+        128.0,
+        218.0
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6987179487179487
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Monument-Projection256x312.json",
+      "sha256": "317daa2dbf9f7dee91d46fb4804ea61783773a97e3bb13aa586204f26017b095",
+      "trace_count": 21,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Library",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Library-Projection112x128.json",
+      "source_sha256": "553e904e59771e8fbd92bca65f2f3b52060ec5308e62db13c61becda466de7b4",
+      "world_scale": 1.75,
+      "native_canvas": [
+        200,
+        224
+      ],
+      "padding_native": [
+        2.0,
+        0.0
+      ],
+      "ground_pivot_native": [
+        100.0,
+        161.99009776817798
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7231700793222231
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Library-Projection200x224.json",
+      "sha256": "0a5d98655b144cfa40a21b1472a277c29c7c876b5d423ef2adf47e182d65d154",
+      "trace_count": 75,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Equipment",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Equipment-Projection144x128.json",
+      "source_sha256": "c1d82a6366325ff1f13a5ff0d6c83d927c672a3ef92c46441e7b4871e2d215c4",
+      "world_scale": 1.55,
+      "native_canvas": [
+        224,
+        200
+      ],
+      "padding_native": [
+        0.3999999999999915,
+        0.7999999999999972
+      ],
+      "ground_pivot_native": [
+        112.6411372784971,
+        139.62949142435406
+      ],
+      "ground_pivot_uv": [
+        0.5028622199932906,
+        0.6981474571217703
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Equipment-Projection224x200.json",
+      "sha256": "05e0973f4fe25eeace78e55cc1a84c0a3f581773b18056e237f416c28956cc13",
+      "trace_count": 39,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Merchant",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Merchant-Projection160x144.json",
+      "source_sha256": "3f7381a1f2d8dcd0007f8243ea2edc164cbce821ea8813afb783eda9bfc53392",
+      "world_scale": 1.85,
+      "native_canvas": [
+        296,
+        272
+      ],
+      "padding_native": [
+        0.0,
+        2.799999999999983
+      ],
+      "ground_pivot_native": [
+        148.0,
+        177.96379350617363
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6542786525962265
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Merchant-Projection296x272.json",
+      "sha256": "99faf07841b9f11e7bf0cf78c9417a1362906ef0cd8d9df1f992fd9f6d725964",
+      "trace_count": 36,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Chest",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Chest-Projection80x64.json",
+      "source_sha256": "4eb7688c9be11adcad68fa993f4736b8ddbb766f7854834fbda87ec1477f3c07",
+      "world_scale": 2.0,
+      "native_canvas": [
+        160,
+        128
+      ],
+      "padding_native": [
+        0.0,
+        0.0
+      ],
+      "ground_pivot_native": [
+        80.0,
+        82.53715977887796
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6448215607724841
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Chest-Projection160x128.json",
+      "sha256": "423b8f860abe20cdc157086f53b2869f62434bd53c1c4e7657c57d2bba17337c",
+      "trace_count": 21,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Portal",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Portal-Projection96x160.json",
+      "source_sha256": "6bd37724fcbbec9dd369893f4fab3c4ff880880fdb27c778e1258ca307e99fc5",
+      "world_scale": 1.65,
+      "native_canvas": [
+        160,
+        264
+      ],
+      "padding_native": [
+        0.8000000000000114,
+        0.0
+      ],
+      "ground_pivot_native": [
+        80.0,
+        210.16927307229088
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7960957313344351
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Portal-Projection160x264.json",
+      "sha256": "ca0f9c482b6ceadb4a9ea793fbec3e514d28a788c06b34732b5059cf617e1f80",
+      "trace_count": 18,
+      "complete_scaffold_inside_native_canvas": true
+    },
+    {
+      "name": "Canopy",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Canopy-Projection168x192.json",
+      "source_sha256": "225672c7f8514ccca9a8762b6910be800a1597c6fdb21ef12fafb7d9f2cae260",
+      "world_scale": 2.0,
+      "native_canvas": [
+        336,
+        384
+      ],
+      "padding_native": [
+        0.0,
+        0.0
+      ],
+      "ground_pivot_native": [
+        222.90919858173936,
+        319.0822609575308
+      ],
+      "ground_pivot_uv": [
+        0.6634202338742243,
+        0.8309433879102365
+      ],
+      "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\MirroredRed-20261009\\Guides\\Canopy-Projection336x384.json",
+      "sha256": "39aab0a4ec91ed265c1c54bc257cbefcda955acf9056a68c3e3e95dacfcb4fd9",
+      "trace_count": 48,
+      "complete_scaffold_inside_native_canvas": true
+    }
+  ],
+  "historical_guides_unchanged": true,
+  "trace_count": 258
+}

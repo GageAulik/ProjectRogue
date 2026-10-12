@@ -14,10 +14,12 @@
 #include "RogueWorldInteraction.h"
 #include "RoguePlayerController.h"
 #include "RogueLobbyLayout.h"
+#include "RogueLobbyTestFixture.h"
 #include "RogueExperience.h"
 #include "RogueShrineCatalog.h"
 #include "RogueRunReport.h"
 #include "RogueAudio.h"
+#include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
@@ -25,6 +27,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
+#include "ProceduralMeshComponent.h"
 
 namespace RogueWorldTests
 {
@@ -35,8 +38,10 @@ struct FWorldFixture
     ARogueGameMode* Mode = nullptr;
     ARogueHero* Hero = nullptr;
     ARogueArena* Arena = nullptr;
+    TArray<RogueLobbyTestFixture::FPlacedProp> LobbyProps;
+    FString InitializationError;
 
-    bool Initialize(bool bAllowAudio=false)
+    bool Initialize(bool bAllowAudio=false,bool bUseSavedLobby=false)
     {
         if (!GEngine) return false;
         const UWorld::InitializationValues Settings = UWorld::InitializationValues().AllowAudioPlayback(bAllowAudio)
@@ -52,6 +57,7 @@ struct FWorldFixture
         World->GetWorldSettings()->DefaultGameMode = ARogueGameMode::StaticClass();
         if (!World->SetGameMode(FURL())) return false;
         Mode = World->GetAuthGameMode<ARogueGameMode>();
+        if(bUseSavedLobby&&!RogueLobbyTestFixture::CloneSavedProps(World,LobbyProps,InitializationError))return false;
         Hero = World->SpawnActor<ARogueHero>();
         Arena = World->SpawnActor<ARogueArena>();
         if (!Mode || !Hero || !Arena) return false;
@@ -128,15 +134,53 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueStreamedWorldTest, "ProjectRogue.World.St
 bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
 {
     RogueWorldTests::FWorldFixture Fixture;
-    if (!TestTrue(TEXT("Authority world begins play with a hero and arena"), Fixture.Initialize())) return false;
+    const bool Initialized=Fixture.Initialize(false,true);
+    if (!TestTrue(TEXT("Authority world begins play with saved lobby actors: ")+Fixture.InitializationError,Initialized)) return false;
     ARogueGameMode* Mode = Fixture.Mode;
     ARogueHero* Hero = Fixture.Hero;
     ARogueArena* Arena = Fixture.Arena;
     TestTrue(TEXT("The fixture uses Unreal's actual authority game mode"), Fixture.World->GetAuthGameMode() == Mode);
     TestTrue(TEXT("First arrival is a walkable sanctuary"), Mode->bInSanctuary && Arena->bSanctuary && Mode->Phase == ERoguePhase::Preparation && !Mode->bSanctuaryMenuOpen);
-    TestTrue(TEXT("Sanctuary geometry is populated"), Arena->GetActivePieceCount() > 0);
+    TestTrue(TEXT("Preparation applies the fixed reference width and 16:9 lobby frame"),Hero->Camera->bConstrainAspectRatio&&
+        FMath::IsNearlyEqual(Hero->Camera->AspectRatio,RogueLobbyLayout::CameraAspect,.001f)&&
+        FMath::IsNearlyEqual(Hero->Camera->OrthoWidth,RogueLobbyLayout::CameraWidth,.01f));
+    const auto CheckAuthoredScene=[&,this](const TCHAR* Stage,bool bVisible)
+    {
+        const FString Prefix=FString(Stage)+TEXT(": ");
+        TestEqual(Prefix+TEXT("the saved scene supplies eleven runtime prop actors"),Fixture.LobbyProps.Num(),11);
+        int32 Visuals=0;
+        for(const auto& Entry:Fixture.LobbyProps)
+        {
+            auto* Prop=Entry.Actor.Get();
+            if(!TestNotNull(Prefix+TEXT("saved prop remains alive"),Prop))continue;
+            TestTrue(Prefix+TEXT("saved placement survives the gameplay lifecycle: ")+Prop->LayerId.ToString(),
+                Prop->GetActorTransform().Equals(Entry.SavedTransform,.02));
+            TestEqual(Prefix+TEXT("prop visibility follows sanctuary state: ")+Prop->LayerId.ToString(),!Prop->IsHidden(),bVisible);
+            TestTrue(Prefix+TEXT("independently owned body stays registered with its authored material"),
+                Prop->Body&&Prop->Body->GetOwner()==Prop&&Prop->Body->IsRegistered()&&Prop->Body->GetStaticMesh()&&Prop->Body->GetMaterial(0));
+            ++Visuals;
+            if(Prop->bGoldenLight)
+            {
+                TestTrue(Prefix+TEXT("Golden Light retains its separately registered ground ring"),
+                    Prop->GoldenGround&&Prop->GoldenGround->IsRegistered()&&Prop->GoldenGround->GetMaterial(0));
+                ++Visuals;
+            }
+        }
+        TestEqual(Prefix+TEXT("the saved scene retains all twelve visual components"),Visuals,12);
+    };
+    CheckAuthoredScene(TEXT("Initial sanctuary"),true);
+    int32 SupportFloors=0;
+    TInlineComponentArray<UProceduralMeshComponent*> Geometry(Arena);
+    for(auto* Component:Geometry)if(Component->ComponentHasTag(TEXT("SanctuaryFloor")))
+    {
+        ++SupportFloors;
+        TestTrue(TEXT("Authored sanctuary has registered physical floor triangles"),
+            Component->IsRegistered()&&Component->ContainsPhysicsTriMeshData(true)&&
+            Component->GetCollisionEnabled()==ECollisionEnabled::QueryOnly);
+    }
+    TestEqual(TEXT("Authored scenery has one independent physical floor"),SupportFloors,1);
     const FVector SafeBoundary = ARogueArena::ResolveMovement(FVector::ZeroVector, FVector(9000.f, -9000.f, 0.f), 24.f, Hero);
-    TestTrue(TEXT("Sanctuary keeps the full hero on its finite court and lower landing"),ARogueArena::IsPositionClear(SafeBoundary,24.f,Hero));
+    TestTrue(TEXT("Sanctuary keeps the full hero on its authored finite floor"),ARogueArena::IsPositionClear(SafeBoundary,24.f,Hero));
     TestFalse(TEXT("The finite lobby cannot reach a requested point in the void"),SafeBoundary.Equals(FVector(9000.f,-9000.f,0.f),.01f));
     const float InitialHealth = Hero->Health;
     const float InitialStamina = Hero->Stamina;
@@ -152,15 +196,13 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Walking around the sanctuary does not advance run time"), Mode->RunTime, 0.f);
     TestEqual(TEXT("No enemy waves spawn in preparation"), Mode->Enemies.Num(), 0);
 
-    Hero->SetActorLocation(RogueLobbyLayout::StationApproach(0));Mode->Tick(0.f);Mode->InteractSanctuary();
-    TestFalse(TEXT("Pressing Interact at the shoreline cannot bypass deliberate water entry"),Mode->bSanctuaryMenuOpen);
-    Hero->SetActorLocation(RogueLobbyLayout::ToWorld(170,930));Mode->Tick(0.f);
-    TestTrue(TEXT("Entering the descent water opens Destinations while preparation remains active"),
+    Hero->SetActorLocation(RogueLobbyLayout::StationApproach(0));Mode->Tick(0.f);
+    TestFalse(TEXT("Walking up to the central keystone cannot open Destinations"),Mode->bSanctuaryMenuOpen);
+    Mode->InteractSanctuary();
+    TestTrue(TEXT("Deliberate keystone interaction opens Destinations while preparation remains active"),
         Mode->bSanctuaryMenuOpen&&Mode->IsPoolDestinationSession()&&Mode->Phase==ERoguePhase::Preparation);
     Mode->CloseSanctuaryMenu();Mode->Tick(0.f);
-    TestFalse(TEXT("Cancelling while standing in the pool cannot reopen the menu"),Mode->bSanctuaryMenuOpen);
-    Hero->SetActorLocation(RogueLobbyLayout::StationApproach(0));Mode->Tick(0.f);
-    TestTrue(TEXT("Leaving the pool rearms the next deliberate entry"),Mode->IsDescentPoolEntryArmed());
+    TestFalse(TEXT("Cancelling beside the keystone cannot reopen the menu"),Mode->bSanctuaryMenuOpen);
     for (int32 Index = 1; Index < RogueLobbyLayout::StationCount; ++Index)
     {
         Hero->SetActorLocation(RogueLobbyLayout::StationApproach(Index));
@@ -177,7 +219,7 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
         Mode->CloseSanctuaryMenu();
         TestFalse(TEXT("Closing a station returns control to the courtyard"), Mode->bSanctuaryMenuOpen);
     }
-    Hero->SetActorLocation(RogueLobbyLayout::ToWorld(0,310));
+    Hero->SetActorLocation(RogueLobbyLayout::ToWorld(5000,5000));
     Mode->Tick(0.f);
     Mode->InteractSanctuary();
     TestEqual(TEXT("Standing away from stations clears focus"), Mode->SanctuaryFocus, -1);
@@ -185,12 +227,22 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
 
     Mode->StartRun();
     TestTrue(TEXT("Embarking switches both gameplay and terrain to a run"), Mode->Phase == ERoguePhase::Playing && !Mode->bInSanctuary && !Arena->bSanctuary);
+    CheckAuthoredScene(TEXT("During expedition"),false);
+    TestTrue(TEXT("Embarking restores the independent expedition aspect and preference-derived width"),!Hero->Camera->bConstrainAspectRatio&&
+        FMath::IsNearlyEqual(Hero->Camera->OrthoWidth,RogueWorldProjection::CameraWidthFromPreference(1030.f),.01f));
     Arena->RefreshStreaming(Hero->GetActorLocation(), true);
     TestEqual(TEXT("The initial run fully loads a five-by-five terrain window"), Arena->GetActiveChunkCount(), 25);
     Hero->Stats.ExperienceMultiplier = 1.2f;
     Mode->ExperienceForNext = 1000;
     for (int32 Index = 0; Index < 5; ++Index) Mode->AddExperience(1);
     TestEqual(TEXT("Reduced XP and fractional bonuses accumulate across individual pickups"), Mode->Experience, int64(4));
+
+    Hero->SetActorLocation(FVector(26000,27000,0));
+    Arena->RefreshStreaming(Hero->GetActorLocation(),true);
+    const int32 BeforeRebase=Arena->RebaseCount;
+    Arena->RebaseIfNeeded();
+    TestTrue(TEXT("The authored-scene fixture exercises an actual expedition origin rebase"),Arena->RebaseCount>BeforeRebase);
+    CheckAuthoredScene(TEXT("After expedition origin rebase"),false);
 
     const FVector EnemyPosition(180.f, 0.f, 0.f);
     ARogueEnemy* Enemy = Mode->SpawnEnemy(0, &EnemyPosition);
@@ -199,6 +251,10 @@ bool FRogueSanctuaryWorldTest::RunTest(const FString& Parameters)
     Mode->EndRun(false);
     Mode->ReturnToPreparation();
     TestTrue(TEXT("Finishing a run restores the sanctuary state"), Mode->bInSanctuary && Arena->bSanctuary && Mode->Phase == ERoguePhase::Preparation);
+    CheckAuthoredScene(TEXT("Returned sanctuary"),true);
+    TestTrue(TEXT("Normal return restores the authored 16:9 lobby frame without changing expedition preferences"),Hero->Camera->bConstrainAspectRatio&&
+        FMath::IsNearlyEqual(Hero->Camera->AspectRatio,RogueLobbyLayout::CameraAspect,.001f)&&
+        FMath::IsNearlyEqual(Hero->Camera->OrthoWidth,RogueLobbyLayout::CameraWidth,.01f));
     TestTrue(TEXT("The hero returns to the courtyard arrival point"), Hero->GetActorLocation().Equals(RogueLobbyLayout::Arrival()));
     TestEqual(TEXT("Returning clears streamed run chunks"), Arena->GetActiveChunkCount(), 0);
     TestTrue(TEXT("Returning destroys combat actors"), Enemy->IsActorBeingDestroyed() && Projectile->IsActorBeingDestroyed() && Pickup->IsActorBeingDestroyed());
@@ -693,15 +749,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRogueNearbyInteractionTest,"ProjectRogue.World
 bool FRogueNearbyInteractionTest::RunTest(const FString& Parameters)
 {
     RogueWorldTests::FWorldFixture F;
-    if(!TestTrue(TEXT("Interaction fixture initializes an authority world"),F.Initialize())) return false;
+    const bool Initialized=F.Initialize(false,true);
+    if(!TestTrue(TEXT("Interaction fixture loads saved authored services: ")+F.InitializationError,Initialized)) return false;
     FRogueInteractionPrompt Prompt;
-    for(int32 I=1;I<RogueLobbyLayout::StationCount;++I)
+    for(int32 I=0;I<RogueLobbyLayout::StationCount;++I)
     {
-        F.Hero->SetActorLocation(RogueLobbyLayout::StationApproach(I)); F.Mode->RefreshInteractionFocus();
+        F.Hero->SetActorLocation(ARogueLobbyProp::ServiceApproach(F.Mode,I)); F.Mode->RefreshInteractionFocus();
         if(!TestTrue(TEXT("Every sanctuary station has a nearby prompt"),F.Mode->GetFocusedInteraction(Prompt))) continue;
         TestFalse(TEXT("Prompt identifies the service"),Prompt.ObjectName.IsEmpty());
         TestFalse(TEXT("Prompt states the action"),Prompt.Action.IsEmpty());
-        TestTrue(TEXT("Station metadata identifies its own stable world service"),Prompt.TargetId==FName(RogueLobbyLayout::Stations()[I].Id)&&Prompt.WorldPosition.Equals(RogueLobbyLayout::StationFoot(I)));
+        TestTrue(TEXT("Station metadata identifies its actual placed service actor"),Prompt.TargetId==FName(RogueLobbyLayout::Stations()[I].Id)&&Prompt.WorldPosition.Equals(ARogueLobbyProp::ServiceFoot(F.Mode,I),.01));
         TestTrue(TEXT("Station prompt sits above its displayed object"),Prompt.WorldAnchor.Z>Prompt.WorldPosition.Z);
         TestTrue(TEXT("Legacy text uses the controller's actual interaction key"),F.Mode->GetSanctuaryPrompt().StartsWith(ARoguePlayerController::GetInteractKey().GetDisplayName().ToString()));
         TestTrue(TEXT("The lobby row contains the focused action"),F.Mode->GetSanctuaryPrompt().Contains(Prompt.Action));
@@ -710,7 +767,18 @@ bool FRogueNearbyInteractionTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Nearby prompt hides while a station menu is open"),F.Mode->GetFocusedInteraction(Prompt));
         F.Mode->CloseSanctuaryMenu();
     }
-    F.Hero->SetActorLocation(RogueLobbyLayout::ToWorld(0,310));
+    auto* MovedService=ARogueLobbyProp::FindForService(F.World,TEXT("Forge"));
+    if(!TestNotNull(TEXT("The saved forge is an independently editable service actor"),MovedService))return false;
+    const FTransform SavedForge=MovedService->GetActorTransform();
+    MovedService->AddActorWorldOffset(FVector(83,-47,0));MovedService->RefreshArt();
+    F.Hero->SetActorLocation(MovedService->GetInteractionPosition());F.Mode->SanctuaryFocus=INDEX_NONE;
+    F.Mode->RefreshInteractionFocus();
+    TestTrue(TEXT("Moving a placed service moves the real focus point and prompt without rewriting the layout"),
+        F.Mode->GetFocusedInteraction(Prompt)&&Prompt.TargetId==TEXT("Forge")&&
+        Prompt.WorldPosition.Equals(MovedService->GetActorLocation(),.01)&&
+        Prompt.WorldAnchor.Equals(MovedService->GetPromptAnchor(),.01));
+    MovedService->SetActorTransform(SavedForge);MovedService->RefreshArt();
+    F.Hero->SetActorLocation(RogueLobbyLayout::ToWorld(5000,5000));
     TestFalse(TEXT("A stale sanctuary focus is hidden immediately outside range"),F.Mode->GetFocusedInteraction(Prompt));
     F.Mode->InteractSanctuary(); TestFalse(TEXT("A stale station cannot activate from out of range"),F.Mode->bSanctuaryMenuOpen);
     F.Mode->RefreshInteractionFocus(); TestEqual(TEXT("Empty courtyard clears station focus"),F.Mode->SanctuaryFocus,INDEX_NONE);

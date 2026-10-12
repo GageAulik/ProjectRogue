@@ -1,0 +1,99 @@
+{
+  "status": "Selected-edge visual evidence; not exact whole-image certification",
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "projection": "orthographic",
+    "groundAxisAngleDegrees": 37.453719557105146,
+    "groundCircleMinorMajorRatio": 0.766044443118978
+  },
+  "guide": {
+    "path": "Guides/Lobby-Camera-Layout-Geometry.json",
+    "analyticStructuralChecksPassed": 45,
+    "allFloorZ": 0
+  },
+  "illustration": {
+    "measurementSource": "exec-41af0dab-cdff-412d-b90f-424d43e6629e.png",
+    "method": "Manual visible endpoint estimates with approximately +/-3 pixel uncertainty. Subsequent cleanup and causeway edits were visually inspected and preserve these main scene features.",
+    "samples": [
+      {
+        "feature": "Memorial cap",
+        "points": [
+          [
+            340,
+            273
+          ],
+          [
+            504,
+            160
+          ]
+        ],
+        "observedAngleDegrees": -34.5677893534074,
+        "targetAngleDegrees": -37.453719557105146,
+        "absoluteDeviationDegrees": 2.8859302036977468
+      },
+      {
+        "feature": "Portal cap rear edge",
+        "points": [
+          [
+            965,
+            223
+          ],
+          [
+            1093,
+            128
+          ]
+        ],
+        "observedAngleDegrees": -36.582342822986845,
+        "targetAngleDegrees": -37.453719557105146,
+        "absoluteDeviationDegrees": 0.8713767341183001
+      },
+      {
+        "feature": "Library top",
+        "points": [
+          [
+            1418,
+            477
+          ],
+          [
+            1533,
+            394
+          ]
+        ],
+        "observedAngleDegrees": -35.81945804237385,
+        "targetAngleDegrees": -37.453719557105146,
+        "absoluteDeviationDegrees": 1.6342615147312927
+      },
+      {
+        "feature": "Merchant short top edge",
+        "points": [
+          [
+            1105,
+            564
+          ],
+          [
+            1162,
+            603
+          ]
+        ],
+        "observedAngleDegrees": 34.38034472384487,
+        "targetAngleDegrees": 37.453719557105146,
+        "absoluteDeviationDegrees": 3.0733748332602744
+      }
+    ],
+    "mosaic": {
+      "bounds": [
+        539,
+        344,
+        977,
+        681
+      ],
+      "width": 438,
+      "height": 337,
+      "minorMajorRatio": 0.769406392694064
+    },
+    "limitations": "Sampled painted rigid edges remain approximately 0.9 to 3.1 degrees away from exact projection. Do not use generated image as exact production mesh geometry; use analytic guide.",
+    "architecture": "Final image has no stair runs, no isolated water columns, no rear giant statue, same-level campfire access and a connected southwest causeway."
+  }
+}

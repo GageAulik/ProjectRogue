@@ -1,0 +1,191 @@
+{
+  "revision": "Full02",
+  "reviewed_for_integration": true,
+  "floor_exposure": 0.7,
+  "stone_exposure": 1,
+  "textures": [
+    {
+      "name": "Stone",
+      "file": "Surfaces/Stone-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/OriginalStyle/T_OriginalStyleStone",
+      "wrap": true,
+      "sha256": "3d57e595333a1b2c5e9070dc7bd133d8527225684b90ed0ffd70afc48c7b3eee",
+      "source_dimensions": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "name": "Cavern",
+      "file": "Surfaces/Cavern-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedCavern",
+      "wrap": false,
+      "sha256": "cd871b127d7365d7ebaa9bdc5c0c5aba45da9031dc9cb29669129afa625d683f",
+      "source_dimensions": [
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "Monument",
+      "file": "Props/Monument-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMonument",
+      "sha256": "2ec49e5245586390a23ca454cec9c2d6b45b2aab9b245ef55b1dc8116279ab07",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "projection_uv": [
+        0.12985106362566948,
+        1.1318611313245908,
+        -0.12985106362566948
+      ],
+      "logical_canvas": [
+        200,
+        332
+      ],
+      "ground_pivot_uv": [
+        0.52,
+        0.8148778017148993
+      ]
+    },
+    {
+      "name": "Portal",
+      "file": "Props/Portal-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativePortal",
+      "sha256": "3f354d26d614d16566daee246e8ef78f395c45a7e9ea173d927dd3ad5fea0f7b",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "projection_uv": [
+        0.0010272941426521572,
+        1.0015657619649052,
+        -0.0010272941426521572
+      ],
+      "logical_canvas": [
+        124,
+        205
+      ],
+      "ground_pivot_uv": [
+        0.49999999999999994,
+        0.8691527607368719
+      ]
+    },
+    {
+      "name": "Canopy",
+      "file": "Props/Canopy-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeCanopy",
+      "sha256": "14e505929f94a69324c3427250e2dd125df9eb04c995499a438998bfeda41d80",
+      "source_dimensions": [
+        1315,
+        1197
+      ],
+      "projection_uv": [
+        0.14647730437204118,
+        1.14984410516385,
+        -0.14647730437204118
+      ],
+      "logical_canvas": [
+        214,
+        290
+      ],
+      "ground_pivot_uv": [
+        0.606,
+        0.885086989925093
+      ]
+    },
+    {
+      "name": "Equipment",
+      "file": "Props/Equipment-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeEquipment",
+      "sha256": "707b0a605831b51759ef18f8008d8479f789b4b1475a0ca74ec95594e5c46aa7",
+      "source_dimensions": [
+        1620,
+        971
+      ],
+      "projection_uv": [
+        -0.05268420694257445,
+        1.0548148361069554,
+        0.0
+      ],
+      "logical_canvas": [
+        200,
+        267
+      ],
+      "ground_pivot_uv": [
+        0.5199999999999999,
+        0.7654384067918731
+      ]
+    },
+    {
+      "name": "Merchant",
+      "file": "Props/Merchant-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMerchant",
+      "sha256": "54b99454c47990eced45e106b6a434b48b1a7652659e3378970ef489a5b420b0",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "projection_uv": [
+        -0.002100840336134409,
+        1.0070676582318794,
+        0.0
+      ],
+      "logical_canvas": [
+        140,
+        194
+      ],
+      "ground_pivot_uv": [
+        0.515,
+        0.7756002552444827
+      ]
+    },
+    {
+      "name": "Library",
+      "file": "Props/Library-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeLibrary",
+      "sha256": "425d9cba8cee5d8caedfdd812e683340b30e3c9529fbd63e3d2879e6def2bd9c",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "projection_uv": [
+        0.03358357757451854,
+        1.0382496856038852,
+        -0.03358357757451854
+      ],
+      "logical_canvas": [
+        70,
+        147
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.8830166784534288
+      ]
+    },
+    {
+      "name": "Chest",
+      "file": "Props/Chest-Generated01.png",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeChest",
+      "sha256": "e5f079b37db2c6a087e719ca5e9c53db6201372bd66b18117edbe974cfc0f21b",
+      "source_dimensions": [
+        1197,
+        1314
+      ],
+      "projection_uv": [
+        0.011559233405983289,
+        1.0223650405846394,
+        -0.011559233405983289
+      ],
+      "logical_canvas": [
+        62,
+        85
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.8272775213629494
+      ]
+    }
+  ]
+}

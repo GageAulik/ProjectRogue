@@ -1,0 +1,7 @@
+Use case: precise-object-edit
+Asset type: seamless orthographic pixel-art paving texture.
+Edit target: attached Floor-Generated01.png.
+Change ONLY the scale and course arrangement of the slabs. The current texture has roughly 10 horizontal courses; replace that layout with exactly 14 horizontal courses across the full square. Vary course heights clearly, around 28–46 logical pixels per course on the 512-square logical grid, while preserving total height512. Slabs stay BROAD rectangles, varying roughly55–128 logical pixels wide; stagger joints irregularly. Some quiet larger slabs can span two local short courses, without turning the overall pattern into a random cobblestone field. Keep the flat top-down perpendicular view: no isometric diagonals or perspective.
+Preserve the exact existing dark blue-charcoal slate palette, restrained contrast, coarse intentional pixel-art cluster treatment, sparse chipped corners and subtle wear, thin dark mortar, and uniform illumination. Keep the large quiet slab faces; do not increase fine detail or noise.
+Ensure top and bottom borders continue a compatible mortar seam, and left/right slab portions wrap seamlessly. No visible square frame or outer border. Opaque edge-to-edge square diffuse texture. No mosaic, symbols, text, objects, vignette, cast shadows, glows or new colors. This is native pixel-art material intended for engine projection, not a rendered floor scene.
+Deliver only the revised square texture bitmap.

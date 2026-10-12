@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "reviewed_for_import": true,
+  "review_note": "Root inspected actual direct-native geometry renders. Selected for larger-pixel complete2.5D presentation, pending actual runtime ordering, traversal and visual review. These are exact camera-native captures, not enlarged generated paintings reduced afterward. No user final-art acceptance claim.",
+  "capture_report": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Report.json",
+  "capture_report_sha256": "1c299cf6629994e9415ca5d62d49bdd7fdbffd3e647c68f0e74e76215507084f",
+  "textures": [
+    {
+      "name": "Monument",
+      "reviewed": true,
+      "file": "Monument-Native.png",
+      "sha256": "edf5b231862ddaf57a50f58ac3b5b4c81487c345768be039b348c3862c958688",
+      "native_dimensions": [
+        160,
+        200
+      ],
+      "ground_pivot_native": [
+        80,
+        140
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Monument-Metadata.json",
+      "capture_metadata_sha256": "f7d1a18bd306d8c00b2280d4d22f0d9a03473d270db9af43d2b831a64e4b0783",
+      "guide_sha256": "bb17d6196bbabce4bdf32d17399c4c6123e4299f4611352e9005128d68cc4a9a"
+    },
+    {
+      "name": "Library",
+      "reviewed": true,
+      "file": "Library-Native.png",
+      "sha256": "126bf7665a3697aff924ffcb060b46d4311368d3520a1b1c706d7fd55c0ea908",
+      "native_dimensions": [
+        112,
+        128
+      ],
+      "ground_pivot_native": [
+        56,
+        92.56577015324456
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7231700793222231
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Library-Metadata.json",
+      "capture_metadata_sha256": "fafe46afb29d393600397a099375228be358879e48ce253f9ec64109c5891a55",
+      "guide_sha256": "553e904e59771e8fbd92bca65f2f3b52060ec5308e62db13c61becda466de7b4"
+    },
+    {
+      "name": "Equipment",
+      "reviewed": true,
+      "file": "Equipment-Native.png",
+      "sha256": "27911eb42cad10092b3f1309904a1eff560c876bb7d9f23863065c298f5a14ce",
+      "native_dimensions": [
+        144,
+        128
+      ],
+      "ground_pivot_native": [
+        72.4136369538691,
+        89.56741382216391
+      ],
+      "ground_pivot_uv": [
+        0.5028724788463133,
+        0.6997454204856556
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Equipment-Metadata.json",
+      "capture_metadata_sha256": "9170b8f8c115798682edc6fd08c7ee401e1148db3113154472abd9e99a669256",
+      "guide_sha256": "c1d82a6366325ff1f13a5ff0d6c83d927c672a3ef92c46441e7b4871e2d215c4"
+    },
+    {
+      "name": "Merchant",
+      "reviewed": true,
+      "file": "Merchant-Native.png",
+      "sha256": "0c0a8d202105b4c46d7646c4b518e4a0535bc10df7bd7af5a23155f5373e6d36",
+      "native_dimensions": [
+        160,
+        144
+      ],
+      "ground_pivot_native": [
+        80,
+        94.68313162495872
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6575217473955467
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Merchant-Metadata.json",
+      "capture_metadata_sha256": "86a41dfef4669f694bbed98ccba04f5de33bb7a218c3cb8a53202339c58fff72",
+      "guide_sha256": "3f7381a1f2d8dcd0007f8243ea2edc164cbce821ea8813afb783eda9bfc53392"
+    },
+    {
+      "name": "Chest",
+      "reviewed": true,
+      "file": "Chest-Native.png",
+      "sha256": "2fdee63485608822b06c93e875f18b3da45f240c151c6c5b68fe5b9751a62eb6",
+      "native_dimensions": [
+        80,
+        64
+      ],
+      "ground_pivot_native": [
+        40,
+        41.26857988943898
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6448215607724841
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Chest-Metadata.json",
+      "capture_metadata_sha256": "03d4fc160fb3245c3046c7be5d022683644085b2a4ed4521601686aec0f1c74e",
+      "guide_sha256": "4eb7688c9be11adcad68fa993f4736b8ddbb766f7854834fbda87ec1477f3c07"
+    },
+    {
+      "name": "Portal",
+      "reviewed": true,
+      "file": "Portal-Native.png",
+      "sha256": "83129511c6ce98374137fffd7a30054d6095d6c3acf823e691145638d14b0c66",
+      "native_dimensions": [
+        96,
+        160
+      ],
+      "ground_pivot_native": [
+        48,
+        127.37531701350963
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7960957313344352
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\DimensionalPass-20261009\\NativeBakeRun02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Portal-Metadata.json",
+      "capture_metadata_sha256": "9ac620447f3177c6d316d51b83694a027677f5518e5aff1648bc44dcdc921e03",
+      "guide_sha256": "6bd37724fcbbec9dd369893f4fab3c4ff880880fdb27c778e1258ca307e99fc5"
+    },
+    {
+      "name": "Canopy",
+      "reviewed": true,
+      "file": "Canopy-Native.png",
+      "sha256": "fec1347638c3c32fa287e4501a7c95b594f9cbee1b5baf0eb9a683b828026594",
+      "native_dimensions": [
+        168,
+        192
+      ],
+      "ground_pivot_native": [
+        111.45459929086968,
+        159.5411304787654
+      ],
+      "ground_pivot_uv": [
+        0.6634202338742243,
+        0.8309433879102365
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\CanopyMatch-20261009\\CanopyNativeBake01\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Canopy-Metadata.json",
+      "capture_metadata_sha256": "f345a93fa35e66cd4d830167daa387350690220ba999167692d845cbbfc875bc",
+      "guide_sha256": "225672c7f8514ccca9a8762b6910be800a1597c6fdb21ef12fafb7d9f2cae260",
+      "capture_report": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\CanopyMatch-20261009\\CanopyNativeBake01\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Report.json",
+      "capture_report_sha256": "afae1a23e2527910a0577de7fcb4e42b40a6bc3dbe86da7e92ed93c1f1e4a414"
+    }
+  ],
+  "canopy_review_note": "Root and independent reviewer inspected actual CanopyNativeBake01 native art: broad connected natural teal roof, external stone caps, visible substantial counter and dark coarse contents. Selected for Canopy-only local import; actual runtime placement/order/traversal and final user visual acceptance remain separate. Original six entries and global original capture report preserved."
+}

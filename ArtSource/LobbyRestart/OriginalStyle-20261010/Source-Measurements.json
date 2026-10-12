@@ -1,0 +1,659 @@
+{
+  "revision": "OriginalStyle-20261010",
+  "measurement_method": "Fresh direct inspection of seven actual generated RGBA sources. Only rigid stone/wood boundaries are selected. Coordinates are manual estimates with stated endpoint uncertainty except the named bottom-stair alpha regression. Organic outlines are excluded.",
+  "ground_landmark_uncertainty_source_pixels": 10,
+  "assets": [
+    {
+      "family": "Monument",
+      "station": 8,
+      "logical_width": 200,
+      "pivot": [
+        0.52,
+        0.86
+      ],
+      "edges": [
+        {
+          "feature": "lowest stair long bottom stone silhouette",
+          "a": [
+            355,
+            1221
+          ],
+          "b": [
+            1180,
+            897
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "alpha_contour": {
+            "x_range": [
+              355,
+              1180
+            ],
+            "boundary": "bottom",
+            "threshold": 128
+          }
+        },
+        {
+          "feature": "near left capital front short top rim",
+          "a": [
+            104,
+            488
+          ],
+          "b": [
+            196,
+            548
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "raised center capital rear long top rim",
+          "a": [
+            469,
+            305
+          ],
+          "b": [
+            727,
+            195
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "far right capital short upper stone rim",
+          "a": [
+            1068,
+            126
+          ],
+          "b": [
+            1143,
+            176
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "near left stone shaft outer upright",
+          "a": [
+            128,
+            611
+          ],
+          "b": [
+            128,
+            825
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "source": "Props/Monument-Generated01.png",
+      "expected_sha256": "2ec49e5245586390a23ca454cec9c2d6b45b2aab9b245ef55b1dc8116279ab07",
+      "endpoint_uncertainty_px": 6,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    },
+    {
+      "family": "Portal",
+      "station": 0,
+      "logical_width": 124,
+      "pivot": [
+        0.5,
+        0.87
+      ],
+      "edges": [
+        {
+          "feature": "lintel long rear upper stone rim",
+          "a": [
+            169,
+            432
+          ],
+          "b": [
+            674,
+            52
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "far lintel short upper stone end",
+          "a": [
+            682,
+            52
+          ],
+          "b": [
+            854,
+            182
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "lintel long lower front stone rim",
+          "a": [
+            359,
+            629
+          ],
+          "b": [
+            859,
+            253
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "near lintel short lower stone end",
+          "a": [
+            166,
+            486
+          ],
+          "b": [
+            353,
+            627
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "left jamb straight outer stone upright",
+          "a": [
+            219,
+            744
+          ],
+          "b": [
+            219,
+            1026
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "source": "Props/Portal-Generated01.png",
+      "expected_sha256": "3f354d26d614d16566daee246e8ef78f395c45a7e9ea173d927dd3ad5fea0f7b",
+      "endpoint_uncertainty_px": 6,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    },
+    {
+      "family": "Canopy",
+      "station": 7,
+      "logical_width": 214,
+      "pivot": [
+        0.606,
+        0.96
+      ],
+      "edges": [
+        {
+          "feature": "countertop exposed rear wood boundary",
+          "a": [
+            560,
+            831
+          ],
+          "b": [
+            800,
+            721
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh brown tabletop/back-cloth boundary samples: (560,831),(600,812),(640,793),(680,775),(720,758),(760,739),(800,721). Source endpoints approximately +/-3 pixels; family-wide stated uncertainty remains conservative."
+        },
+        {
+          "feature": "countertop exposed left short top boundary",
+          "a": [
+            520,
+            861
+          ],
+          "b": [
+            600,
+            919
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh wood top/side boundary samples (520,861),(560,890),(600,919), approximately +/-3 source pixels. The cloth edge is excluded."
+        },
+        {
+          "feature": "left capital rear long stone rim",
+          "a": [
+            82,
+            613
+          ],
+          "b": [
+            211,
+            548
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "left capital front short stone rim",
+          "a": [
+            82,
+            619
+          ],
+          "b": [
+            212,
+            704
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "left shaft outer straight stone boundary",
+          "a": [
+            133,
+            760
+          ],
+          "b": [
+            133,
+            936
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "countertop front long rigid rim",
+          "a": [
+            646,
+            951
+          ],
+          "b": [
+            1027,
+            778
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "ground_landmarks": {
+        "left_stone_foot": [
+          0.16730038022813687,
+          0.9081035923141186
+        ],
+        "right_stone_foot": [
+          0.8692015209125475,
+          0.6040100250626567
+        ],
+        "table_front_ground_center": [
+          0.6060836501901141,
+          0.8680033416875522
+        ]
+      },
+      "source": "Props/Canopy-Generated01.png",
+      "expected_sha256": "14e505929f94a69324c3427250e2dd125df9eb04c995499a438998bfeda41d80",
+      "endpoint_uncertainty_px": 8,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored (0.606,0.96) service anchor in the open ground southeast of the counter, visually reviewed on this new source. It is intentionally below the opaque object, not an alpha-bounds pivot; visible stone-foot landmarks are separately approximated with +/-10 source-pixel placement uncertainty."
+    },
+    {
+      "family": "Equipment",
+      "station": 2,
+      "logical_width": 200,
+      "pivot": [
+        0.52,
+        0.78
+      ],
+      "edges": [
+        {
+          "feature": "long timber header exposed front upper edge",
+          "a": [
+            433,
+            184
+          ],
+          "b": [
+            747,
+            288
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "left return stone header upper long rim",
+          "a": [
+            96,
+            273
+          ],
+          "b": [
+            309,
+            189
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "central bench near top stone rim",
+          "a": [
+            649,
+            638
+          ],
+          "b": [
+            844,
+            711
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "rear left cap right short top stone edge",
+          "a": [
+            359,
+            161
+          ],
+          "b": [
+            428,
+            125
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right upright exposed outer edge",
+          "a": [
+            1544,
+            594
+          ],
+          "b": [
+            1544,
+            767
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "exposed rear long timber silhouette",
+          "a": [
+            900,
+            289
+          ],
+          "b": [
+            1000,
+            328
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Independent second-agent inspection of the new exposed beam silhouette; short clean span avoids the adjoining drape. This is a local disagreement check, not a substitute fit."
+        }
+      ],
+      "source": "Props/Equipment-Generated01.png",
+      "expected_sha256": "707b0a605831b51759ef18f8008d8479f789b4b1475a0ca74ec95594e5c46aa7",
+      "endpoint_uncertainty_px": 8,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    },
+    {
+      "family": "Merchant",
+      "station": 4,
+      "logical_width": 140,
+      "pivot": [
+        0.515,
+        0.78
+      ],
+      "edges": [
+        {
+          "feature": "left counter capital front upper stone rim",
+          "a": [
+            213,
+            693
+          ],
+          "b": [
+            332,
+            759
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "left counter capital side upper stone rim",
+          "a": [
+            214,
+            694
+          ],
+          "b": [
+            248,
+            675
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Short visible back/left stone-cap boundary before the clay urn occludes it. Previous longer endpoint would land under the urn; this trace deliberately stops at the visible segment. Short span and stepped pixels make the reported uncertainty material."
+        },
+        {
+          "feature": "rear mast cap short right top edge",
+          "a": [
+            454,
+            68
+          ],
+          "b": [
+            501,
+            98
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "rear mast cap short left top edge",
+          "a": [
+            408,
+            98
+          ],
+          "b": [
+            447,
+            69
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right front mast outer upright",
+          "a": [
+            1109,
+            651
+          ],
+          "b": [
+            1109,
+            824
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "source": "Props/Merchant-Generated01.png",
+      "expected_sha256": "54b99454c47990eced45e106b6a434b48b1a7652659e3378970ef489a5b420b0",
+      "endpoint_uncertainty_px": 8,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    },
+    {
+      "family": "Library",
+      "station": 6,
+      "logical_width": 70,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "edges": [
+        {
+          "feature": "top slab long front upper stone rim",
+          "a": [
+            178,
+            348
+          ],
+          "b": [
+            609,
+            644
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "top slab right short upper stone rim",
+          "a": [
+            609,
+            644
+          ],
+          "b": [
+            856,
+            502
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "middle shelf long front upper stone rim",
+          "a": [
+            229,
+            668
+          ],
+          "b": [
+            575,
+            910
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right foot lower stone edge",
+          "a": [
+            636,
+            1513
+          ],
+          "b": [
+            853,
+            1388
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right cabinet front timber upright",
+          "a": [
+            625,
+            919
+          ],
+          "b": [
+            625,
+            1290
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "source": "Props/Library-Generated01.png",
+      "expected_sha256": "425d9cba8cee5d8caedfdd812e683340b30e3c9529fbd63e3d2879e6def2bd9c",
+      "endpoint_uncertainty_px": 8,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    },
+    {
+      "family": "Chest",
+      "station": 1,
+      "logical_width": 62,
+      "pivot": [
+        0.5,
+        0.84
+      ],
+      "edges": [
+        {
+          "feature": "front lower straight timber frame",
+          "a": [
+            272,
+            851
+          ],
+          "b": [
+            644,
+            1089
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right lower straight timber frame",
+          "a": [
+            824,
+            1101
+          ],
+          "b": [
+            1060,
+            956
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "front upper straight timber frame",
+          "a": [
+            267,
+            684
+          ],
+          "b": [
+            627,
+            915
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "right upper straight bronze rail",
+          "a": [
+            786,
+            861
+          ],
+          "b": [
+            1086,
+            686
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        },
+        {
+          "feature": "front corner straight vertical band",
+          "a": [
+            704,
+            963
+          ],
+          "b": [
+            704,
+            1099
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty."
+        }
+      ],
+      "source": "Props/Chest-Generated01.png",
+      "expected_sha256": "e5f079b37db2c6a087e719ca5e9c53db6201372bd66b18117edbe974cfc0f21b",
+      "endpoint_uncertainty_px": 8,
+      "reviewed_actual_new_source": true,
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required."
+    }
+  ]
+}

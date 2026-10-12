@@ -4,6 +4,7 @@
 #include "RogueMovementBalance.h"
 #include "RogueCombatTextSubsystem.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
 #include "RogueGameMode.h"
 #include "RogueEnemy.h"
 #include "RogueDivinity.h"
@@ -234,6 +235,7 @@ void ARogueHero::ResetForRun()
     VolleyCount = 0;
     AttackTarget.Reset();
     CameraImpulse = CameraImpulseTime = 0.f;
+    RefreshCameraPresentation();
     Camera->SetRelativeLocation(RogueWorldProjection::CameraLocation());
     Sprite->PlayAnimation(ERogueAnimationState::Idle, true);
     StationaryTime = DodgeBuffRemaining = AbsorbRemaining = 0.f;
@@ -243,6 +245,22 @@ void ARogueHero::ResetForRun()
     SlowRemaining = SlowFraction = 0.f;
     VisualTrailCountdown = 0.f;
     Sprite->SetTint(FLinearColor::White);
+}
+
+void ARogueHero::RefreshCameraPresentation()
+{
+    if (!Camera) return;
+    bLobbyCameraApplied = Mode && Mode->bInSanctuary && !Mode->bArtPreview;
+    Camera->SetRelativeRotation(RogueWorldProjection::CameraRotation());
+    Camera->SetAspectRatio(RogueLobbyLayout::CameraAspect);
+    Camera->bConstrainAspectRatio = bLobbyCameraApplied;
+    float Preference = 1030.f;
+    if (const auto* Instance = GetGameInstance())
+        if (const auto* Settings = Instance->GetSubsystem<URogueSettings>()) Preference = Settings->CameraWidth;
+    // The source lobby scrolls with the player at one fixed 16:9 scale. Keep
+    // saved expedition zoom independent of this reference comparison frame.
+    Camera->SetOrthoWidth(bLobbyCameraApplied ? RogueLobbyLayout::CameraWidth :
+        RogueWorldProjection::CameraWidthFromPreference(Preference));
 }
 
 void ARogueHero::TryDodge()
@@ -717,6 +735,8 @@ ARogueEnemy* ARogueHero::FindVisibleEnemy(const TArray<ARogueEnemy*>& Excluded) 
 void ARogueHero::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    const bool bWantsLobbyCamera = Mode && Mode->bInSanctuary && !Mode->bArtPreview;
+    if (bWantsLobbyCamera != bLobbyCameraApplied) RefreshCameraPresentation();
     float ShakeScale = .35f;
     if (const UGameInstance* Instance = GetGameInstance())
         if (const URogueSettings* Settings = Instance->GetSubsystem<URogueSettings>()) ShakeScale = Settings->CameraShakeScale;

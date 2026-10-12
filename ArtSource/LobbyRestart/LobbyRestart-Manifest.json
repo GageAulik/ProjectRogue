@@ -1,0 +1,692 @@
+{
+  "status": "Native assets prepared; runtime review required",
+  "reference_pixels_imported": false,
+  "world_units_per_native_pixel": 2.34375,
+  "textures": [
+    {
+      "name": "Pillar",
+      "source": "Pillar-Source.png",
+      "source_sha256": "5fec1afa972624dfc6a0f006e98b88e22e1cc66e34efff5579ae5b4da43136d9",
+      "production": "Pillar.png",
+      "production_sha256": "1ece582eeda854140a8249ca2da92228261fefd19b5b2d964301fedd7d428292",
+      "native_dimensions": [
+        112,
+        320
+      ],
+      "alpha128_bounds": [
+        20,
+        15,
+        92,
+        304
+      ],
+      "native_alpha_size": [
+        72,
+        289
+      ],
+      "anchor": [
+        0.5,
+        0.946875
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Pillar",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Mirror",
+      "source": "Mirror-Source.png",
+      "source_sha256": "2470ef9181541a1e47616f5f4e948999ee274706d6fc3660465a1883b459c6d8",
+      "production": "Mirror.png",
+      "production_sha256": "a3377310e7879240893e86e11bb9bcc697f626fcefaa64cc3697f2c35ee11bce",
+      "native_dimensions": [
+        224,
+        317
+      ],
+      "alpha128_bounds": [
+        67,
+        7,
+        178,
+        301
+      ],
+      "native_alpha_size": [
+        111,
+        294
+      ],
+      "anchor": [
+        0.5,
+        0.9463722397476341
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Mirror",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Shop",
+      "source": "Shop-Source.png",
+      "source_sha256": "100abef9b82cadb9fdb3c314d3baf2c7ae4cb20bf32c9f2443208a852362f6f5",
+      "production": "Shop.png",
+      "production_sha256": "8c000f31593aa526a29b1c2320eacb9ac97b087a38d8ceba0427404190fa02b6",
+      "native_dimensions": [
+        155,
+        160
+      ],
+      "alpha128_bounds": [
+        10,
+        10,
+        145,
+        150
+      ],
+      "native_alpha_size": [
+        135,
+        140
+      ],
+      "anchor": [
+        0.5,
+        0.93125
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Shop",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Tent",
+      "source": "Tent-Source.png",
+      "source_sha256": "3dcc8a33d3a865f742e03235a13b23c1d132f67678e2a259ac4ee29e8fa7cb05",
+      "production": "Tent.png",
+      "production_sha256": "efdd496a781d6582a7beb3ac325d7b2f26f54c021b53d7b673d9fed377a5b9fa",
+      "native_dimensions": [
+        144,
+        178
+      ],
+      "alpha128_bounds": [
+        11,
+        11,
+        132,
+        167
+      ],
+      "native_alpha_size": [
+        121,
+        156
+      ],
+      "anchor": [
+        0.5,
+        0.9325842696629213
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Tent",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Stash",
+      "source": "Stash-Source.png",
+      "source_sha256": "ca1fd37b51832f4a30c2210bd8f81eafc3cff30592f34ad77d6558919d0d8a70",
+      "production": "Stash.png",
+      "production_sha256": "ed7ac0bcb3968b189dcede39acc36586e553ef640b33bbba720e1626810dc3d7",
+      "native_dimensions": [
+        55,
+        64
+      ],
+      "alpha128_bounds": [
+        6,
+        6,
+        49,
+        58
+      ],
+      "native_alpha_size": [
+        43,
+        52
+      ],
+      "anchor": [
+        0.5,
+        0.890625
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Stash",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "DrapedWall",
+      "source": "DrapedWall-Source.png",
+      "source_sha256": "8f1ebaecca92cb8b5ca9d1f9d57c7e4843b89489da9fb1880c17e4398a84dc70",
+      "production": "DrapedWall.png",
+      "production_sha256": "a37f436afd43c715b22fb43f69fbf0a2cc8f3d5779a714039c568265845ed72e",
+      "native_dimensions": [
+        256,
+        256
+      ],
+      "alpha128_bounds": [
+        24,
+        5,
+        235,
+        252
+      ],
+      "native_alpha_size": [
+        211,
+        247
+      ],
+      "anchor": [
+        0.5,
+        0.98046875
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_DrapedWall",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Grotto",
+      "source": "Grotto-Source.png",
+      "source_sha256": "18cf0d4fb315c2756177f702f4c8644215933257c5e7c237deb66b9b9303ac7c",
+      "production": "Grotto.png",
+      "production_sha256": "e2e3811eadb9fbf92be5c544c91ca59bbc9f839bb8e720f1c12dd73c69547a55",
+      "native_dimensions": [
+        125,
+        184
+      ],
+      "alpha128_bounds": [
+        29,
+        5,
+        97,
+        179
+      ],
+      "native_alpha_size": [
+        68,
+        174
+      ],
+      "anchor": [
+        0.5,
+        0.967391304347826
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Grotto",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Library",
+      "source": "Library-Source.png",
+      "source_sha256": "222096daf788fbdb4a38df78013ac6c3e069bfbf7641aebba39af64d000711d1",
+      "production": "Library.png",
+      "production_sha256": "75e31598673932c1a7e25e7918251af1ff06ed045540eb5fa9c60ea48b802404",
+      "native_dimensions": [
+        124,
+        144
+      ],
+      "alpha128_bounds": [
+        9,
+        8,
+        115,
+        132
+      ],
+      "native_alpha_size": [
+        106,
+        124
+      ],
+      "anchor": [
+        0.5,
+        0.9097222222222222
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Library",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Dial",
+      "source": "Dial-Source.png",
+      "source_sha256": "d009e62b7a9f0a41d6a5a2fb786062346dff8bc8ee21e948e9a968b7f63f18de",
+      "production": "Dial.png",
+      "production_sha256": "2d90781399ce89ce479f1177824abd8c8dd0d9b2f2e2ab4bb205a331d1d6d013",
+      "native_dimensions": [
+        512,
+        512
+      ],
+      "alpha128_bounds": [
+        11,
+        9,
+        501,
+        499
+      ],
+      "native_alpha_size": [
+        490,
+        490
+      ],
+      "anchor": [
+        0.5,
+        0.97265625
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Dial",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Paving",
+      "source": "Paving-Source.png",
+      "source_sha256": "611064a78aad20b8c205c97e6c7780d325ef7d300e6e85e7d9f4d49a62124c81",
+      "production": "Paving.png",
+      "production_sha256": "8823770f698c57fb95b48654589ca2f4071d1ab3c6a74ee943f68fabf15c8a5a",
+      "native_dimensions": [
+        128,
+        128
+      ],
+      "alpha128_bounds": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "native_alpha_size": [
+        128,
+        128
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Paving",
+      "world_units_per_native_pixel": 2.34375
+    },
+    {
+      "name": "Campfire",
+      "source": "Campfire-Source.png",
+      "source_sha256": "fa3dd706a978584a76d918137c5efa266cf42c66f8aced713a09d36c83f97581",
+      "production": "Campfire.png",
+      "production_sha256": "c3250ba824d873a91f95b9d8b83920eac4e538e019177c00681e4f1557a288f5",
+      "native_dimensions": [
+        192,
+        96
+      ],
+      "alpha128_bounds": [
+        8,
+        3,
+        183,
+        93
+      ],
+      "native_alpha_size": [
+        31,
+        42
+      ],
+      "anchor": [
+        0.5,
+        0.9166666666666666
+      ],
+      "asset": "/Game/Art/LobbyRestart/T_Restart_Campfire",
+      "world_units_per_native_pixel": 2.34375,
+      "frames": [
+        {
+          "index": 0,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "source_transparent_padding_right_bottom": [
+            0,
+            0
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            74,
+            360,
+            401
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "c43c92e722a0a6bc716a209385c610381c2645e84bddb6ec1f6189d0b432a36d"
+        },
+        {
+          "index": 1,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            444,
+            0,
+            887,
+            444
+          ],
+          "source_transparent_padding_right_bottom": [
+            1,
+            0
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            31,
+            359,
+            401
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "bbcbcdc16b77361531cd934d32b9442b6c83031493c559d2edf95ac585b15f97"
+        },
+        {
+          "index": 2,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            887,
+            0,
+            1330,
+            444
+          ],
+          "source_transparent_padding_right_bottom": [
+            1,
+            0
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            85,
+            360,
+            401
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "61ce32287455c074e628d16e3c886cbe592a2a7ff8e22b852b44c0e38debe1c4"
+        },
+        {
+          "index": 3,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            1330,
+            0,
+            1774,
+            444
+          ],
+          "source_transparent_padding_right_bottom": [
+            0,
+            0
+          ],
+          "source_alpha128_bounds_local": [
+            87,
+            85,
+            360,
+            401
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "3ffbc8c96fd3ec4d6930a42bd0977a319d9849438f7bd1381aefe637b7041371"
+        },
+        {
+          "index": 4,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            0,
+            444,
+            444,
+            887
+          ],
+          "source_transparent_padding_right_bottom": [
+            0,
+            1
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            86,
+            360,
+            400
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "725df137b5c7def2f8015c0af24908d8b0c99e02edace77b5d5f6d344f84acf4"
+        },
+        {
+          "index": 5,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            444,
+            444,
+            887,
+            887
+          ],
+          "source_transparent_padding_right_bottom": [
+            1,
+            1
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            39,
+            359,
+            400
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "437017ce657285911883951d95900ca9857b2f3801f019afc857ab1fff5fe376"
+        },
+        {
+          "index": 6,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            887,
+            444,
+            1330,
+            887
+          ],
+          "source_transparent_padding_right_bottom": [
+            1,
+            1
+          ],
+          "source_alpha128_bounds_local": [
+            86,
+            97,
+            360,
+            400
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "3b103934c308f3e1185687ee53e1bab4610f725d21cdef4112b2c82a6858f0ae"
+        },
+        {
+          "index": 7,
+          "anchor": [
+            0.5,
+            0.9166666666666666
+          ],
+          "source_crop_rectangle": [
+            1330,
+            444,
+            1774,
+            887
+          ],
+          "source_transparent_padding_right_bottom": [
+            0,
+            1
+          ],
+          "source_alpha128_bounds_local": [
+            87,
+            44,
+            360,
+            400
+          ],
+          "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d",
+          "sha256": "a646cbe207ed55159df22998976dec1f9bef034839d0f335db61bdefdefdc5c8"
+        }
+      ],
+      "native_frame": [
+        48,
+        48
+      ],
+      "shared_sampling_transform": {
+        "grid": [
+          4,
+          2
+        ],
+        "source_atlas_dimensions": [
+          1774,
+          887
+        ],
+        "source_grid_rounding": "round each fractional boundary independently; Python ties-to-even",
+        "source_grid_cells_equal_before_padding": false,
+        "source_cell_dimensions": [
+          444,
+          444
+        ],
+        "source_frame_rectangles": [
+          {
+            "index": 0,
+            "source_crop_rectangle": [
+              0,
+              0,
+              444,
+              444
+            ],
+            "unpadded_cell_dimensions": [
+              444,
+              444
+            ],
+            "transparent_padding_right_bottom": [
+              0,
+              0
+            ]
+          },
+          {
+            "index": 1,
+            "source_crop_rectangle": [
+              444,
+              0,
+              887,
+              444
+            ],
+            "unpadded_cell_dimensions": [
+              443,
+              444
+            ],
+            "transparent_padding_right_bottom": [
+              1,
+              0
+            ]
+          },
+          {
+            "index": 2,
+            "source_crop_rectangle": [
+              887,
+              0,
+              1330,
+              444
+            ],
+            "unpadded_cell_dimensions": [
+              443,
+              444
+            ],
+            "transparent_padding_right_bottom": [
+              1,
+              0
+            ]
+          },
+          {
+            "index": 3,
+            "source_crop_rectangle": [
+              1330,
+              0,
+              1774,
+              444
+            ],
+            "unpadded_cell_dimensions": [
+              444,
+              444
+            ],
+            "transparent_padding_right_bottom": [
+              0,
+              0
+            ]
+          },
+          {
+            "index": 4,
+            "source_crop_rectangle": [
+              0,
+              444,
+              444,
+              887
+            ],
+            "unpadded_cell_dimensions": [
+              444,
+              443
+            ],
+            "transparent_padding_right_bottom": [
+              0,
+              1
+            ]
+          },
+          {
+            "index": 5,
+            "source_crop_rectangle": [
+              444,
+              444,
+              887,
+              887
+            ],
+            "unpadded_cell_dimensions": [
+              443,
+              443
+            ],
+            "transparent_padding_right_bottom": [
+              1,
+              1
+            ]
+          },
+          {
+            "index": 6,
+            "source_crop_rectangle": [
+              887,
+              444,
+              1330,
+              887
+            ],
+            "unpadded_cell_dimensions": [
+              443,
+              443
+            ],
+            "transparent_padding_right_bottom": [
+              1,
+              1
+            ]
+          },
+          {
+            "index": 7,
+            "source_crop_rectangle": [
+              1330,
+              444,
+              1774,
+              887
+            ],
+            "unpadded_cell_dimensions": [
+              444,
+              443
+            ],
+            "transparent_padding_right_bottom": [
+              0,
+              1
+            ]
+          }
+        ],
+        "source_cell_normalization": "transparent right/bottom padding only; no source pixel resizing",
+        "source_union_alpha128_bounds_local": [
+          86,
+          31,
+          360,
+          401
+        ],
+        "uniform_scale": 0.11351351351351352,
+        "sampled_dimensions": [
+          31,
+          42
+        ],
+        "native_frame": [
+          48,
+          48
+        ],
+        "paste_offset": [
+          8,
+          3
+        ],
+        "foot_bottom_baseline_exclusive": 45,
+        "anchor": [
+          0.5,
+          0.9166666666666666
+        ],
+        "resampling": "nearest",
+        "identical_transform_for_all_frames": true
+      },
+      "shared_sampling_transform_sha256": "011fac86c2af7e80d9d4dc760e941c92dd36cfeaa2e3f182e66f45594470345d"
+    }
+  ]
+}

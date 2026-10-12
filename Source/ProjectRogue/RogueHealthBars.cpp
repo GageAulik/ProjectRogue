@@ -40,6 +40,7 @@ namespace RogueHealthBars
 void ARogueHUD::DrawOverheadHealthBars(ARogueGameMode* Game)
 {
     if(!Game||!Canvas||!PlayerOwner||Game->bRunOverviewOpen||Game->bSanctuaryMenuOpen) return;
+    if(Game->bInSanctuary&&!Game->bArtPreview)return;
     if(Game->Phase!=ERoguePhase::Playing&&Game->Phase!=ERoguePhase::Preparation) return;
 
     const float Scale=FMath::Clamp(UIScale,.65f,2.5f);

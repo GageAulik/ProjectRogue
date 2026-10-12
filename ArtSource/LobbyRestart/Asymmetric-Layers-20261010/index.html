@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lobby · Art review</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="manifest.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><p class="eyebrow">CHRONICLES OF STYX</p><h1>Lobby art review</h1></div></div>
+      <div class="header-actions"><span class="draft-label">Placement study</span><button id="reset" class="button" type="button">Reset</button><button id="export" class="button primary" type="button">Export layout <span aria-hidden="true">↗</span></button></div>
+    </header>
+    <main class="workspace">
+      <section class="scene-panel" aria-label="Lobby scene">
+        <div class="scene-toolbar">
+          <div class="scene-title"><span class="live-dot" aria-hidden="true"></span><span id="scene-name">Selected background</span><span class="native-label" id="native-label">896 × 504</span></div>
+          <div class="zoom-control" role="group" aria-label="Preview zoom"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="1" aria-pressed="false">1×</button><button type="button" data-zoom="2" aria-pressed="false">2×</button></div>
+        </div>
+        <div class="viewport" id="viewport" tabindex="0" aria-label="Scene preview. Click a prop to select it. Arrow keys move the selected prop one pixel; Shift moves eight pixels.">
+          <div class="scene-scroll-area" id="scene-scroll-area"><div class="stage-space" id="stage-space"><div class="stage" id="stage"><img id="background" class="background pixel-art" alt="Selected lobby background" draggable="false"><div class="selection-frame" id="selection-frame" hidden></div><div class="anchor-marker" id="anchor-marker" hidden><span></span></div></div></div></div>
+          <div class="empty-state" id="empty-state"><span class="empty-glyph" aria-hidden="true">◇</span><p>Loading the art study…</p></div>
+        </div>
+        <footer class="scene-footer"><span id="asset-status" role="status">Reading manifest</span><span id="zoom-status">Fit</span><label class="guide-control"><input id="show-guides" type="checkbox" checked> Placement guides</label></footer>
+      </section>
+      <aside class="sidebar" aria-label="Layer and placement controls">
+        <section class="layer-section"><div class="section-heading"><h2>Scene layers</h2><span class="count-pill" id="layer-count">0</span></div><p class="section-note">Separate props on the unchanged background.</p><div class="background-row"><span class="layer-icon" aria-hidden="true">▧</span><span>Background</span><span class="fixed-label">Fixed</span></div><div class="layer-list" id="layer-list"></div></section>
+        <section class="character-section"><div class="section-heading"><h2>Character scale</h2></div><div id="character-list"></div><p class="section-note" id="character-note">Original character artwork at gameplay scale.</p></section>
+        <section class="placement-section"><div class="section-heading"><h2>Placement</h2><span class="native-unit">native px</span></div><div class="selection-empty" id="selection-empty">Select a prop in the scene or layer list.</div><div id="selection-controls" hidden><p id="selected-name" class="selected-name"></p><div class="coordinate-fields"><label>Foot X<input id="foot-x" type="number" step="1" inputmode="decimal"></label><label>Foot Y<input id="foot-y" type="number" step="1" inputmode="decimal"></label></div><div class="measurement"><span>Size</span><span id="selected-size"></span></div><div class="measurement"><span>Pivot</span><span id="selected-pivot"></span></div><button id="reset-selected" type="button" class="text-button">Restore this placement</button></div><div class="keyboard-help"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> Move 1 pixel</span><span><kbd>Shift</kbd> + arrow Move 8 pixels</span></div></section>
+        <p class="preview-note">Changes stay in this preview. Export the layout to keep placements.</p>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

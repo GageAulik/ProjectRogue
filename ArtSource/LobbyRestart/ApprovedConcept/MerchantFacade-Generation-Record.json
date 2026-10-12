@@ -1,0 +1,11 @@
+{
+  "mode": "built-in imagegen",
+  "name": "MerchantFacade",
+  "source": "Merchant-Facade-Original.png",
+  "native": [
+    64,
+    48
+  ],
+  "prompt": "Create a FLAT FRONT ELEVATION texture for a compact Greek underworld merchant stall, pixel art DIRECTLY at native64x48, enlarged crisp clusters, landscape4:3. This is a texture mapped onto a REAL3D plane in a game, so do not paint isometric/perspective structure. All screen horizontal frame/shelf edges are0degrees, verticals90degrees, no receding depth edges. Entire rectangle flat dark aged brown timber background with hanging dim warm lantern at upperleft, small jars and amphorae, produce containers, rolled parchment, coins and tiny stock below. Center counter has worn burgundy cloth and restrained dull Greek-key trim. Upper half tiny stock jars, books, oil pots behind dark shelf opening; bottomhalf muted red drape/paneled timber. Absolutely no roof, pitched canopy, columns, surrounding scenery, 3D wall, floor, perspective, people, text, symbols, labeled UI or border outside this rectangularflattexture. Match the approved reference's compact merchant colors, localgoldenamberlamp light only, darkbrown ochre burgundy. Hard-edged coherentlargepixelclusters withdetail alreadydrawnat64x48 ratherthan highdetailillustration reduction. Opaque texture, clean entire64x48rectangle; character and framing willbe suppliedwithactualgeometry bygame.",
+  "production_role": "Flat ornament mapped to physical world-axis merchant frame; rejected isometric Merchant candidates remain historical only"
+}

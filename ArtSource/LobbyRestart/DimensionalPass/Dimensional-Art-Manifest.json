@@ -1,0 +1,130 @@
+{
+  "stage": "Historical generated-sprite trial; actual Monument appearance rejected by user and not selected for production",
+  "mode": "Historical original preparation retained unchanged; replaced by fixed-guide construction and exact direct-native captures",
+  "historical_record_hash_note": "The generation_record_sha256 below is the original preparation-time hash. The generation record subsequently records rejection and is no longer byte-identical. This manifest is not an active import input.",
+  "input_record": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Preparation-Inputs.json",
+  "input_sha256": "5d78b9730ab07a4bc2c9b819d51448b7adea23e9ee27942fdffcecf895d44142",
+  "generator": "B:\\Rogue\\ProjectRogue\\Scripts\\prepare_dimensional_lobby_assets.py",
+  "generator_sha256": "8b36a7a494ad87ed4594ca72292776fc13894a85bf745b8f7b3f31dce21d86ed",
+  "material": "/Game/Art/LobbyRestart/DimensionalPass/M_DimensionalSprite",
+  "shared_world_units_per_native_pixel": 2.34375,
+  "textures": [
+    {
+      "name": "Monument",
+      "status": "Historical prepared trial; selected-edge checks passed, actual runtime appearance rejected; unselected",
+      "source": "Monument-LeftRailCorrected05.png",
+      "source_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Monument-LeftRailCorrected05.png",
+      "source_sha256": "cf666699ec9af105ce082cc30f8538ad2d63cf51c58fe8c3fc0347301c80d7c4",
+      "source_dimensions": [
+        1122,
+        1402
+      ],
+      "generation_record": "Monument-Generation05-Record.json",
+      "generation_record_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Monument-Generation05-Record.json",
+      "generation_record_sha256": "eb32c8b064070beb84cfe023756f1dc09072d6a571d5b610e2c6db44dc4fe985",
+      "production": "MonumentNative.png",
+      "production_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\MonumentNative.png",
+      "production_sha256": "ac7746f97074bf16abb031e5fd4fe79f7cc753e0970322960f50fc22dbfd1ce6",
+      "native_dimensions": [
+        160,
+        200
+      ],
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalMonument",
+      "material": "/Game/Art/LobbyRestart/DimensionalPass/M_DimensionalSprite",
+      "gutter_pixels": 4,
+      "preparation": {
+        "operation": "Nearest-only single isotropic affine sampling, optional alpha-bound crop and transparent padding; no paint/color/alpha threshold edits",
+        "crop_source": [
+          0,
+          36,
+          1078,
+          1371
+        ],
+        "uniform_scale": 0.14100185528756956,
+        "content_offset_native": [
+          4.0,
+          5.881261595547315
+        ],
+        "native_to_source_affine": [
+          7.092105263157896,
+          0,
+          -28.368421052631582,
+          0,
+          7.092105263157896,
+          -5.710526315789515
+        ],
+        "coordinate_convention": "Continuous top-left image boundary coordinates; pixel centers lie atn+0.5",
+        "aspect_stretch": false
+      },
+      "source_ground_pivot_pixels": [
+        570,
+        1000
+      ],
+      "ground_pivot_native": [
+        84.37105751391465,
+        141.80705009276437
+      ],
+      "ground_pivot_uv": [
+        0.5273191094619666,
+        0.7090352504638219
+      ],
+      "anchor_provenance": "Manual source05 lower-ground opposite visible corner midpoint: left(96,1081),right(1044,919),center(570,1000). Ground-center estimate from visible structural corners, not alpha bottom or construction-guide pivot; actual runtime grounding and footprint remain pending.",
+      "alpha_bounds": {
+        "1": [
+          18,
+          6,
+          152,
+          194
+        ],
+        "128": [
+          18,
+          6,
+          151,
+          194
+        ],
+        "254": [
+          29,
+          13,
+          143,
+          194
+        ]
+      },
+      "alpha_bounds128": [
+        18,
+        6,
+        151,
+        194
+      ],
+      "native_alpha_values": 112,
+      "billboard_world_size": [
+        375.0,
+        468.75
+      ],
+      "world_units_per_native_pixel": 2.34375,
+      "filter": "nearest",
+      "mipmaps": false,
+      "address": "clamp",
+      "srgb": true,
+      "alpha_preserved": true,
+      "source_pixel_painting": false,
+      "pixel_cluster_observations": {
+        "opaque_rgb_colors": 7955,
+        "adjacent_opaque_horizontal_equal_rgba_fraction": 0.0031529549787358852,
+        "scope": "Measured prepared native pixels only; these counts do not prove the generator authored an exact low-resolution lattice"
+      },
+      "depth_guides": [],
+      "source_angle_review": "Saved/Validation/DimensionalPass-20261009/Monument05-SourceCore-ActualPixels.json: source cores pass; native/runtime pending",
+      "evidence": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\ApprovedConcept-20261009\\DimensionalPass\\Monument-Preparation\\Native-Anchor-Inspection.png"
+    }
+  ],
+  "pending_names": [
+    "Library",
+    "Equipment",
+    "Merchant",
+    "Chest",
+    "Portal"
+  ],
+  "guide": "Guides/Monument-Projection160x200.png",
+  "source_or_existing_production_art_repainted": false,
+  "engine_import_performed": false
+}

@@ -1,0 +1,2390 @@
+{
+  "schema": "approved-concept-layout-v1",
+  "source_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\LobbyRestart-Approved-Concept-20261009.png",
+  "source_sha256": "cdf20b6dd78f5130c15110b8ee3bd7e4df00fb40d1af2f930e02ec668c8bb740",
+  "source_dimensions": [
+    1672,
+    941
+  ],
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "ortho_width": 1500,
+    "aspect": 1.7777777777777777
+  },
+  "mapping": {
+    "origin_source_xy": [
+      884,
+      528
+    ],
+    "world_per_source_pixel": 0.8971291866028708,
+    "ground_screen_scale": 0.7660444431,
+    "formula": "planRight=(imageX-884)*1500/1672; planDown=(imageY-528)*1500/1672/sin50",
+    "source_anchor_method": "manual chosen-image ground anchors; not imported reference-game station coordinates"
+  },
+  "density_world_per_native_pixel": 2.34375,
+  "mosaic": {
+    "side_world": 398,
+    "yaw_world_degrees": 0,
+    "center_plan": [
+      0,
+      0
+    ],
+    "projected_width_world": 562.8569978244918,
+    "projected_height_world": 431.1734754434007,
+    "concept_traced_angles_abs": [
+      28.471851,
+      31.127614
+    ],
+    "actual_world_axis_angles_abs": 37.453719556419905,
+    "correction_note": "Preserve chosen horizontal span and design; physical world-XY square is taller in projection than painted concept. No aspect distortion."
+  },
+  "measured_floor_outline_source_xy": [
+    [
+      48,
+      660
+    ],
+    [
+      135,
+      607
+    ],
+    [
+      165,
+      490
+    ],
+    [
+      65,
+      345
+    ],
+    [
+      354,
+      210
+    ],
+    [
+      497,
+      280
+    ],
+    [
+      612,
+      321
+    ],
+    [
+      952,
+      218
+    ],
+    [
+      1110,
+      274
+    ],
+    [
+      1348,
+      202
+    ],
+    [
+      1525,
+      304
+    ],
+    [
+      1514,
+      440
+    ],
+    [
+      1600,
+      551
+    ],
+    [
+      1570,
+      656
+    ],
+    [
+      1410,
+      737
+    ],
+    [
+      1274,
+      800
+    ],
+    [
+      1139,
+      838
+    ],
+    [
+      1050,
+      915
+    ],
+    [
+      894,
+      923
+    ],
+    [
+      733,
+      863
+    ],
+    [
+      576,
+      824
+    ],
+    [
+      445,
+      848
+    ],
+    [
+      331,
+      793
+    ],
+    [
+      254,
+      735
+    ],
+    [
+      155,
+      747
+    ],
+    [
+      69,
+      710
+    ]
+  ],
+  "floor_outline_source_xy": [
+    [
+      48.0,
+      660.0000018785768
+    ],
+    [
+      134.99999186197908,
+      607.000002308776
+    ],
+    [
+      164.99999609374993,
+      489.99999975531665
+    ],
+    [
+      64.28410709635409,
+      346.86380634242516
+    ],
+    [
+      119.45731770833333,
+      389.12891168123986
+    ],
+    [
+      355.9138082682291,
+      207.99271802366502
+    ],
+    [
+      379.5594505208333,
+      189.87910517252703
+    ],
+    [
+      497.78769580078125,
+      280.44719548669497
+    ],
+    [
+      529.3152301432292,
+      256.2957029990183
+    ],
+    [
+      616.0159580891927,
+      322.7123138547486
+    ],
+    [
+      852.4724656575521,
+      141.5761201971738
+    ],
+    [
+      954.9369522705078,
+      220.06847729674234
+    ],
+    [
+      994.3463701985677,
+      189.87910517252703
+    ],
+    [
+      1104.6927403971354,
+      274.4093158501563
+    ],
+    [
+      1270.2123041992188,
+      147.6139998337124
+    ],
+    [
+      1341.1492649739585,
+      201.95483838712636
+    ],
+    [
+      1498.7869026692708,
+      322.7123138547486
+    ],
+    [
+      1522.432544921875,
+      304.5986879743716
+    ],
+    [
+      1609.1333238932293,
+      371.01529883010187
+    ],
+    [
+      1514.5506868489583,
+      443.46977629313176
+    ],
+    [
+      1624.8970400390626,
+      528.0
+    ],
+    [
+      1601.2513977864583,
+      546.1136193657575
+    ],
+    [
+      1656.4246083984376,
+      588.3787312191916
+    ],
+    [
+      1569.7238974609377,
+      654.7953420749218
+    ],
+    [
+      1410.0000016276042,
+      737.0000029744132
+    ],
+    [
+      1273.9999869791668,
+      800.0000086089117
+    ],
+    [
+      1139.000001953125,
+      837.9999925670463
+    ],
+    [
+      1050.0000018717449,
+      915.0000066921218
+    ],
+    [
+      893.9999996388754,
+      923.0000115438801
+    ],
+    [
+      733.0000002441407,
+      863.0000012141713
+    ],
+    [
+      575.9999928385416,
+      823.9999971057084
+    ],
+    [
+      444.999990234375,
+      847.9999856025051
+    ],
+    [
+      331.0000149739583,
+      792.9999978490039
+    ],
+    [
+      253.99997916666666,
+      734.9999887322347
+    ],
+    [
+      155.00004003906247,
+      746.999982980633
+    ],
+    [
+      69.00000976562501,
+      710.0000061435877
+    ]
+  ],
+  "floor_outline_plan": [
+    [
+      -750.0,
+      154.58770751953125
+    ],
+    [
+      -671.9497680664062,
+      92.51840209960938
+    ],
+    [
+      -645.035888671875,
+      -44.50252151489258
+    ],
+    [
+      -735.3910522460938,
+      -212.1320343017578
+    ],
+    [
+      -685.8935546875,
+      -162.6345672607422
+    ],
+    [
+      -473.76153564453125,
+      -374.7666015625
+    ],
+    [
+      -452.54833984375,
+      -395.97979736328125
+    ],
+    [
+      -346.4823303222656,
+      -289.9137878417969
+    ],
+    [
+      -318.19805908203125,
+      -318.19805908203125
+    ],
+    [
+      -240.4163055419922,
+      -240.4163055419922
+    ],
+    [
+      -28.284271240234375,
+      -452.54833984375
+    ],
+    [
+      63.639610290527344,
+      -360.62445068359375
+    ],
+    [
+      98.99494934082031,
+      -395.97979736328125
+    ],
+    [
+      197.98989868164062,
+      -296.98486328125
+    ],
+    [
+      346.4823303222656,
+      -445.4772644042969
+    ],
+    [
+      410.1219482421875,
+      -381.8376770019531
+    ],
+    [
+      551.5432739257812,
+      -240.4163055419922
+    ],
+    [
+      572.7564697265625,
+      -261.6295166015625
+    ],
+    [
+      650.5382690429688,
+      -183.84776306152344
+    ],
+    [
+      565.6854248046875,
+      -98.99494934082031
+    ],
+    [
+      664.6803588867188,
+      0.0
+    ],
+    [
+      643.4671630859375,
+      21.21320343017578
+    ],
+    [
+      692.9646606445312,
+      70.71067810058594
+    ],
+    [
+      615.1829223632812,
+      148.492431640625
+    ],
+    [
+      471.88995361328125,
+      244.7638702392578
+    ],
+    [
+      349.88037109375,
+      318.54437255859375
+    ],
+    [
+      228.7679443359375,
+      363.046875
+    ],
+    [
+      148.92344665527344,
+      453.2230529785156
+    ],
+    [
+      8.971291542053223,
+      462.5920104980469
+    ],
+    [
+      -135.4665069580078,
+      392.3248596191406
+    ],
+    [
+      -276.3157958984375,
+      346.6512145996094
+    ],
+    [
+      -393.8397216796875,
+      374.758056640625
+    ],
+    [
+      -496.1124267578125,
+      310.3465270996094
+    ],
+    [
+      -565.19140625,
+      242.42161560058594
+    ],
+    [
+      -654.0071411132812,
+      256.47503662109375
+    ],
+    [
+      -731.1602783203125,
+      213.14366149902344
+    ]
+  ],
+  "floor_authoring_note": "Single concave exterior follows exact world-axis rear wall centerlines to close physical recess gaps. Foreground and fire apron points are unchanged; no rear fire threshold or separate island.",
+  "architecture_clearance": {
+    "column_base_half_size_factor": 0.59,
+    "wall_max_coping_dimensions": "world-axis length+4 and thickness+8",
+    "query": "Euclidean radius clearance against world-XY axis-aligned rectangles; all columns and wall coping included"
+  },
+  "arrival_source_xy": [
+    565,
+    652
+  ],
+  "arrival_plan": [
+    -286.1842041015625,
+    145.21875
+  ],
+  "overview_center_plan": [
+    -43.06220245361328,
+    -67.33934020996094
+  ],
+  "entrance_approach_plan": [
+    111.2440185546875,
+    414.5761413574219
+  ],
+  "entrance_foot_plan": [
+    116.62679290771484,
+    454.3941650390625
+  ],
+  "stations": [
+    {
+      "index": 0,
+      "id": "DescentGate",
+      "visual_role": "left spectral frame",
+      "foot_source_xy": [
+        95,
+        679
+      ],
+      "approach_source_xy": [
+        194.38497428385415,
+        686.1893585476739
+      ],
+      "foot_plan": [
+        -707.8348999023438,
+        176.83897399902344
+      ],
+      "approach_plan": [
+        -618.6737670898438,
+        185.25856018066406
+      ],
+      "blocker_radius": 35,
+      "prior_approach_plan": [
+        -627.0933227539062,
+        176.83897399902344
+      ],
+      "approach_revision_note": "Shift outside complete guide-derived physical base with radius24 clearance; service foot and saved ID unchanged."
+    },
+    {
+      "index": 1,
+      "id": "Armory",
+      "visual_role": "right merchant chest",
+      "foot_source_xy": [
+        1452,
+        649
+      ],
+      "approach_source_xy": [
+        1385,
+        694
+      ],
+      "foot_plan": [
+        509.5693664550781,
+        141.7053985595703
+      ],
+      "approach_plan": [
+        449.46173095703125,
+        194.40576171875
+      ],
+      "blocker_radius": 30
+    },
+    {
+      "index": 2,
+      "id": "TalentShrine",
+      "visual_role": "upper-right weapon niche",
+      "foot_source_xy": [
+        1360,
+        305
+      ],
+      "approach_source_xy": [
+        1365.2697154947916,
+        399.6049540213753
+      ],
+      "foot_plan": [
+        427.0334777832031,
+        -261.1595153808594
+      ],
+      "approach_plan": [
+        431.7611083984375,
+        -150.36587524414062
+      ],
+      "blocker_radius": 44,
+      "prior_approach_plan": [
+        462.9186706542969,
+        -181.5234375
+      ],
+      "approach_revision_note": "Shift outside complete guide-derived physical base with radius24 clearance; service foot and saved ID unchanged."
+    },
+    {
+      "index": 3,
+      "id": "Memorial",
+      "visual_role": "original natural campfire",
+      "foot_source_xy": [
+        907,
+        827
+      ],
+      "approach_source_xy": [
+        1006,
+        823
+      ],
+      "foot_plan": [
+        20.633970260620117,
+        350.1645812988281
+      ],
+      "approach_plan": [
+        109.44976043701172,
+        345.4801025390625
+      ],
+      "blocker_radius": 36
+    },
+    {
+      "index": 4,
+      "id": "Forge",
+      "visual_role": "warm right merchant stall",
+      "foot_source_xy": [
+        1310,
+        555
+      ],
+      "approach_source_xy": [
+        1194.7816733398438,
+        609.2314353791292
+      ],
+      "foot_plan": [
+        382.1770324707031,
+        31.62021255493164
+      ],
+      "approach_plan": [
+        278.8113098144531,
+        95.13167572021484
+      ],
+      "blocker_radius": 48,
+      "prior_approach_plan": [
+        282.595703125,
+        91.34727478027344
+      ],
+      "approach_revision_note": "Shift outside complete guide-derived physical base with radius24 clearance; service foot and saved ID unchanged."
+    },
+    {
+      "index": 5,
+      "id": "DifficultyLight",
+      "visual_role": "small plaque on existing foreground-left ruin",
+      "foot_source_xy": [
+        401,
+        663
+      ],
+      "approach_source_xy": [
+        475,
+        710
+      ],
+      "foot_plan": [
+        -433.3133850097656,
+        158.10105895996094
+      ],
+      "approach_plan": [
+        -366.92584228515625,
+        213.14366149902344
+      ],
+      "blocker_radius": 30
+    },
+    {
+      "index": 6,
+      "id": "BlessingAltar",
+      "visual_role": "upper-right book library",
+      "foot_source_xy": [
+        1189,
+        305
+      ],
+      "approach_source_xy": [
+        1170,
+        375
+      ],
+      "foot_plan": [
+        273.6243896484375,
+        -261.1595153808594
+      ],
+      "approach_plan": [
+        256.5789489746094,
+        -179.1811981201172
+      ],
+      "blocker_radius": 38
+    },
+    {
+      "index": 7,
+      "id": "Dealer",
+      "visual_role": "upper-middle teal canopy and table",
+      "foot_source_xy": [
+        802,
+        344
+      ],
+      "approach_source_xy": [
+        810,
+        414
+      ],
+      "foot_plan": [
+        -73.56459045410156,
+        -215.4858856201172
+      ],
+      "approach_plan": [
+        -66.38755798339844,
+        -133.507568359375
+      ],
+      "blocker_radius": 0
+    },
+    {
+      "index": 8,
+      "id": "Quests",
+      "visual_role": "original upper-left achievement monument",
+      "foot_source_xy": [
+        245,
+        381
+      ],
+      "approach_source_xy": [
+        351.62478401692704,
+        445.4371848647584
+      ],
+      "foot_plan": [
+        -573.2655639648438,
+        -172.1544952392578
+      ],
+      "approach_plan": [
+        -477.6093444824219,
+        -96.69087982177734
+      ],
+      "blocker_radius": 66,
+      "prior_approach_plan": [
+        -489.83251953125,
+        -108.9140625
+      ],
+      "approach_revision_note": "Shift outside complete guide-derived physical base with radius24 clearance; service foot and saved ID unchanged."
+    }
+  ],
+  "columns": [
+    {
+      "id": "MonumentLeft",
+      "foot_source_xy": [
+        87,
+        368
+      ],
+      "foot_plan": [
+        -715.011962890625,
+        -187.3790283203125
+      ],
+      "width": 49.0,
+      "depth": 42.0,
+      "height": 260,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "MonumentRight",
+      "foot_source_xy": [
+        431,
+        332
+      ],
+      "foot_plan": [
+        -406.3995056152344,
+        -229.53932189941406
+      ],
+      "width": 67.2,
+      "depth": 65.8,
+      "height": 450,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "RearTentMass",
+      "foot_source_xy": [
+        522,
+        335
+      ],
+      "foot_plan": [
+        -324.7607727050781,
+        -226.02597045898438
+      ],
+      "width": 56.0,
+      "depth": 56.0,
+      "height": 450,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "CanopyLeft",
+      "foot_plan": [
+        -193.7727508544922,
+        -180.1305389404297
+      ],
+      "world_center_xy": [
+        -9.646489793332776,
+        -264.38955173728
+      ],
+      "width": 40.6779670715332,
+      "depth": 40.6779670715332,
+      "height": 270,
+      "world_yaw": 0,
+      "foreground": false,
+      "source": "Selected fixed Canopy Guide03; coordinates relative to unchanged Dealer StationFoot",
+      "physical_base_world_xy": [
+        48,
+        48
+      ],
+      "relative_to_dealer_world_xy": [
+        -110,
+        -60
+      ],
+      "render_owner": "ApprovedLobby::BuildCanopy; generic masonry duplicate skipped"
+    },
+    {
+      "id": "CanopyRight",
+      "foot_plan": [
+        -38.209251403808594,
+        -335.69403076171875
+      ],
+      "world_center_xy": [
+        210.35351020666724,
+        -264.38955173728
+      ],
+      "width": 40.6779670715332,
+      "depth": 40.6779670715332,
+      "height": 270,
+      "world_yaw": 0,
+      "foreground": false,
+      "source": "Selected fixed Canopy Guide03; coordinates relative to unchanged Dealer StationFoot",
+      "physical_base_world_xy": [
+        48,
+        48
+      ],
+      "relative_to_dealer_world_xy": [
+        110,
+        -60
+      ],
+      "render_owner": "ApprovedLobby::BuildCanopy; generic masonry duplicate skipped"
+    },
+    {
+      "id": "CanopyRearLeft",
+      "foot_plan": [
+        -229.12808227539062,
+        -215.4858856201172
+      ],
+      "world_center_xy": [
+        -9.646489793332776,
+        -314.38955173728
+      ],
+      "width": 10.1694917678833,
+      "depth": 10.1694917678833,
+      "height": 315,
+      "world_yaw": 0,
+      "foreground": false,
+      "source": "Selected fixed Canopy Guide03; coordinates relative to unchanged Dealer StationFoot",
+      "physical_base_world_xy": [
+        12,
+        12
+      ],
+      "relative_to_dealer_world_xy": [
+        -110,
+        -110
+      ],
+      "render_owner": "ApprovedLobby::BuildCanopy; generic masonry duplicate skipped"
+    },
+    {
+      "id": "CanopyRearRight",
+      "foot_plan": [
+        -73.56459045410156,
+        -371.04937744140625
+      ],
+      "world_center_xy": [
+        210.35351020666724,
+        -314.38955173728
+      ],
+      "width": 10.1694917678833,
+      "depth": 10.1694917678833,
+      "height": 315,
+      "world_yaw": 0,
+      "foreground": false,
+      "source": "Selected fixed Canopy Guide03; coordinates relative to unchanged Dealer StationFoot",
+      "physical_base_world_xy": [
+        12,
+        12
+      ],
+      "relative_to_dealer_world_xy": [
+        110,
+        -110
+      ],
+      "render_owner": "ApprovedLobby::BuildCanopy; generic masonry duplicate skipped"
+    },
+    {
+      "id": "RearLibraryMass",
+      "foot_source_xy": [
+        1072,
+        342
+      ],
+      "foot_plan": [
+        168.6602783203125,
+        -217.828125
+      ],
+      "width": 68.6,
+      "depth": 64.4,
+      "height": 455,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "RightRear",
+      "foot_source_xy": [
+        1565,
+        487
+      ],
+      "foot_plan": [
+        610.9449462890625,
+        -48.01587677001953
+      ],
+      "width": 71.4,
+      "depth": 61.6,
+      "height": 440,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "RightOuter",
+      "foot_source_xy": [
+        1630,
+        530
+      ],
+      "foot_plan": [
+        669.2583618164062,
+        2.342237949371338
+      ],
+      "width": 43.4,
+      "depth": 40.6,
+      "height": 240,
+      "world_yaw": 0,
+      "foreground": false
+    },
+    {
+      "id": "ForegroundLeft",
+      "foot_source_xy": [
+        400,
+        663
+      ],
+      "foot_plan": [
+        -434.21051025390625,
+        158.10105895996094
+      ],
+      "width": 49.0,
+      "depth": 47.6,
+      "height": 215,
+      "world_yaw": 0,
+      "foreground": true
+    },
+    {
+      "id": "ForegroundFrontLeft",
+      "foot_source_xy": [
+        601,
+        802
+      ],
+      "foot_plan": [
+        -253.88755798339844,
+        320.8865966796875
+      ],
+      "width": 37.8,
+      "depth": 37.8,
+      "height": 140,
+      "world_yaw": 0,
+      "foreground": true
+    },
+    {
+      "id": "ForegroundFrontRight",
+      "foot_source_xy": [
+        1237,
+        795
+      ],
+      "foot_plan": [
+        316.6866149902344,
+        312.68878173828125
+      ],
+      "width": 45.5,
+      "depth": 43.4,
+      "height": 175,
+      "world_yaw": 0,
+      "foreground": true
+    },
+    {
+      "id": "ForegroundFarLeft",
+      "foot_source_xy": [
+        294,
+        763
+      ],
+      "foot_plan": [
+        -529.3062133789062,
+        275.2129821777344
+      ],
+      "width": 44.8,
+      "depth": 49.0,
+      "height": 230,
+      "world_yaw": 0,
+      "foreground": true
+    },
+    {
+      "id": "ForegroundSideRight",
+      "foot_source_xy": [
+        1514,
+        722
+      ],
+      "foot_plan": [
+        565.19140625,
+        227.19708251953125
+      ],
+      "width": 50.4,
+      "depth": 54.6,
+      "height": 220,
+      "world_yaw": 0,
+      "foreground": true
+    }
+  ],
+  "column_corrections": {
+    "CanopyRight": {
+      "chosen_source_foot_xy": [
+        918,
+        310
+      ],
+      "authored_source_foot_xy": [
+        960,
+        278
+      ],
+      "previous_height": 365,
+      "authored_height": 330,
+      "reason": "Move base toward rear wall to clear retained-camera physical mosaic border; reduce height to preserve the chosen cap level."
+    }
+  },
+  "wall_sections": [
+    {
+      "start_plan": [
+        -735.3910522460938,
+        -212.1320343017578
+      ],
+      "end_plan": [
+        -685.8935546875,
+        -162.6345672607422
+      ],
+      "world_start_xy": [
+        -370,
+        -670
+      ],
+      "world_end_xy": [
+        -370,
+        -600
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -685.8935546875,
+        -162.6345672607422
+      ],
+      "end_plan": [
+        -473.76153564453125,
+        -374.7666015625
+      ],
+      "world_start_xy": [
+        -370,
+        -600
+      ],
+      "world_end_xy": [
+        -70,
+        -600
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -473.76153564453125,
+        -374.7666015625
+      ],
+      "end_plan": [
+        -452.54833984375,
+        -395.97979736328125
+      ],
+      "world_start_xy": [
+        -70,
+        -600
+      ],
+      "world_end_xy": [
+        -40,
+        -600
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -452.54833984375,
+        -395.97979736328125
+      ],
+      "end_plan": [
+        -346.4823303222656,
+        -289.9137878417969
+      ],
+      "world_start_xy": [
+        -40,
+        -600
+      ],
+      "world_end_xy": [
+        -40,
+        -450
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -346.4823303222656,
+        -289.9137878417969
+      ],
+      "end_plan": [
+        -318.19805908203125,
+        -318.19805908203125
+      ],
+      "world_start_xy": [
+        -40,
+        -450
+      ],
+      "world_end_xy": [
+        0,
+        -450
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -318.19805908203125,
+        -318.19805908203125
+      ],
+      "end_plan": [
+        -240.4163055419922,
+        -240.4163055419922
+      ],
+      "world_start_xy": [
+        0,
+        -450
+      ],
+      "world_end_xy": [
+        0,
+        -340
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -240.4163055419922,
+        -240.4163055419922
+      ],
+      "end_plan": [
+        -28.284271240234375,
+        -452.54833984375
+      ],
+      "world_start_xy": [
+        0,
+        -340
+      ],
+      "world_end_xy": [
+        300,
+        -340
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -28.284271240234375,
+        -452.54833984375
+      ],
+      "end_plan": [
+        63.639610290527344,
+        -360.62445068359375
+      ],
+      "world_start_xy": [
+        300,
+        -340
+      ],
+      "world_end_xy": [
+        300,
+        -210
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        63.639610290527344,
+        -360.62445068359375
+      ],
+      "end_plan": [
+        98.99494934082031,
+        -395.97979736328125
+      ],
+      "world_start_xy": [
+        300,
+        -210
+      ],
+      "world_end_xy": [
+        350,
+        -210
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        98.99494934082031,
+        -395.97979736328125
+      ],
+      "end_plan": [
+        197.98989868164062,
+        -296.98486328125
+      ],
+      "world_start_xy": [
+        350,
+        -210
+      ],
+      "world_end_xy": [
+        350,
+        -70
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        197.98989868164062,
+        -296.98486328125
+      ],
+      "end_plan": [
+        346.4823303222656,
+        -445.4772644042969
+      ],
+      "world_start_xy": [
+        350,
+        -70
+      ],
+      "world_end_xy": [
+        560,
+        -70
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        346.4823303222656,
+        -445.4772644042969
+      ],
+      "end_plan": [
+        410.1219482421875,
+        -381.8376770019531
+      ],
+      "world_start_xy": [
+        560,
+        -70
+      ],
+      "world_end_xy": [
+        560,
+        20
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        410.1219482421875,
+        -381.8376770019531
+      ],
+      "end_plan": [
+        551.5432739257812,
+        -240.4163055419922
+      ],
+      "world_start_xy": [
+        560,
+        20
+      ],
+      "world_end_xy": [
+        560,
+        220
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        551.5432739257812,
+        -240.4163055419922
+      ],
+      "end_plan": [
+        572.7564697265625,
+        -261.6295166015625
+      ],
+      "world_start_xy": [
+        560,
+        220
+      ],
+      "world_end_xy": [
+        590,
+        220
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        572.7564697265625,
+        -261.6295166015625
+      ],
+      "end_plan": [
+        650.5382690429688,
+        -183.84776306152344
+      ],
+      "world_start_xy": [
+        590,
+        220
+      ],
+      "world_end_xy": [
+        590,
+        330
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        650.5382690429688,
+        -183.84776306152344
+      ],
+      "end_plan": [
+        565.6854248046875,
+        -98.99494934082031
+      ],
+      "world_start_xy": [
+        590,
+        330
+      ],
+      "world_end_xy": [
+        470,
+        330
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        565.6854248046875,
+        -98.99494934082031
+      ],
+      "end_plan": [
+        664.6803588867188,
+        0.0
+      ],
+      "world_start_xy": [
+        470,
+        330
+      ],
+      "world_end_xy": [
+        470,
+        470
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        664.6803588867188,
+        0.0
+      ],
+      "end_plan": [
+        643.4671630859375,
+        21.21320343017578
+      ],
+      "world_start_xy": [
+        470,
+        470
+      ],
+      "world_end_xy": [
+        440,
+        470
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        643.4671630859375,
+        21.21320343017578
+      ],
+      "end_plan": [
+        692.9646606445312,
+        70.71067810058594
+      ],
+      "world_start_xy": [
+        440,
+        470
+      ],
+      "world_end_xy": [
+        440,
+        540
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        692.9646606445312,
+        70.71067810058594
+      ],
+      "end_plan": [
+        615.1829223632812,
+        148.492431640625
+      ],
+      "world_start_xy": [
+        440,
+        540
+      ],
+      "world_end_xy": [
+        330,
+        540
+      ],
+      "thickness": 64,
+      "base_z": 0,
+      "height": 130,
+      "foreground": false,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        615.1829223632812,
+        148.492431640625
+      ],
+      "end_plan": [
+        593.9697265625,
+        127.27922058105469
+      ],
+      "world_start_xy": [
+        330,
+        540
+      ],
+      "world_end_xy": [
+        330,
+        510
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        593.9697265625,
+        127.27922058105469
+      ],
+      "end_plan": [
+        473.76153564453125,
+        247.4873809814453
+      ],
+      "world_start_xy": [
+        330,
+        510
+      ],
+      "world_end_xy": [
+        160,
+        510
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        473.76153564453125,
+        247.4873809814453
+      ],
+      "end_plan": [
+        374.7666015625,
+        346.4823303222656
+      ],
+      "world_start_xy": [
+        160,
+        510
+      ],
+      "world_end_xy": [
+        20,
+        510
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        374.7666015625,
+        346.4823303222656
+      ],
+      "end_plan": [
+        346.4823303222656,
+        318.19805908203125
+      ],
+      "world_start_xy": [
+        20,
+        510
+      ],
+      "world_end_xy": [
+        20,
+        470
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        346.4823303222656,
+        318.19805908203125
+      ],
+      "end_plan": [
+        268.7005920410156,
+        395.97979736328125
+      ],
+      "world_start_xy": [
+        20,
+        470
+      ],
+      "world_end_xy": [
+        -90,
+        470
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        268.7005920410156,
+        395.97979736328125
+      ],
+      "end_plan": [
+        233.34524536132812,
+        360.62445068359375
+      ],
+      "world_start_xy": [
+        -90,
+        470
+      ],
+      "world_end_xy": [
+        -90,
+        420
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -134.3502960205078,
+        374.7666015625
+      ],
+      "end_plan": [
+        -190.91883850097656,
+        431.33514404296875
+      ],
+      "world_start_xy": [
+        -360,
+        170
+      ],
+      "world_end_xy": [
+        -440,
+        170
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -190.91883850097656,
+        431.33514404296875
+      ],
+      "end_plan": [
+        -275.7716369628906,
+        346.4823303222656
+      ],
+      "world_start_xy": [
+        -440,
+        170
+      ],
+      "world_end_xy": [
+        -440,
+        50
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -275.7716369628906,
+        346.4823303222656
+      ],
+      "end_plan": [
+        -346.4823303222656,
+        417.1929931640625
+      ],
+      "world_start_xy": [
+        -440,
+        50
+      ],
+      "world_end_xy": [
+        -540,
+        50
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -346.4823303222656,
+        417.1929931640625
+      ],
+      "end_plan": [
+        -388.9087219238281,
+        374.7666015625
+      ],
+      "world_start_xy": [
+        -540,
+        50
+      ],
+      "world_end_xy": [
+        -540,
+        -10
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -388.9087219238281,
+        374.7666015625
+      ],
+      "end_plan": [
+        -410.1219482421875,
+        395.97979736328125
+      ],
+      "world_start_xy": [
+        -540,
+        -10
+      ],
+      "world_end_xy": [
+        -570,
+        -10
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -410.1219482421875,
+        395.97979736328125
+      ],
+      "end_plan": [
+        -494.9747619628906,
+        311.1269836425781
+      ],
+      "world_start_xy": [
+        -570,
+        -10
+      ],
+      "world_end_xy": [
+        -570,
+        -130
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -494.9747619628906,
+        311.1269836425781
+      ],
+      "end_plan": [
+        -565.6854248046875,
+        240.4163055419922
+      ],
+      "world_start_xy": [
+        -570,
+        -130
+      ],
+      "world_end_xy": [
+        -570,
+        -230
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -565.6854248046875,
+        240.4163055419922
+      ],
+      "end_plan": [
+        -615.1829223632812,
+        289.9137878417969
+      ],
+      "world_start_xy": [
+        -570,
+        -230
+      ],
+      "world_end_xy": [
+        -640,
+        -230
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -615.1829223632812,
+        289.9137878417969
+      ],
+      "end_plan": [
+        -650.5382690429688,
+        254.55844116210938
+      ],
+      "world_start_xy": [
+        -640,
+        -230
+      ],
+      "world_end_xy": [
+        -640,
+        -280
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -650.5382690429688,
+        254.55844116210938
+      ],
+      "end_plan": [
+        -714.1778564453125,
+        190.91883850097656
+      ],
+      "world_start_xy": [
+        -640,
+        -280
+      ],
+      "world_end_xy": [
+        -640,
+        -370
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -714.1778564453125,
+        190.91883850097656
+      ],
+      "end_plan": [
+        -735.3910522460938,
+        212.1320343017578
+      ],
+      "world_start_xy": [
+        -640,
+        -370
+      ],
+      "world_end_xy": [
+        -670,
+        -370
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    },
+    {
+      "start_plan": [
+        -735.3910522460938,
+        212.1320343017578
+      ],
+      "end_plan": [
+        -770.7463989257812,
+        176.77670288085938
+      ],
+      "world_start_xy": [
+        -670,
+        -370
+      ],
+      "world_end_xy": [
+        -670,
+        -420
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldY"
+    },
+    {
+      "start_plan": [
+        -770.7463989257812,
+        176.77670288085938
+      ],
+      "end_plan": [
+        -749.533203125,
+        155.56349182128906
+      ],
+      "world_start_xy": [
+        -670,
+        -420
+      ],
+      "world_end_xy": [
+        -640,
+        -420
+      ],
+      "thickness": 50,
+      "base_z": -220,
+      "height": 260,
+      "foreground": true,
+      "axis": "worldX"
+    }
+  ],
+  "wall_note": "World-axis physical enclosure. Rear baseline height130 with body0.62 and variable24\u201379 upper fragments; foreground continuous bodyheight222 frombase-220 and20\u201384 upper fragments. Per-segment edges retainworldaxis; massive organic cavern framebehind.",
+  "navigation": {
+    "route_origin": "Arrival",
+    "service_routes_plan": {
+      "0": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -322.0693664550781,
+          40.98916244506836
+        ],
+        [
+          -480.8612365722656,
+          28.106857299804688
+        ],
+        [
+          -573.2655639648438,
+          114.76966094970703
+        ],
+        [
+          -555.0787963867188,
+          152.0279541015625
+        ],
+        [
+          -611.6473388671875,
+          208.59649658203125
+        ],
+        [
+          -618.6737670898438,
+          185.25856018066406
+        ]
+      ],
+      "1": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -84.33013916015625,
+          208.4591827392578
+        ],
+        [
+          220.6937713623047,
+          167.4700164794922
+        ],
+        [
+          371.2310485839844,
+          236.88076782226562
+        ],
+        [
+          392.44427490234375,
+          215.66757202148438
+        ],
+        [
+          449.46173095703125,
+          194.40576171875
+        ]
+      ],
+      "2": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -111.2440185546875,
+          103.05846405029297
+        ],
+        [
+          153.40908813476562,
+          -56.213714599609375
+        ],
+        [
+          295.5706481933594,
+          -86.26702880859375
+        ],
+        [
+          362.74578857421875,
+          -153.44216918945312
+        ],
+        [
+          431.7611083984375,
+          -150.36587524414062
+        ]
+      ],
+      "3": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -138.15789794921875,
+          217.828125
+        ],
+        [
+          111.2440185546875,
+          264.6728820800781
+        ],
+        [
+          109.44976043701172,
+          345.4801025390625
+        ]
+      ],
+      "4": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -52.93062210083008,
+          131.1653289794922
+        ],
+        [
+          211.7224884033203,
+          101.8873519897461
+        ],
+        [
+          278.8113098144531,
+          95.13167572021484
+        ]
+      ],
+      "5": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -354.36602783203125,
+          223.6837158203125
+        ],
+        [
+          -366.92584228515625,
+          213.14366149902344
+        ]
+      ],
+      "6": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -111.2440185546875,
+          103.05846405029297
+        ],
+        [
+          104.06698608398438,
+          -48.01587677001953
+        ],
+        [
+          256.5789489746094,
+          -179.1811981201172
+        ]
+      ],
+      "7": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -174.04306030273438,
+          43.33140182495117
+        ],
+        [
+          -66.38755798339844,
+          -133.507568359375
+        ]
+      ],
+      "8": [
+        [
+          -286.1842041015625,
+          145.21875
+        ],
+        [
+          -389.35406494140625,
+          12.882308006286621
+        ],
+        [
+          -477.6093444824219,
+          -96.69087982177734
+        ]
+      ]
+    },
+    "entrance_route_plan": [
+      [
+        -286.1842041015625,
+        145.21875
+      ],
+      [
+        -138.15789794921875,
+        217.828125
+      ],
+      [
+        140.63397216796875,
+        250.16458129882812
+      ],
+      [
+        111.2440185546875,
+        414.5761413574219
+      ]
+    ],
+    "mosaic_loop_plan": [
+      [
+        -286.1842041015625,
+        145.21875
+      ],
+      [
+        -200.95693969726562,
+        207.28807067871094
+      ],
+      [
+        -61.901912689208984,
+        265.8440246582031
+      ],
+      [
+        135.4665069580078,
+        230.71044921875
+      ],
+      [
+        255.6818084716797,
+        110.0851821899414
+      ],
+      [
+        197.98989868164062,
+        21.21320343017578
+      ],
+      [
+        202.75119018554688,
+        -79.63609313964844
+      ],
+      [
+        127.39234161376953,
+        -108.9140625
+      ],
+      [
+        66.38755798339844,
+        -163.95664978027344
+      ],
+      [
+        -40.370811462402344,
+        -133.507568359375
+      ],
+      [
+        -126.4952163696289,
+        -145.21875
+      ],
+      [
+        -209.92822265625,
+        -97.202880859375
+      ],
+      [
+        -308.6124267578125,
+        -7.026714324951172
+      ],
+      [
+        -331.93780517578125,
+        87.83392333984375
+      ],
+      [
+        -286.1842041015625,
+        145.21875
+      ]
+    ],
+    "mosaic_loop_note": "Flat-court circulation; north leg can cross the flush inlay after actual-camera correction. Mosaic remains fully walkable.",
+    "fire_loop_plan": [
+      [
+        140.63397216796875,
+        250.16458129882812
+      ],
+      [
+        20.633970260620117,
+        270.1645812988281
+      ],
+      [
+        -35.934574127197266,
+        293.5960388183594
+      ],
+      [
+        -59.36602783203125,
+        350.1645812988281
+      ],
+      [
+        -35.934574127197266,
+        406.7331237792969
+      ],
+      [
+        25.0,
+        417.0
+      ],
+      [
+        20.633970260620117,
+        430.1645812988281
+      ],
+      [
+        77.2025146484375,
+        406.7331237792969
+      ],
+      [
+        100.63397216796875,
+        350.1645812988281
+      ],
+      [
+        77.2025146484375,
+        293.5960388183594
+      ],
+      [
+        20.633970260620117,
+        270.1645812988281
+      ],
+      [
+        140.63397216796875,
+        250.16458129882812
+      ]
+    ],
+    "fire_loop_radius": 80,
+    "fire_blocker_radius": 36,
+    "fire_bridge_plan": [
+      140.63397216796875,
+      250.16458129882812
+    ],
+    "dimensional_route_revision": "Portal final bend and Chest/Mosaic eastern routes avoid complete solid Merchant/Portal bases; one-WU analytical sampling passes radius24. Actual movement pending.",
+    "talent_route_corner_revision": "Two explicit bends at world(270,148) and(365,148) avoid keyboard deadzone8 and waypoint18 cutting the Library base corner. Radius24, props, IDs and final approach unchanged. Analytical nominal controller reproduces Integration03 stall to0.00005WU; proposed forward/reverse simulations pass frame distances17,18,18.9,20,21. Real Integration04 remains required.",
+    "keyboard_corner_revision": "Armory west bend world(95,430); Portal lead-in world(-500,-285),(-580,-285); fire lower-floor bend plan(25,417). Full source-informed continuous keyboard model reaches107/107 at step17,18,18.9,20,21 with source floor clamp and unchanged radius24/deadzone8/arrival18. ActualIntegration05 required; physical props, final service approaches and stableIDs unchanged."
+  },
+  "hero_scale_note": "Existing hero visual scale remains unchanged. Chosen source hero opaque height approximately70px gives approximately63world at this map scale; compare actual current hero in structural blockout and record deviation.",
+  "status": "Authored coordinates and analytical diagnostics only; live scene reconstruction and movement/render verification pending.",
+  "composite_canopy_supports": "Guide03 covered-stall geometry owns two equal-height front stone bases and two rear timber posts. Their exact shared rectangles replace historical arbitrary support anchors and the old Dealer circle. Seven complete native visuals hide only matching family scaffolds; flag and all unrelated architecture remain visible.",
+  "merchant_physical_footprint": {
+    "center_world_offset_xy": [
+      0,
+      0
+    ],
+    "half_extent_xy": [
+      89,
+      103
+    ],
+    "full_guide_base": true,
+    "roof_collision": false,
+    "note": "Exact Dimensional Merchant GroundPlinth replaces historical compact stall rectangle."
+  },
+  "column_profile_refinement": "Final matched-proportion pass reduces width/depth30% with heights/feet unchanged. This removes oversized paired shaft silhouettes and broadens real keyboard circulation; actual collision uses those physical bases.",
+  "dimensional_furniture_footprints": [
+    {
+      "station_index": 0,
+      "id": "PortalLowerBase",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        82.2473583561,
+        41.6014871684
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 1,
+      "id": "ChestBodyAndLatch",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        38.72299738642,
+        49.5294152617
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 2,
+      "id": "EquipmentPlinthAndCounterOverhang",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        42.958807082543004,
+        110.596077808249
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 4,
+      "id": "MerchantGroundPlinth",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        89,
+        103
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 6,
+      "id": "LibraryGroundPlinth",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        42,
+        92
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 8,
+      "id": "MonumentLowerPlinth",
+      "center": "StationFoot",
+      "half_extent_world_xy": [
+        130,
+        90
+      ],
+      "solid_ground_base": true
+    },
+    {
+      "station_index": 7,
+      "id": "CanopyTableBodyAndTop",
+      "center": "StationFoot plus center_world_offset_xy",
+      "center_world_offset_xy": [
+        0,
+        -80
+      ],
+      "half_extent_world_xy": [
+        95,
+        48
+      ],
+      "solid_ground_base": true,
+      "scope": "Shared full2D table body/top envelope; actual guide legs/body are within it."
+    }
+  ],
+  "dimensional_approach_revision": "Portal, Equipment, Forge and Quests approaches shifted outside full guide bases. Library and Armory approaches retained. Real radius24 movement verification pending.",
+  "entrance_flag": {
+    "source": "ApprovedConcept/DrapeNative.png",
+    "foot": "EntranceFoot minus screenRight80",
+    "construction": "Original organic cloth texture on real gently folded worldY upright quad; small dark attachment posts and bar",
+    "native_canvas": [
+      40,
+      56
+    ],
+    "coarse_world_per_texel": 2.34375,
+    "top_z": 64,
+    "bottom_z": -67.25,
+    "support_world_axes": "uprightsZ,barY",
+    "collision_note": "Decorative entrance attachment; floor/architecture routes unchanged."
+  },
+  "masonry_profiles": {
+    "actual_geometry": "Chipped clipped-corner bases, thick layered capitals and recessed ribbed shafts, Greek base carvings and varied broad stone wall courses",
+    "material": "M_DimensionalFurniture / ApprovedStoneFaces64, whiteRGBTint, EmissiveScale1",
+    "unchanged_physical_envelope": "Column maxWidth/Depth1.18; wall maxcoping thickness+8 and length+4",
+    "organic_detail_note": "Bevels/chips are decorative geometry, not asserted to align worldXY."
+  },
+  "canopy_guide03_replacement": {
+    "status": "Root selected corrected construction Guide03; native capture, fresh runtime and user final-art acceptance remain separate pending evidence.",
+    "guide_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Canopy-Projection168x192.json",
+    "guide_sha256": "225672c7f8514ccca9a8762b6910be800a1597c6fdb21ef12fafb7d9f2cae260",
+    "native_canvas": [
+      168,
+      192
+    ],
+    "ground_pivot_native": [
+      111.45459929086968,
+      159.5411304787654
+    ],
+    "ground_pivot_uv": [
+      0.6634202338742243,
+      0.8309433879102365
+    ],
+    "world_fit": 1,
+    "world_units_per_native_pixel": 2.34375,
+    "obsolete_canopy_columns_retained_as_history": [
+      {
+        "id": "CanopyLeft",
+        "foot_source_xy": [
+          632,
+          379
+        ],
+        "foot_plan": [
+          -226.07655334472656,
+          -174.49671936035156
+        ],
+        "width": 49.0,
+        "depth": 49.0,
+        "height": 290,
+        "world_yaw": 0,
+        "foreground": false
+      },
+      {
+        "id": "CanopyRight",
+        "foot_source_xy": [
+          960,
+          278
+        ],
+        "foot_plan": [
+          68.18181610107422,
+          -292.77972412109375
+        ],
+        "width": 53.2,
+        "depth": 53.2,
+        "height": 330,
+        "world_yaw": 0,
+        "foreground": false
+      }
+    ],
+    "obsolete_dealer_circle_radius": 42,
+    "removed_current_dealer_circle": true,
+    "dealer_id_foot_approach_routes_unchanged": true,
+    "table_contact_shadow": {
+      "center_world_offset_xy": [
+        0,
+        -80
+      ],
+      "size_world_xy": [
+        190,
+        96
+      ]
+    },
+    "source_sort_anchor": "Unchanged authored Dealer StationFoot; native ground pivot represents this reference origin.",
+    "clearance_scope": "Current source-math1world-unit route sampling: new canopy minimum34.4002world units for radius24; full current arena/WASD verification remains pending."
+  }
+}

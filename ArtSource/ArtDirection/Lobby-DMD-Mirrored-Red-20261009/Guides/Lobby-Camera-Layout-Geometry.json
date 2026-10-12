@@ -1,0 +1,1805 @@
+{
+  "description": "Fresh concept-only construction guide for horizontally mirrored Death Must Die lobby.",
+  "canvas": [
+    1672,
+    941
+  ],
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "orthographic": true,
+    "rigid_ground_axis_degrees": 37.453719557105146,
+    "circle_height_width": 0.766044443118978
+  },
+  "dial": {
+    "screen_center": [
+      940.0,
+      430.0
+    ],
+    "source_native_width": 450,
+    "overview_width": 324.0,
+    "overview_height": 248.19839957054887
+  },
+  "native_offset_scale": 0.72,
+  "stations": {
+    "achievements": {
+      "original_native_offset": [
+        -337,
+        -224
+      ],
+      "mirrored_screen_position": [
+        1182.6399999999999,
+        268.72
+      ]
+    },
+    "dealer": {
+      "original_native_offset": [
+        -121,
+        -217
+      ],
+      "mirrored_screen_position": [
+        1027.12,
+        273.76
+      ]
+    },
+    "spectral_recess": {
+      "original_native_offset": [
+        238,
+        -120
+      ],
+      "mirrored_screen_position": [
+        768.64,
+        343.6
+      ]
+    },
+    "merchant": {
+      "original_native_offset": [
+        420,
+        107
+      ],
+      "mirrored_screen_position": [
+        637.6,
+        507.03999999999996
+      ]
+    },
+    "stash": {
+      "original_native_offset": [
+        599,
+        92
+      ],
+      "mirrored_screen_position": [
+        508.72,
+        496.24
+      ]
+    },
+    "library": {
+      "original_native_offset": [
+        779,
+        27
+      ],
+      "mirrored_screen_position": [
+        379.12,
+        449.44
+      ]
+    },
+    "armory": {
+      "original_native_offset": [
+        897,
+        42
+      ],
+      "mirrored_screen_position": [
+        294.15999999999997,
+        460.24
+      ]
+    },
+    "campfire": {
+      "original_native_offset": [
+        239,
+        347
+      ],
+      "mirrored_screen_position": [
+        767.9200000000001,
+        679.84
+      ]
+    },
+    "southeast_entrance": {
+      "original_native_offset": [
+        -795,
+        409
+      ],
+      "mirrored_screen_position": [
+        1512.4,
+        724.48
+      ]
+    }
+  },
+  "cavern_boundary": {
+    "kind": "manual observed topology approximation, not collision",
+    "screen_points": [
+      [
+        1221.7496195935382,
+        237.66169880145912
+      ],
+      [
+        1069.9583116206356,
+        229.34436685773844
+      ],
+      [
+        920.2463366336634,
+        292.7640229286087
+      ],
+      [
+        774.6930276185514,
+        307.3193538301199
+      ],
+      [
+        695.6783741532048,
+        383.21500781657113
+      ],
+      [
+        530.3714017717562,
+        504.85598749348617
+      ],
+      [
+        441.99974986972387,
+        452.8726628452319
+      ],
+      [
+        353.6280979676916,
+        383.21500781657113
+      ],
+      [
+        244.46311620635754,
+        397.7703387180823
+      ],
+      [
+        200.797123501824,
+        457.03132881709223
+      ],
+      [
+        306.8431057842628,
+        510.0543199583116
+      ],
+      [
+        325.55710265763423,
+        570.3549765502866
+      ],
+      [
+        473.18974465867643,
+        636.8936321000521
+      ],
+      [
+        587.5530588848359,
+        711.7496195935382
+      ],
+      [
+        670.7263783220428,
+        748.1379468473162
+      ],
+      [
+        834.9936842105263,
+        738.7809484106306
+      ],
+      [
+        843.311016154247,
+        693.0356227201667
+      ],
+      [
+        867.223345492444,
+        645.2109640437727
+      ],
+      [
+        915.0480041688379,
+        682.6389577905159
+      ],
+      [
+        985.7453256904638,
+        683.678624283481
+      ],
+      [
+        1008.6179885356956,
+        619.2193017196456
+      ],
+      [
+        1064.7599791558102,
+        562.0376446065659
+      ],
+      [
+        1148.9729650859822,
+        595.3069723814486
+      ],
+      [
+        1199.9166232412715,
+        602.5846378322042
+      ],
+      [
+        1214.4719541427826,
+        654.5679624804585
+      ],
+      [
+        1348.5889317352787,
+        679.5199583116206
+      ],
+      [
+        1397.4532569046378,
+        719.0272850442939
+      ],
+      [
+        1540.9272329338196,
+        766.8519437206878
+      ],
+      [
+        1589.7915581031787,
+        758.5346117769672
+      ],
+      [
+        1566.9188952579468,
+        723.1859510161541
+      ],
+      [
+        1434.881250651381,
+        660.805961438249
+      ],
+      [
+        1368.3425951016154,
+        611.9416362688901
+      ],
+      [
+        1309.0816050026056,
+        589.0689734236581
+      ],
+      [
+        1238.3842834809798,
+        535.0063157894737
+      ],
+      [
+        1180.1629598749348,
+        470.54699322563835
+      ],
+      [
+        1188.4802918186556,
+        414.4050026055237
+      ],
+      [
+        1237.3446169880144,
+        388.4133402813966
+      ]
+    ]
+  },
+  "rigid_edges": [
+    {
+      "station": "achievements_plinth",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1122.5359235991434,
+          287.7869725369461
+        ],
+        [
+          1220.1166594028869,
+          213.0357921190273
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710517,
+      "deviation_degrees": 2.1316282072803006e-14
+    },
+    {
+      "station": "achievements_plinth",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1220.1166594028869,
+          213.0357921190273
+        ],
+        [
+          1242.7440764008563,
+          230.36939917245775
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "achievements_plinth",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1242.7440764008563,
+          230.36939917245775
+        ],
+        [
+          1145.163340597113,
+          305.12057959037656
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710517,
+      "deviation_degrees": 2.1316282072803006e-14
+    },
+    {
+      "station": "achievements_plinth",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1145.163340597113,
+          305.12057959037656
+        ],
+        [
+          1122.5359235991434,
+          287.7869725369461
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "achievements_plinth",
+      "type": "vertical",
+      "screen": [
+        [
+          1145.163340597113,
+          314.76239373567466
+        ],
+        [
+          1145.163340597113,
+          305.12057959037656
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "achievements_relief",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1136.4093586460233,
+          193.6835873108667
+        ],
+        [
+          1216.425562005093,
+          132.38761936817323
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710513,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "achievements_relief",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1216.425562005093,
+          132.38761936817323
+        ],
+        [
+          1228.8706413539762,
+          141.92110324756
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571054,
+      "deviation_degrees": 2.5579538487363607e-13
+    },
+    {
+      "station": "achievements_relief",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1228.8706413539762,
+          141.92110324756
+        ],
+        [
+          1148.8544379949067,
+          203.21707119025348
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571052,
+      "deviation_degrees": 5.684341886080802e-14
+    },
+    {
+      "station": "achievements_relief",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1148.8544379949067,
+          203.21707119025348
+        ],
+        [
+          1136.4093586460233,
+          193.6835873108667
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571049,
+      "deviation_degrees": 2.4868995751603507e-13
+    },
+    {
+      "station": "achievements_relief",
+      "type": "vertical",
+      "screen": [
+        [
+          1148.8544379949067,
+          294.49291176574206
+        ],
+        [
+          1148.8544379949067,
+          203.21707119025348
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1122.5359235991434,
+          186.86931781615942
+        ],
+        [
+          1136.6780592228743,
+          176.03581340776543
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710525,
+      "deviation_degrees": 1.0658141036401503e-13
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1136.6780592228743,
+          176.03581340776543
+        ],
+        [
+          1159.3054762208437,
+          193.3694204611959
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1159.3054762208437,
+          193.3694204611959
+        ],
+        [
+          1145.163340597113,
+          204.20292486958988
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710525,
+      "deviation_degrees": 1.0658141036401503e-13
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1145.163340597113,
+          204.20292486958988
+        ],
+        [
+          1122.5359235991434,
+          186.86931781615942
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "vertical",
+      "screen": [
+        [
+          1145.163340597113,
+          305.12057959037656
+        ],
+        [
+          1145.163340597113,
+          204.20292486958988
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1205.974523779156,
+          122.95164180663464
+        ],
+        [
+          1220.1166594028869,
+          112.11813739824062
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710532,
+      "deviation_degrees": 1.7763568394002505e-13
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1220.1166594028869,
+          112.11813739824062
+        ],
+        [
+          1242.7440764008563,
+          129.45174445167106
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105174,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1242.7440764008563,
+          129.45174445167106
+        ],
+        [
+          1228.6019407771255,
+          140.2852488600651
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571054,
+      "deviation_degrees": 2.5579538487363607e-13
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1228.6019407771255,
+          140.2852488600651
+        ],
+        [
+          1205.974523779156,
+          122.95164180663464
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710522,
+      "deviation_degrees": 7.105427357601002e-14
+    },
+    {
+      "station": "achievements_jamb",
+      "type": "vertical",
+      "screen": [
+        [
+          1228.6019407771255,
+          241.20290358085177
+        ],
+        [
+          1228.6019407771255,
+          140.2852488600651
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "achievements_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1115.4648557872779,
+          174.65635323211518
+        ],
+        [
+          1220.1166594028869,
+          94.48842060999935
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "achievements_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1220.1166594028869,
+          94.48842060999935
+        ],
+        [
+          1249.8151442127219,
+          117.23877986762683
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710514,
+      "deviation_degrees": 7.105427357601002e-15
+    },
+    {
+      "station": "achievements_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1249.8151442127219,
+          117.23877986762683
+        ],
+        [
+          1145.163340597113,
+          197.4067124897427
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710516,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "achievements_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1145.163340597113,
+          197.4067124897427
+        ],
+        [
+          1115.4648557872779,
+          174.65635323211518
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105174,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "achievements_lintel",
+      "type": "vertical",
+      "screen": [
+        [
+          1145.163340597113,
+          209.61967707378693
+        ],
+        [
+          1145.163340597113,
+          197.4067124897427
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_counter",
+      "type": "ground_axis",
+      "screen": [
+        [
+          972.3192244580424,
+          255.23111285784177
+        ],
+        [
+          1046.5654364826298,
+          198.3552147137731
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710516,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "dealer_counter",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1046.5654364826298,
+          198.3552147137731
+        ],
+        [
+          1081.9207755419573,
+          225.43897573475823
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710513,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "dealer_counter",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1081.9207755419573,
+          225.43897573475823
+        ],
+        [
+          1007.6745635173698,
+          282.31487387882686
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_counter",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1007.6745635173698,
+          282.31487387882686
+        ],
+        [
+          972.3192244580424,
+          255.23111285784177
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571051,
+      "deviation_degrees": 4.263256414560601e-14
+    },
+    {
+      "station": "dealer_counter",
+      "type": "vertical",
+      "screen": [
+        [
+          1007.6745635173698,
+          315.7398295825269
+        ],
+        [
+          1007.6745635173698,
+          282.31487387882686
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          935.9032252269352,
+          192.1693142768847
+        ],
+        [
+          942.2671862576142,
+          187.29423729310744
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710461,
+      "deviation_degrees": 5.329070518200751e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          942.2671862576142,
+          187.29423729310744
+        ],
+        [
+          948.631147288293,
+          192.1693142768847
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710511,
+      "deviation_degrees": 3.552713678800501e-14
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          948.631147288293,
+          192.1693142768847
+        ],
+        [
+          942.2671862576142,
+          197.04439126066208
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710575,
+      "deviation_degrees": 6.039613253960852e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          942.2671862576142,
+          197.04439126066208
+        ],
+        [
+          935.9032252269352,
+          192.1693142768847
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710526,
+      "deviation_degrees": 1.1368683772161603e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "vertical",
+      "screen": [
+        [
+          942.2671862576142,
+          292.1769574942699
+        ],
+        [
+          942.2671862576142,
+          197.04439126066208
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1038.4337084989847,
+          113.62640731602798
+        ],
+        [
+          1044.7976695296636,
+          108.75133033225066
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1044.7976695296636,
+          108.75133033225066
+        ],
+        [
+          1051.1616305603425,
+          113.62640731602798
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1051.1616305603425,
+          113.62640731602798
+        ],
+        [
+          1044.7976695296636,
+          118.5014842998053
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1044.7976695296636,
+          118.5014842998053
+        ],
+        [
+          1038.4337084989847,
+          113.62640731602798
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "vertical",
+      "screen": [
+        [
+          1044.7976695296636,
+          213.63405053341313
+        ],
+        [
+          1044.7976695296636,
+          118.5014842998053
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1105.6088527117067,
+          165.08555325589967
+        ],
+        [
+          1111.9728137423856,
+          160.21047627212235
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1111.9728137423856,
+          160.21047627212235
+        ],
+        [
+          1118.3367747730645,
+          165.08555325589967
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1118.3367747730645,
+          165.08555325589967
+        ],
+        [
+          1111.9728137423856,
+          169.960630239677
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1111.9728137423856,
+          169.960630239677
+        ],
+        [
+          1105.6088527117067,
+          165.08555325589967
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "vertical",
+      "screen": [
+        [
+          1111.9728137423856,
+          265.0931964732848
+        ],
+        [
+          1111.9728137423856,
+          169.960630239677
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1003.0783694396573,
+          243.6284602167564
+        ],
+        [
+          1009.4423304703362,
+          238.75338323297908
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1009.4423304703362,
+          238.75338323297908
+        ],
+        [
+          1015.8062915010152,
+          243.6284602167564
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710494,
+      "deviation_degrees": 2.0605739337042905e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1015.8062915010152,
+          243.6284602167564
+        ],
+        [
+          1009.4423304703362,
+          248.5035372005337
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710494,
+      "deviation_degrees": 2.0605739337042905e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "ground_axis",
+      "screen": [
+        [
+          1009.4423304703362,
+          248.5035372005337
+        ],
+        [
+          1003.0783694396573,
+          243.6284602167564
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "dealer_support",
+      "type": "vertical",
+      "screen": [
+        [
+          1009.4423304703362,
+          343.63610343414155
+        ],
+        [
+          1009.4423304703362,
+          248.5035372005337
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          721.2638456605013,
+          271.4200178025534
+        ],
+        [
+          732.577554159486,
+          262.7532142758381
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710537,
+      "deviation_degrees": 2.2737367544323206e-13
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          732.577554159486,
+          262.7532142758381
+        ],
+        [
+          751.6694372515228,
+          277.37844522717006
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571051,
+      "deviation_degrees": 4.263256414560601e-14
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          751.6694372515228,
+          277.37844522717006
+        ],
+        [
+          740.3557287525381,
+          286.0452487538853
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          740.3557287525381,
+          286.0452487538853
+        ],
+        [
+          721.2638456605013,
+          271.4200178025534
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557104996,
+      "deviation_degrees": 1.4921397450962104e-13
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "vertical",
+      "screen": [
+        [
+          740.3557287525381,
+          379.89223976812
+        ],
+        [
+          740.3557287525381,
+          286.0452487538853
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          785.6105627484772,
+          222.12757274436046
+        ],
+        [
+          796.9242712474619,
+          213.4607692176453
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710501,
+      "deviation_degrees": 1.3500311979441904e-13
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          796.9242712474619,
+          213.4607692176453
+        ],
+        [
+          816.0161543394986,
+          228.0860001689772
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710516,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          816.0161543394986,
+          228.0860001689772
+        ],
+        [
+          804.7024458405139,
+          236.75280369569242
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "ground_axis",
+      "screen": [
+        [
+          804.7024458405139,
+          236.75280369569242
+        ],
+        [
+          785.6105627484772,
+          222.12757274436046
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105266,
+      "deviation_degrees": 1.2079226507921703e-13
+    },
+    {
+      "station": "spectral_jamb",
+      "type": "vertical",
+      "screen": [
+        [
+          804.7024458405139,
+          330.59979470992715
+        ],
+        [
+          804.7024458405139,
+          236.75280369569242
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "spectral_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          720.5567388793147,
+          268.7477549745404
+        ],
+        [
+          797.6313780286484,
+          209.70515594879285
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710514,
+      "deviation_degrees": 7.105427357601002e-15
+    },
+    {
+      "station": "spectral_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          797.6313780286484,
+          209.70515594879285
+        ],
+        [
+          816.7232611206853,
+          224.3303869001248
+        ]
+      ],
+      "absolute_angle_degrees": 37.4537195571051,
+      "deviation_degrees": 4.263256414560601e-14
+    },
+    {
+      "station": "spectral_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          816.7232611206853,
+          224.3303869001248
+        ],
+        [
+          739.6486219713515,
+          283.3729859258723
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710512,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "spectral_lintel",
+      "type": "ground_axis",
+      "screen": [
+        [
+          739.6486219713515,
+          283.3729859258723
+        ],
+        [
+          720.5567388793147,
+          268.7477549745404
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557104996,
+      "deviation_degrees": 1.4921397450962104e-13
+    },
+    {
+      "station": "spectral_lintel",
+      "type": "vertical",
+      "screen": [
+        [
+          739.6486219713515,
+          294.94316290023005
+        ],
+        [
+          739.6486219713515,
+          283.3729859258723
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "armory",
+      "type": "ground_axis",
+      "screen": [
+        [
+          247.4909524416879,
+          408.5931080384371
+        ],
+        [
+          318.20163056034266,
+          354.4255859964669
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "armory",
+      "type": "ground_axis",
+      "screen": [
+        [
+          318.20163056034266,
+          354.4255859964669
+        ],
+        [
+          340.82904755831214,
+          371.75919304989736
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "armory",
+      "type": "ground_axis",
+      "screen": [
+        [
+          340.82904755831214,
+          371.75919304989736
+        ],
+        [
+          270.1183694396574,
+          425.92671509186755
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "armory",
+      "type": "ground_axis",
+      "screen": [
+        [
+          270.1183694396574,
+          425.92671509186755
+        ],
+        [
+          247.4909524416879,
+          408.5931080384371
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105195,
+      "deviation_degrees": 4.973799150320701e-14
+    },
+    {
+      "station": "armory",
+      "type": "vertical",
+      "screen": [
+        [
+          270.1183694396574,
+          495.99056454770033
+        ],
+        [
+          270.1183694396574,
+          425.92671509186755
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "library",
+      "type": "ground_axis",
+      "screen": [
+        [
+          329.2689719263484,
+          388.5232438926157
+        ],
+        [
+          402.80807716974937,
+          332.1890209689667
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "library",
+      "type": "ground_axis",
+      "screen": [
+        [
+          402.80807716974937,
+          332.1890209689667
+        ],
+        [
+          428.9710280736516,
+          352.23100412449566
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710514,
+      "deviation_degrees": 7.105427357601002e-15
+    },
+    {
+      "station": "library",
+      "type": "ground_axis",
+      "screen": [
+        [
+          428.9710280736516,
+          352.23100412449566
+        ],
+        [
+          355.43192283025064,
+          408.56522704814466
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105146,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "library",
+      "type": "ground_axis",
+      "screen": [
+        [
+          355.43192283025064,
+          408.56522704814466
+        ],
+        [
+          329.2689719263484,
+          388.5232438926157
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710514,
+      "deviation_degrees": 7.105427357601002e-15
+    },
+    {
+      "station": "library",
+      "type": "vertical",
+      "screen": [
+        [
+          355.43192283025064,
+          487.628103039589
+        ],
+        [
+          355.43192283025064,
+          408.56522704814466
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "stash",
+      "type": "ground_axis",
+      "screen": [
+        [
+          471.59689398770627,
+          474.2877225978857
+        ],
+        [
+          516.1446212024587,
+          440.16218371144447
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710522,
+      "deviation_degrees": 7.105427357601002e-14
+    },
+    {
+      "station": "stash",
+      "type": "ground_axis",
+      "screen": [
+        [
+          516.1446212024587,
+          440.16218371144447
+        ],
+        [
+          545.8431060122937,
+          462.912542969072
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105174,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "stash",
+      "type": "ground_axis",
+      "screen": [
+        [
+          545.8431060122937,
+          462.912542969072
+        ],
+        [
+          501.2953787975412,
+          497.0380818555132
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710519,
+      "deviation_degrees": 4.263256414560601e-14
+    },
+    {
+      "station": "stash",
+      "type": "ground_axis",
+      "screen": [
+        [
+          501.2953787975412,
+          497.0380818555132
+        ],
+        [
+          471.59689398770627,
+          474.2877225978857
+        ]
+      ],
+      "absolute_angle_degrees": 37.453719557105224,
+      "deviation_degrees": 7.815970093361102e-14
+    },
+    {
+      "station": "stash",
+      "type": "vertical",
+      "screen": [
+        [
+          501.2953787975412,
+          524.6779490720344
+        ],
+        [
+          501.2953787975412,
+          497.0380818555132
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "merchant",
+      "type": "ground_axis",
+      "screen": [
+        [
+          566.1822151001587,
+          485.32967436699965
+        ],
+        [
+          654.5705627484772,
+          417.620271814537
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710512,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "merchant",
+      "type": "ground_axis",
+      "screen": [
+        [
+          654.5705627484772,
+          417.620271814537
+        ],
+        [
+          709.0177848998413,
+          459.329263786854
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710516,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "merchant",
+      "type": "ground_axis",
+      "screen": [
+        [
+          709.0177848998413,
+          459.329263786854
+        ],
+        [
+          620.6294372515229,
+          527.0386663393167
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710512,
+      "deviation_degrees": 2.842170943040401e-14
+    },
+    {
+      "station": "merchant",
+      "type": "ground_axis",
+      "screen": [
+        [
+          620.6294372515229,
+          527.0386663393167
+        ],
+        [
+          566.1822151001587,
+          485.32967436699965
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710516,
+      "deviation_degrees": 1.4210854715202004e-14
+    },
+    {
+      "station": "merchant",
+      "type": "vertical",
+      "screen": [
+        [
+          620.6294372515229,
+          561.7491972623899
+        ],
+        [
+          620.6294372515229,
+          527.0386663393167
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          559.8182540694797,
+          449.33356822455346
+        ],
+        [
+          566.1822151001587,
+          444.4584912407762
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710461,
+      "deviation_degrees": 5.329070518200751e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          566.1822151001587,
+          444.4584912407762
+        ],
+        [
+          572.5461761308377,
+          449.33356822455346
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710461,
+      "deviation_degrees": 5.329070518200751e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          572.5461761308377,
+          449.33356822455346
+        ],
+        [
+          566.1822151001587,
+          454.20864520833084
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710526,
+      "deviation_degrees": 1.1368683772161603e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          566.1822151001587,
+          454.20864520833084
+        ],
+        [
+          559.8182540694797,
+          449.33356822455346
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710526,
+      "deviation_degrees": 1.1368683772161603e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "vertical",
+      "screen": [
+        [
+          566.1822151001587,
+          524.9152822738502
+        ],
+        [
+          566.1822151001587,
+          454.20864520833084
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          648.2066017177982,
+          381.6241656720908
+        ],
+        [
+          654.5705627484772,
+          376.74908868831346
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710494,
+      "deviation_degrees": 2.0605739337042905e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          654.5705627484772,
+          376.74908868831346
+        ],
+        [
+          660.934523779156,
+          381.6241656720908
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          660.934523779156,
+          381.6241656720908
+        ],
+        [
+          654.5705627484772,
+          386.4992426558681
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710543,
+      "deviation_degrees": 2.8421709430404007e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "ground_axis",
+      "screen": [
+        [
+          654.5705627484772,
+          386.4992426558681
+        ],
+        [
+          648.2066017177982,
+          381.6241656720908
+        ]
+      ],
+      "absolute_angle_degrees": 37.45371955710494,
+      "deviation_degrees": 2.0605739337042905e-13
+    },
+    {
+      "station": "merchant_post",
+      "type": "vertical",
+      "screen": [
+        [
+          654.5705627484772,
+          457.2058797213874
+        ],
+        [
+          654.5705627484772,
+          386.4992426558681
+        ]
+      ],
+      "absolute_angle_degrees": 90.0,
+      "deviation_degrees": 0.0
+    }
+  ],
+  "analytic_edge_count": 95,
+  "maximum_analytic_error_degrees": 6.039613253960852e-13,
+  "limitations": [
+    "Organic cavern boundary is observational and approximate.",
+    "Station native offsets mix serialized anchors and observed source-pixel anchors; see reference records.",
+    "Mirrored station locations are exact to supplied offsets; final generated artwork requires separate review.",
+    "Only guide structural edges are analytically verified. Cloth, flame and cavern silhouettes are not rigid boxes."
+  ],
+  "sources": [
+    "Source/ProjectRogue/RogueWorldProjection.h",
+    "B:/Rogue/tmp/lobby-prompt-reference-20261008/DeathMustDie-MeasuredLobbySpecification.md",
+    "B:/Rogue/tmp/lobby-prompt-reference-20261008/DeathMustDie-CavernGround-reference-inspection-only.png"
+  ]
+}

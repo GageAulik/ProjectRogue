@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1280" viewBox="0 0 1280 1280">
+<title>Portal exact orthographic construction guide</title>
+<desc>Ground basis (1,sin50),(-1,sin50); vertical (0,-1). No stairs or platforms.</desc>
+<rect width="1280" height="1280" fill="#14181f"/>
+<polygon points="806.71711430,870.56790905 480.31736310,1120.60462468 480.31736310,493.12924092 806.71711430,243.09252528" fill="#526b6b" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="880.57912696,856.67666081 832.74468066,893.31997259 832.74468066,215.19635157 880.57912696,178.55303979" fill="#707780" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="773.65507053,848.05470510 832.74468066,893.31997259 832.74468066,215.19635157 773.65507053,169.93108408" fill="#515963" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="821.48951683,133.28777231 880.57912696,178.55303979 832.74468066,215.19635157 773.65507053,169.93108408" fill="#929aa4" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="506.34492947,1143.35668823 458.51048317,1180.00000000 458.51048317,501.87637898 506.34492947,465.23306721" fill="#707780" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="399.42087304,1134.73473251 458.51048317,1180.00000000 458.51048317,501.87637898 399.42087304,456.61111150" fill="#515963" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="447.25531934,419.96779972 506.34492947,465.23306721 458.51048317,501.87637898 399.42087304,456.61111150" fill="#929aa4" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="894.64808175,224.23199716 455.69669221,560.48826992 455.69669221,490.14349595 894.64808175,153.88722320" fill="#707780" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="385.35191825,506.60104672 455.69669221,560.48826992 455.69669221,490.14349595 385.35191825,436.25627276" fill="#515963" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="824.30330779,100.00000000 894.64808175,153.88722320 455.69669221,490.14349595 385.35191825,436.25627276" fill="#929aa4" stroke="#d3d7dc" stroke-width="3" stroke-linejoin="round"/>
+</svg>

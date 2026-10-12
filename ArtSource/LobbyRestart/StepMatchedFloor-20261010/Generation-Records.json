@@ -1,0 +1,59 @@
+{
+  "assets": [
+    {
+      "asset": "Floor",
+      "variant": 1,
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StepMatchedFloor-20261010\\Floor-Generated01.png",
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-9f14abb4-c208-4f16-b939-98d114546dcd.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "723590fa98d8022cea1440527aa7b435a83defb9d4103c2032dd620f3de82757",
+      "exact_byte_copy": true,
+      "generation_mode": "builtin_image_gen",
+      "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StepMatchedFloor-20261010\\Floor-Generation01-Prompt.txt",
+      "mean_rgb": [
+        53.95149111360393,
+        59.080111108567415,
+        90.61122812104932
+      ],
+      "visual_review": "Blue-violet and dusty lavender stone faces match the supplied steps well. Continuous pale rims and deeper dark border cuts make individual pavers look raised; one targeted edit will soften these while preserving faces."
+    },
+    {
+      "asset": "Floor",
+      "variant": 2,
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StepMatchedFloor-20261010\\Floor-Generated02.png",
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-9fa7c86d-b91f-4cf7-8177-89364c83de69.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "d77249638f19821a8d45af850afa28b51bc45917661a2d82dbf381da5fb613d9",
+      "exact_byte_copy": true,
+      "generation_mode": "builtin_image_gen",
+      "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StepMatchedFloor-20261010\\Floor-Generation02-Prompt.txt",
+      "mean_rgb": [
+        64.83888367431555,
+        70.65436599691195,
+        106.16670418615773
+      ],
+      "left_right_mean_edge_rgb_difference": 4.524189261031366,
+      "top_bottom_mean_edge_rgb_difference": 19.79691653375864,
+      "visual_review": "Selected: blue-violet stone with broad dusty lavender faces, chunky short rectangular forms, sparse chips and no perspective baked into the texture. The second pass narrows mortar and removes the deep side strips, making the pavers visibly flatter. Pale highlights are weaker but still extend along many top rims; course heights remain fairly uniform. Needs actual engine-scale review for final brightness, repetition and edge-wrap appearance."
+    }
+  ],
+  "reference_provenance": "Reference-Provenance.json",
+  "native_grid_target": [
+    512,
+    512
+  ],
+  "native_grid_certified": false,
+  "seamless_certified": false,
+  "selected": "Floor-Generated02.png",
+  "generation_count": 2,
+  "source_pixels_edited_after_generation": false,
+  "projection": "Flat orthographic material view; engine supplies world-floor projection and original camera angles."
+}

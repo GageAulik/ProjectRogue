@@ -1,0 +1,12 @@
+{
+  "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\Cavern-Frame-Original.png",
+  "native_dimensions": [
+    640,
+    360
+  ],
+  "native_grid_authoring_requested": true,
+  "preparation": "nearest sampling of enlarged generated native-style art; not independently certified per-cluster adherence",
+  "prompt": "Use case: stylized-concept. Create one ORIGINAL native pixel-art organic cavern backdrop asset for the approved Chronicles of Styx room. Input reference image is the user-approved scene; use ONLY its dark rocky cavern masses, palette and framing as visual reference. Output is a genuinely transparent RGBA cutout, landscape 16:9 canvas, designed DIRECTLY on a 640x360 native grid using large crisp 3x3/4x4 clusters at enlargement. It will be restored to that exact grid with nearest sampling. Do not paint smooth high detail and pixelate later.\nComposition: a hollow framing shell of very dark fractured slate cave walls and hanging rock masses on the upper 45% and far left/right edges; thin broken rocky edges along the lower corners only. Leave the central 60% and almost all lower-middle entirely transparent for a real playable stone floor, columns and service props to show through. These cave walls enclose the temple; massive angular ORGANIC dark blue charcoal formations, irregular broken silhouettes with clefts, layered planes, restrained desaturated blue gray chips, almost black deep cavities. The asset spans a room, not a small strip of crystals. Upper middle rocky masses extend all the way to top edge and merge into deep cave recesses. No crystals/glow. No perspective grid required for organic rock; overall viewing elevation50degrees as reference mood.\nPalette matches reference near-black charcoal and muted blue-gray, maximum rock highlights around RGB35/43/61. Do not brighten or saturate blue. No floor, tiles, stairs, pillars, architecture, tent, merchant, monument, characters, symbols, fire, interface or text. No opaque black rectangle background; true alpha through central opening. Keep richly textured coarse pixel clusters and uneven natural silhouette. This asset is only background enclosure; never include a rendered room.\n",
+  "tool": "built-in imagegen",
+  "generated_path": "C:\\Users\\Gage\\.codex\\generated_images\\01a11dc3-e5b0-7052-9502-2c4adff6c583\\exec-13749d0e-2085-45be-a0d7-f3ce284af028.png"
+}

@@ -13,10 +13,12 @@
 #include "RogueLightingSubsystem.h"
 #include "RogueWorldProjection.h"
 #include "RogueLobbyLayout.h"
+#include "RogueLobbyProp.h"
 #include "RogueWaterTerrain.h"
 #include "RogueDunesWorld.h"
 #include "RogueCausewayWorld.h"
 #include "Components/SceneComponent.h"
+#include "ProceduralMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
@@ -165,6 +167,12 @@ void ARogueArena::Track(UStaticMeshComponent* Component)
 
 void ARogueArena::ClearGeometry()
 {
+    Tags.Remove(TEXT("LobbyAuthoredActive"));
+    Tags.Remove(TEXT("LobbyDimensionalNativeActive"));
+    Tags.Remove(TEXT("LobbyConcept03Active"));
+    Tags.Remove(TEXT("LobbyConcept03Flat"));
+    Tags.Remove(TEXT("LobbyConcept03Layered"));
+    Tags.Remove(TEXT("LobbyConcept03FlatFallback"));
     BuildingChunk = nullptr;
     // Enumerate owned components as well as tracking arrays to remove geometry serialized by old maps.
     TInlineComponentArray<UStaticMeshComponent*> Existing(this);
@@ -175,6 +183,8 @@ void ARogueArena::ClearGeometry()
         Component->DestroyComponent();
     }
     TInlineComponentArray<USceneComponent*> SceneComponents(this);
+    for(auto* Component:SceneComponents)if(IsValid(Component)&&Component->IsA<UProceduralMeshComponent>()&&Component->ComponentHasTag(TEXT("LobbyArchitecture")))
+    {RemoveInstanceComponent(Component);Component->DestroyComponent();}
     for(auto* Component:SceneComponents)if(IsValid(Component)&&Component->ComponentHasTag(TEXT("LobbyIdlePivot")))
     {RemoveInstanceComponent(Component);Component->DestroyComponent();}
     Pieces.Reset();
@@ -201,9 +211,10 @@ void ARogueArena::SetSanctuary(bool bEnabled)
 {
     const auto* Mode=GetWorld()?GetWorld()->GetAuthGameMode<ARogueGameMode>():nullptr;
     const bool SameSeed=bEnabled||!Mode||DecorationSeed==Mode->RunSeed;
-    if (bSanctuary == bEnabled && SameSeed && (bEnabled ? Pieces.Num() > 0 : Chunks.Num() > 0)) { return; }
+    if (bSanctuary == bEnabled && SameSeed && (bEnabled ? Tags.Contains(TEXT("LobbyAuthoredActive")) : Chunks.Num() > 0)) { return; }
     ClearGeometry();
     bSanctuary = bEnabled;
+    for(TActorIterator<ARogueLobbyProp> It(GetWorld());It;++It)It->SetLobbyActive(bEnabled);
     BrokenDunesColumns.Reset();
     if(!bEnabled&&Mode)DecorationSeed=Mode->RunSeed;
     LogicalOrigin = FIntPoint::ZeroValue;
@@ -378,7 +389,8 @@ void ARogueArena::BuildSanctuary()
 {
     BuildLobbyFloor();
     BuildSanctuaryUpgrades();
-    if (RogueTerrain::bLobbyParallaxEnabled) { AddLobbyForeground(); }
+    // Saved level actors own the selected background and separate props.
+    // Rebuilding terrain never regenerates or repositions those actors.
 }
 
 void ARogueArena::AddLobbyForeground()
@@ -530,6 +542,19 @@ void ARogueArena::UpdateScenery(float DeltaSeconds)
     int32 Evaluated=0,Projected=0;
     const FVector2D Center(Width*.5,Height*.5),CentralRadius(Width*.18,Height*.23);
     FVector2D HeroScreen;const bool HasHero=Project(HeroPosition+FVector(0,0,40),HeroScreen);
+    // Native furniture reveals only a compact body-sized screen patch. The
+    // raw rest of the complete object remains opaque at a service approach.
+    const FVector NativeHeroCenterWorld=HeroPosition+FVector(0,0,60);
+    FVector2D NativeHeroScreen=FVector2D::ZeroVector,NativeHeroRight=FVector2D::ZeroVector,NativeHeroUp=FVector2D::ZeroVector;
+    const bool HasNativeHero=Project(NativeHeroCenterWorld,NativeHeroScreen)&&
+        Project(NativeHeroCenterWorld+Right*35.f,NativeHeroRight)&&
+        Project(NativeHeroCenterWorld+Up*51.f,NativeHeroUp);
+    const FVector2D NativeHeroHalf(HasNativeHero?FMath::Abs(NativeHeroRight.X-NativeHeroScreen.X):0.,
+        HasNativeHero?FMath::Abs(NativeHeroUp.Y-NativeHeroScreen.Y):0.);
+    const auto* HeroPawn=Cast<ARogueHero>(Hero);
+    const FVector NativeHeroPlane=HeroPawn&&HeroPawn->Sprite?HeroPawn->Sprite->GetComponentLocation():HeroPosition+FVector(0,0,2);
+    const FLinearColor NativeHeroUV=HasNativeHero?FLinearColor((NativeHeroScreen.X-ViewRect.Min.X)/ViewRect.Width(),(NativeHeroScreen.Y-ViewRect.Min.Y)/ViewRect.Height(),
+        NativeHeroHalf.X/ViewRect.Width(),NativeHeroHalf.Y/ViewRect.Height()):FLinearColor(.5f,.5f,.001f,.001f);
     FRogueInteractionPrompt Interaction;FVector2D InteractionScreen;
     const auto* Mode=GetWorld()->GetAuthGameMode<ARogueGameMode>();
     const bool HasInteraction=Mode&&Mode->GetFocusedInteraction(Interaction)&&Project(Interaction.WorldAnchor,InteractionScreen);
@@ -537,6 +562,9 @@ void ARogueArena::UpdateScenery(float DeltaSeconds)
     {
         auto* Mesh=S.Component.Get();if(!Mesh)return;++Evaluated;
         const bool Parallax=S.Parallax>0;
+        const bool LobbyBackdrop=Mesh->ComponentHasTag(TEXT("LobbyCavernWall"));
+        const bool LobbyArt=Mesh->ComponentHasTag(TEXT("LobbyArt"));
+        const bool NativeFurniture=Mesh->ComponentHasTag(TEXT("LobbyDimensionalNative"));
         const FVector ParallaxOffset=Parallax?FVector(HeroPosition.X,HeroPosition.Y,0)*S.Parallax:FVector::ZeroVector;
         if(Parallax)Mesh->SetRelativeLocation(S.BasePosition+ParallaxOffset);
         const FVector Foot=S.Foot+ParallaxOffset;
@@ -570,13 +598,31 @@ void ARogueArena::UpdateScenery(float DeltaSeconds)
                 FVector2D Screen;
                 if(Project(Position+Right*((Corner&1?.5f:-.5f)*S.Size.X)+Up*((Corner&2?.5f:-.5f)*S.Size.Y),Screen))S.ScreenBounds+=Screen;
             }
-            if(Parallax)Target=RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,Center,CentralRadius,.08f);
-            if(HasHero&&(Parallax||(S.Size.Y>150&&FVector::DotProduct(HeroPosition-Foot,CameraForward)>0)))
-                Target=FMath::Min(Target,RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,HeroScreen,{Width*.05,Height*.09},Parallax?.08f:.28f));
-            if(HasInteraction&&(Parallax||FVector::DotProduct(Interaction.WorldPosition-Foot,CameraForward)>0))
-                Target=FMath::Min(Target,RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,InteractionScreen,{Width*.10,Height*.12},Parallax?.08f:.28f));
+            if(!NativeFurniture)
+            {
+                if(Parallax)Target=RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,Center,CentralRadius,.08f);
+                const bool ArtInFront=LobbyArt&&FVector::DotProduct(Mesh->GetComponentLocation()-HeroPosition,CameraForward)<-1.f;
+                if(!LobbyBackdrop&&HasHero&&(Parallax||ArtInFront||(S.Size.Y>150&&FVector::DotProduct(HeroPosition-Foot,CameraForward)>0)))
+                    Target=FMath::Min(Target,RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,HeroScreen,{Width*.05,Height*.09},Parallax?.08f:.28f));
+                if(!LobbyBackdrop&&HasInteraction&&(Parallax||FVector::DotProduct(Interaction.WorldPosition-Foot,CameraForward)>0))
+                    Target=FMath::Min(Target,RogueEnvironmentLayout::RevealOpacity(S.ScreenBounds,InteractionScreen,{Width*.10,Height*.12},Parallax?.08f:.28f));
+            }
         }
-        S.Opacity=RogueEnvironmentLayout::EaseOpacity(S.Opacity,Target,DeltaSeconds);
+        if(NativeFurniture)
+        {
+            S.Opacity=1.f;
+            const bool Intersects=HasNativeHero&&S.ScreenBounds.bIsValid&&
+                NativeHeroScreen.X+NativeHeroHalf.X>=S.ScreenBounds.Min.X&&NativeHeroScreen.X-NativeHeroHalf.X<=S.ScreenBounds.Max.X&&
+                NativeHeroScreen.Y+NativeHeroHalf.Y>=S.ScreenBounds.Min.Y&&NativeHeroScreen.Y-NativeHeroHalf.Y<=S.ScreenBounds.Max.Y;
+            const bool InFront=FVector::DotProduct(Mesh->GetComponentLocation()-NativeHeroPlane,CameraForward)<-1.f;
+            if(auto* MID=Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)))
+            {
+                MID->SetVectorParameterValue(TEXT("NativeHeroUV"),NativeHeroUV);
+                MID->SetScalarParameterValue(TEXT("NativeHeroReveal"),Intersects&&InFront?1.f:0.f);
+                MID->SetScalarParameterValue(TEXT("NativeHeroOpacity"),.28f);
+            }
+        }
+        else S.Opacity=RogueEnvironmentLayout::EaseOpacity(S.Opacity,Target,DeltaSeconds);
         FLinearColor Tint=S.Tint;Tint.A*=S.Opacity;
         if(!Mesh->GetArtTint().Equals(Tint,.0001f))Mesh->SetTint(Tint);
         if(auto* Motion=S.Motion.Get())
@@ -630,6 +676,9 @@ int32 ARogueArena::GetChunkRenderedPieceCount(FIntPoint Coordinate) const
 }
 bool ARogueArena::GetSceneryWorldAnchor(FName Tag,FVector& Out) const
 {
+    for(TActorIterator<ARogueLobbyProp> It(GetWorld());It;++It)
+        if(It->bInteractionOwner&&It->bVisibleInLobby&&It->Body&&It->Body->ComponentHasTag(Tag))
+        {Out=It->GetPromptAnchor();return true;}
     for(const auto& S:SanctuaryScenery)
     {
         const auto* Mesh=S.Component.Get();if(!Mesh||!Mesh->ComponentHasTag(Tag))continue;
@@ -740,7 +789,9 @@ bool ARogueArena::IsPositionClear(const FVector& Position,float Radius,const UOb
     };
     if(Arena->bSanctuary)
     {
-        return RogueLobbyLayout::IsWalkable(Position,Radius)&&Clear(Arena->SanctuaryBlockers);
+        return RogueLobbyLayout::IsWalkable(Position,Radius)&&
+            RogueLobbyLayout::IsArchitectureClear(Position,Radius)&&Clear(Arena->SanctuaryBlockers)&&
+            ARogueLobbyProp::IsPositionClear(World,Position,Radius);
     }
     const FVector Origin(double(Arena->LogicalOrigin.X)*ChunkSize,double(Arena->LogicalOrigin.Y)*ChunkSize,0);
     if(Arena->IsCausewayMap())
@@ -775,6 +826,8 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
         {
             const FVector Before=Out;
             Out=RogueLobbyLayout::ClampToFloor(Out+Step,Radius);
+            for(int32 Pass=0;Pass<2;++Pass)
+                Out=RogueLobbyLayout::ClampToFloor(ARogueLobbyProp::ResolveContacts(World,Out,Radius),Radius);
             for(int32 Pass=0;Pass<2;++Pass)for(const FBlocker& Blocker:Arena->SanctuaryBlockers)
             {
                 if(bFlying&&!Blocker.bBlocksFlight)continue;
@@ -786,7 +839,13 @@ FVector ARogueArena::ResolveMovementInternal(const FVector& From,const FVector& 
             }
             // An edge and a nearby solid can constrain the same candidate.
             // Retain the last valid point instead of leaving residual overlap.
-            if(!IsPositionClear(Out,Radius,Arena,bFlying)&&IsPositionClear(Before,Radius,Arena,bFlying))Out=Before;
+            if(!IsPositionClear(Out,Radius,Arena,bFlying)&&IsPositionClear(Before,Radius,Arena,bFlying))
+            {
+                const FVector XSlide(Out.X,Before.Y,0),YSlide(Before.X,Out.Y,0);
+                const bool XClear=IsPositionClear(XSlide,Radius,Arena,bFlying),YClear=IsPositionClear(YSlide,Radius,Arena,bFlying);
+                if(XClear&&YClear)Out=FVector::DistSquared(XSlide,Goal)<FVector::DistSquared(YSlide,Goal)?XSlide:YSlide;
+                else Out=XClear?XSlide:YClear?YSlide:Before;
+            }
         }
         return Out;
     }
@@ -842,7 +901,9 @@ void ARogueArena::RebaseIfNeeded()
         // This is a manual local rebase, not UWorld's global scene-origin shift.
         // false sends each primitive's new transform to the renderer; true assumes
         // the render scene was shifted elsewhere and leaves stationary proxies stale.
-        if (*It != this) { It->ApplyWorldOffset(Offset, false); }
+        // Hidden lobby actors keep their saved local room coordinates while
+        // expedition actors and streamed chunks move through logical space.
+        if (*It != this&&!It->IsA<ARogueLobbyProp>()) { It->ApplyWorldOffset(Offset, false); }
     }
     for (auto& Pair : Chunks)
     {

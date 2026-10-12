@@ -340,9 +340,6 @@ void ARogueHUD::Portrait(FName ProfileId, float X, float Y, float W, float H)
 }
 void ARogueHUD::DrawSanctuary(ARogueGameMode* Game)
 {
-    Label(TEXT("SANCTUARY OF THE EXILE"),42,32,22,FLinearColor(0,0,0,.92f),650,false,37,true);
-    Label(TEXT("SANCTUARY OF THE EXILE"),40,30,22,RogueUI::Ivory,650,false,37,true);
-    Meander(42,72,214,RogueUI::Bronze);
     if (URogueProgression* Progression=Profile(); Progression && Progression->HasAnyPendingReroll())
     {
         ArtFrame(TEXT("Button"),24,10,490,708,460,40);

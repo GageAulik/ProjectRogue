@@ -1,0 +1,262 @@
+{
+  "assets": [
+    {
+      "family": "Monument",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Monument\\Monument-Generated02.png",
+      "source_sha256": "d7c3dac00bbc169e559b7da9ba9f6df2c2de404ce33d7aa1be3e1359dfc90702",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "existing_render_logical_canvas": [
+        200,
+        339
+      ],
+      "existing_render_pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "existing_inverse_uv": [
+        0.11465136672326987,
+        1.116715493408918,
+        -0.11465136672326987
+      ],
+      "existing_alpha128_bounds": [
+        45,
+        117,
+        1228,
+        1229
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.39004108063411624,
+        "down": 0.619343814080656
+      }
+    },
+    {
+      "family": "Library",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Library\\Library-Generated01.png",
+      "source_sha256": "9cfa161e5ccf4aca3db41265251c14673d2a6bc51aaf9a2d7a8c75f1b445fa94",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "existing_render_logical_canvas": [
+        70,
+        157
+      ],
+      "existing_render_pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "existing_inverse_uv": [
+        0.053518836233033745,
+        1.0540282064546793,
+        -0.053518836233033745
+      ],
+      "existing_alpha128_bounds": [
+        119,
+        127,
+        863,
+        1543
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.5104895104895105,
+        "down": 0.6887755102040817
+      }
+    },
+    {
+      "family": "Equipment",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Equipment\\Equipment-Generated02.png",
+      "source_sha256": "f539b11f74fba9db4cb20fcdf309d8e278508f1015586dcb66bc4d04d8c76b4f",
+      "source_dimensions": [
+        1619,
+        971
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "existing_render_logical_canvas": [
+        200,
+        261
+      ],
+      "existing_render_pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "existing_inverse_uv": [
+        -0.1777750445041294,
+        1.1796555460755846,
+        0.0
+      ],
+      "existing_alpha128_bounds": [
+        61,
+        122,
+        1566,
+        918
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.5219298245614035,
+        "down": 0.30868761552680224
+      }
+    },
+    {
+      "family": "Merchant",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Merchant\\Merchant-Generated01.png",
+      "source_sha256": "9a7eabcf483b78761434201ccefb93de5cdf25c236fcf5841a97e7c2b090c0e2",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "existing_render_logical_canvas": [
+        140,
+        201
+      ],
+      "existing_render_pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "existing_inverse_uv": [
+        0.0064935064935065095,
+        1.0101164103863822,
+        -0.0064935064935065095
+      ],
+      "existing_alpha128_bounds": [
+        98,
+        81,
+        1161,
+        1160
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.5324675324675324,
+        "down": 0.5454545454545454
+      }
+    },
+    {
+      "family": "Chest",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Chest\\Chest-Generated01.png",
+      "source_sha256": "fd4e932960c2a998115064ece15d20da3b31bb79993b87fd1ee092874788236c",
+      "source_dimensions": [
+        1196,
+        1315
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "existing_render_logical_canvas": [
+        62,
+        88
+      ],
+      "existing_render_pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "existing_inverse_uv": [
+        0.0004863214576348533,
+        1.000975658715418,
+        -0.0004863214576348533
+      ],
+      "existing_alpha128_bounds": [
+        135,
+        210,
+        1111,
+        1219
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.5934579439252337,
+        "down": 0.5945273631840796
+      }
+    },
+    {
+      "family": "Portal",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Portal\\Portal-Generated01.png",
+      "source_sha256": "f80fbb19190393b9a88a091c55aab9c756b2b9d8bea8cddb3c6c5301c13a3a0a",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "existing_render_logical_canvas": [
+        124,
+        199
+      ],
+      "existing_render_pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "existing_inverse_uv": [
+        0.02889051523739498,
+        1.033131956682431,
+        -0.02889051523739498
+      ],
+      "existing_alpha128_bounds": [
+        123,
+        46,
+        913,
+        1575
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.7544204322200393,
+        "down": 0.848314606741573
+      }
+    },
+    {
+      "family": "Canopy",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Canopy\\Canopy-Generated03.png",
+      "source_sha256": "b278fc04e36143019f74eecfb76b900cafa26c167a7d8cbc413d057dd9188354",
+      "source_dimensions": [
+        1315,
+        1196
+      ],
+      "source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "existing_render_logical_canvas": [
+        214,
+        275
+      ],
+      "existing_render_pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "existing_inverse_uv": [
+        0.12239917892091794,
+        1.1226557264839536,
+        -0.12239917892091794
+      ],
+      "existing_alpha128_bounds": [
+        76,
+        92,
+        1295,
+        1147
+      ],
+      "existing_fit_source_slopes": {
+        "up": -0.4973544973544973,
+        "down": 0.72
+      }
+    }
+  ],
+  "style_authorities": [
+    "ArtSource/PixelOverhaul/Environment/Prepared/Architecture-Review.png",
+    "ArtSource/PixelOverhaul/Environment/Prepared/Stations-Review.png",
+    "Saved/Validation/AshenDunes/Visual1920User/Saved/Validation/DunesVisual/1920x1080/03-Shores-Scale-Reference.png"
+  ],
+  "generation_policy": "Each output is an immutable source PNG. Existing geometry and pivots are requested invariants, not assumed certifications after generation. Independent edge audit determines calibration reuse."
+}

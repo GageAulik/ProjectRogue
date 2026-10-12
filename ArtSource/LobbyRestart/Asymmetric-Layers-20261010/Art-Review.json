@@ -1,0 +1,90 @@
+{
+  "scope": "Separate art layers and composition only; no game integration.",
+  "background": "Unmodified selected Map-03-Asymmetric.png",
+  "generation_method": "Built-in image_gen, transparent background enabled; source PNGs preserved.",
+  "selected_layers": [
+    "Portal-Aligned.png",
+    "Quest.png",
+    "Canopy-Aligned.png",
+    "Library-Aligned.png",
+    "Rack-Aligned.png",
+    "Forge-Aligned.png",
+    "Chest.png",
+    "Lantern.png",
+    "Hearth.png",
+    "Flame.png"
+  ],
+  "player": {
+    "source": "ArtSource/PixelOverhaul/Cast/HeroSpear.png",
+    "crop": [
+      178,
+      176,
+      189,
+      253
+    ],
+    "native_size": [
+      22.46,
+      30.08
+    ],
+    "world_units_per_native_pixel": 3,
+    "reference_note": "Actual production atlas frame; including spear. Sprite height is not anatomical height."
+  },
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "ground_axis_degrees": 37.453719557
+  },
+  "perspective_review": {
+    "method": "Manual dominant rigid-edge traces on raster output, compared at intended native height. Construction guides are mathematically exact; painted PNGs are not.",
+    "edges": [
+      {
+        "asset": "Rack-Aligned.png",
+        "degrees": 36.4276,
+        "native_deviation": "about 1 px or less"
+      },
+      {
+        "asset": "Library-Aligned.png",
+        "degrees": 36.5864,
+        "native_deviation": "under 1 px"
+      },
+      {
+        "asset": "Forge-Aligned.png",
+        "degrees": 37.53,
+        "native_deviation": "under 1 px"
+      },
+      {
+        "asset": "Canopy-Aligned.png",
+        "degrees": [
+          37,
+          36.36
+        ],
+        "native_deviation": [
+          0.26,
+          0.65
+        ]
+      },
+      {
+        "asset": "Portal-Aligned.png",
+        "degrees": 38.07,
+        "native_deviation": 0.48
+      }
+    ],
+    "result": "Practical pass at intended placement sizes. No material rigid-construction defect found in final correction pass."
+  },
+  "visual_checks": [
+    "Composition reviewed with all 11 independent prop/effect/player layers loaded.",
+    "Actual player placed beside final forge to compare work surface scale, then reset to default composition.",
+    "Fire visibility toggled independently.",
+    "Selected background preserved byte-for-byte.",
+    "No stairs or raised floor platforms introduced."
+  ],
+  "limits": [
+    "Static art review; no animation, collisions, service routing, engine import or gameplay camera validation.",
+    "SVG preserves full source rasters; exact pixel sampling can vary by viewer. HTML explicitly samples props to native pixel grid.",
+    "Aesthetic acceptance remains with the user."
+  ],
+  "prompt_files": [
+    "Generation-Prompts.txt",
+    "Angle-Correction-Prompts.txt"
+  ]
+}

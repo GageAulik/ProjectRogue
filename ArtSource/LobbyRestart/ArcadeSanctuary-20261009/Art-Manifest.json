@@ -1,0 +1,170 @@
+{
+  "revision": "Art02",
+  "reviewed_for_integration": true,
+  "scope": "Source appearance inspected; engine visual acceptance and measured screen traces remain pending.",
+  "textures": [
+    {
+      "name": "Monument",
+      "file": "Monument/Monument-Generated02.png",
+      "sha256": "d7c3dac00bbc169e559b7da9ba9f6df2c2de404ce33d7aa1be3e1359dfc90702",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMonument",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "logical_canvas": [
+        200,
+        339
+      ],
+      "ground_pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "projection_uv": [
+        0.11465136672326987,
+        1.116715493408918,
+        -0.11465136672326987
+      ]
+    },
+    {
+      "name": "Library",
+      "file": "Library/Library-Generated01.png",
+      "sha256": "9cfa161e5ccf4aca3db41265251c14673d2a6bc51aaf9a2d7a8c75f1b445fa94",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeLibrary",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "logical_canvas": [
+        70,
+        157
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "projection_uv": [
+        0.053518836233033745,
+        1.0540282064546793,
+        -0.053518836233033745
+      ]
+    },
+    {
+      "name": "Equipment",
+      "file": "Equipment/Equipment-Generated02.png",
+      "sha256": "f539b11f74fba9db4cb20fcdf309d8e278508f1015586dcb66bc4d04d8c76b4f",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeEquipment",
+      "source_dimensions": [
+        1619,
+        971
+      ],
+      "logical_canvas": [
+        200,
+        261
+      ],
+      "ground_pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "projection_uv": [
+        -0.1777750445041294,
+        1.1796555460755846,
+        0.0
+      ]
+    },
+    {
+      "name": "Merchant",
+      "file": "Merchant/Merchant-Generated01.png",
+      "sha256": "9a7eabcf483b78761434201ccefb93de5cdf25c236fcf5841a97e7c2b090c0e2",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMerchant",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "logical_canvas": [
+        140,
+        201
+      ],
+      "ground_pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "projection_uv": [
+        0.0064935064935065095,
+        1.0101164103863822,
+        -0.0064935064935065095
+      ]
+    },
+    {
+      "name": "Chest",
+      "file": "Chest/Chest-Generated01.png",
+      "sha256": "fd4e932960c2a998115064ece15d20da3b31bb79993b87fd1ee092874788236c",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeChest",
+      "source_dimensions": [
+        1196,
+        1315
+      ],
+      "logical_canvas": [
+        62,
+        88
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "projection_uv": [
+        0.0004863214576348533,
+        1.000975658715418,
+        -0.0004863214576348533
+      ]
+    },
+    {
+      "name": "Portal",
+      "file": "Portal/Portal-Generated01.png",
+      "sha256": "f80fbb19190393b9a88a091c55aab9c756b2b9d8bea8cddb3c6c5301c13a3a0a",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativePortal",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "logical_canvas": [
+        124,
+        199
+      ],
+      "ground_pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "projection_uv": [
+        0.02889051523739498,
+        1.033131956682431,
+        -0.02889051523739498
+      ]
+    },
+    {
+      "name": "Canopy",
+      "file": "Canopy/Canopy-Generated03.png",
+      "sha256": "b278fc04e36143019f74eecfb76b900cafa26c167a7d8cbc413d057dd9188354",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeCanopy",
+      "source_dimensions": [
+        1315,
+        1196
+      ],
+      "logical_canvas": [
+        214,
+        275
+      ],
+      "ground_pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "projection_uv": [
+        0.12239917892091794,
+        1.1226557264839536,
+        -0.12239917892091794
+      ]
+    }
+  ],
+  "source_pixels_modified": false,
+  "pixel_sampling": "Per-asset logical 3-WU grid sampled before inverse perspective UV calibration."
+}

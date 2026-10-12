@@ -1,0 +1,37 @@
+{
+  "status": "Concept candidate for user review. No game implementation or new user visual acceptance is asserted.",
+  "date": "2026-10-10",
+  "selectedImage": "Lobby-Concept-03.png",
+  "sourceReference": "Reference.jpg",
+  "method": "Built-in image_gen; three sequential passes. No generated artwork was manually stretched or composited.",
+  "passes": [
+    {
+      "file": "Concept-01.png",
+      "purpose": "Reconstruct and clean the supplied reference while preserving landmark arrangement, palette and dimensional pixel appearance.",
+      "review": "More coherent furniture and masonry; retained shallow camera projection."
+    },
+    {
+      "file": "Concept-02.png",
+      "purpose": "Correct the whole scene toward the approved projection using a standalone analytic geometry guide.",
+      "review": "Steeper ground plane; upper canopy became cropped."
+    },
+    {
+      "file": "Lobby-Concept-03.png",
+      "purpose": "Restore composition breathing room with a framing-only edit.",
+      "review": "Complete canopy visible; retains scene design, clear furniture and deeper ground plane."
+    }
+  ],
+  "projectionTarget": {
+    "pitchDegrees": -50,
+    "yawDegrees": -45,
+    "rollDegrees": 0,
+    "worldAxisScreenSlopeDegrees": 37.45372,
+    "groundSquareHeightWidth": 0.7660444431
+  },
+  "limitations": [
+    "Visible painted edges remain approximate; the image is not a mathematically verified camera render.",
+    "Generated refinement is not guaranteed to preserve every pixel or achieve a literal 1:1 match.",
+    "No production assets, map, camera, gameplay code or active art-direction document were changed."
+  ],
+  "promptRecord": "Generation-Prompts.txt"
+}

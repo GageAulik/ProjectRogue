@@ -1,0 +1,14 @@
+{
+  "name": "Library",
+  "png": "Library-GeometryGuide.png",
+  "geometry": "Library-Geometry.json",
+  "canvas": [
+    1306,
+    1536
+  ],
+  "axis_edges": 228,
+  "role": "empirical_generation_compensation_not_approved_camera",
+  "input_ground_angle": 40.7,
+  "acceptance_ground_angle": 37.45371956,
+  "reason": "Previous renderer flattened long shelf edges to34.25degrees from37.45degree input; generated output must still be traced."
+}

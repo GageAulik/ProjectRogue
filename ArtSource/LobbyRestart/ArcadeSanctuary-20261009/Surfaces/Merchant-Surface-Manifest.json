@@ -1,0 +1,33 @@
+{
+  "textures": [
+    {
+      "name": "MerchantWood64",
+      "production": "MerchantWood64.png",
+      "production_sha256": "b40b0e3d921befe6a02589f936758ab96a71c05f0e0982991c65181be84ccec7",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedMerchantWood64",
+      "srgb": true,
+      "wrap": true,
+      "provenance": "Original direct-native code-authored grain/cloth; no projected structural lines"
+    },
+    {
+      "name": "MerchantCloth64",
+      "production": "MerchantCloth64.png",
+      "production_sha256": "7be818612e545101dbcd9aebb73db509da62d6f4a7c65eb6a60823fd07d1560a",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedMerchantCloth64",
+      "srgb": true,
+      "wrap": true,
+      "provenance": "Original direct-native code-authored grain/cloth; no projected structural lines"
+    }
+  ],
+  "seed": 20261009,
+  "material_period_world": 150,
+  "world_units_per_native_pixel": 2.34375
+}

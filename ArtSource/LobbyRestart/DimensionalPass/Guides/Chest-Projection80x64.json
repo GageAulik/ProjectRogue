@@ -1,0 +1,1734 @@
+{
+  "name": "Chest",
+  "role": "CONSTRUCTION DIAGNOSTIC ONLY; never import as sprite artwork",
+  "native_canvas": [
+    80,
+    64
+  ],
+  "opaque_white_background": true,
+  "grayscale_only": true,
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "ground_axes_degrees": [
+    -37.453719557105146,
+    37.453719557105146
+  ],
+  "front_long_axis": "WorldY +37.45372deg",
+  "upright_axis_degrees": 90,
+  "shared_world_units_per_native_pixel": 2.34375,
+  "projection_pixels_per_world_unit": 0.4266666666666667,
+  "world_to_screen_rows": [
+    [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+    ],
+    [
+      -0.5416752204197018,
+      0.5416752204197018,
+      -0.6427876096865394
+    ]
+  ],
+  "provisional_geometry_uniform_world_fit": 0.9005348229416337,
+  "ground_center_world": [
+    0,
+    0,
+    0
+  ],
+  "ground_center_native": [
+    40.0,
+    41.26857988943898
+  ],
+  "ground_center_uv": [
+    0.5,
+    0.6448215607724841
+  ],
+  "ground_center_note": "Construction crosshair is the true worldground center; actual generated source needs its own measured pivot.",
+  "components": [
+    {
+      "name": "Body",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -34.22032327178208,
+          -46.827810792964954,
+          0.0
+        ],
+        [
+          34.22032327178208,
+          -46.827810792964954,
+          0.0
+        ],
+        [
+          34.22032327178208,
+          46.827810792964954,
+          0.0
+        ],
+        [
+          -34.22032327178208,
+          46.827810792964954,
+          0.0
+        ],
+        [
+          -34.22032327178208,
+          -46.827810792964954,
+          52.231019730614754
+        ],
+        [
+          34.22032327178208,
+          -46.827810792964954,
+          52.231019730614754
+        ],
+        [
+          34.22032327178208,
+          46.827810792964954,
+          52.231019730614754
+        ],
+        [
+          -34.22032327178208,
+          46.827810792964954,
+          52.231019730614754
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          15.547867648128403,
+          38.354803427796156
+        ],
+        [
+          36.19633496748664,
+          22.53715977887796
+        ],
+        [
+          64.4521323518716,
+          44.18235635108181
+        ],
+        [
+          43.80366503251336,
+          60.0
+        ],
+        [
+          15.547867648128403,
+          24.03013043616636
+        ],
+        [
+          36.19633496748664,
+          8.212486787248167
+        ],
+        [
+          64.4521323518716,
+          29.85768335945201
+        ],
+        [
+          43.80366503251336,
+          45.6753270083702
+        ]
+      ],
+      "raster_vertices": [
+        [
+          16,
+          38
+        ],
+        [
+          36,
+          23
+        ],
+        [
+          64,
+          44
+        ],
+        [
+          44,
+          60
+        ],
+        [
+          16,
+          24
+        ],
+        [
+          36,
+          8
+        ],
+        [
+          64,
+          30
+        ],
+        [
+          44,
+          46
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "ThickLid",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -36.92192774060698,
+          -49.52941526178985,
+          52.231019730614754
+        ],
+        [
+          36.92192774060698,
+          -49.52941526178985,
+          52.231019730614754
+        ],
+        [
+          36.92192774060698,
+          49.52941526178985,
+          52.231019730614754
+        ],
+        [
+          -36.92192774060698,
+          49.52941526178985,
+          52.231019730614754
+        ],
+        [
+          -36.92192774060698,
+          -49.52941526178985,
+          63.037437605914356
+        ],
+        [
+          36.92192774060698,
+          -49.52941526178985,
+          63.037437605914356
+        ],
+        [
+          36.92192774060698,
+          49.52941526178985,
+          63.037437605914356
+        ],
+        [
+          -36.92192774060698,
+          49.52941526178985,
+          63.037437605914356
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          13.917725491336963,
+          24.03013043616636
+        ],
+        [
+          36.19633496748664,
+          6.963725446544089
+        ],
+        [
+          66.08227450866303,
+          29.85768335945201
+        ],
+        [
+          43.80366503251336,
+          46.92408834907428
+        ],
+        [
+          13.917725491336963,
+          21.066404989622267
+        ],
+        [
+          36.19633496748664,
+          4.0
+        ],
+        [
+          66.08227450866303,
+          26.893957912907915
+        ],
+        [
+          43.80366503251336,
+          43.960362902530186
+        ]
+      ],
+      "raster_vertices": [
+        [
+          14,
+          24
+        ],
+        [
+          36,
+          7
+        ],
+        [
+          66,
+          30
+        ],
+        [
+          44,
+          47
+        ],
+        [
+          14,
+          21
+        ],
+        [
+          36,
+          4
+        ],
+        [
+          66,
+          27
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "FrontLatch",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -38.72299738649025,
+          -6.303743760591436,
+          22.513370573540843
+        ],
+        [
+          -33.31978844884045,
+          -6.303743760591436,
+          22.513370573540843
+        ],
+        [
+          -33.31978844884045,
+          6.303743760591436,
+          22.513370573540843
+        ],
+        [
+          -38.72299738649025,
+          6.303743760591436,
+          22.513370573540843
+        ],
+        [
+          -38.72299738649025,
+          -6.303743760591436,
+          47.72834561590658
+        ],
+        [
+          -33.31978844884045,
+          -6.303743760591436,
+          47.72834561590658
+        ],
+        [
+          -33.31978844884045,
+          6.303743760591436,
+          47.72834561590658
+        ],
+        [
+          -38.72299738649025,
+          6.303743760591436,
+          47.72834561590658
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          26.415482026738,
+          42.58671992002986
+        ],
+        [
+          28.04562418352944,
+          41.337958579325786
+        ],
+        [
+          31.849289216042802,
+          44.25173504096862
+        ],
+        [
+          30.219147059251362,
+          45.50049638167268
+        ],
+        [
+          26.415482026738,
+          35.671360544760304
+        ],
+        [
+          28.04562418352944,
+          34.42259920405623
+        ],
+        [
+          31.849289216042802,
+          37.33637566569906
+        ],
+        [
+          30.219147059251362,
+          38.58513700640313
+        ]
+      ],
+      "raster_vertices": [
+        [
+          26,
+          43
+        ],
+        [
+          28,
+          41
+        ],
+        [
+          32,
+          44
+        ],
+        [
+          30,
+          46
+        ],
+        [
+          26,
+          36
+        ],
+        [
+          28,
+          34
+        ],
+        [
+          32,
+          37
+        ],
+        [
+          30,
+          39
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "BackHinge-36",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          30.618183980015544,
+          -38.72299738649025,
+          46.377543381494135
+        ],
+        [
+          37.82246256354861,
+          -38.72299738649025,
+          46.377543381494135
+        ],
+        [
+          37.82246256354861,
+          -26.115509865307377,
+          46.377543381494135
+        ],
+        [
+          30.618183980015544,
+          -26.115509865307377,
+          46.377543381494135
+        ],
+        [
+          30.618183980015544,
+          -38.72299738649025,
+          59.88556572561864
+        ],
+        [
+          37.82246256354861,
+          -38.72299738649025,
+          59.88556572561864
+        ],
+        [
+          37.82246256354861,
+          -26.115509865307377,
+          59.88556572561864
+        ],
+        [
+          30.618183980015544,
+          -26.115509865307377,
+          59.88556572561864
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          37.55478676481284,
+          12.523487642318365
+        ],
+        [
+          39.72830964053476,
+          10.858472521379607
+        ],
+        [
+          43.53197467304812,
+          13.772248983022436
+        ],
+        [
+          41.3584517973262,
+          15.43726410396119
+        ],
+        [
+          37.55478676481284,
+          8.818830834138247
+        ],
+        [
+          39.72830964053476,
+          7.153815713199492
+        ],
+        [
+          43.53197467304812,
+          10.067592174842314
+        ],
+        [
+          41.3584517973262,
+          11.732607295781072
+        ]
+      ],
+      "raster_vertices": [
+        [
+          38,
+          13
+        ],
+        [
+          40,
+          11
+        ],
+        [
+          44,
+          14
+        ],
+        [
+          41,
+          15
+        ],
+        [
+          38,
+          9
+        ],
+        [
+          40,
+          7
+        ],
+        [
+          44,
+          10
+        ],
+        [
+          41,
+          12
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "BackHinge36",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          30.618183980015544,
+          26.115509865307377,
+          46.377543381494135
+        ],
+        [
+          37.82246256354861,
+          26.115509865307377,
+          46.377543381494135
+        ],
+        [
+          37.82246256354861,
+          38.72299738649025,
+          46.377543381494135
+        ],
+        [
+          30.618183980015544,
+          38.72299738649025,
+          46.377543381494135
+        ],
+        [
+          30.618183980015544,
+          26.115509865307377,
+          59.88556572561864
+        ],
+        [
+          37.82246256354861,
+          26.115509865307377,
+          59.88556572561864
+        ],
+        [
+          37.82246256354861,
+          38.72299738649025,
+          59.88556572561864
+        ],
+        [
+          30.618183980015544,
+          38.72299738649025,
+          59.88556572561864
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          57.11649264631012,
+          27.508623730767184
+        ],
+        [
+          59.290015522032036,
+          25.843608609828422
+        ],
+        [
+          63.0936805545454,
+          28.75738507147125
+        ],
+        [
+          60.92015767882347,
+          30.42240019241001
+        ],
+        [
+          57.11649264631012,
+          23.803966922587062
+        ],
+        [
+          59.290015522032036,
+          22.138951801648307
+        ],
+        [
+          63.0936805545454,
+          25.05272826329113
+        ],
+        [
+          60.92015767882347,
+          26.71774338422989
+        ]
+      ],
+      "raster_vertices": [
+        [
+          57,
+          28
+        ],
+        [
+          59,
+          26
+        ],
+        [
+          63,
+          29
+        ],
+        [
+          61,
+          30
+        ],
+        [
+          57,
+          24
+        ],
+        [
+          59,
+          22
+        ],
+        [
+          63,
+          25
+        ],
+        [
+          61,
+          27
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "LidBand-34",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -36.92192774060698,
+          -34.22032327178208,
+          62.58717019444354
+        ],
+        [
+          36.92192774060698,
+          -34.22032327178208,
+          62.58717019444354
+        ],
+        [
+          36.92192774060698,
+          -27.01604468824901,
+          62.58717019444354
+        ],
+        [
+          -36.92192774060698,
+          -27.01604468824901,
+          62.58717019444354
+        ],
+        [
+          -36.92192774060698,
+          -34.22032327178208,
+          65.28877466326844
+        ],
+        [
+          36.92192774060698,
+          -34.22032327178208,
+          65.28877466326844
+        ],
+        [
+          36.92192774060698,
+          -27.01604468824901,
+          65.28877466326844
+        ],
+        [
+          -36.92192774060698,
+          -27.01604468824901,
+          65.28877466326844
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          18.536461602246042,
+          24.728050681889798
+        ],
+        [
+          40.81507107839572,
+          7.661645692267534
+        ],
+        [
+          42.98859395411764,
+          9.326660813206288
+        ],
+        [
+          20.709984477967964,
+          26.39306580282856
+        ],
+        [
+          18.536461602246042,
+          23.987119320253775
+        ],
+        [
+          40.81507107839572,
+          6.920714330631505
+        ],
+        [
+          42.98859395411764,
+          8.585729451570266
+        ],
+        [
+          20.709984477967964,
+          25.65213444119253
+        ]
+      ],
+      "raster_vertices": [
+        [
+          19,
+          25
+        ],
+        [
+          41,
+          8
+        ],
+        [
+          43,
+          9
+        ],
+        [
+          21,
+          26
+        ],
+        [
+          19,
+          24
+        ],
+        [
+          41,
+          7
+        ],
+        [
+          43,
+          9
+        ],
+        [
+          21,
+          26
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "LidBand34",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -36.92192774060698,
+          27.01604468824901,
+          62.58717019444354
+        ],
+        [
+          36.92192774060698,
+          27.01604468824901,
+          62.58717019444354
+        ],
+        [
+          36.92192774060698,
+          34.22032327178208,
+          62.58717019444354
+        ],
+        [
+          -36.92192774060698,
+          34.22032327178208,
+          62.58717019444354
+        ],
+        [
+          -36.92192774060698,
+          27.01604468824901,
+          65.28877466326844
+        ],
+        [
+          36.92192774060698,
+          27.01604468824901,
+          65.28877466326844
+        ],
+        [
+          36.92192774060698,
+          34.22032327178208,
+          65.28877466326844
+        ],
+        [
+          -36.92192774060698,
+          34.22032327178208,
+          65.28877466326844
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          37.01140604588236,
+          38.880679209869236
+        ],
+        [
+          59.290015522032036,
+          21.814274220246972
+        ],
+        [
+          61.46353839775396,
+          23.479289341185726
+        ],
+        [
+          39.18492892160428,
+          40.545694330808
+        ],
+        [
+          37.01140604588236,
+          38.13974784823321
+        ],
+        [
+          59.290015522032036,
+          21.073342858610946
+        ],
+        [
+          61.46353839775396,
+          22.738357979549704
+        ],
+        [
+          39.18492892160428,
+          39.80476296917197
+        ]
+      ],
+      "raster_vertices": [
+        [
+          37,
+          39
+        ],
+        [
+          59,
+          22
+        ],
+        [
+          61,
+          23
+        ],
+        [
+          39,
+          41
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          59,
+          21
+        ],
+        [
+          61,
+          23
+        ],
+        [
+          39,
+          40
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "component": "Body",
+      "axis": "WorldX",
+      "world_start": [
+        -34.22032327178208,
+        46.827810792964954,
+        52.231019730614754
+      ],
+      "world_end": [
+        34.22032327178208,
+        46.827810792964954,
+        52.231019730614754
+      ],
+      "native_start": [
+        43.80366503251336,
+        45.6753270083702
+      ],
+      "native_end": [
+        64.4521323518716,
+        29.85768335945201
+      ],
+      "raster_start": [
+        44,
+        46
+      ],
+      "raster_end": [
+        64,
+        30
+      ],
+      "analytic_angle_degrees": -37.45371955710513,
+      "raster_angle_degrees": -38.65980825409009,
+      "raster_native_segment_length": 25.612496949731394,
+      "raster_transverse_endpoint_residual_pixels": 0.5391088493642766,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "Body",
+      "axis": "WorldY",
+      "world_start": [
+        -34.22032327178208,
+        -46.827810792964954,
+        52.231019730614754
+      ],
+      "world_end": [
+        -34.22032327178208,
+        46.827810792964954,
+        52.231019730614754
+      ],
+      "native_start": [
+        15.547867648128403,
+        24.03013043616636
+      ],
+      "native_end": [
+        43.80366503251336,
+        45.6753270083702
+      ],
+      "raster_start": [
+        16,
+        24
+      ],
+      "raster_end": [
+        44,
+        46
+      ],
+      "analytic_angle_degrees": 37.45371955710514,
+      "raster_angle_degrees": 38.15722658736906,
+      "raster_native_segment_length": 35.608987629529715,
+      "raster_transverse_endpoint_residual_pixels": 0.43721446667020647,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "Body",
+      "axis": "WorldZ",
+      "world_start": [
+        -34.22032327178208,
+        46.827810792964954,
+        0.0
+      ],
+      "world_end": [
+        -34.22032327178208,
+        46.827810792964954,
+        52.231019730614754
+      ],
+      "native_start": [
+        43.80366503251336,
+        60.0
+      ],
+      "native_end": [
+        43.80366503251336,
+        45.6753270083702
+      ],
+      "raster_start": [
+        44,
+        60
+      ],
+      "raster_end": [
+        44,
+        46
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 14.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "ThickLid",
+      "axis": "WorldX",
+      "world_start": [
+        -36.92192774060698,
+        49.52941526178985,
+        63.037437605914356
+      ],
+      "world_end": [
+        36.92192774060698,
+        49.52941526178985,
+        63.037437605914356
+      ],
+      "native_start": [
+        43.80366503251336,
+        43.960362902530186
+      ],
+      "native_end": [
+        66.08227450866303,
+        26.893957912907915
+      ],
+      "raster_start": [
+        44,
+        44
+      ],
+      "raster_end": [
+        66,
+        27
+      ],
+      "analytic_angle_degrees": -37.45371955710515,
+      "raster_angle_degrees": -37.69424046668917,
+      "raster_native_segment_length": 27.80287754891569,
+      "raster_transverse_endpoint_residual_pixels": 0.11671285064102743,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "ThickLid",
+      "axis": "WorldY",
+      "world_start": [
+        -36.92192774060698,
+        -49.52941526178985,
+        63.037437605914356
+      ],
+      "world_end": [
+        -36.92192774060698,
+        49.52941526178985,
+        63.037437605914356
+      ],
+      "native_start": [
+        13.917725491336963,
+        21.066404989622267
+      ],
+      "native_end": [
+        43.80366503251336,
+        43.960362902530186
+      ],
+      "raster_start": [
+        14,
+        21
+      ],
+      "raster_end": [
+        44,
+        44
+      ],
+      "analytic_angle_degrees": 37.453719557105146,
+      "raster_angle_degrees": 37.47617956136137,
+      "raster_native_segment_length": 37.8021163428716,
+      "raster_transverse_endpoint_residual_pixels": 0.014818467946960087,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "ThickLid",
+      "axis": "WorldZ",
+      "world_start": [
+        -36.92192774060698,
+        49.52941526178985,
+        52.231019730614754
+      ],
+      "world_end": [
+        -36.92192774060698,
+        49.52941526178985,
+        63.037437605914356
+      ],
+      "native_start": [
+        43.80366503251336,
+        46.92408834907428
+      ],
+      "native_end": [
+        43.80366503251336,
+        43.960362902530186
+      ],
+      "raster_start": [
+        44,
+        47
+      ],
+      "raster_end": [
+        44,
+        44
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 3.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "FrontLatch",
+      "axis": "WorldX",
+      "world_start": [
+        -38.72299738649025,
+        6.303743760591436,
+        47.72834561590658
+      ],
+      "world_end": [
+        -33.31978844884045,
+        6.303743760591436,
+        47.72834561590658
+      ],
+      "native_start": [
+        30.219147059251362,
+        38.58513700640313
+      ],
+      "native_end": [
+        31.849289216042802,
+        37.33637566569906
+      ],
+      "raster_start": [
+        30,
+        39
+      ],
+      "raster_end": [
+        32,
+        37
+      ],
+      "analytic_angle_degrees": -37.45371955710522,
+      "raster_angle_degrees": -45.0,
+      "raster_native_segment_length": 2.8284271247461903,
+      "raster_transverse_endpoint_residual_pixels": 0.3714488073762019,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "FrontLatch",
+      "axis": "WorldY",
+      "world_start": [
+        -38.72299738649025,
+        -6.303743760591436,
+        47.72834561590658
+      ],
+      "world_end": [
+        -38.72299738649025,
+        6.303743760591436,
+        47.72834561590658
+      ],
+      "native_start": [
+        26.415482026738,
+        35.671360544760304
+      ],
+      "native_end": [
+        30.219147059251362,
+        38.58513700640313
+      ],
+      "raster_start": [
+        26,
+        36
+      ],
+      "raster_end": [
+        30,
+        39
+      ],
+      "analytic_angle_degrees": 37.45371955710513,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_native_segment_length": 5.0,
+      "raster_transverse_endpoint_residual_pixels": 0.050947191347033696,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "FrontLatch",
+      "axis": "WorldZ",
+      "world_start": [
+        -38.72299738649025,
+        6.303743760591436,
+        22.513370573540843
+      ],
+      "world_end": [
+        -38.72299738649025,
+        6.303743760591436,
+        47.72834561590658
+      ],
+      "native_start": [
+        30.219147059251362,
+        45.50049638167268
+      ],
+      "native_end": [
+        30.219147059251362,
+        38.58513700640313
+      ],
+      "raster_start": [
+        30,
+        46
+      ],
+      "raster_end": [
+        30,
+        39
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 7.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge-36",
+      "axis": "WorldX",
+      "world_start": [
+        30.618183980015544,
+        -26.115509865307377,
+        59.88556572561864
+      ],
+      "world_end": [
+        37.82246256354861,
+        -26.115509865307377,
+        59.88556572561864
+      ],
+      "native_start": [
+        41.3584517973262,
+        11.732607295781072
+      ],
+      "native_end": [
+        43.53197467304812,
+        10.067592174842314
+      ],
+      "raster_start": [
+        41,
+        12
+      ],
+      "raster_end": [
+        44,
+        10
+      ],
+      "analytic_angle_degrees": -37.45371955710513,
+      "raster_angle_degrees": -33.690067525979785,
+      "raster_native_segment_length": 3.605551275463989,
+      "raster_transverse_endpoint_residual_pixels": 0.23667159503513668,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge-36",
+      "axis": "WorldY",
+      "world_start": [
+        30.618183980015544,
+        -38.72299738649025,
+        59.88556572561864
+      ],
+      "world_end": [
+        30.618183980015544,
+        -26.115509865307377,
+        59.88556572561864
+      ],
+      "native_start": [
+        37.55478676481284,
+        8.818830834138247
+      ],
+      "native_end": [
+        41.3584517973262,
+        11.732607295781072
+      ],
+      "raster_start": [
+        38,
+        9
+      ],
+      "raster_end": [
+        41,
+        12
+      ],
+      "analytic_angle_degrees": 37.45371955710515,
+      "raster_angle_degrees": 45.0,
+      "raster_native_segment_length": 4.242640687119285,
+      "raster_transverse_endpoint_residual_pixels": 0.5571732110643076,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge-36",
+      "axis": "WorldZ",
+      "world_start": [
+        30.618183980015544,
+        -26.115509865307377,
+        46.377543381494135
+      ],
+      "world_end": [
+        30.618183980015544,
+        -26.115509865307377,
+        59.88556572561864
+      ],
+      "native_start": [
+        41.3584517973262,
+        15.43726410396119
+      ],
+      "native_end": [
+        41.3584517973262,
+        11.732607295781072
+      ],
+      "raster_start": [
+        41,
+        15
+      ],
+      "raster_end": [
+        41,
+        12
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 3.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge36",
+      "axis": "WorldX",
+      "world_start": [
+        30.618183980015544,
+        38.72299738649025,
+        59.88556572561864
+      ],
+      "world_end": [
+        37.82246256354861,
+        38.72299738649025,
+        59.88556572561864
+      ],
+      "native_start": [
+        60.92015767882347,
+        26.71774338422989
+      ],
+      "native_end": [
+        63.0936805545454,
+        25.05272826329113
+      ],
+      "raster_start": [
+        61,
+        27
+      ],
+      "raster_end": [
+        63,
+        25
+      ],
+      "analytic_angle_degrees": -37.453719557105096,
+      "raster_angle_degrees": -45.0,
+      "raster_native_segment_length": 2.8284271247461903,
+      "raster_transverse_endpoint_residual_pixels": 0.37144880737620783,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge36",
+      "axis": "WorldY",
+      "world_start": [
+        30.618183980015544,
+        26.115509865307377,
+        59.88556572561864
+      ],
+      "world_end": [
+        30.618183980015544,
+        38.72299738649025,
+        59.88556572561864
+      ],
+      "native_start": [
+        57.11649264631012,
+        23.803966922587062
+      ],
+      "native_end": [
+        60.92015767882347,
+        26.71774338422989
+      ],
+      "raster_start": [
+        57,
+        24
+      ],
+      "raster_end": [
+        61,
+        27
+      ],
+      "analytic_angle_degrees": 37.453719557105245,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_native_segment_length": 5.0,
+      "raster_transverse_endpoint_residual_pixels": 0.050947191347043605,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "BackHinge36",
+      "axis": "WorldZ",
+      "world_start": [
+        30.618183980015544,
+        38.72299738649025,
+        46.377543381494135
+      ],
+      "world_end": [
+        30.618183980015544,
+        38.72299738649025,
+        59.88556572561864
+      ],
+      "native_start": [
+        60.92015767882347,
+        30.42240019241001
+      ],
+      "native_end": [
+        60.92015767882347,
+        26.71774338422989
+      ],
+      "raster_start": [
+        61,
+        30
+      ],
+      "raster_end": [
+        61,
+        27
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 3.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "LidBand-34",
+      "axis": "WorldX",
+      "world_start": [
+        -36.92192774060698,
+        -27.01604468824901,
+        65.28877466326844
+      ],
+      "world_end": [
+        36.92192774060698,
+        -27.01604468824901,
+        65.28877466326844
+      ],
+      "native_start": [
+        20.709984477967964,
+        25.65213444119253
+      ],
+      "native_end": [
+        42.98859395411764,
+        8.585729451570266
+      ],
+      "raster_start": [
+        21,
+        26
+      ],
+      "raster_end": [
+        43,
+        9
+      ],
+      "analytic_angle_degrees": -37.453719557105146,
+      "raster_angle_degrees": -37.69424046668917,
+      "raster_native_segment_length": 27.80287754891569,
+      "raster_transverse_endpoint_residual_pixels": 0.11671285064103087,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "LidBand-34",
+      "axis": "WorldY",
+      "world_start": [
+        -36.92192774060698,
+        -34.22032327178208,
+        65.28877466326844
+      ],
+      "world_end": [
+        -36.92192774060698,
+        -27.01604468824901,
+        65.28877466326844
+      ],
+      "native_start": [
+        18.536461602246042,
+        23.987119320253775
+      ],
+      "native_end": [
+        20.709984477967964,
+        25.65213444119253
+      ],
+      "raster_start": [
+        19,
+        24
+      ],
+      "raster_end": [
+        21,
+        26
+      ],
+      "analytic_angle_degrees": 37.45371955710507,
+      "raster_angle_degrees": 45.0,
+      "raster_native_segment_length": 2.8284271247461903,
+      "raster_transverse_endpoint_residual_pixels": 0.37144880737620917,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "LidBand-34",
+      "axis": "WorldZ",
+      "world_start": [
+        -36.92192774060698,
+        -27.01604468824901,
+        62.58717019444354
+      ],
+      "world_end": [
+        -36.92192774060698,
+        -27.01604468824901,
+        65.28877466326844
+      ],
+      "native_start": [
+        20.709984477967964,
+        26.39306580282856
+      ],
+      "native_end": [
+        20.709984477967964,
+        25.65213444119253
+      ],
+      "raster_start": [
+        21,
+        26
+      ],
+      "raster_end": [
+        21,
+        26
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": 0.0,
+      "raster_native_segment_length": 0.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "LidBand34",
+      "axis": "WorldX",
+      "world_start": [
+        -36.92192774060698,
+        34.22032327178208,
+        65.28877466326844
+      ],
+      "world_end": [
+        36.92192774060698,
+        34.22032327178208,
+        65.28877466326844
+      ],
+      "native_start": [
+        39.18492892160428,
+        39.80476296917197
+      ],
+      "native_end": [
+        61.46353839775396,
+        22.738357979549704
+      ],
+      "raster_start": [
+        39,
+        40
+      ],
+      "raster_end": [
+        61,
+        23
+      ],
+      "analytic_angle_degrees": -37.453719557105146,
+      "raster_angle_degrees": -37.69424046668917,
+      "raster_native_segment_length": 27.80287754891569,
+      "raster_transverse_endpoint_residual_pixels": 0.11671285064103087,
+      "raster_scope": "Mathematical diagnostic edge only; generated output needs separate traces"
+    },
+    {
+      "component": "LidBand34",
+      "axis": "WorldY",
+      "world_start": [
+        -36.92192774060698,
+        27.01604468824901,
+        65.28877466326844
+      ],
+      "world_end": [
+        -36.92192774060698,
+        34.22032327178208,
+        65.28877466326844
+      ],
+      "native_start": [
+        37.01140604588236,
+        38.13974784823321
+      ],
+      "native_end": [
+        39.18492892160428,
+        39.80476296917197
+      ],
+      "raster_start": [
+        37,
+        38
+      ],
+      "raster_end": [
+        39,
+        40
+      ],
+      "analytic_angle_degrees": 37.45371955710507,
+      "raster_angle_degrees": 45.0,
+      "raster_native_segment_length": 2.8284271247461903,
+      "raster_transverse_endpoint_residual_pixels": 0.37144880737620917,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    },
+    {
+      "component": "LidBand34",
+      "axis": "WorldZ",
+      "world_start": [
+        -36.92192774060698,
+        34.22032327178208,
+        62.58717019444354
+      ],
+      "world_end": [
+        -36.92192774060698,
+        34.22032327178208,
+        65.28877466326844
+      ],
+      "native_start": [
+        39.18492892160428,
+        40.545694330808
+      ],
+      "native_end": [
+        39.18492892160428,
+        39.80476296917197
+      ],
+      "raster_start": [
+        39,
+        41
+      ],
+      "raster_end": [
+        39,
+        40
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 1.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0,
+      "raster_scope": "Short native diagnostic edge: cannot establish a generated-art angle pass"
+    }
+  ],
+  "full_scaffold_native_bounds": [
+    13.917725491336963,
+    4.0,
+    66.08227450866303,
+    60.0
+  ],
+  "maximum_independently_rounded_endpoint_residual_native_pixels": 0.5571732110643076,
+  "raster_uncertainty_note": "Native corners rounded independently; short edges may deviate by up tosqrt(2) transverse pixels between their rounded endpoints. Exact continuous coordinates are preserved. This guide supplies no output-source/native pass.",
+  "guide_sha256": "da17610c80661609f2fc4aefb21dc086245d7e25868b759dc2d5cecd924b9109",
+  "acceptance_limit": "Input geometry and compact volumes only. No generated-art perspective/style match, footprint commitment or gameplay acceptance implied."
+}

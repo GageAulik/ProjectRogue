@@ -86,6 +86,8 @@ public:
     bool TryRestoreLife(float Amount, FName SourceId, float Cooldown);
     UFUNCTION(BlueprintCallable) void TryDodge();
     void ResetForRun();
+    /** Apply the lobby's fixed comparison frame or restore expedition preferences. */
+    void RefreshCameraPresentation();
     void RefreshStats();
     void ReceiveDamage(float Amount, FName SourceId = NAME_None);
     void ApplySlow(float Fraction, float Duration);
@@ -176,6 +178,7 @@ private:
     float VisualTrailCountdown = 0.f;
     float CameraImpulse = 0.f;
     float CameraImpulseTime = 0.f;
+    bool bLobbyCameraApplied = false;
     float DodgeRemaining = 0.f;
     int32 DodgeCharges = 1;
     float DodgeRechargeProgress = 0.f;

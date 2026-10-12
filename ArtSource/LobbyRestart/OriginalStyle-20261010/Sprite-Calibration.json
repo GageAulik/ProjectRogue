@@ -1,0 +1,4145 @@
+{
+  "schema": "original-style-renderer-affine-v1",
+  "revision": "OriginalStyle-20261010",
+  "source_rasters_unchanged": true,
+  "measurements_sha256": "2a7ae5dffc445763d841bb525be51acaa93d06c25daeae4cdf1b2aed4b23c221",
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "ground_slope": 0.766044443118978,
+    "ground_angle_degrees": 37.453719557105146
+  },
+  "world_units_per_logical_pixel": 3,
+  "renderer_contract": "Quantize output UV on the declared logical canvas before inverse affine UV. Reject out-of-source UV. Nearest, no mips. Calibrated SVG is a continuous affine diagnostic, not GPU pixel proof.",
+  "interpretation": "New manually selected source edges; two establish each affine fit. Independent edges and stated endpoint uncertainty expose local drawing disagreement. Whole-asset certification remains false. Ground pivots require final engine contact review.",
+  "header_updated": true,
+  "assets": [
+    {
+      "family": "Monument",
+      "station": 8,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Monument-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Monument-Generated01.png",
+      "source_sha256": "2ec49e5245586390a23ca454cec9c2d6b45b2aab9b245ef55b1dc8116279ab07",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        44,
+        116,
+        1229,
+        1231
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        332
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "logical_pivot": [
+        104.00000000000001,
+        270.5394301693466
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.8148778017148993
+      ],
+      "pivot_uv": [
+        0.52,
+        0.8148778017148993
+      ],
+      "fit_source_slopes": {
+        "up": -0.3924717857921394,
+        "down": 0.6521739130434783
+      },
+      "forward_affine": {
+        "k": -0.19044099991873997,
+        "s": 1.4666110126578342,
+        "min_y": -238.81301389809994,
+        "unpadded_height": 2077.943223771024,
+        "padded_height": 2081.64
+      },
+      "inverse_uv": [
+        0.12985106362566948,
+        1.1318611313245908,
+        -0.12985106362566948
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.0449000074482377,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lowest stair long bottom stone silhouette",
+          "a": [
+            355,
+            1223.4527230194028
+          ],
+          "b": [
+            1180,
+            899.6634997408878
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "alpha_contour": {
+            "x_range": [
+              355,
+              1180
+            ],
+            "boundary": "bottom",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              355,
+              1221
+            ],
+            [
+              1180,
+              897
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 826,
+            "slope": -0.3924717857921392,
+            "intercept": 1362.7802069756121,
+            "rms_error_source_pixels": 1.1767081163682938
+          },
+          "points_source": [
+            [
+              355,
+              1223.4527230194028
+            ],
+            [
+              1180,
+              899.6634997408878
+            ]
+          ],
+          "points_logical": [
+            [
+              56.61881977671452,
+              313.4825671408961
+            ],
+            [
+              188.19776714513557,
+              212.68724567787265
+            ]
+          ],
+          "angle_before_degrees": -21.428606529004384,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 49.15429701668929,
+          "endpoint_deviation_after_logical_pixels": 2.842170943040401e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.9085444131254974,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near left capital front short top rim",
+          "a": [
+            104,
+            488
+          ],
+          "b": [
+            196,
+            548
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              104,
+              488
+            ],
+            [
+              196,
+              548
+            ]
+          ],
+          "points_logical": [
+            [
+              16.586921850079747,
+              149.07708518079332
+            ],
+            [
+              31.259968102073366,
+              160.31729072576078
+            ]
+          ],
+          "angle_before_degrees": 33.11134196037203,
+          "angle_after_degrees": 37.45371955710517,
+          "endpoint_deviation_before_logical_pixels": 1.6708275545368387,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.637505178364694,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "raised center capital rear long top rim",
+          "a": [
+            469,
+            305
+          ],
+          "b": [
+            727,
+            195
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              469,
+              305
+            ],
+            [
+              727,
+              195
+            ]
+          ],
+          "points_logical": [
+            [
+              74.8006379585327,
+              95.1854136837082
+            ],
+            [
+              115.94896331738438,
+              61.61906769145991
+            ]
+          ],
+          "angle_before_degrees": -23.091295171818082,
+          "angle_after_degrees": -39.20551075541487,
+          "endpoint_deviation_before_logical_pixels": 13.977586335677245,
+          "endpoint_deviation_after_logical_pixels": 2.0449000074482377,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.9085444131254974,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "far right capital short upper stone rim",
+          "a": [
+            1068,
+            126
+          ],
+          "b": [
+            1143,
+            176
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1068,
+              126
+            ],
+            [
+              1143,
+              176
+            ]
+          ],
+          "points_logical": [
+            [
+              170.33492822966508,
+              35.12201173521097
+            ],
+            [
+              182.29665071770336,
+              44.53947196471435
+            ]
+          ],
+          "angle_before_degrees": 33.690067525979785,
+          "angle_after_degrees": 38.213347007346115,
+          "endpoint_deviation_before_logical_pixels": 1.1887293834008537,
+          "endpoint_deviation_after_logical_pixels": 0.2542491874103465,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.637505178364694,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near left stone shaft outer upright",
+          "a": [
+            128,
+            611
+          ],
+          "b": [
+            128,
+            825
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              128,
+              611
+            ],
+            [
+              128,
+              825
+            ]
+          ],
+          "points_logical": [
+            [
+              20.414673046251995,
+              177.1189624629088
+            ],
+            [
+              20.414673046251995,
+              227.17554248025746
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.9138755980861244,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 6,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Portal",
+      "station": 0,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Portal-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Portal-Generated01.png",
+      "source_sha256": "3f354d26d614d16566daee246e8ef78f395c45a7e9ea173d927dd3ad5fea0f7b",
+      "source_canvas": [
+        984,
+        1599
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "source_alpha128_bounds": [
+        124,
+        44,
+        924,
+        1580
+      ],
+      "requested_logical_width": 124,
+      "logical_canvas": [
+        124,
+        205
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "logical_pivot": [
+        61.99999999999999,
+        178.17631595105874
+      ],
+      "calibrated_pivot_uv": [
+        0.49999999999999994,
+        0.8691527607368719
+      ],
+      "pivot_uv": [
+        0.49999999999999994,
+        0.8691527607368719
+      ],
+      "fit_source_slopes": {
+        "up": -0.7524752475247525,
+        "down": 0.7558139534883721
+      },
+      "forward_affine": {
+        "k": -0.0016956941340698917,
+        "s": 1.0157792585194172,
+        "min_y": -1.6685630279247734,
+        "unpadded_height": 1625.8995974004729,
+        "padded_height": 1626.7741935483873
+      },
+      "inverse_uv": [
+        0.0010272941426521572,
+        1.0015657619649052,
+        -0.0010272941426521572
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.04316437669734441,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lintel long rear upper stone rim",
+          "a": [
+            169,
+            432
+          ],
+          "b": [
+            674,
+            52
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              169,
+              432
+            ],
+            [
+              674,
+              52
+            ]
+          ],
+          "points_logical": [
+            [
+              21.296747967479675,
+              55.47218513166386
+            ],
+            [
+              84.93495934959348,
+              6.722486932364684
+            ]
+          ],
+          "angle_before_degrees": -36.96055544916336,
+          "angle_after_degrees": -37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 0.8635193375105708,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.6919008893967846,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "far lintel short upper stone end",
+          "a": [
+            682,
+            52
+          ],
+          "b": [
+            854,
+            182
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              682,
+              52
+            ],
+            [
+              854,
+              182
+            ]
+          ],
+          "points_logical": [
+            [
+              85.9430894308943,
+              6.720777452099442
+            ],
+            [
+              107.61788617886178,
+              23.324635056613225
+            ]
+          ],
+          "angle_before_degrees": 37.082496965171664,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 0.22174378337557116,
+          "endpoint_deviation_after_logical_pixels": 3.552713678800501e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.697029330192508,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel long lower front stone rim",
+          "a": [
+            359,
+            629
+          ],
+          "b": [
+            859,
+            253
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              359,
+              629
+            ],
+            [
+              859,
+              253
+            ]
+          ],
+          "points_logical": [
+            [
+              45.23983739837398,
+              80.6485115273078
+            ],
+            [
+              108.24796747967478,
+              32.41190056641182
+            ]
+          ],
+          "angle_before_degrees": -36.94316586615345,
+          "angle_after_degrees": -37.436284865828306,
+          "endpoint_deviation_before_logical_pixels": 0.8849140989599992,
+          "endpoint_deviation_after_logical_pixels": 0.03041695920222054,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.6919008893967846,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near lintel short lower stone end",
+          "a": [
+            166,
+            486
+          ],
+          "b": [
+            353,
+            627
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              166,
+              486
+            ],
+            [
+              353,
+              627
+            ]
+          ],
+          "points_logical": [
+            [
+              20.91869918699187,
+              62.38508016546863
+            ],
+            [
+              44.483739837398375,
+              80.39378423088802
+            ]
+          ],
+          "angle_before_degrees": 37.01668412106669,
+          "angle_after_degrees": 37.38752304050563,
+          "endpoint_deviation_before_logical_pixels": 0.28357575918990185,
+          "endpoint_deviation_after_logical_pixels": 0.04316437669734441,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.697029330192508,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left jamb straight outer stone upright",
+          "a": [
+            219,
+            744
+          ],
+          "b": [
+            219,
+            1026
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              219,
+              744
+            ],
+            [
+              219,
+              1026
+            ]
+          ],
+          "points_logical": [
+            [
+              27.597560975609753,
+              95.39896831252562
+            ],
+            [
+              27.597560975609753,
+              131.4962946457644
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5121951219512195,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 6,
+      "all_independent_traces_within_one_logical_pixel": true
+    },
+    {
+      "family": "Canopy",
+      "station": 7,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Canopy-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Canopy-Generated01.png",
+      "source_sha256": "14e505929f94a69324c3427250e2dd125df9eb04c995499a438998bfeda41d80",
+      "source_canvas": [
+        1315,
+        1197
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1315,
+        1197
+      ],
+      "source_alpha128_bounds": [
+        72,
+        79,
+        1298,
+        1146
+      ],
+      "requested_logical_width": 214,
+      "logical_canvas": [
+        214,
+        290
+      ],
+      "source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "logical_pivot": [
+        129.684,
+        256.675227078277
+      ],
+      "calibrated_pivot_uv": [
+        0.606,
+        0.885086989925093
+      ],
+      "pivot_uv": [
+        0.606,
+        0.885086989925093
+      ],
+      "fit_source_slopes": {
+        "up": -0.4583333333333333,
+        "down": 0.725
+      },
+      "forward_affine": {
+        "k": -0.17262973366061474,
+        "s": 1.2947230024546108,
+        "min_y": -227.00809976370837,
+        "unpadded_height": 1776.7915337018774,
+        "padded_height": 1782.0093457943926
+      },
+      "inverse_uv": [
+        0.14647730437204118,
+        1.14984410516385,
+        -0.14647730437204118
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.9489765652919324,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "countertop exposed rear wood boundary",
+          "a": [
+            560,
+            831
+          ],
+          "b": [
+            800,
+            721
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh brown tabletop/back-cloth boundary samples: (560,831),(600,812),(640,793),(680,775),(720,758),(760,739),(800,721). Source endpoints approximately +/-3 pixels; family-wide stated uncertainty remains conservative.",
+          "points_source": [
+            [
+              560,
+              831
+            ],
+            [
+              800,
+              721
+            ]
+          ],
+          "points_logical": [
+            [
+              91.13307984790873,
+              196.30232432399907
+            ],
+            [
+              130.19011406844106,
+              166.3829002946525
+            ]
+          ],
+          "angle_before_degrees": -24.623564786163612,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 12.018283344935899,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop exposed left short top boundary",
+          "a": [
+            520,
+            861
+          ],
+          "b": [
+            600,
+            919
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh wood top/side boundary samples (520,861),(560,890),(600,919), approximately +/-3 source pixels. The cloth edge is excluded.",
+          "points_source": [
+            [
+              520,
+              861
+            ],
+            [
+              600,
+              919
+            ]
+          ],
+          "points_logical": [
+            [
+              84.62357414448668,
+              203.74706363646558
+            ],
+            [
+              97.6425855513308,
+              213.72020497958104
+            ]
+          ],
+          "angle_before_degrees": 35.94211187138234,
+          "angle_after_degrees": 37.45371955710497,
+          "endpoint_deviation_before_logical_pixels": 0.5343580731535386,
+          "endpoint_deviation_after_logical_pixels": 6.394884621840902e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815324670492709,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left capital rear long stone rim",
+          "a": [
+            82,
+            613
+          ],
+          "b": [
+            211,
+            548
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              82,
+              613
+            ],
+            [
+              211,
+              548
+            ]
+          ],
+          "points_logical": [
+            [
+              13.344486692015208,
+              163.79831155221132
+            ],
+            [
+              34.33764258555133,
+              146.47875764226563
+            ]
+          ],
+          "angle_before_degrees": -26.74243692461026,
+          "angle_after_degrees": -39.52295654429474,
+          "endpoint_deviation_before_logical_pixels": 5.503743647712931,
+          "endpoint_deviation_after_logical_pixels": 1.2378634941719149,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left capital front short stone rim",
+          "a": [
+            82,
+            619
+          ],
+          "b": [
+            212,
+            704
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              82,
+              619
+            ],
+            [
+              212,
+              704
+            ]
+          ],
+          "points_logical": [
+            [
+              13.344486692015208,
+              165.0625125675358
+            ],
+            [
+              34.500380228136876,
+              179.31989068480658
+            ]
+          ],
+          "angle_before_degrees": 33.17851165939275,
+          "angle_after_degrees": 33.97681504999111,
+          "endpoint_deviation_before_logical_pixels": 2.3736550627908506,
+          "endpoint_deviation_after_logical_pixels": 1.9489765652919324,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815324670492709,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left shaft outer straight stone boundary",
+          "a": [
+            133,
+            760
+          ],
+          "b": [
+            133,
+            936
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              133,
+              760
+            ],
+            [
+              133,
+              936
+            ]
+          ],
+          "points_logical": [
+            [
+              21.644106463878327,
+              193.3384752769605
+            ],
+            [
+              21.644106463878327,
+              230.42170505981252
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.603802281368821,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop front long rigid rim",
+          "a": [
+            646,
+            951
+          ],
+          "b": [
+            1027,
+            778
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              646,
+              951
+            ],
+            [
+              1027,
+              778
+            ]
+          ],
+          "points_logical": [
+            [
+              105.12851711026615,
+              219.17031602342448
+            ],
+            [
+              167.1315589353612,
+              172.01561815182055
+            ]
+          ],
+          "angle_before_degrees": -24.42129031185458,
+          "angle_after_degrees": -37.253799376914934,
+          "endpoint_deviation_before_logical_pixels": 19.34347347928726,
+          "endpoint_deviation_after_logical_pixels": 0.3423877749837132,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "ground_landmarks": {
+        "left_stone_foot": {
+          "source_uv": [
+            0.16730038022813687,
+            0.9081035923141186
+          ],
+          "logical_pixel": [
+            35.80228136882128,
+            259.7933086491852
+          ],
+          "planar_offset_world": [
+            -281.6451558935361,
+            12.21109923418863
+          ]
+        },
+        "right_stone_foot": {
+          "source_uv": [
+            0.8692015209125475,
+            0.6040100250626567
+          ],
+          "logical_pixel": [
+            186.00912547528515,
+            157.16827956073172
+          ],
+          "planar_offset_world": [
+            168.97537642585544,
+            -389.6912838858242
+          ]
+        },
+        "table_front_ground_center": {
+          "source_uv": [
+            0.6060836501901141,
+            0.8680033416875522
+          ],
+          "logical_pixel": [
+            129.7019011406844,
+            233.4698341745394
+          ],
+          "planar_offset_world": [
+            0.053703422053246186,
+            -90.87746714507574
+          ]
+        }
+      },
+      "pivot_measurement_note": "Retain the authored (0.606,0.96) service anchor in the open ground southeast of the counter, visually reviewed on this new source. It is intentionally below the opaque object, not an alpha-bounds pivot; visible stone-foot landmarks are separately approximated with +/-10 source-pixel placement uncertainty.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "ground_landmark_source_uncertainty_pixels": 10,
+      "ground_landmark_measurement_note": "Approximate visible stone-plinth and table-foot ground centers, freshly reviewed on the new source. These are placement guides, not certified collision boundaries.",
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Equipment",
+      "station": 2,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Equipment-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Equipment-Generated01.png",
+      "source_sha256": "707b0a605831b51759ef18f8008d8479f789b4b1475a0ca74ec95594e5c46aa7",
+      "source_canvas": [
+        1620,
+        971
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1620,
+        971
+      ],
+      "source_alpha128_bounds": [
+        63,
+        77,
+        1586,
+        937
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        267
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "logical_pivot": [
+        103.99999999999999,
+        204.37205461343012
+      ],
+      "calibrated_pivot_uv": [
+        0.5199999999999999,
+        0.7654384067918731
+      ],
+      "pivot_uv": [
+        0.5199999999999999,
+        0.7654384067918731
+      ],
+      "fit_source_slopes": {
+        "up": -0.39436619718309857,
+        "down": 0.33121019108280253
+      },
+      "forward_affine": {
+        "k": 0.06667844806574685,
+        "s": 2.1115473312184094,
+        "min_y": 0.0,
+        "unpadded_height": 2158.331544479586,
+        "padded_height": 2162.7000000000003
+      },
+      "inverse_uv": [
+        -0.05268420694257445,
+        1.0548148361069554,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.2910894360637926,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "long timber header exposed front upper edge",
+          "a": [
+            433,
+            184
+          ],
+          "b": [
+            747,
+            288
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              433,
+              184
+            ],
+            [
+              747,
+              288
+            ]
+          ],
+          "points_logical": [
+            [
+              53.456790123456784,
+              51.53042925390812
+            ],
+            [
+              92.22222222222221,
+              81.22647309827344
+            ]
+          ],
+          "angle_before_degrees": 18.325396796745498,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 16.856537671525814,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left return stone header upper long rim",
+          "a": [
+            96,
+            273
+          ],
+          "b": [
+            309,
+            189
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              96,
+              273
+            ],
+            [
+              309,
+              189
+            ]
+          ],
+          "points_logical": [
+            [
+              11.851851851851851,
+              71.9572286959182
+            ],
+            [
+              38.148148148148145,
+              51.81309704353026
+            ]
+          ],
+          "angle_before_degrees": -21.522600107907074,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 9.773761282017569,
+          "endpoint_deviation_after_logical_pixels": 3.552713678800501e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815842414623475,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "central bench near top stone rim",
+          "a": [
+            649,
+            638
+          ],
+          "b": [
+            844,
+            711
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              649,
+              638
+            ],
+            [
+              844,
+              711
+            ]
+          ],
+          "points_logical": [
+            [
+              80.12345679012346,
+              171.65944569284133
+            ],
+            [
+              104.19753086419753,
+              192.29466205725672
+            ]
+          ],
+          "angle_before_degrees": 20.523838489129012,
+          "angle_after_degrees": 40.60170037974895,
+          "endpoint_deviation_before_logical_pixels": 9.429464988666753,
+          "endpoint_deviation_after_logical_pixels": 2.1934056967362814,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "rear left cap right short top stone edge",
+          "a": [
+            359,
+            161
+          ],
+          "b": [
+            428,
+            125
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              359,
+              161
+            ],
+            [
+              428,
+              125
+            ]
+          ],
+          "points_logical": [
+            [
+              44.32098765432099,
+              44.92551644219346
+            ],
+            [
+              52.839506172839506,
+              36.10886323141245
+            ]
+          ],
+          "angle_before_degrees": -27.552811576717797,
+          "angle_after_degrees": -45.985290252753664,
+          "endpoint_deviation_before_logical_pixels": 2.081119330272775,
+          "endpoint_deviation_after_logical_pixels": 2.2910894360637926,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815842414623475,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right upright exposed outer edge",
+          "a": [
+            1544,
+            594
+          ],
+          "b": [
+            1544,
+            767
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1544,
+              594
+            ],
+            [
+              1544,
+              767
+            ]
+          ],
+          "points_logical": [
+            [
+              190.61728395061726,
+              167.55686895768497
+            ],
+            [
+              190.61728395061726,
+              212.6553489948189
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.9753086419753085,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "exposed rear long timber silhouette",
+          "a": [
+            900,
+            289
+          ],
+          "b": [
+            1000,
+            328
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Independent second-agent inspection of the new exposed beam silhouette; short clean span avoids the adjoining drape. This is a local disagreement check, not a substitute fit.",
+          "points_source": [
+            [
+              900,
+              289
+            ],
+            [
+              1000,
+              328
+            ]
+          ],
+          "points_logical": [
+            [
+              111.1111111111111,
+              82.74663975077685
+            ],
+            [
+              123.45679012345678,
+              93.736539840171
+            ]
+          ],
+          "angle_before_degrees": 21.30578361782877,
+          "angle_after_degrees": 41.67489790644915,
+          "endpoint_deviation_before_logical_pixels": 4.642523989123186,
+          "endpoint_deviation_after_logical_pixels": 1.5325612854561506,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": false
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Merchant",
+      "station": 4,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Merchant-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Merchant-Generated01.png",
+      "source_sha256": "54b99454c47990eced45e106b6a434b48b1a7652659e3378970ef489a5b420b0",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        87,
+        59,
+        1183,
+        1188
+      ],
+      "requested_logical_width": 140,
+      "logical_canvas": [
+        140,
+        194
+      ],
+      "source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "logical_pivot": [
+        72.10000000000001,
+        150.46644951742965
+      ],
+      "calibrated_pivot_uv": [
+        0.515,
+        0.7756002552444827
+      ],
+      "pivot_uv": [
+        0.515,
+        0.7756002552444827
+      ],
+      "fit_source_slopes": {
+        "up": -0.5588235294117647,
+        "down": 0.5546218487394958
+      },
+      "forward_affine": {
+        "k": 0.0028907337476187234,
+        "s": 1.3759892638665416,
+        "min_y": 0.0,
+        "unpadded_height": 1729.115517008157,
+        "padded_height": 1737.6857142857143
+      },
+      "inverse_uv": [
+        -0.002100840336134409,
+        1.0070676582318794,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.1069619980913448,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "left counter capital front upper stone rim",
+          "a": [
+            213,
+            693
+          ],
+          "b": [
+            332,
+            759
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              213,
+              693
+            ],
+            [
+              332,
+              759
+            ]
+          ],
+          "points_logical": [
+            [
+              23.779904306220093,
+              106.5268581026203
+            ],
+            [
+              37.06539074960128,
+              116.70413116670497
+            ]
+          ],
+          "angle_before_degrees": 29.013707760902406,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 2.808852011453089,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.8211166348109233,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left counter capital side upper stone rim",
+          "a": [
+            214,
+            694
+          ],
+          "b": [
+            248,
+            675
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Short visible back/left stone-cap boundary before the clay urn occludes it. Previous longer endpoint would land under the urn; this trace deliberately stops at the visible segment. Short span and stepped pixels make the reported uncertainty material.",
+          "points_source": [
+            [
+              214,
+              694
+            ],
+            [
+              248,
+              675
+            ]
+          ],
+          "points_logical": [
+            [
+              23.891547049441787,
+              106.68080004812747
+            ],
+            [
+              27.687400318979265,
+              103.77300774410327
+            ]
+          ],
+          "angle_before_degrees": -29.197486046064476,
+          "angle_after_degrees": -37.45371955710524,
+          "endpoint_deviation_before_logical_pixels": 0.7865801828120698,
+          "endpoint_deviation_after_logical_pixels": 9.325873406851315e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.831443977067169,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap short right top edge",
+          "a": [
+            454,
+            68
+          ],
+          "b": [
+            501,
+            98
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              454,
+              68
+            ],
+            [
+              501,
+              98
+            ]
+          ],
+          "points_logical": [
+            [
+              50.685805422647526,
+              10.59262586045305
+            ],
+            [
+              55.933014354066984,
+              15.216370626241568
+            ]
+          ],
+          "angle_before_degrees": 32.550003492193404,
+          "angle_after_degrees": 41.38591394359342,
+          "endpoint_deviation_before_logical_pixels": 0.6703129471474286,
+          "endpoint_deviation_after_logical_pixels": 0.6041495219903732,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.8211166348109233,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap short left top edge",
+          "a": [
+            408,
+            98
+          ],
+          "b": [
+            447,
+            69
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              408,
+              98
+            ],
+            [
+              447,
+              69
+            ]
+          ],
+          "points_logical": [
+            [
+              45.55023923444976,
+              15.186356787809355
+            ],
+            [
+              49.90430622009569,
+              10.743985970396148
+            ]
+          ],
+          "angle_before_degrees": -36.634113875967415,
+          "angle_after_degrees": -45.57514951468029,
+          "endpoint_deviation_before_logical_pixels": 0.09776926589283869,
+          "endpoint_deviation_after_logical_pixels": 1.1069619980913448,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.831443977067169,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right front mast outer upright",
+          "a": [
+            1109,
+            651
+          ],
+          "b": [
+            1109,
+            824
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1109,
+              651
+            ],
+            [
+              1109,
+              824
+            ]
+          ],
+          "points_logical": [
+            [
+              123.81180223285486,
+              100.36401661120566
+            ],
+            [
+              123.81180223285486,
+              126.94014098987202
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.7862838915470494,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Library",
+      "station": 6,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Library-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Library-Generated01.png",
+      "source_sha256": "425d9cba8cee5d8caedfdd812e683340b30e3c9529fbd63e3d2879e6def2bd9c",
+      "source_canvas": [
+        972,
+        1619
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "source_alpha128_bounds": [
+        117,
+        116,
+        866,
+        1546
+      ],
+      "requested_logical_width": 70,
+      "logical_canvas": [
+        70,
+        147
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "logical_pivot": [
+        35.0,
+        129.80345173265403
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8830166784534288
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8830166784534288
+      ],
+      "fit_source_slopes": {
+        "up": -0.5748987854251012,
+        "down": 0.6867749419953596
+      },
+      "forward_affine": {
+        "k": -0.06792731448357592,
+        "s": 1.2143304984010161,
+        "min_y": -66.0253496780358,
+        "unpadded_height": 2032.0264265892808,
+        "padded_height": 2041.1999999999998
+      },
+      "inverse_uv": [
+        0.03358357757451854,
+        1.0382496856038852,
+        -0.03358357757451854
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.1234069230425803e-14,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.38267764792115955,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "top slab long front upper stone rim",
+          "a": [
+            178,
+            348
+          ],
+          "b": [
+            609,
+            644
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              178,
+              348
+            ],
+            [
+              609,
+              644
+            ]
+          ],
+          "points_logical": [
+            [
+              12.818930041152264,
+              34.317377654368215
+            ],
+            [
+              43.858024691358025,
+              58.09470363060234
+            ]
+          ],
+          "angle_before_degrees": 34.48030402840897,
+          "angle_after_degrees": 37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 2.4604535482505834,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.3601836694691345,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "top slab right short upper stone rim",
+          "a": [
+            609,
+            644
+          ],
+          "b": [
+            856,
+            502
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              609,
+              644
+            ],
+            [
+              856,
+              502
+            ]
+          ],
+          "points_logical": [
+            [
+              43.858024691358025,
+              58.09470363060234
+            ],
+            [
+              61.64609053497943,
+              44.46825463726168
+            ]
+          ],
+          "angle_before_degrees": -29.89454341936897,
+          "angle_after_degrees": -37.453719557105124,
+          "endpoint_deviation_before_logical_pixels": 3.400111544780998,
+          "endpoint_deviation_after_logical_pixels": 1.2434497875801753e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2036433562559554,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "middle shelf long front upper stone rim",
+          "a": [
+            229,
+            668
+          ],
+          "b": [
+            575,
+            910
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              229,
+              668
+            ],
+            [
+              575,
+              910
+            ]
+          ],
+          "points_logical": [
+            [
+              16.491769547325106,
+              62.05246268675134
+            ],
+            [
+              41.409465020576135,
+              81.52320248728736
+            ]
+          ],
+          "angle_before_degrees": 34.96978668026717,
+          "angle_after_degrees": 38.00414404040741,
+          "endpoint_deviation_before_logical_pixels": 1.6600786135202155,
+          "endpoint_deviation_after_logical_pixels": 0.38267764792115955,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.3601836694691345,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right foot lower stone edge",
+          "a": [
+            636,
+            1513
+          ],
+          "b": [
+            853,
+            1388
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              636,
+              1513
+            ],
+            [
+              853,
+              1388
+            ]
+          ],
+          "points_logical": [
+            [
+              45.802469135802475,
+              133.95822378837997
+            ],
+            [
+              61.43004115226338,
+              121.96521168136927
+            ]
+          ],
+          "angle_before_degrees": -29.94352857261202,
+          "angle_after_degrees": -37.50358665998569,
+          "endpoint_deviation_before_logical_pixels": 2.9693570894827936,
+          "endpoint_deviation_after_logical_pixels": 0.02159740435918245,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2036433562559554,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right cabinet front timber upright",
+          "a": [
+            625,
+            919
+          ],
+          "b": [
+            625,
+            1290
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              625,
+              919
+            ],
+            [
+              625,
+              1290
+            ]
+          ],
+          "points_logical": [
+            [
+              45.010288065843625,
+              82.0656743116702
+            ],
+            [
+              45.010288065843625,
+              114.51028649631463
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.1522633744855968,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": true
+    },
+    {
+      "family": "Chest",
+      "station": 1,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Chest-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Chest-Generated01.png",
+      "source_sha256": "e5f079b37db2c6a087e719ca5e9c53db6201372bd66b18117edbe974cfc0f21b",
+      "source_canvas": [
+        1197,
+        1314
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1197,
+        1314
+      ],
+      "source_alpha128_bounds": [
+        134,
+        209,
+        1119,
+        1223
+      ],
+      "requested_logical_width": 62,
+      "logical_canvas": [
+        62,
+        85
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "logical_pivot": [
+        31.0,
+        70.3185893158507
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8272775213629494
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8272775213629494
+      ],
+      "fit_source_slopes": {
+        "up": -0.614406779661017,
+        "down": 0.6397849462365591
+      },
+      "forward_affine": {
+        "k": -0.015500663160434192,
+        "s": 1.2215747039325267,
+        "min_y": -18.554293803039727,
+        "unpadded_height": 1623.7034547703797,
+        "padded_height": 1641.0483870967744
+      },
+      "inverse_uv": [
+        0.011559233405983289,
+        1.0223650405846394,
+        -0.011559233405983289
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.589831887686719,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "front lower straight timber frame",
+          "a": [
+            272,
+            851
+          ],
+          "b": [
+            644,
+            1089
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              272,
+              851
+            ],
+            [
+              644,
+              1089
+            ]
+          ],
+          "points_logical": [
+            [
+              14.088554720133667,
+              54.58787599092637
+            ],
+            [
+              33.356725146198826,
+              69.34815087488302
+            ]
+          ],
+          "angle_before_degrees": 32.610500962699014,
+          "angle_after_degrees": 37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 2.4327895038396887,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.660062532773804,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right lower straight timber frame",
+          "a": [
+            824,
+            1101
+          ],
+          "b": [
+            1060,
+            956
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              824,
+              1101
+            ],
+            [
+              1060,
+              956
+            ]
+          ],
+          "points_logical": [
+            [
+              42.68003341687552,
+              69.96290791653327
+            ],
+            [
+              54.90392648287385,
+              60.59886256004464
+            ]
+          ],
+          "angle_before_degrees": -31.566847726454053,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 1.853602582887959,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.6343705396991994,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front upper straight timber frame",
+          "a": [
+            267,
+            684
+          ],
+          "b": [
+            627,
+            915
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              267,
+              684
+            ],
+            [
+              627,
+              915
+            ]
+          ],
+          "points_logical": [
+            [
+              13.829573934837091,
+              44.025320202340204
+            ],
+            [
+              32.476190476190474,
+              58.3523194571278
+            ]
+          ],
+          "angle_before_degrees": 32.68693654101055,
+          "angle_after_degrees": 37.53662575755615,
+          "endpoint_deviation_before_logical_pixels": 2.319224703772422,
+          "endpoint_deviation_after_logical_pixels": 0.04286227031341916,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.660062532773804,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right upper straight bronze rail",
+          "a": [
+            786,
+            861
+          ],
+          "b": [
+            1086,
+            686
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              786,
+              861
+            ],
+            [
+              1086,
+              686
+            ]
+          ],
+          "points_logical": [
+            [
+              40.71177944862155,
+              54.80792710441129
+            ],
+            [
+              56.25062656641604,
+              43.494311505036194
+            ]
+          ],
+          "angle_before_degrees": -30.25643716352927,
+          "angle_after_degrees": -36.0578351375352,
+          "endpoint_deviation_before_logical_pixels": 2.839120001681697,
+          "endpoint_deviation_after_logical_pixels": 0.589831887686719,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.6343705396991994,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front corner straight vertical band",
+          "a": [
+            704,
+            963
+          ],
+          "b": [
+            704,
+            1099
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              704,
+              963
+            ],
+            [
+              704,
+              1099
+            ]
+          ],
+          "points_logical": [
+            [
+              36.464494569757726,
+              61.32759610957165
+            ],
+            [
+              36.464494569757726,
+              69.93270714011389
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.8287385129490392,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": true
+    }
+  ],
+  "entries": [
+    {
+      "family": "Monument",
+      "station": 8,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Monument-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Monument-Generated01.png",
+      "source_sha256": "2ec49e5245586390a23ca454cec9c2d6b45b2aab9b245ef55b1dc8116279ab07",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        44,
+        116,
+        1229,
+        1231
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        332
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "logical_pivot": [
+        104.00000000000001,
+        270.5394301693466
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.8148778017148993
+      ],
+      "pivot_uv": [
+        0.52,
+        0.8148778017148993
+      ],
+      "fit_source_slopes": {
+        "up": -0.3924717857921394,
+        "down": 0.6521739130434783
+      },
+      "forward_affine": {
+        "k": -0.19044099991873997,
+        "s": 1.4666110126578342,
+        "min_y": -238.81301389809994,
+        "unpadded_height": 2077.943223771024,
+        "padded_height": 2081.64
+      },
+      "inverse_uv": [
+        0.12985106362566948,
+        1.1318611313245908,
+        -0.12985106362566948
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.0449000074482377,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lowest stair long bottom stone silhouette",
+          "a": [
+            355,
+            1223.4527230194028
+          ],
+          "b": [
+            1180,
+            899.6634997408878
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "alpha_contour": {
+            "x_range": [
+              355,
+              1180
+            ],
+            "boundary": "bottom",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              355,
+              1221
+            ],
+            [
+              1180,
+              897
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 826,
+            "slope": -0.3924717857921392,
+            "intercept": 1362.7802069756121,
+            "rms_error_source_pixels": 1.1767081163682938
+          },
+          "points_source": [
+            [
+              355,
+              1223.4527230194028
+            ],
+            [
+              1180,
+              899.6634997408878
+            ]
+          ],
+          "points_logical": [
+            [
+              56.61881977671452,
+              313.4825671408961
+            ],
+            [
+              188.19776714513557,
+              212.68724567787265
+            ]
+          ],
+          "angle_before_degrees": -21.428606529004384,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 49.15429701668929,
+          "endpoint_deviation_after_logical_pixels": 2.842170943040401e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.9085444131254974,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near left capital front short top rim",
+          "a": [
+            104,
+            488
+          ],
+          "b": [
+            196,
+            548
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              104,
+              488
+            ],
+            [
+              196,
+              548
+            ]
+          ],
+          "points_logical": [
+            [
+              16.586921850079747,
+              149.07708518079332
+            ],
+            [
+              31.259968102073366,
+              160.31729072576078
+            ]
+          ],
+          "angle_before_degrees": 33.11134196037203,
+          "angle_after_degrees": 37.45371955710517,
+          "endpoint_deviation_before_logical_pixels": 1.6708275545368387,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.637505178364694,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "raised center capital rear long top rim",
+          "a": [
+            469,
+            305
+          ],
+          "b": [
+            727,
+            195
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              469,
+              305
+            ],
+            [
+              727,
+              195
+            ]
+          ],
+          "points_logical": [
+            [
+              74.8006379585327,
+              95.1854136837082
+            ],
+            [
+              115.94896331738438,
+              61.61906769145991
+            ]
+          ],
+          "angle_before_degrees": -23.091295171818082,
+          "angle_after_degrees": -39.20551075541487,
+          "endpoint_deviation_before_logical_pixels": 13.977586335677245,
+          "endpoint_deviation_after_logical_pixels": 2.0449000074482377,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.9085444131254974,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "far right capital short upper stone rim",
+          "a": [
+            1068,
+            126
+          ],
+          "b": [
+            1143,
+            176
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1068,
+              126
+            ],
+            [
+              1143,
+              176
+            ]
+          ],
+          "points_logical": [
+            [
+              170.33492822966508,
+              35.12201173521097
+            ],
+            [
+              182.29665071770336,
+              44.53947196471435
+            ]
+          ],
+          "angle_before_degrees": 33.690067525979785,
+          "angle_after_degrees": 38.213347007346115,
+          "endpoint_deviation_before_logical_pixels": 1.1887293834008537,
+          "endpoint_deviation_after_logical_pixels": 0.2542491874103465,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.637505178364694,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near left stone shaft outer upright",
+          "a": [
+            128,
+            611
+          ],
+          "b": [
+            128,
+            825
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              128,
+              611
+            ],
+            [
+              128,
+              825
+            ]
+          ],
+          "points_logical": [
+            [
+              20.414673046251995,
+              177.1189624629088
+            ],
+            [
+              20.414673046251995,
+              227.17554248025746
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.9138755980861244,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 6,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Portal",
+      "station": 0,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Portal-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Portal-Generated01.png",
+      "source_sha256": "3f354d26d614d16566daee246e8ef78f395c45a7e9ea173d927dd3ad5fea0f7b",
+      "source_canvas": [
+        984,
+        1599
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "source_alpha128_bounds": [
+        124,
+        44,
+        924,
+        1580
+      ],
+      "requested_logical_width": 124,
+      "logical_canvas": [
+        124,
+        205
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "logical_pivot": [
+        61.99999999999999,
+        178.17631595105874
+      ],
+      "calibrated_pivot_uv": [
+        0.49999999999999994,
+        0.8691527607368719
+      ],
+      "pivot_uv": [
+        0.49999999999999994,
+        0.8691527607368719
+      ],
+      "fit_source_slopes": {
+        "up": -0.7524752475247525,
+        "down": 0.7558139534883721
+      },
+      "forward_affine": {
+        "k": -0.0016956941340698917,
+        "s": 1.0157792585194172,
+        "min_y": -1.6685630279247734,
+        "unpadded_height": 1625.8995974004729,
+        "padded_height": 1626.7741935483873
+      },
+      "inverse_uv": [
+        0.0010272941426521572,
+        1.0015657619649052,
+        -0.0010272941426521572
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.04316437669734441,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lintel long rear upper stone rim",
+          "a": [
+            169,
+            432
+          ],
+          "b": [
+            674,
+            52
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              169,
+              432
+            ],
+            [
+              674,
+              52
+            ]
+          ],
+          "points_logical": [
+            [
+              21.296747967479675,
+              55.47218513166386
+            ],
+            [
+              84.93495934959348,
+              6.722486932364684
+            ]
+          ],
+          "angle_before_degrees": -36.96055544916336,
+          "angle_after_degrees": -37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 0.8635193375105708,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.6919008893967846,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "far lintel short upper stone end",
+          "a": [
+            682,
+            52
+          ],
+          "b": [
+            854,
+            182
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              682,
+              52
+            ],
+            [
+              854,
+              182
+            ]
+          ],
+          "points_logical": [
+            [
+              85.9430894308943,
+              6.720777452099442
+            ],
+            [
+              107.61788617886178,
+              23.324635056613225
+            ]
+          ],
+          "angle_before_degrees": 37.082496965171664,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 0.22174378337557116,
+          "endpoint_deviation_after_logical_pixels": 3.552713678800501e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.697029330192508,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel long lower front stone rim",
+          "a": [
+            359,
+            629
+          ],
+          "b": [
+            859,
+            253
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              359,
+              629
+            ],
+            [
+              859,
+              253
+            ]
+          ],
+          "points_logical": [
+            [
+              45.23983739837398,
+              80.6485115273078
+            ],
+            [
+              108.24796747967478,
+              32.41190056641182
+            ]
+          ],
+          "angle_before_degrees": -36.94316586615345,
+          "angle_after_degrees": -37.436284865828306,
+          "endpoint_deviation_before_logical_pixels": 0.8849140989599992,
+          "endpoint_deviation_after_logical_pixels": 0.03041695920222054,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.6919008893967846,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "near lintel short lower stone end",
+          "a": [
+            166,
+            486
+          ],
+          "b": [
+            353,
+            627
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              166,
+              486
+            ],
+            [
+              353,
+              627
+            ]
+          ],
+          "points_logical": [
+            [
+              20.91869918699187,
+              62.38508016546863
+            ],
+            [
+              44.483739837398375,
+              80.39378423088802
+            ]
+          ],
+          "angle_before_degrees": 37.01668412106669,
+          "angle_after_degrees": 37.38752304050563,
+          "endpoint_deviation_before_logical_pixels": 0.28357575918990185,
+          "endpoint_deviation_after_logical_pixels": 0.04316437669734441,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.697029330192508,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left jamb straight outer stone upright",
+          "a": [
+            219,
+            744
+          ],
+          "b": [
+            219,
+            1026
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              219,
+              744
+            ],
+            [
+              219,
+              1026
+            ]
+          ],
+          "points_logical": [
+            [
+              27.597560975609753,
+              95.39896831252562
+            ],
+            [
+              27.597560975609753,
+              131.4962946457644
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5121951219512195,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 6,
+      "all_independent_traces_within_one_logical_pixel": true
+    },
+    {
+      "family": "Canopy",
+      "station": 7,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Canopy-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Canopy-Generated01.png",
+      "source_sha256": "14e505929f94a69324c3427250e2dd125df9eb04c995499a438998bfeda41d80",
+      "source_canvas": [
+        1315,
+        1197
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1315,
+        1197
+      ],
+      "source_alpha128_bounds": [
+        72,
+        79,
+        1298,
+        1146
+      ],
+      "requested_logical_width": 214,
+      "logical_canvas": [
+        214,
+        290
+      ],
+      "source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "logical_pivot": [
+        129.684,
+        256.675227078277
+      ],
+      "calibrated_pivot_uv": [
+        0.606,
+        0.885086989925093
+      ],
+      "pivot_uv": [
+        0.606,
+        0.885086989925093
+      ],
+      "fit_source_slopes": {
+        "up": -0.4583333333333333,
+        "down": 0.725
+      },
+      "forward_affine": {
+        "k": -0.17262973366061474,
+        "s": 1.2947230024546108,
+        "min_y": -227.00809976370837,
+        "unpadded_height": 1776.7915337018774,
+        "padded_height": 1782.0093457943926
+      },
+      "inverse_uv": [
+        0.14647730437204118,
+        1.14984410516385,
+        -0.14647730437204118
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.9489765652919324,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "countertop exposed rear wood boundary",
+          "a": [
+            560,
+            831
+          ],
+          "b": [
+            800,
+            721
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh brown tabletop/back-cloth boundary samples: (560,831),(600,812),(640,793),(680,775),(720,758),(760,739),(800,721). Source endpoints approximately +/-3 pixels; family-wide stated uncertainty remains conservative.",
+          "points_source": [
+            [
+              560,
+              831
+            ],
+            [
+              800,
+              721
+            ]
+          ],
+          "points_logical": [
+            [
+              91.13307984790873,
+              196.30232432399907
+            ],
+            [
+              130.19011406844106,
+              166.3829002946525
+            ]
+          ],
+          "angle_before_degrees": -24.623564786163612,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 12.018283344935899,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop exposed left short top boundary",
+          "a": [
+            520,
+            861
+          ],
+          "b": [
+            600,
+            919
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Independently inspected fresh wood top/side boundary samples (520,861),(560,890),(600,919), approximately +/-3 source pixels. The cloth edge is excluded.",
+          "points_source": [
+            [
+              520,
+              861
+            ],
+            [
+              600,
+              919
+            ]
+          ],
+          "points_logical": [
+            [
+              84.62357414448668,
+              203.74706363646558
+            ],
+            [
+              97.6425855513308,
+              213.72020497958104
+            ]
+          ],
+          "angle_before_degrees": 35.94211187138234,
+          "angle_after_degrees": 37.45371955710497,
+          "endpoint_deviation_before_logical_pixels": 0.5343580731535386,
+          "endpoint_deviation_after_logical_pixels": 6.394884621840902e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815324670492709,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left capital rear long stone rim",
+          "a": [
+            82,
+            613
+          ],
+          "b": [
+            211,
+            548
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              82,
+              613
+            ],
+            [
+              211,
+              548
+            ]
+          ],
+          "points_logical": [
+            [
+              13.344486692015208,
+              163.79831155221132
+            ],
+            [
+              34.33764258555133,
+              146.47875764226563
+            ]
+          ],
+          "angle_before_degrees": -26.74243692461026,
+          "angle_after_degrees": -39.52295654429474,
+          "endpoint_deviation_before_logical_pixels": 5.503743647712931,
+          "endpoint_deviation_after_logical_pixels": 1.2378634941719149,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left capital front short stone rim",
+          "a": [
+            82,
+            619
+          ],
+          "b": [
+            212,
+            704
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              82,
+              619
+            ],
+            [
+              212,
+              704
+            ]
+          ],
+          "points_logical": [
+            [
+              13.344486692015208,
+              165.0625125675358
+            ],
+            [
+              34.500380228136876,
+              179.31989068480658
+            ]
+          ],
+          "angle_before_degrees": 33.17851165939275,
+          "angle_after_degrees": 33.97681504999111,
+          "endpoint_deviation_before_logical_pixels": 2.3736550627908506,
+          "endpoint_deviation_after_logical_pixels": 1.9489765652919324,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815324670492709,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left shaft outer straight stone boundary",
+          "a": [
+            133,
+            760
+          ],
+          "b": [
+            133,
+            936
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              133,
+              760
+            ],
+            [
+              133,
+              936
+            ]
+          ],
+          "points_logical": [
+            [
+              21.644106463878327,
+              193.3384752769605
+            ],
+            [
+              21.644106463878327,
+              230.42170505981252
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.603802281368821,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop front long rigid rim",
+          "a": [
+            646,
+            951
+          ],
+          "b": [
+            1027,
+            778
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              646,
+              951
+            ],
+            [
+              1027,
+              778
+            ]
+          ],
+          "points_logical": [
+            [
+              105.12851711026615,
+              219.17031602342448
+            ],
+            [
+              167.1315589353612,
+              172.01561815182055
+            ]
+          ],
+          "angle_before_degrees": -24.42129031185458,
+          "angle_after_degrees": -37.253799376914934,
+          "endpoint_deviation_before_logical_pixels": 19.34347347928726,
+          "endpoint_deviation_after_logical_pixels": 0.3423877749837132,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9163372818175075,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "ground_landmarks": {
+        "left_stone_foot": {
+          "source_uv": [
+            0.16730038022813687,
+            0.9081035923141186
+          ],
+          "logical_pixel": [
+            35.80228136882128,
+            259.7933086491852
+          ],
+          "planar_offset_world": [
+            -281.6451558935361,
+            12.21109923418863
+          ]
+        },
+        "right_stone_foot": {
+          "source_uv": [
+            0.8692015209125475,
+            0.6040100250626567
+          ],
+          "logical_pixel": [
+            186.00912547528515,
+            157.16827956073172
+          ],
+          "planar_offset_world": [
+            168.97537642585544,
+            -389.6912838858242
+          ]
+        },
+        "table_front_ground_center": {
+          "source_uv": [
+            0.6060836501901141,
+            0.8680033416875522
+          ],
+          "logical_pixel": [
+            129.7019011406844,
+            233.4698341745394
+          ],
+          "planar_offset_world": [
+            0.053703422053246186,
+            -90.87746714507574
+          ]
+        }
+      },
+      "pivot_measurement_note": "Retain the authored (0.606,0.96) service anchor in the open ground southeast of the counter, visually reviewed on this new source. It is intentionally below the opaque object, not an alpha-bounds pivot; visible stone-foot landmarks are separately approximated with +/-10 source-pixel placement uncertainty.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "ground_landmark_source_uncertainty_pixels": 10,
+      "ground_landmark_measurement_note": "Approximate visible stone-plinth and table-foot ground centers, freshly reviewed on the new source. These are placement guides, not certified collision boundaries.",
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Equipment",
+      "station": 2,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Equipment-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Equipment-Generated01.png",
+      "source_sha256": "707b0a605831b51759ef18f8008d8479f789b4b1475a0ca74ec95594e5c46aa7",
+      "source_canvas": [
+        1620,
+        971
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1620,
+        971
+      ],
+      "source_alpha128_bounds": [
+        63,
+        77,
+        1586,
+        937
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        267
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "logical_pivot": [
+        103.99999999999999,
+        204.37205461343012
+      ],
+      "calibrated_pivot_uv": [
+        0.5199999999999999,
+        0.7654384067918731
+      ],
+      "pivot_uv": [
+        0.5199999999999999,
+        0.7654384067918731
+      ],
+      "fit_source_slopes": {
+        "up": -0.39436619718309857,
+        "down": 0.33121019108280253
+      },
+      "forward_affine": {
+        "k": 0.06667844806574685,
+        "s": 2.1115473312184094,
+        "min_y": 0.0,
+        "unpadded_height": 2158.331544479586,
+        "padded_height": 2162.7000000000003
+      },
+      "inverse_uv": [
+        -0.05268420694257445,
+        1.0548148361069554,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.2910894360637926,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "long timber header exposed front upper edge",
+          "a": [
+            433,
+            184
+          ],
+          "b": [
+            747,
+            288
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              433,
+              184
+            ],
+            [
+              747,
+              288
+            ]
+          ],
+          "points_logical": [
+            [
+              53.456790123456784,
+              51.53042925390812
+            ],
+            [
+              92.22222222222221,
+              81.22647309827344
+            ]
+          ],
+          "angle_before_degrees": 18.325396796745498,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 16.856537671525814,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left return stone header upper long rim",
+          "a": [
+            96,
+            273
+          ],
+          "b": [
+            309,
+            189
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              96,
+              273
+            ],
+            [
+              309,
+              189
+            ]
+          ],
+          "points_logical": [
+            [
+              11.851851851851851,
+              71.9572286959182
+            ],
+            [
+              38.148148148148145,
+              51.81309704353026
+            ]
+          ],
+          "angle_before_degrees": -21.522600107907074,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 9.773761282017569,
+          "endpoint_deviation_after_logical_pixels": 3.552713678800501e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815842414623475,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "central bench near top stone rim",
+          "a": [
+            649,
+            638
+          ],
+          "b": [
+            844,
+            711
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              649,
+              638
+            ],
+            [
+              844,
+              711
+            ]
+          ],
+          "points_logical": [
+            [
+              80.12345679012346,
+              171.65944569284133
+            ],
+            [
+              104.19753086419753,
+              192.29466205725672
+            ]
+          ],
+          "angle_before_degrees": 20.523838489129012,
+          "angle_after_degrees": 40.60170037974895,
+          "endpoint_deviation_before_logical_pixels": 9.429464988666753,
+          "endpoint_deviation_after_logical_pixels": 2.1934056967362814,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "rear left cap right short top stone edge",
+          "a": [
+            359,
+            161
+          ],
+          "b": [
+            428,
+            125
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              359,
+              161
+            ],
+            [
+              428,
+              125
+            ]
+          ],
+          "points_logical": [
+            [
+              44.32098765432099,
+              44.92551644219346
+            ],
+            [
+              52.839506172839506,
+              36.10886323141245
+            ]
+          ],
+          "angle_before_degrees": -27.552811576717797,
+          "angle_after_degrees": -45.985290252753664,
+          "endpoint_deviation_before_logical_pixels": 2.081119330272775,
+          "endpoint_deviation_after_logical_pixels": 2.2910894360637926,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.815842414623475,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right upright exposed outer edge",
+          "a": [
+            1544,
+            594
+          ],
+          "b": [
+            1544,
+            767
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1544,
+              594
+            ],
+            [
+              1544,
+              767
+            ]
+          ],
+          "points_logical": [
+            [
+              190.61728395061726,
+              167.55686895768497
+            ],
+            [
+              190.61728395061726,
+              212.6553489948189
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.9753086419753085,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "exposed rear long timber silhouette",
+          "a": [
+            900,
+            289
+          ],
+          "b": [
+            1000,
+            328
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Independent second-agent inspection of the new exposed beam silhouette; short clean span avoids the adjoining drape. This is a local disagreement check, not a substitute fit.",
+          "points_source": [
+            [
+              900,
+              289
+            ],
+            [
+              1000,
+              328
+            ]
+          ],
+          "points_logical": [
+            [
+              111.1111111111111,
+              82.74663975077685
+            ],
+            [
+              123.45679012345678,
+              93.736539840171
+            ]
+          ],
+          "angle_before_degrees": 21.30578361782877,
+          "angle_after_degrees": 41.67489790644915,
+          "endpoint_deviation_before_logical_pixels": 4.642523989123186,
+          "endpoint_deviation_after_logical_pixels": 1.5325612854561506,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 5.552421385227932,
+          "after_within_one_logical_pixel": false
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Merchant",
+      "station": 4,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Merchant-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Merchant-Generated01.png",
+      "source_sha256": "54b99454c47990eced45e106b6a434b48b1a7652659e3378970ef489a5b420b0",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        87,
+        59,
+        1183,
+        1188
+      ],
+      "requested_logical_width": 140,
+      "logical_canvas": [
+        140,
+        194
+      ],
+      "source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "logical_pivot": [
+        72.10000000000001,
+        150.46644951742965
+      ],
+      "calibrated_pivot_uv": [
+        0.515,
+        0.7756002552444827
+      ],
+      "pivot_uv": [
+        0.515,
+        0.7756002552444827
+      ],
+      "fit_source_slopes": {
+        "up": -0.5588235294117647,
+        "down": 0.5546218487394958
+      },
+      "forward_affine": {
+        "k": 0.0028907337476187234,
+        "s": 1.3759892638665416,
+        "min_y": 0.0,
+        "unpadded_height": 1729.115517008157,
+        "padded_height": 1737.6857142857143
+      },
+      "inverse_uv": [
+        -0.002100840336134409,
+        1.0070676582318794,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.1069619980913448,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "left counter capital front upper stone rim",
+          "a": [
+            213,
+            693
+          ],
+          "b": [
+            332,
+            759
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              213,
+              693
+            ],
+            [
+              332,
+              759
+            ]
+          ],
+          "points_logical": [
+            [
+              23.779904306220093,
+              106.5268581026203
+            ],
+            [
+              37.06539074960128,
+              116.70413116670497
+            ]
+          ],
+          "angle_before_degrees": 29.013707760902406,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 2.808852011453089,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.8211166348109233,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left counter capital side upper stone rim",
+          "a": [
+            214,
+            694
+          ],
+          "b": [
+            248,
+            675
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Short visible back/left stone-cap boundary before the clay urn occludes it. Previous longer endpoint would land under the urn; this trace deliberately stops at the visible segment. Short span and stepped pixels make the reported uncertainty material.",
+          "points_source": [
+            [
+              214,
+              694
+            ],
+            [
+              248,
+              675
+            ]
+          ],
+          "points_logical": [
+            [
+              23.891547049441787,
+              106.68080004812747
+            ],
+            [
+              27.687400318979265,
+              103.77300774410327
+            ]
+          ],
+          "angle_before_degrees": -29.197486046064476,
+          "angle_after_degrees": -37.45371955710524,
+          "endpoint_deviation_before_logical_pixels": 0.7865801828120698,
+          "endpoint_deviation_after_logical_pixels": 9.325873406851315e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.831443977067169,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap short right top edge",
+          "a": [
+            454,
+            68
+          ],
+          "b": [
+            501,
+            98
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              454,
+              68
+            ],
+            [
+              501,
+              98
+            ]
+          ],
+          "points_logical": [
+            [
+              50.685805422647526,
+              10.59262586045305
+            ],
+            [
+              55.933014354066984,
+              15.216370626241568
+            ]
+          ],
+          "angle_before_degrees": 32.550003492193404,
+          "angle_after_degrees": 41.38591394359342,
+          "endpoint_deviation_before_logical_pixels": 0.6703129471474286,
+          "endpoint_deviation_after_logical_pixels": 0.6041495219903732,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.8211166348109233,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap short left top edge",
+          "a": [
+            408,
+            98
+          ],
+          "b": [
+            447,
+            69
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              408,
+              98
+            ],
+            [
+              447,
+              69
+            ]
+          ],
+          "points_logical": [
+            [
+              45.55023923444976,
+              15.186356787809355
+            ],
+            [
+              49.90430622009569,
+              10.743985970396148
+            ]
+          ],
+          "angle_before_degrees": -36.634113875967415,
+          "angle_after_degrees": -45.57514951468029,
+          "endpoint_deviation_before_logical_pixels": 0.09776926589283869,
+          "endpoint_deviation_after_logical_pixels": 1.1069619980913448,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.831443977067169,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right front mast outer upright",
+          "a": [
+            1109,
+            651
+          ],
+          "b": [
+            1109,
+            824
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              1109,
+              651
+            ],
+            [
+              1109,
+              824
+            ]
+          ],
+          "points_logical": [
+            [
+              123.81180223285486,
+              100.36401661120566
+            ],
+            [
+              123.81180223285486,
+              126.94014098987202
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.7862838915470494,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": false
+    },
+    {
+      "family": "Library",
+      "station": 6,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Library-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Library-Generated01.png",
+      "source_sha256": "425d9cba8cee5d8caedfdd812e683340b30e3c9529fbd63e3d2879e6def2bd9c",
+      "source_canvas": [
+        972,
+        1619
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "source_alpha128_bounds": [
+        117,
+        116,
+        866,
+        1546
+      ],
+      "requested_logical_width": 70,
+      "logical_canvas": [
+        70,
+        147
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "logical_pivot": [
+        35.0,
+        129.80345173265403
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8830166784534288
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8830166784534288
+      ],
+      "fit_source_slopes": {
+        "up": -0.5748987854251012,
+        "down": 0.6867749419953596
+      },
+      "forward_affine": {
+        "k": -0.06792731448357592,
+        "s": 1.2143304984010161,
+        "min_y": -66.0253496780358,
+        "unpadded_height": 2032.0264265892808,
+        "padded_height": 2041.1999999999998
+      },
+      "inverse_uv": [
+        0.03358357757451854,
+        1.0382496856038852,
+        -0.03358357757451854
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.1234069230425803e-14,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.38267764792115955,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "top slab long front upper stone rim",
+          "a": [
+            178,
+            348
+          ],
+          "b": [
+            609,
+            644
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              178,
+              348
+            ],
+            [
+              609,
+              644
+            ]
+          ],
+          "points_logical": [
+            [
+              12.818930041152264,
+              34.317377654368215
+            ],
+            [
+              43.858024691358025,
+              58.09470363060234
+            ]
+          ],
+          "angle_before_degrees": 34.48030402840897,
+          "angle_after_degrees": 37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 2.4604535482505834,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.3601836694691345,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "top slab right short upper stone rim",
+          "a": [
+            609,
+            644
+          ],
+          "b": [
+            856,
+            502
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              609,
+              644
+            ],
+            [
+              856,
+              502
+            ]
+          ],
+          "points_logical": [
+            [
+              43.858024691358025,
+              58.09470363060234
+            ],
+            [
+              61.64609053497943,
+              44.46825463726168
+            ]
+          ],
+          "angle_before_degrees": -29.89454341936897,
+          "angle_after_degrees": -37.453719557105124,
+          "endpoint_deviation_before_logical_pixels": 3.400111544780998,
+          "endpoint_deviation_after_logical_pixels": 1.2434497875801753e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2036433562559554,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "middle shelf long front upper stone rim",
+          "a": [
+            229,
+            668
+          ],
+          "b": [
+            575,
+            910
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              229,
+              668
+            ],
+            [
+              575,
+              910
+            ]
+          ],
+          "points_logical": [
+            [
+              16.491769547325106,
+              62.05246268675134
+            ],
+            [
+              41.409465020576135,
+              81.52320248728736
+            ]
+          ],
+          "angle_before_degrees": 34.96978668026717,
+          "angle_after_degrees": 38.00414404040741,
+          "endpoint_deviation_before_logical_pixels": 1.6600786135202155,
+          "endpoint_deviation_after_logical_pixels": 0.38267764792115955,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.3601836694691345,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right foot lower stone edge",
+          "a": [
+            636,
+            1513
+          ],
+          "b": [
+            853,
+            1388
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              636,
+              1513
+            ],
+            [
+              853,
+              1388
+            ]
+          ],
+          "points_logical": [
+            [
+              45.802469135802475,
+              133.95822378837997
+            ],
+            [
+              61.43004115226338,
+              121.96521168136927
+            ]
+          ],
+          "angle_before_degrees": -29.94352857261202,
+          "angle_after_degrees": -37.50358665998569,
+          "endpoint_deviation_before_logical_pixels": 2.9693570894827936,
+          "endpoint_deviation_after_logical_pixels": 0.02159740435918245,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2036433562559554,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right cabinet front timber upright",
+          "a": [
+            625,
+            919
+          ],
+          "b": [
+            625,
+            1290
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              625,
+              919
+            ],
+            [
+              625,
+              1290
+            ]
+          ],
+          "points_logical": [
+            [
+              45.010288065843625,
+              82.0656743116702
+            ],
+            [
+              45.010288065843625,
+              114.51028649631463
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.1522633744855968,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": true
+    },
+    {
+      "family": "Chest",
+      "station": 1,
+      "source": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Chest-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/OriginalStyle-20261010/Props/Chest-Generated01.png",
+      "source_sha256": "e5f079b37db2c6a087e719ca5e9c53db6201372bd66b18117edbe974cfc0f21b",
+      "source_canvas": [
+        1197,
+        1314
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1197,
+        1314
+      ],
+      "source_alpha128_bounds": [
+        134,
+        209,
+        1119,
+        1223
+      ],
+      "requested_logical_width": 62,
+      "logical_canvas": [
+        62,
+        85
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "logical_pivot": [
+        31.0,
+        70.3185893158507
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8272775213629494
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8272775213629494
+      ],
+      "fit_source_slopes": {
+        "up": -0.614406779661017,
+        "down": 0.6397849462365591
+      },
+      "forward_affine": {
+        "k": -0.015500663160434192,
+        "s": 1.2215747039325267,
+        "min_y": -18.554293803039727,
+        "unpadded_height": 1623.7034547703797,
+        "padded_height": 1641.0483870967744
+      },
+      "inverse_uv": [
+        0.011559233405983289,
+        1.0223650405846394,
+        -0.011559233405983289
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.589831887686719,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "front lower straight timber frame",
+          "a": [
+            272,
+            851
+          ],
+          "b": [
+            644,
+            1089
+          ],
+          "family": "down",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              272,
+              851
+            ],
+            [
+              644,
+              1089
+            ]
+          ],
+          "points_logical": [
+            [
+              14.088554720133667,
+              54.58787599092637
+            ],
+            [
+              33.356725146198826,
+              69.34815087488302
+            ]
+          ],
+          "angle_before_degrees": 32.610500962699014,
+          "angle_after_degrees": 37.453719557105146,
+          "endpoint_deviation_before_logical_pixels": 2.4327895038396887,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.660062532773804,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right lower straight timber frame",
+          "a": [
+            824,
+            1101
+          ],
+          "b": [
+            1060,
+            956
+          ],
+          "family": "up",
+          "fit": true,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              824,
+              1101
+            ],
+            [
+              1060,
+              956
+            ]
+          ],
+          "points_logical": [
+            [
+              42.68003341687552,
+              69.96290791653327
+            ],
+            [
+              54.90392648287385,
+              60.59886256004464
+            ]
+          ],
+          "angle_before_degrees": -31.566847726454053,
+          "angle_after_degrees": -37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 1.853602582887959,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.6343705396991994,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front upper straight timber frame",
+          "a": [
+            267,
+            684
+          ],
+          "b": [
+            627,
+            915
+          ],
+          "family": "down",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              267,
+              684
+            ],
+            [
+              627,
+              915
+            ]
+          ],
+          "points_logical": [
+            [
+              13.829573934837091,
+              44.025320202340204
+            ],
+            [
+              32.476190476190474,
+              58.3523194571278
+            ]
+          ],
+          "angle_before_degrees": 32.68693654101055,
+          "angle_after_degrees": 37.53662575755615,
+          "endpoint_deviation_before_logical_pixels": 2.319224703772422,
+          "endpoint_deviation_after_logical_pixels": 0.04286227031341916,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.660062532773804,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right upper straight bronze rail",
+          "a": [
+            786,
+            861
+          ],
+          "b": [
+            1086,
+            686
+          ],
+          "family": "up",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              786,
+              861
+            ],
+            [
+              1086,
+              686
+            ]
+          ],
+          "points_logical": [
+            [
+              40.71177944862155,
+              54.80792710441129
+            ],
+            [
+              56.25062656641604,
+              43.494311505036194
+            ]
+          ],
+          "angle_before_degrees": -30.25643716352927,
+          "angle_after_degrees": -36.0578351375352,
+          "endpoint_deviation_before_logical_pixels": 2.839120001681697,
+          "endpoint_deviation_after_logical_pixels": 0.589831887686719,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.6343705396991994,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front corner straight vertical band",
+          "a": [
+            704,
+            963
+          ],
+          "b": [
+            704,
+            1099
+          ],
+          "family": "vertical",
+          "fit": false,
+          "measurement_note": "Endpoints selected on this new source's visible rigid boundary; stepped pixels and small occlusions contribute the stated uncertainty.",
+          "points_source": [
+            [
+              704,
+              963
+            ],
+            [
+              704,
+              1099
+            ]
+          ],
+          "points_logical": [
+            [
+              36.464494569757726,
+              61.32759610957165
+            ],
+            [
+              36.464494569757726,
+              69.93270714011389
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.8287385129490392,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "pivot_measurement_note": "Retain the authored service ground anchor, visually reviewed against this new object's lower support footprint. This is a semantic placement anchor, not an alpha-bounds-derived center or a claim that every point is in contact; final engine contact review is required.",
+      "source_endpoint_uncertainty_pixels": 8,
+      "all_independent_traces_within_one_logical_pixel": true
+    }
+  ]
+}

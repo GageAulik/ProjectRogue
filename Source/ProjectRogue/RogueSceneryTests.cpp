@@ -5,12 +5,19 @@
 #include "RogueSpriteComponent.h"
 #include "RogueWorldInteraction.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
+#include "RogueLobbyProp.h"
 #include "Engine/Engine.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "Components/MeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "ProceduralMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/Material.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/ScopeExit.h"
 #include "UObject/GarbageCollection.h"
 
@@ -32,58 +39,66 @@ bool FRogueSanctuarySceneryTest::RunTest(const FString& Parameters)
     // No game instance or progression subsystem is initialized: player saves are never accessed.
     ARogueArena* Arena=World->SpawnActor<ARogueArena>();
     if(!TestNotNull(TEXT("Sanctuary arena"),Arena)) return false;
+    auto* Prop=World->SpawnActor<ARogueLobbyProp>();
+    if(!TestNotNull(TEXT("Independently placed prop fixture"),Prop))return false;
+    Prop->LayerId=TEXT("EditableFixture");Prop->ServiceId=TEXT("Forge");
+    Prop->Material=UMaterial::GetDefaultMaterial(MD_Surface);
+    Prop->NativeSize=FVector2D(116,114);Prop->Pivot=FVector2D(.5,.9);
+    Prop->InteractionOffset=FVector(35,60,0);
+    const FTransform Authored(FRotator(0,31,0),FVector(137,-94,0),FVector(1.25,.8,1));
+    Prop->SetActorTransform(Authored);Prop->RefreshArt();
+    auto* SavedBody=Prop->Body.Get();
     Arena->SetSanctuary(true);
-    const int32 OriginalCount=Arena->GetActivePieceCount();
-    TInlineComponentArray<URogueArtSpriteComponent*> Art(Arena);
-    UStaticMeshComponent* Floor=nullptr;
-    URogueArtSpriteComponent* Armory=nullptr;
-    TArray<TWeakObjectPtr<URogueArtSpriteComponent>> SavedArt;
-    TArray<TWeakObjectPtr<UTexture2D>> SavedTextures;
-    TArray<TWeakObjectPtr<UMaterialInterface>> SavedMaterials;
-    for(URogueArtSpriteComponent* Piece:Art)
+    const auto CheckPresentation=[&,this](const TCHAR* Stage)
     {
-        if(Piece->ComponentHasTag(TEXT("Armory"))) Armory=Piece;
-        SavedArt.Add(Piece); SavedTextures.Add(Piece->GetArtTexture()); SavedMaterials.Add(Piece->GetMaterial(0));
-    }
-    TInlineComponentArray<UStaticMeshComponent*> Geometry(Arena);
-    for(auto* Piece:Geometry)if(Piece->ComponentHasTag(TEXT("SanctuaryFloor")))Floor=Piece;
-    if(!TestNotNull(TEXT("Analytic ritual overlay above the constructed courtyard"),Floor)||!TestNotNull(TEXT("Armory scenery"),Armory)) return false;
-    TestTrue(TEXT("The courtyard overlay uses the original lobby material"),Floor->GetMaterial(0)&&
-        Floor->GetMaterial(0)->GetBaseMaterial()->GetName()==TEXT("M_LobbyCourt"));
-    TestTrue(TEXT("Courtyard paving remains in the gameplay ground plane"),
-        Floor->GetComponentRotation().Equals(FRotator::ZeroRotator,.01f));
-    TestTrue(TEXT("Upright armory faces the approved production camera"),
-        FVector::DotProduct(Armory->GetUpVector(),RogueWorldProjection::TowardCamera())>.999f);
-    for(URogueArtSpriteComponent* Piece:Art)
-    {
-        TestTrue(TEXT("The courtyard draws behind every upright prop and ambient effect regardless of distance"),
-            Floor->TranslucencySortPriority<Piece->TranslucencySortPriority);
-    }
-
-    CollectGarbage(RF_NoFlags,true);
-    TestEqual(TEXT("Garbage collection retains every sanctuary component"),Arena->GetActivePieceCount(),OriginalCount);
-    TestTrue(TEXT("The constructed courtyard overlay stays registered after collection"),IsValid(Floor)&&Floor->IsRegistered()&&Floor->GetMaterial(0));
-    for(int32 Index=0;Index<SavedArt.Num();++Index)
-    {
-        URogueArtSpriteComponent* Piece=SavedArt[Index].Get();
-        if(!TestNotNull(TEXT("Scenery component survives collection"),Piece)) continue;
-        TestTrue(TEXT("Scenery stays registered and visible"),Piece->IsRegistered()&&Piece->IsVisible());
-        TestTrue(TEXT("Texture ownership survives collection"),SavedTextures[Index].IsValid()&&Piece->GetArtTexture()==SavedTextures[Index].Get());
-        TestTrue(TEXT("Material ownership survives collection"),SavedMaterials[Index].IsValid()&&Piece->GetMaterial(0)==SavedMaterials[Index].Get());
-        TestNotNull(TEXT("Scenery has a live dynamic material"),Cast<UMaterialInstanceDynamic>(Piece->GetMaterial(0)));
-    }
-    Arena->SetSanctuary(false);
-    Arena->SetSanctuary(true);
-    TestEqual(TEXT("Returning from streamed terrain reconstructs the same complete courtyard"),Arena->GetActivePieceCount(),OriginalCount);
-    TInlineComponentArray<UStaticMeshComponent*> Rebuilt(Arena);
-    int32 Backgrounds=0;
-    for(UStaticMeshComponent* Piece:Rebuilt)
-        if(Piece->ComponentHasTag(TEXT("SanctuaryFloor")))
+        const FString Prefix=FString(Stage)+TEXT(": ");
+        TestTrue(Prefix+TEXT("authored scene activation is registered"),Arena->Tags.Contains(TEXT("LobbyAuthoredActive")));
+        TestTrue(Prefix+TEXT("manual actor location, rotation and scale remain authoritative"),Prop->GetActorTransform().Equals(Authored,.001));
+        TestTrue(Prefix+TEXT("the independent prop remains visible in the lobby"),!Prop->IsHidden()&&Prop->Body->IsVisible());
+        TestTrue(Prefix+TEXT("the body remains the same independently owned component"),Prop->Body==SavedBody&&SavedBody->GetOwner()==Prop&&SavedBody->IsRegistered());
+        TestTrue(Prefix+TEXT("render art does not block movement"),SavedBody->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+        TestTrue(Prefix+TEXT("child canvas dimensions retain the three-unit native scale"),
+            SavedBody->GetRelativeScale3D().Equals(FVector(3.48,3.42,1),.001));
+        const FVector Expected=Authored.TransformPosition(RogueWorldProjection::AnchorOffset(348,342,Prop->Pivot));
+        TestTrue(Prefix+TEXT("the art center follows the edited actor and its foot pivot"),SavedBody->GetComponentLocation().Equals(Expected,.01));
+        TestTrue(Prefix+TEXT("interaction offsets follow edited actor rotation and scale"),
+            Prop->GetInteractionPosition().Equals(Authored.TransformPosition(Prop->InteractionOffset),.001));
+        int32 Floors=0;
+        TInlineComponentArray<UProceduralMeshComponent*> Geometry(Arena);
+        for(auto* Piece:Geometry)
         {
-            ++Backgrounds;
-            TestTrue(TEXT("The rebuilt floor retains its background layer"),Piece->TranslucencySortPriority<0);
+            if(!Piece->ComponentHasTag(TEXT("SanctuaryFloor")))continue;
+            ++Floors;
+            TestTrue(Prefix+TEXT("independent support floor is hidden registered query geometry"),
+                Piece->IsRegistered()&&(!Piece->IsVisible()||Piece->bHiddenInGame)&&
+                Piece->GetCollisionEnabled()==ECollisionEnabled::QueryOnly&&Piece->GetCollisionResponseToChannel(ECC_Visibility)==ECR_Block&&
+                Piece->ContainsPhysicsTriMeshData(true));
+            int32 Triangles=0;
+            for(int32 Index=0;Index<Piece->GetNumSections();++Index)
+                if(const auto* Section=Piece->GetProcMeshSection(Index))
+                {
+                    Triangles+=Section->ProcIndexBuffer.Num()/3;
+                    TestTrue(Prefix+TEXT("support floor retains collision"),Section->bEnableCollision);
+                }
+            TestTrue(Prefix+TEXT("support floor has actual triangles"),Triangles>0);
         }
-    TestEqual(TEXT("Exactly one authored courtyard floor is rebuilt"),Backgrounds,1);
+        TestEqual(Prefix+TEXT("one independent physical floor"),Floors,1);
+    };
+    CheckPresentation(TEXT("Initial authored lobby"));
+    const TWeakObjectPtr<UMaterialInterface> SavedMaterial=SavedBody->GetMaterial(0);
+    CollectGarbage(RF_NoFlags,true);
+    TestTrue(TEXT("Independent material survives garbage collection"),SavedMaterial.IsValid()&&SavedBody->GetMaterial(0)==SavedMaterial.Get());
+    CheckPresentation(TEXT("After garbage collection"));
+    Prop->OnConstruction(Prop->GetActorTransform());Prop->RefreshArt();
+    CheckPresentation(TEXT("After repeated construction and refresh"));
+    Arena->BuildArena();
+    CheckPresentation(TEXT("After terrain manager rebuild"));
+    Arena->SetSanctuary(false);
+    TestTrue(TEXT("Leaving hides independent lobby artwork without destroying it"),Prop->IsHidden()&&Prop->Body==SavedBody&&SavedBody->IsRegistered());
+    TestTrue(TEXT("Leaving preserves manual actor transforms"),Prop->GetActorTransform().Equals(Authored,.001));
+    Arena->SetSanctuary(true);
+    CheckPresentation(TEXT("After expedition return"));
+    AddInfo(TEXT("Construction, GC, terrain rebuild and lobby transitions preserve authored actor transforms; a separate fresh commandlet verifies serialized save/reopen persistence."));
     return true;
 }
 

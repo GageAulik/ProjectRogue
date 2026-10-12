@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1197" height="1314" viewBox="0 0 1197 1314">
+<rect width="100%" height="100%" fill="#141b24"/>
+<image href="../Props/Chest-Generated01.png" width="1197" height="1314" transform="" style="image-rendering:pixelated"/>
+<line x1="272" y1="851" x2="644" y2="1089" stroke="#ffd16a" stroke-width="2.9925"/>
+<circle cx="272" cy="851" r="4.788" fill="#ffd16a"/>
+<circle cx="644" cy="1089" r="4.788" fill="#ffd16a"/>
+<text x="277.985" y="845.015" font-family="sans-serif" font-size="33.25" fill="#ffd16a">1</text>
+<line x1="824" y1="1101" x2="1060" y2="956" stroke="#ffd16a" stroke-width="2.9925"/>
+<circle cx="824" cy="1101" r="4.788" fill="#ffd16a"/>
+<circle cx="1060" cy="956" r="4.788" fill="#ffd16a"/>
+<text x="829.985" y="1095.015" font-family="sans-serif" font-size="33.25" fill="#ffd16a">2</text>
+<line x1="267" y1="684" x2="627" y2="915" stroke="#57dec8" stroke-width="2.9925"/>
+<circle cx="267" cy="684" r="4.788" fill="#57dec8"/>
+<circle cx="627" cy="915" r="4.788" fill="#57dec8"/>
+<text x="272.985" y="678.015" font-family="sans-serif" font-size="33.25" fill="#57dec8">3</text>
+<line x1="786" y1="861" x2="1086" y2="686" stroke="#57dec8" stroke-width="2.9925"/>
+<circle cx="786" cy="861" r="4.788" fill="#57dec8"/>
+<circle cx="1086" cy="686" r="4.788" fill="#57dec8"/>
+<text x="791.985" y="855.015" font-family="sans-serif" font-size="33.25" fill="#57dec8">4</text>
+<line x1="704" y1="963" x2="704" y2="1099" stroke="#57dec8" stroke-width="2.9925"/>
+<circle cx="704" cy="963" r="4.788" fill="#57dec8"/>
+<circle cx="704" cy="1099" r="4.788" fill="#57dec8"/>
+<text x="709.985" y="957.015" font-family="sans-serif" font-size="33.25" fill="#57dec8">5</text>
+<path d="M 583.5375 1103.76 H 613.4625 M 598.5 1088.7975 V 1118.7225" fill="none" stroke="#f6f6ff" stroke-width="4.4887500000000005"/>
+</svg>

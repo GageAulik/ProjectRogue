@@ -1,0 +1,930 @@
+{
+  "measurement": "Active enabled reference body SpriteRenderers; mesh-corrected trimmed-image alpha geometry. No reference pixels imported or saved.",
+  "body_bottom_note": "Alpha bottom-center is a reproducible base anchor for replacement body art, not necessarily the physical collision/ground patch center. It can include foreground stone fragments. Existing source sprite transform origin and ground-layer anchor are separate.",
+  "pillars": [
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_03_Top",
+      "hierarchy": "Environment/PillarsChest/PillarCavernMainTop_Armory_Fab_03/Sprite",
+      "source_sprite_anchor_world_xy": [
+        11.083166122436523,
+        0.37499433755874634
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        11.59358278910319,
+        0.166661004225413
+      ],
+      "body_alpha_world_aabb_xy": [
+        9.93733278910319,
+        0.166661004225413,
+        13.24983278910319,
+        4.333327670892079
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        200
+      ],
+      "body_alpha_display_dimensions_px": [
+        477.0,
+        599.9999999999999
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.6896551724137931,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1875,
+        -0.25,
+        2.2083332538604736,
+        4.0
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        204
+      ],
+      "serialized_texture_rect_offset_px": [
+        29.076120376586914,
+        31.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_08_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_10/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -3.666611433029175,
+        7.770716190338135
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -3.135361393292745,
+        7.541549513737361
+      ],
+      "body_alpha_world_aabb_xy": [
+        -4.791611393292745,
+        7.541549513737361,
+        -1.479111393292745,
+        11.708216180404026
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        200
+      ],
+      "body_alpha_display_dimensions_px": [
+        476.99999999999994,
+        599.9999999999998
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.6896551724137931,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1666666269302368,
+        -0.2708333432674408,
+        2.2291667461395264,
+        3.9791667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        204
+      ],
+      "serialized_texture_rect_offset_px": [
+        34.07612228393555,
+        12.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_09_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_09/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -7.062499046325684,
+        9.458332061767578
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -6.5312490065892534,
+        8.999998728434244
+      ],
+      "body_alpha_world_aabb_xy": [
+        -8.187499006589254,
+        8.999998728434244,
+        -4.874999006589254,
+        13.395832061767578
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        211
+      ],
+      "body_alpha_display_dimensions_px": [
+        477.0,
+        633.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.7275862068965517,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1666666269302368,
+        -0.5,
+        2.2291667461395264,
+        3.9791667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        215
+      ],
+      "serialized_texture_rect_offset_px": [
+        36.07612228393555,
+        28.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_04_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_04/Sprite",
+      "source_sprite_anchor_world_xy": [
+        1.437499761581421,
+        -1.687499761581421
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        1.5729164282480876,
+        -1.916666438182195
+      ],
+      "body_alpha_world_aabb_xy": [
+        0.7916664282480875,
+        -1.916666438182195,
+        2.354166428248088,
+        1.1250002284844718
+      ],
+      "body_alpha_native_dimensions_px": [
+        75,
+        146
+      ],
+      "body_alpha_display_dimensions_px": [
+        225.00000000000006,
+        438.00000000000006
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.503448275862069,
+      "serialized_mesh_local_aabb_xy": [
+        -0.6875,
+        -0.2708333432674408,
+        0.9583333134651184,
+        2.8541667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        79,
+        150
+      ],
+      "serialized_texture_rect_offset_px": [
+        71.01290893554688,
+        25.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_06_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_06/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -4.083332538604736,
+        1.0416665077209473
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -4.031249125798543,
+        -0.020833492279052734
+      ],
+      "body_alpha_world_aabb_xy": [
+        -6.062499125798543,
+        -0.020833492279052734,
+        -1.999999125798543,
+        2.645833174387614
+      ],
+      "body_alpha_native_dimensions_px": [
+        195,
+        128
+      ],
+      "body_alpha_display_dimensions_px": [
+        585.0,
+        384.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.4413793103448276,
+      "serialized_mesh_local_aabb_xy": [
+        -2.0208332538604736,
+        -1.5625,
+        2.125000238418579,
+        1.6458333730697632
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        199,
+        154
+      ],
+      "serialized_texture_rect_offset_px": [
+        18.019643783569336,
+        9.076120376586914
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_03_TopA",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_03/Sprite",
+      "source_sprite_anchor_world_xy": [
+        4.187499523162842,
+        -2.729125499725342
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        3.906249523162842,
+        -3.083292176326116
+      ],
+      "body_alpha_world_aabb_xy": [
+        3.5416661898295083,
+        -3.083292176326116,
+        4.270832856496175,
+        -0.7082921763261161
+      ],
+      "body_alpha_native_dimensions_px": [
+        35,
+        114
+      ],
+      "body_alpha_display_dimensions_px": [
+        104.99999999999997,
+        342.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.3931034482758621,
+      "serialized_mesh_local_aabb_xy": [
+        -0.6875,
+        -0.3958333432674408,
+        0.125,
+        2.0625
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        39,
+        118
+      ],
+      "serialized_texture_rect_offset_px": [
+        70.01290893554688,
+        76.02674865722656
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_07_Statue",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_07/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -1.499999761581421,
+        6.687499046325684
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -1.4479163885116577,
+        6.45833236972491
+      ],
+      "body_alpha_world_aabb_xy": [
+        -2.6874997218449908,
+        6.45833236972491,
+        -0.20833305517832423,
+        12.58333236972491
+      ],
+      "body_alpha_native_dimensions_px": [
+        119,
+        294
+      ],
+      "body_alpha_display_dimensions_px": [
+        357.0,
+        882.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.013793103448276,
+      "serialized_mesh_local_aabb_xy": [
+        -1.2291666269302368,
+        -0.2708333432674408,
+        1.3333333730697632,
+        5.9375
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        123,
+        298
+      ],
+      "serialized_texture_rect_offset_px": [
+        26.076120376586914,
+        24.047704696655273
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_07_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_07/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -8.166665077209473,
+        3.354166269302368
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -8.604165116945902,
+        2.416666249434153
+      ],
+      "body_alpha_world_aabb_xy": [
+        -10.08333178361257,
+        2.416666249434153,
+        -7.124998450279236,
+        7.52083291610082
+      ],
+      "body_alpha_native_dimensions_px": [
+        142,
+        245
+      ],
+      "body_alpha_display_dimensions_px": [
+        426.0000000000001,
+        734.9999999999999
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.8448275862068966,
+      "serialized_mesh_local_aabb_xy": [
+        -1.9583333730697632,
+        -0.9791666865348816,
+        1.0833333730697632,
+        4.208333492279053
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        146,
+        249
+      ],
+      "serialized_texture_rect_offset_px": [
+        19.026750564575195,
+        25.01291275024414
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernTunnelTop_Spr_03",
+      "hierarchy": "Environment/Pillars/PillarCavernTunnel_Fab_03/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -15.312498092651367,
+        -0.5833332538604736
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -15.781248172124227,
+        -1.4583334128061929
+      ],
+      "body_alpha_world_aabb_xy": [
+        -17.437498172124226,
+        -1.4583334128061929,
+        -14.124998172124227,
+        3.2916665871938067
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        228
+      ],
+      "body_alpha_display_dimensions_px": [
+        476.9999999999998,
+        684.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.7862068965517242,
+      "serialized_mesh_local_aabb_xy": [
+        -2.1666667461395264,
+        -0.9583334922790527,
+        1.2291666269302368,
+        3.9166667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        234
+      ],
+      "serialized_texture_rect_offset_px": [
+        66.07611846923828,
+        32.04290771484375
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernTunnelTop_Spr_04",
+      "hierarchy": "Environment/Pillars/PillarCavernTunnel_Fab_04/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -18.083330154418945,
+        -1.874999761581421
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -18.531246503194172,
+        -2.812499781449636
+      ],
+      "body_alpha_world_aabb_xy": [
+        -20.187496503194172,
+        -2.812499781449636,
+        -16.874996503194172,
+        1.9166668852170305
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        227
+      ],
+      "body_alpha_display_dimensions_px": [
+        477.0,
+        680.9999999999999
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.7827586206896552,
+      "serialized_mesh_local_aabb_xy": [
+        -2.1458330154418945,
+        -0.9791666865348816,
+        1.2500003576278687,
+        3.8333332538604736
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        231
+      ],
+      "serialized_texture_rect_offset_px": [
+        54.07612228393555,
+        32.04290771484375
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernTunnelTop_Spr_01",
+      "hierarchy": "Environment/Pillars/PillarCavernTunnel_Fab_01/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -9.791665077209473,
+        2.187499761581421
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -10.031248013178507,
+        1.2291663090387979
+      ],
+      "body_alpha_world_aabb_xy": [
+        -11.979164679845175,
+        1.2291663090387979,
+        -8.08333134651184,
+        6.604166309038798
+      ],
+      "body_alpha_native_dimensions_px": [
+        187,
+        258
+      ],
+      "body_alpha_display_dimensions_px": [
+        561.0000000000001,
+        774.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.8896551724137931,
+      "serialized_mesh_local_aabb_xy": [
+        -2.229166269302368,
+        -1.0000001192092896,
+        1.7500003576278687,
+        4.458333492279053
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        191,
+        262
+      ],
+      "serialized_texture_rect_offset_px": [
+        61.056373596191406,
+        30.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_05_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_05/Sprite",
+      "source_sprite_anchor_world_xy": [
+        5.520832538604736,
+        2.999999523162842
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        6.0729159116744995,
+        2.7916661898295083
+      ],
+      "body_alpha_world_aabb_xy": [
+        4.3958325783411665,
+        2.7916661898295083,
+        7.749999245007833,
+        9.374999523162842
+      ],
+      "body_alpha_native_dimensions_px": [
+        161,
+        316
+      ],
+      "body_alpha_display_dimensions_px": [
+        483.00000000000006,
+        948.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.089655172413793,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1666666269302368,
+        -0.25,
+        2.2708332538604736,
+        6.416666507720947
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        165,
+        320
+      ],
+      "serialized_texture_rect_offset_px": [
+        38.07612228393555,
+        54.02675247192383
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernTunnelTop_Spr_02",
+      "hierarchy": "Environment/Pillars/PillarCavernTunnel_Fab_02/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -12.583331108093262,
+        0.854166567325592
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -13.302081108093262,
+        -0.2500001390775044
+      ],
+      "body_alpha_world_aabb_xy": [
+        -15.229164441426596,
+        -0.2500001390775044,
+        -11.374997774759928,
+        4.666666527589162
+      ],
+      "body_alpha_native_dimensions_px": [
+        185,
+        236
+      ],
+      "body_alpha_display_dimensions_px": [
+        555.0000000000002,
+        707.9999999999999
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.8137931034482758,
+      "serialized_mesh_local_aabb_xy": [
+        -2.6875,
+        -1.1458333730697632,
+        1.25,
+        3.8541667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        189,
+        240
+      ],
+      "serialized_texture_rect_offset_px": [
+        32.02675247192383,
+        33.07612228393555
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_05_Top",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_05/Sprite",
+      "source_sprite_anchor_world_xy": [
+        -1.374999761581421,
+        -0.2916666269302368
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -0.5937497615814209,
+        -1.93749996026357
+      ],
+      "body_alpha_world_aabb_xy": [
+        -1.9583330949147544,
+        -1.93749996026357,
+        0.7708335717519126,
+        2.87500003973643
+      ],
+      "body_alpha_native_dimensions_px": [
+        131,
+        231
+      ],
+      "body_alpha_display_dimensions_px": [
+        393.00000000000006,
+        693.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.7965517241379311,
+      "serialized_mesh_local_aabb_xy": [
+        -0.625,
+        -1.6875,
+        2.1875,
+        3.2083332538604736
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        135,
+        235
+      ],
+      "serialized_texture_rect_offset_px": [
+        71.01290893554688,
+        15.076120376586914
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_01",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_01/Sprite",
+      "source_sprite_anchor_world_xy": [
+        18.791664123535156,
+        -3.4583327770233154
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        19.166664083798725,
+        -4.14583279689153
+      ],
+      "body_alpha_world_aabb_xy": [
+        16.93749741713206,
+        -4.14583279689153,
+        21.395830750465393,
+        7.645833869775137
+      ],
+      "body_alpha_native_dimensions_px": [
+        214,
+        566
+      ],
+      "body_alpha_display_dimensions_px": [
+        641.9999999999998,
+        1698.0000000000002
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.9517241379310344,
+      "serialized_mesh_local_aabb_xy": [
+        -1.8958333730697632,
+        -0.7291666865348816,
+        2.6458332538604736,
+        11.145833015441895
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        218,
+        570
+      ],
+      "serialized_texture_rect_offset_px": [
+        68.04290771484375,
+        37.036285400390625
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_04_CutOff",
+      "hierarchy": "Environment/PillarsChest/PillarCavernMainTop_Armory_Fab_04/Sprite_CutOff",
+      "source_sprite_anchor_world_xy": [
+        8.333332061767578,
+        1.8333057500422
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        8.343748728434244,
+        1.5208057599763076
+      ],
+      "body_alpha_world_aabb_xy": [
+        7.187498728434245,
+        1.5208057599763076,
+        9.499998728434244,
+        9.645805759976307
+      ],
+      "body_alpha_native_dimensions_px": [
+        111,
+        390
+      ],
+      "body_alpha_display_dimensions_px": [
+        332.9999999999999,
+        1170.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.3448275862068966,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1875,
+        -0.3541666567325592,
+        1.2083333730697632,
+        7.854166507720947
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        115,
+        394
+      ],
+      "serialized_texture_rect_offset_px": [
+        35.07612228393555,
+        43.01111602783203
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_09",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_09",
+      "source_sprite_anchor_world_xy": [
+        -14.333331108093262,
+        6.624999046325684
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -13.656247814496359,
+        6.354165712992351
+      ],
+      "body_alpha_world_aabb_xy": [
+        -15.499997814496359,
+        6.354165712992351,
+        -11.812497814496359,
+        10.666665712992351
+      ],
+      "body_alpha_native_dimensions_px": [
+        177,
+        207
+      ],
+      "body_alpha_display_dimensions_px": [
+        531.0,
+        621.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.7137931034482758,
+      "serialized_mesh_local_aabb_xy": [
+        -1.2083333730697632,
+        -0.3125,
+        2.5625,
+        4.083333492279053
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        181,
+        211
+      ],
+      "serialized_texture_rect_offset_px": [
+        35.07612228393555,
+        27.05131721496582
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_08",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_08",
+      "source_sprite_anchor_world_xy": [
+        -11.270832061767578,
+        4.624999523162842
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        -10.99999874830246,
+        4.3749995330969496
+      ],
+      "body_alpha_world_aabb_xy": [
+        -11.895832081635794,
+        4.3749995330969496,
+        -10.104165414969126,
+        8.43749953309695
+      ],
+      "body_alpha_native_dimensions_px": [
+        86,
+        195
+      ],
+      "body_alpha_display_dimensions_px": [
+        258.00000000000017,
+        585.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.6724137931034483,
+      "serialized_mesh_local_aabb_xy": [
+        -0.6666666865348816,
+        -0.2916666567325592,
+        1.2083333730697632,
+        3.8541667461395264
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        90,
+        199
+      ],
+      "serialized_texture_rect_offset_px": [
+        48.01291275024414,
+        22.026750564575195
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_01",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_01",
+      "source_sprite_anchor_world_xy": [
+        11.958331108093262,
+        -8.145832061767578
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        12.291664242744446,
+        -8.666665216286978
+      ],
+      "body_alpha_world_aabb_xy": [
+        10.520830909411112,
+        -8.666665216286978,
+        14.06249757607778,
+        -3.458331882953644
+      ],
+      "body_alpha_native_dimensions_px": [
+        170,
+        250
+      ],
+      "body_alpha_display_dimensions_px": [
+        510.00000000000017,
+        750.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.8620689655172413,
+      "serialized_mesh_local_aabb_xy": [
+        -1.479166865348816,
+        -0.5624998211860657,
+        2.1458332538604736,
+        4.729166507720947
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        174,
+        254
+      ],
+      "serialized_texture_rect_offset_px": [
+        47.07612228393555,
+        63.036285400390625
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_06_SeeThrough",
+      "hierarchy": "Environment/Pillars/PillarCavernMainTop_Fab_06/Sprite_1",
+      "source_sprite_anchor_world_xy": [
+        2.729166269302368,
+        4.416665554046631
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        2.9687496225039163,
+        4.187498877445857
+      ],
+      "body_alpha_world_aabb_xy": [
+        2.0624996225039163,
+        4.187498877445857,
+        3.8749996225039167,
+        11.249998877445858
+      ],
+      "body_alpha_native_dimensions_px": [
+        87,
+        339
+      ],
+      "body_alpha_display_dimensions_px": [
+        261.00000000000006,
+        1017.0000000000001
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.1689655172413793,
+      "serialized_mesh_local_aabb_xy": [
+        -0.7083333134651184,
+        -0.2708333432674408,
+        1.1875,
+        6.875
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        91,
+        343
+      ],
+      "serialized_texture_rect_offset_px": [
+        41.04290771484375,
+        32.03034210205078
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainTop_Spr_04_Top",
+      "hierarchy": "Environment/PillarsChest/PillarCavernMainTop_Armory_Fab_04/Sprite",
+      "source_sprite_anchor_world_xy": [
+        8.333332061767578,
+        1.7708330154418945
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        8.843748728434244,
+        1.520833025376002
+      ],
+      "body_alpha_world_aabb_xy": [
+        7.187498728434245,
+        1.520833025376002,
+        10.499998728434244,
+        9.645833025376001
+      ],
+      "body_alpha_native_dimensions_px": [
+        159,
+        390
+      ],
+      "body_alpha_display_dimensions_px": [
+        476.9999999999999,
+        1170.0
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 1.3448275862068966,
+      "serialized_mesh_local_aabb_xy": [
+        -1.1875,
+        -0.2916666567325592,
+        2.2083332538604736,
+        7.916666507720947
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        163,
+        394
+      ],
+      "serialized_texture_rect_offset_px": [
+        35.07612228393555,
+        43.01111602783203
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    },
+    {
+      "sprite_name": "PillarCavernMainBot_Spr_03_TopB",
+      "hierarchy": "Environment/Pillars/PillarCavernMainBot_Fab_03/SpriteB",
+      "source_sprite_anchor_world_xy": [
+        4.187499523162842,
+        -3.0833327770233154
+      ],
+      "body_alpha_bottom_center_world_xy": [
+        4.739582857737939,
+        -3.291666110356649
+      ],
+      "body_alpha_world_aabb_xy": [
+        4.270832857737939,
+        -3.291666110356649,
+        5.208332857737938,
+        -0.749999443689982
+      ],
+      "body_alpha_native_dimensions_px": [
+        45,
+        122
+      ],
+      "body_alpha_display_dimensions_px": [
+        134.9999999999999,
+        366.00000000000006
+      ],
+      "scale_new_290px_alpha_height_pillar_to_reference": 0.4206896551724138,
+      "serialized_mesh_local_aabb_xy": [
+        0.0416666679084301,
+        -0.25,
+        1.0625,
+        2.375
+      ],
+      "decoded_trimmed_image_dimensions_px": [
+        49,
+        126
+      ],
+      "serialized_texture_rect_offset_px": [
+        105.07611846923828,
+        65.02674865722656
+      ],
+      "precision_note": "Alpha sample bounds restored to serialized mesh origin; pixel silhouette measurement precision is about one source pixel. Mesh and TRS fields are exact serialized values."
+    }
+  ]
+}

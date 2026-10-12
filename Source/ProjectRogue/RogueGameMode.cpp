@@ -1,6 +1,7 @@
 #include "RogueGameMode.h"
 #include "RogueLaunchFlow.h"
 #include "RogueLobbyLayout.h"
+#include "RogueLobbyProp.h"
 #include "RogueBossHealthBalance.h"
 #include "RogueMaps.h"
 #include "RogueCausewaySchedule.h"
@@ -50,7 +51,7 @@ namespace RogueInteractions
     // Stable service IDs and tab order survive the authored lobby rebuild.
     // Physical service/approach locations come from the shared scenery layout.
     const FStation Stations[]={
-        {TEXT("DescentGate"),TEXT("Descent Pool"),TEXT("Enter the pool"),0},
+        {TEXT("DescentGate"),TEXT("Descent Keystone"),TEXT("Choose destination"),80},
         {TEXT("Armory"),TEXT("Armory"),TEXT("Manage equipment"),205},
         {TEXT("TalentShrine"),TEXT("Talent Shrine"),TEXT("Learn talents"),175},
         {TEXT("Memorial"),TEXT("Campfire"),TEXT("Change character"),120},
@@ -880,15 +881,15 @@ void ARogueGameMode::UpdateSanctuaryFocus()
     if(!IsValid(Hero) || !bInSanctuary || Phase!=ERoguePhase::Preparation || bSanctuaryMenuOpen || bRunOverviewOpen || IsDescentPoolDeparturePending())
     { SanctuaryFocus=INDEX_NONE; return; }
     const double RadiusSquared=FMath::Square(double(SanctuaryInteractionRadius));
-    if(SanctuaryFocus>0 && SanctuaryFocus<UE_ARRAY_COUNT(RogueInteractions::Stations) &&
-        FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(SanctuaryFocus))<=RadiusSquared) return;
+    if(SanctuaryFocus>=0 && SanctuaryFocus<UE_ARRAY_COUNT(RogueInteractions::Stations) &&
+        FVector::DistSquared2D(Hero->GetActorLocation(),ARogueLobbyProp::ServiceApproach(this,SanctuaryFocus))<=RadiusSquared) return;
     SanctuaryFocus=INDEX_NONE;
     double Best=RadiusSquared;
-    // The pool is entered by walking into its inner water, never by pressing
-    // Interact at the shoreline or after cancelling while still in the basin.
-    for(int32 I=1;I<UE_ARRAY_COUNT(RogueInteractions::Stations);++I)
+    // The central keystone participates in the same deliberate interaction
+    // focus as every other service. Walking through the court never opens it.
+    for(int32 I=0;I<UE_ARRAY_COUNT(RogueInteractions::Stations);++I)
     {
-        const double Distance=FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(I));
+        const double Distance=FVector::DistSquared2D(Hero->GetActorLocation(),ARogueLobbyProp::ServiceApproach(this,I));
         if(Distance<=Best && (SanctuaryFocus==INDEX_NONE || Distance<Best)) { SanctuaryFocus=I; Best=Distance; }
     }
 }
@@ -904,11 +905,11 @@ bool ARogueGameMode::GetFocusedInteraction(FRogueInteractionPrompt& Out) const
     Out=FRogueInteractionPrompt();
     if(!IsValid(Hero) || bRunOverviewOpen || bSanctuaryMenuOpen || IsDescentPoolDeparturePending()) return false;
     if(!bInSanctuary) return Phase==ERoguePhase::Playing && Expedition && Expedition->GetFocusedInteraction(Out);
-    if(Phase!=ERoguePhase::Preparation || SanctuaryFocus<=0 || SanctuaryFocus>=UE_ARRAY_COUNT(RogueInteractions::Stations)) return false;
+    if(Phase!=ERoguePhase::Preparation || SanctuaryFocus<0 || SanctuaryFocus>=UE_ARRAY_COUNT(RogueInteractions::Stations)) return false;
     const auto& Station=RogueInteractions::Stations[SanctuaryFocus];
-    if(FVector::DistSquared2D(Hero->GetActorLocation(),RogueLobbyLayout::StationApproach(SanctuaryFocus))>FMath::Square(SanctuaryInteractionRadius)) return false;
+    if(FVector::DistSquared2D(Hero->GetActorLocation(),ARogueLobbyProp::ServiceApproach(this,SanctuaryFocus))>FMath::Square(SanctuaryInteractionRadius)) return false;
     Out.TargetId=FName(Station.Id); Out.ObjectName=Station.Name; Out.Action=Station.Action;
-    Out.WorldPosition=RogueLobbyLayout::StationFoot(SanctuaryFocus);
+    Out.WorldPosition=ARogueLobbyProp::ServiceFoot(this,SanctuaryFocus);
     Out.WorldAnchor=Out.WorldPosition+RogueWorldProjection::Up()*Station.Height+FVector(0,0,2);
     static const FName VisualTags[]={TEXT("Gate"),TEXT("Armory"),TEXT("Shrine"),TEXT("Archive"),TEXT("Anvil"),TEXT("DifficultyLight"),TEXT("BlessingAltar"),TEXT("Dealer"),TEXT("Quests")};
     for(TActorIterator<ARogueArena> It(GetWorld());It;++It)
@@ -926,9 +927,25 @@ FString ARogueGameMode::GetSanctuaryPrompt() const
 void ARogueGameMode::InteractSanctuary()
 {
     if (const UGameInstance* Instance=GetGameInstance())
+    {
         if (const auto* LaunchFlow=Instance->GetSubsystem<URogueLaunchSubsystem>();LaunchFlow&&LaunchFlow->GetState().BlocksLobbyInput()) return;
+        if (const auto* Telemetry=Instance->GetSubsystem<URogueTelemetrySubsystem>();Telemetry&&Telemetry->IsStartupConsentPending()) return;
+    }
     FRogueInteractionPrompt Prompt;
     if(!bInSanctuary || !GetFocusedInteraction(Prompt)) return;
+    if(SanctuaryFocus==0)
+    {
+        // Legacy Pool-named transient fields retain the existing destination
+        // transaction/confirmation contract; the fresh lobby uses an E keystone.
+        SelectedMapBeforePool=SelectedMapId;bPoolDestinationSession=true;bPoolConfirmationArmed=false;
+        OpenSanctuaryMenu(0);
+        if(!bSanctuaryMenuOpen)
+        {bPoolDestinationSession=false;SelectedMapBeforePool=NAME_None;return;}
+        if(auto* PC=UGameplayStatics::GetPlayerController(this,0))
+            if(auto* HUD=Cast<ARogueHUD>(PC->GetHUD()))HUD->ResetDestinationPreview();
+        FRogueAudio::Play(this,TEXT("Menu"));
+        return;
+    }
     if(SanctuaryFocus>=0) OpenSanctuaryMenu(SanctuaryFocus>=3 ? SanctuaryFocus+1 : SanctuaryFocus);
 }
 
@@ -951,7 +968,6 @@ void ARogueGameMode::CloseSanctuaryMenu()
         if(!SelectedMapBeforePool.IsNone())SelectedMapId=SelectedMapBeforePool;
         bPoolDestinationSession=false;bPoolConfirmationArmed=false;SelectedMapBeforePool=NAME_None;
     }
-    if(IsValid(Hero)&&RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation(),-45.f))DescentPoolEntry.SuppressUntilExit();
     bSanctuaryMenuOpen=false;
     if(Hero) Hero->RefreshStats();
     UpdateSanctuaryFocus();
@@ -1108,18 +1124,12 @@ FVector ARogueGameMode::GetEnemySeparation(const ARogueEnemy* Enemy,FVector Posi
 
 bool ARogueGameMode::IsInsideDescentPool() const
 {
-    return IsValid(Hero)&&bInSanctuary&&RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation());
+    return IsValid(Hero)&&bInSanctuary&&FVector::DistSquared2D(Hero->GetActorLocation(),ARogueLobbyProp::ServiceFoot(this,0))<=FMath::Square(55.f);
 }
 
 void ARogueGameMode::UpdateDescentPool()
 {
     if(!IsValid(Hero)||!bInSanctuary||Phase!=ERoguePhase::Preparation||bArtPreview)return;
-    bool bOpeningBlocked=false;
-    if(const UGameInstance* Instance=GetGameInstance())
-    {
-        if(const auto* Launch=Instance->GetSubsystem<URogueLaunchSubsystem>())bOpeningBlocked=Launch->GetState().BlocksLobbyInput();
-        if(const auto* Telemetry=Instance->GetSubsystem<URogueTelemetrySubsystem>())bOpeningBlocked|=Telemetry->IsStartupConsentPending();
-    }
     // A held Enter/A or mouse activation that existed before the menu opened
     // must be released before it can confirm the new destination screen.
     if(bPoolDestinationSession&&!bPoolConfirmationArmed)
@@ -1128,16 +1138,9 @@ void ARogueGameMode::UpdateDescentPool()
         bPoolConfirmationArmed=!Controller||(!Controller->IsInputKeyDown(EKeys::Enter)&&
             !Controller->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom)&&!Controller->IsInputKeyDown(EKeys::LeftMouseButton));
     }
-    const bool bOutside=!RogueLobbyLayout::ContainsPoolActivation(Hero->GetActorLocation(),-45.f);
-    const bool bCanOpen=!bOpeningBlocked&&!bSanctuaryMenuOpen&&!bRunOverviewOpen;
-    if(!DescentPoolEntry.Update(IsInsideDescentPool(),bOutside,bCanOpen))return;
-    SelectedMapBeforePool=SelectedMapId;bPoolDestinationSession=true;bPoolConfirmationArmed=false;
-    OpenSanctuaryMenu(0);
-    if(!bSanctuaryMenuOpen)
-    { bPoolDestinationSession=false;SelectedMapBeforePool=NAME_None;return; }
-    if(auto* Controller=UGameplayStatics::GetPlayerController(this,0))
-        if(auto* HUD=Cast<ARogueHUD>(Controller->GetHUD()))HUD->ResetDestinationPreview();
-    FRogueAudio::Play(this,TEXT("Menu"));
+    // No proximity or overlap can open Destinations. InteractSanctuary owns
+    // activation, so cancellation requires a fresh key press rather than exit
+    // and re-entry through the old water guard.
 }
 
 bool ARogueGameMode::BeginDescentFromPool()

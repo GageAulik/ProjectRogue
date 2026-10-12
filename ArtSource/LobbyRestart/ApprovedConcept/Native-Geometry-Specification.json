@@ -1,0 +1,258 @@
+{
+  "camera_pitch_degrees": -50,
+  "camera_yaw_degrees": -45,
+  "ground_axes_degrees": [
+    -37.453719557105146,
+    37.453719557105146
+  ],
+  "upright_axis_degrees": 90,
+  "world_to_screen_rows": [
+    [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+    ],
+    [
+      -0.5416752204197018,
+      0.5416752204197018,
+      -0.6427876096865394
+    ]
+  ],
+  "geometry_guidance": {
+    "wall": "Axis-aligned massive slate mesh, restrained physical joints/courses; do not use an angled image as depth",
+    "column": "World-XY square/rectangular monolithic shaft; stacked stepped box pedestals/capitals and restrained vertical panels. Native cracks/chips are surface wear, without repeated painted brick courses.",
+    "stairs": "Real world-XY treads/rises, flush connected supporting landings; no perspective-painted stairs",
+    "fluting": "Optional shallow real Z-running panel geometry; curved/fluted contours are not orthogonal trace evidence"
+  },
+  "current_camera_agent_column_ranges": {
+    "main_rear_width_depth_world": [
+      70,
+      105
+    ],
+    "main_rear_height_world": [
+      280,
+      410
+    ],
+    "short_foreground_width_depth_world": [
+      45,
+      80
+    ],
+    "short_foreground_height_world": [
+      140,
+      245
+    ]
+  },
+  "billboard_guide": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\Rigid-Prop-Calibration192x224.png",
+  "billboard_guide_sha256": "6e687266ea14e536c32f5d3a5427351e95aabf50c656331092cbe1b5c3149b60",
+  "mosaic_geometry": {
+    "native_dimensions": [
+      640,
+      360
+    ],
+    "display_enlargement": 3,
+    "orthographic_width": 1500,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "pixels_per_world_unit": 0.4266666666666667,
+    "center_native": [
+      320,
+      180
+    ],
+    "mosaic_side_world": 398.0,
+    "quad_yaw": 0,
+    "world_to_screen_rows": [
+      [
+        0.7071067811865476,
+        0.7071067811865476,
+        0
+      ],
+      [
+        -0.5416752204197018,
+        0.5416752204197018,
+        -0.6427876096865394
+      ]
+    ],
+    "uv_to_world_rows": [
+      [
+        398.0,
+        0,
+        -199.0
+      ],
+      [
+        0,
+        -398.0,
+        199.0
+      ]
+    ],
+    "traces": [
+      {
+        "id": "PhysicalMosaicEdge0",
+        "world_endpoints": [
+          [
+            -199.0,
+            -199.0,
+            0
+          ],
+          [
+            199.0,
+            -199.0,
+            0
+          ]
+        ],
+        "analytic_native_endpoints": [
+          [
+            199.9238404641084,
+            180.0
+          ],
+          [
+            320.0,
+            88.01632523646235
+          ]
+        ],
+        "raster_endpoints_native": [
+          [
+            200,
+            180
+          ],
+          [
+            320,
+            88
+          ]
+        ],
+        "analytic_angle_degrees": -37.453719557105146,
+        "raster_angle_degrees": -37.47617956136137,
+        "unoriented_analytic_axis_degrees": -37.453719557105146,
+        "unoriented_raster_axis_degrees": -37.47617956136137,
+        "raster_transverse_residual_pixels": 0.05927387178784035,
+        "method": "Known mathematical ground-square projection; sampled guide edges are not generated-raster or in-engine measurements"
+      },
+      {
+        "id": "PhysicalMosaicEdge1",
+        "world_endpoints": [
+          [
+            199.0,
+            -199.0,
+            0
+          ],
+          [
+            199.0,
+            199.0,
+            0
+          ]
+        ],
+        "analytic_native_endpoints": [
+          [
+            320.0,
+            88.01632523646235
+          ],
+          [
+            440.07615953589163,
+            180.0
+          ]
+        ],
+        "raster_endpoints_native": [
+          [
+            320,
+            88
+          ],
+          [
+            440,
+            180
+          ]
+        ],
+        "analytic_angle_degrees": 37.45371955710514,
+        "raster_angle_degrees": 37.47617956136137,
+        "unoriented_analytic_axis_degrees": 37.45371955710513,
+        "unoriented_raster_axis_degrees": 37.47617956136136,
+        "raster_transverse_residual_pixels": 0.0592738717878591,
+        "method": "Known mathematical ground-square projection; sampled guide edges are not generated-raster or in-engine measurements"
+      },
+      {
+        "id": "PhysicalMosaicEdge2",
+        "world_endpoints": [
+          [
+            199.0,
+            199.0,
+            0
+          ],
+          [
+            -199.0,
+            199.0,
+            0
+          ]
+        ],
+        "analytic_native_endpoints": [
+          [
+            440.07615953589163,
+            180.0
+          ],
+          [
+            320.0,
+            271.98367476353764
+          ]
+        ],
+        "raster_endpoints_native": [
+          [
+            440,
+            180
+          ],
+          [
+            320,
+            272
+          ]
+        ],
+        "analytic_angle_degrees": 142.54628044289487,
+        "raster_angle_degrees": 142.5238204386386,
+        "unoriented_analytic_axis_degrees": -37.45371955710513,
+        "unoriented_raster_axis_degrees": -37.47617956136139,
+        "raster_transverse_residual_pixels": 0.059273871787934106,
+        "method": "Known mathematical ground-square projection; sampled guide edges are not generated-raster or in-engine measurements"
+      },
+      {
+        "id": "PhysicalMosaicEdge3",
+        "world_endpoints": [
+          [
+            -199.0,
+            199.0,
+            0
+          ],
+          [
+            -199.0,
+            -199.0,
+            0
+          ]
+        ],
+        "analytic_native_endpoints": [
+          [
+            320.0,
+            271.98367476353764
+          ],
+          [
+            199.9238404641084,
+            180.0
+          ]
+        ],
+        "raster_endpoints_native": [
+          [
+            320,
+            272
+          ],
+          [
+            200,
+            180
+          ]
+        ],
+        "analytic_angle_degrees": -142.54628044289487,
+        "raster_angle_degrees": -142.5238204386386,
+        "unoriented_analytic_axis_degrees": 37.45371955710513,
+        "unoriented_raster_axis_degrees": 37.47617956136139,
+        "raster_transverse_residual_pixels": 0.059273871787934106,
+        "method": "Known mathematical ground-square projection; sampled guide edges are not generated-raster or in-engine measurements"
+      }
+    ],
+    "orientation_note": "Projection supplies the rigid geometry angle. Production textures are orthographic native faces, without baked isometric edges.",
+    "validation_limit": "Offline construction proof only; actual runtime camera, collision, material lighting and acceptance require the root in-engine review"
+  }
+}

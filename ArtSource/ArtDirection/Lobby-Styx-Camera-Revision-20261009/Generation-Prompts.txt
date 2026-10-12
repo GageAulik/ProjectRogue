@@ -1,0 +1,63 @@
+CHRONICLES OF STYX - CAMERA AND ARCHITECTURAL CLEANUP CONCEPT
+Date: 2026-10-09
+Request: Less Death Must Die; align with our camera; remove unnecessary stairs and pillars.
+Tool: Built-in image_gen.imagegen.
+Final: Lobby-Overview.png, selected after structural correction and two local cleanup passes.
+Exact guide: Guides/Lobby-Camera-Layout-Guide.png
+Actual game camera source: Source/ProjectRogue/RogueWorldProjection.h; CameraRotation(-50,-45,0).
+Guide geometry is analytic. Illustrated edges remain approximate; see Perspective-Review.json. No claim of production geometry validation, tested collision or game implementation.
+
+PASS 1 - REJECTED FOR SHALLOW PERSPECTIVE
+Use case: sketch-to-render / structural concept revision.
+Asset type: ONE finished 16:9 pixel-art overview concept for the Chronicles of Styx lobby.
+
+INPUT ROLES, IN ORDER OF AUTHORITY:
+Image 1 is the exact CAMERA AND LAYOUT CONSTRUCTION GUIDE. Rebuild the scene ON this guide, preserving its projected floor footprint, ground-circle ellipse, connected routes and structural boxes. The construction guide determines ALL perspective, geometry and placement.
+Image 2 is the previous Greek-underworld close-up, used ONLY for dark color grading, pixel clusters and material character. Its shallow floor perspective and old furniture arrangements are NOT authoritative. Do not copy its stairs, steeply spiked silhouette, isolated columns or flattened ellipse.
+Image 3 is the previous overview, used ONLY to retain the broad sense of a spacious branching underworld sanctuary and small player scale. The user wants this revised further away from Death Must Die. Its projection and staircase terraces must be replaced by Image 1.
+
+CRITICAL CAMERA CORRECTION: this is our actual 50-degree-down, 45-degree-yaw orthographic game camera, NOT generic 30-degree isometric and NOT Death Must Die's shallow painted projection. Trace the construction guide carefully. World-ground straight axes project at +37.45372 and -37.45372 degrees from screen horizontal, rise/run magnitude 0.766044. Uprights are vertical. The ground-circle is an ellipse of height/width 0.766044, much rounder/deeper than the old flattened circle; preserve the exact footprint of the guide's ring. Show more top surface on counters and floor than the previous art. Parallel cornices, table rails, floor tile courses, lintels and base edges all share these axes. Organic cloth, rock, foliage and fire retain natural shapes. Do not squeeze the guide vertically to get the old view. No camera rotation, fisheye, convergence or perspective vanishing point.
+
+STRUCTURAL CLEANUP: the entire main hub and all connecting service routes share ONE continuous floor elevation. No stairs anywhere in this concept. No stair skirt around the floor edge. No raised merchant stage or lower fire platform. No arbitrary plinths separating walking areas. Campfire sits directly on the same flagstone floor with clear access around it. Remove every isolated giant pillar. Keep a few small wall-attached Greek pilasters only where they physically support an actual lintel or masonry wall. Each support must connect to something. Broad layered cavern rock and substantial ruined wall segments define alcoves and contain the room; no forest of decorative stalagmite needles.
+
+MORE OUR STYLE: a weathered Greek sanctuary beside the Styx, carved into broad dark bedrock. Relatively restrained classical forms, broken meander bands, funerary reliefs, aged bronze fittings, dark terracotta amphorae and dark teal/burgundy textiles. The achievement memorial becomes a low, broad inset bronze-and-stone laurel relief in the rear-left wall, not a freestanding god throne. Dealer uses ONE naturally draped teal awning anchored to the rear wall with two sensible timber posts and an exposed substantial work counter, not the previous freestanding tent pavilion. The eastern service bay has open thick wooden counters, recessed shelving and bronze hoplite equipment, with no second tent-shaped merchant roof. The spirit doorway is a quiet, narrow thick stone-and-bronze threshold integrated into its wall, with dim recessed sea-green light; no flanking giant statues or jagged neon slash. Retain the flat central circular river/laurel mosaic, but simplify the pattern and keep it dark. A narrow glimpse of nearly black Styx water below an outside rock edge is enough, with a few muted blue-green reflections. No new landmarks or gameplay functions.
+
+LAYOUT: follow Image 1's placement and connected footprint. Keep the circular gathering space open. Services live in separate wall recesses with broad floor approaches, no corridor choke points. Preserve the long southwest approach, readable eastern service wing, and natural fire near the lower gathering area. No disconnected islands, bridges that lead nowhere, maze fences, random platforms or duplicate empty campfire alcove. One small adventurer is enough.
+
+ART AND LIGHTING: deliberately authored coarse low-resolution pixel art with visible larger square clusters and stepped contours. Use limited dark slate ramps, grouped chipping and quiet surfaces, not noisy microdetail. Dim blue-charcoal and violet stone, muted teal, weathered bronze, amber light only near actual candles and natural orange fire. Keep the previous dark exposure. No bright white marble, washed-out warm lighting, photoreal render, soft painting, smooth antialiasing, cartoon thick black outlines or generic voxel blocks.
+
+Finish the diagram into a beautiful coherent game environment. Do not include construction lines, grid marks, gray scaffolding, labels, text, UI, arrows, watermarks or panels. Give the exact structural guide priority over familiar fantasy-isometric conventions. The final should visibly use the steeper actual game camera and feel like our own cohesive Greek underworld hub.
+
+PASS 2 - GUIDE PAINT-OVER, SELECTED AS CORRECTION BASE
+Paint over this ONE supplied construction drawing into finished dark Greek-underworld pixel art. The drawing itself is the exact edit target. Preserve its geometry and every major corner in place. Do not reinterpret the camera or produce a different composition.
+
+GEOMETRY IS IMMUTABLE:
+Use the same 1672-by-941 framing and positions. The circular floor inlay must stay within x541..967, y373..700: center approximately (754,536), width426, height326. Its height is 0.766 of its width, not a shallow 2:1 ellipse. The memorial's top front edge runs from (362,313) to (508,202). Its left vertical runs (362,313) to (362,435). Keep those directions and locations. All counter, doorway and masonry level edges follow the drawing's steep +37.45/-37.45-degree diagonals, uprights are vertical. This is a 50-degree-downward orthographic game camera. Preserve the entire construction exactly like coloring an architectural drawing. Do not rotate, stretch, flatten or redraw its fundamental perspective.
+
+Finish the gray memorial slab at upper-left as a thick dark stone funerary wall with an inset tarnished-bronze shield-and-laurel relief, understated meander band and two tiny oil lamps. Finish the turquoise roof near top-middle as naturally sagging muted teal cloth over the exact structural footprint, wall-anchored and supported by the supplied posts; leave the counter below in place and give it scrolls and amphorae. Finish the upper-right rectangle as a thick stone doorway with a narrow dim sea-green veil, integrated into cavern wall. Finish the three right-hand rectangular structures as dimensional dark-timber shelves, a spear/shield rack and an open merchant counter, with visible tops, deep sides and realistic structural thickness. Keep their exact projected geometry. No separate tent at right.
+
+Paint the circular floor mosaic flush into stone, using a simple ancient Greek river-wave center, broken laurel wreath and restrained meander border INSIDE ITS EXACT ELLIPSE. No raised rim. Natural orange campfire at the supplied lower-center flame marker, directly on the SAME continuous floor. Leave a wide uninterrupted stone walking apron between fire and circle and on both sides. No wall, ledge, railing or lip between fire and the central court.
+
+Develop the irregular rear boundary into broad layered cave rock and weathered Greek walls. Walls may rise behind existing structures without moving them. Preserve open floor footprint and southwest entrance; carry entrance continuously toward lower-left. Only wall-integrated pilasters supporting actual lintels; zero isolated decorative columns. ZERO STAIRS anywhere. Entire floor is one connected level. No giant spiky forest. Small glimpse of dark Styx water beyond the outer floor edge only.
+
+Render DIRECTLY as coarse pixel art, chunky square clusters, economical detail, limited dark blue-charcoal/slate ramps, dark teal cloth, worn bronze, dim purple shadows and tiny amber pools. Keep exposure dark. Natural rock and cloth edges can be irregular; straight rigid cores must keep guide slopes. No soft painted shading, no photoreal rendering, no fine noisy textures. Add one tiny adventurer beside the ring for scale.
+
+Remove all construction grid lines and scaffolding colors by painting finished materials over them. No diagram marks, labels, text or UI. This is an exact-perspective architectural paint-over, not free composition.
+
+PASS 3 - LOCAL ARCHITECTURAL CLEANUP
+Precise local cleanup of this exact image. Preserve the full canvas, camera angle, ground mosaic ellipse, all floor tile directions, main room footprint, furniture, walls, lighting and pixel-art fidelity. Do not regenerate or redesign the room.
+
+Change ONLY these small items:
+1. Remove ALL FOUR isolated decorative column stumps standing in the surrounding water: the tall one at far left around x90,y590; the short one near lower-left x155,y735; the one at lower-middle-right x1305,y882; the one at far-right x1570,y775. Replace each only with continuation of the neighboring dark water/rock. Remove their tiny associated standalone candles as well. No replacement pillars anywhere.
+2. Remove the oversized standing god/trident statue in the distant upper-right background around x1350,y135. Replace it with quiet shadowed natural cavern rock, matching nearby background. No new landmark.
+3. Replace the small metal brazier at lower-center around x880,y705 with an equally small natural campfire: a few crossed charred logs, irregular dark rounded stone ring and organic orange flame. Keep the same light pool and exact fire location. Keep the wide level stone floor around it completely open.
+4. The stone-framed doorway near x1040,y265 currently resembles hanging torn cloth. Change only its recessed opening to a subtle dark translucent sea-green spirit veil with a few dim wisps. Keep the thick doorway geometry and all structural edges exactly unchanged.
+
+STRICT INVARIANTS: this scene's steep perspective is correct enough to preserve; do not flatten it. Ground circle bounds approximately x539..976,y344..680 and height/width about0.766 must remain unchanged. All existing steep diagonal floor/rigid edges and verticals remain in place. No stairs, new raised edges, extra pillars, brightening, new clutter, new symbols or text. Output the same edited 16:9 image with only these localized changes.
+
+PASS 4 - CONNECTED LEVEL ENTRANCE, FINAL
+Make ONE localized correction to this exact lobby concept: extend the southwest/lower-left entrance tongue into a continuous LEVEL stone causeway across the dark water and out of the bottom-left edge of the image. The floor must visibly connect to an offscreen entrance, rather than end as an isolated island.
+
+Keep the causeway flush with the existing room floor, paved in the same dark slate at the same pixel scale, broad enough to walk comfortably. Its long sides follow the existing ground direction down-left: screen rise/run magnitude 0.766044, angle37.45372 degrees. Attach at the current lower-left floor tongue around x310,y770 and extend down-left beyond the image edge. The two long sides are parallel; its paving depth edges follow the opposite ground-axis slope. A solid dark rock/stone structure beneath it can support it above the water. No stairs, no railings, no decorative pillars, no archway, no lamps or other new objects.
+
+Leave EVERY other part of the source untouched: camera angle, room footprint, all landmark placements, Greek memorial, canopy, portal, shelves, open counter, circular mosaic exact ellipse and dark pattern, character, natural campfire, clear walking routes, walls, dark water and color grading. No image-wide repaint, no changes to pixel fidelity or exposure. No text or guide marks. Output the same image with only the necessary connected lower-left approach added.

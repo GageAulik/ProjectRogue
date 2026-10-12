@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-09",
+  "status": "concept_candidates_pending_user_review",
+  "tool": "built-in image_gen.imagegen",
+  "purpose": "Closer Death Must Die lobby layout and art concept revision",
+  "outputs": [
+    {
+      "file": "Lobby-Overview.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d07c4ae3fcf922b1906d706da12d9a028a9ab183b591b67b682f55a611102352",
+      "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-14b47a13-d05d-455b-8f94-88c2642345ca.png"
+    },
+    {
+      "file": "Lobby-Gameplay-Closeup.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "46397cb1d7990335afad1acbbcce8aa6c371acadce0a639c58eb16e797f6a3f5",
+      "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-aa4a80bf-03de-4985-b970-cb9b24ab4881.png"
+    }
+  ],
+  "referenceRoot": "B:/Rogue/tmp/lobby-prompt-reference-20261008",
+  "references": [
+    "DeathMustDie-CavernGround-reference-inspection-only.png",
+    "sample-02.png",
+    "sample-04.png",
+    "sample-07.png",
+    "sample-11.png"
+  ],
+  "layoutEvidence": "DeathMustDie-MeasuredLobbySpecification.md and ArtSource/LobbyRestart/Reference-Proportions.json",
+  "cameraConstructionTarget": {
+    "pitchDegrees": -50,
+    "yawDegrees": -45,
+    "rigidEdgeScreenSlopeDegrees": 37.45372
+  },
+  "verificationScope": "Images inspected for composition and art. Source copies and image dimensions checked. Exact native grid, structural traces, gameplay, collision and route access are not certified by these generated concepts.",
+  "promptFile": "Generation-Prompts.txt",
+  "productionChanges": false
+}

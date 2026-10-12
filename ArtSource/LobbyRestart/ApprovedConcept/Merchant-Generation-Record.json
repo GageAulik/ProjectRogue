@@ -1,0 +1,22 @@
+{
+  "mode": "built-in image_gen",
+  "name": "Merchant",
+  "source": "Merchant-TraceCorrectedOriginal.png",
+  "native": [
+    112,
+    128
+  ],
+  "ground_pivot_native": [
+    56,
+    92
+  ],
+  "prompt": "Create ONE native pixel art transparent sprite asset: compact triangular-roof merchant stall from the lower right of the approved scene. Image1 is visual/reference style and exact stall design, image2 is a construction-only perspective guide, never include its cyan lines. Extract/recreate that compact little ochre/burgundy tent, weathered wood counter, crates, small lanterns, draped red fabric, tiny potion bottles and goods. No long market booth. No large chest, floor, wall, pillar, characters, neighboring objects or text. Target short deep booth with pitched triangular ochre canopy and hanging warm lanterns, not a broad flat beige awning.\nAuthor DIRECTLY as coarse native112x128 pixel art with crisp clusters, presented enlarged without smoothing. True RGBA transparency. Shared pixel density2.34375world units per native pixel. Ground pivot native(56,109), opaque bounds about(10,14) through(102,114), several transparent gutter pixels. Match the supplied guide viewing elevation50deg, yaw45deg exactly: worldX/Y rigid ground/table/counter rails \u00c2\u00b137.45372degrees to horizontal, verticals90degrees. Use the cyan guide ONLY as precise construction reference. Roof is pitched so its sloping eaves need not be flat-ground rails. Straight horizontal depth/body edges obey guide. Cloth folds/hanging fabric remain organic. Keep original visible grain and richness at this low pixel count. Muted golden brown canopy, burgundy counter cloth, dim aged timber, small local amber lantern lights. Deep cool charcoal shadows and warm limited accents like approved reference. No bright orange roof or global illumination. Return just one correctly angled compact original stall, fully isolated, faithfully retaining the selected image's silhouette and dark grade.",
+  "correction_prompt": "Edit Image1 ONLY to correct the merchant stall's straight structural perspective. It is too flat. Keep its compact pitched ochre tent, burgundy fabric, lanterns, stock/crates, deep dark grade, original cluster texture, and transparent background. Use Image2 as exact mathematical geometry construction, not visual ornament. The source's long tabletop/body rails are around26degrees; they MUST become37.45372degrees from horizontal in both +/- ground directions. Physical cube body and ground/shelf/table rails follow the supplied cyan construction; vertical support posts remain90degrees. Do not just tilt the entire sprite, and do not change global aspect ratio. Reconstruct the actual3D body at viewing elevation50degrees and yaw45, so all horizontal straight depth rails rise/fall0.766044pixels per horizontal pixel. Reference native112x128 guide endpoints such as (15,98)\u00e2\u2020\u2019(48,123) and (48,123)\u00e2\u2020\u2019(97,86) establish both ground directions; the same directions apply to rigid countertops/plinths. Clear transparent gutters, true ground-center pivot native(56,92). Preserve organic cloth folds and pitchedroof slopes without forcing those curves into cuboids. It must be authored as large-cluster native112x128 pixel art at enlargement. Never substitute generic2:1 26.6deg isometric. Return corrected isolated stall only, no construction/cyan lines or grid.",
+  "source_angle_checks": "pending actual source/native audit; cyan construction does not certify output",
+  "generated_path": "C:\\Users\\Gage\\.codex\\generated_images\\01a11dc3-e5b0-7052-9502-2c4adff6c583\\exec-1030534b-fc99-4b76-bf9b-889f83c460aa.png",
+  "correction_history": [
+    "Merchant-FirstOriginal.png",
+    "Merchant-Original.png",
+    "Merchant-TraceCorrectedOriginal.png"
+  ]
+}

@@ -52,11 +52,16 @@ launch a finished build automatically.
 
 ## Google Drive release workflow
 
-After every successfully packaged, publishable Chronicles of Styx build, upload
-the release to [the shared Google Drive build folder](https://drive.google.com/drive/folders/1Qv4l1RKtZuUlEyGuZI9BgeGysmE8ZHdx).
+**Automatic uploads are paused at the user's October 8, 2026 request.** Do not
+automatically upload builds or move Drive release files. Resume this workflow
+only when the user asks to publish to Drive. Local builds and validation can
+continue normally.
+
+When explicitly publishing a successfully packaged Chronicles of Styx build to
+Drive, upload the release to [the shared Google Drive build folder](https://drive.google.com/drive/folders/1Qv4l1RKtZuUlEyGuZI9BgeGysmE8ZHdx).
 The existing archive is its [`OLD` subfolder](https://drive.google.com/drive/folders/1PmfURLKnCB6mZoZNoqQClhdrjRyIot39).
-This is a standing task for the agent performing the release; it is not an
-automatic feature of the packaging scripts.
+When the user explicitly requests Drive publication, this is the agent's release
+workflow; it is not an automatic feature of the packaging scripts.
 
 1. Confirm the source and archive checks passed. Use the completed playable ZIP,
    its matching checksum file, and versioned patch notes. Keep these newest

@@ -1,0 +1,124 @@
+[
+  {
+    "stairs": 0,
+    "wall_ground_points": [
+      [
+        170.0,
+        480.0
+      ],
+      [
+        420.0,
+        288.4888892202555
+      ],
+      [
+        620.0,
+        441.6977778440511
+      ],
+      [
+        865.0,
+        254.01688927990145
+      ],
+      [
+        1040.0,
+        388.0746668257226
+      ],
+      [
+        1220.0,
+        250.18666706430656
+      ],
+      [
+        1500.0,
+        464.6791111376204
+      ]
+    ],
+    "court_half_width": 220,
+    "ground_slope": 0.766044443118978,
+    "pillars": 7,
+    "native_target": [
+      896,
+      504
+    ],
+    "pillar_rule": "Only wall corners and endpoints; no freestanding floor pillars",
+    "court_center": [
+      850,
+      620
+    ],
+    "name": "Map-01-Compact"
+  },
+  {
+    "stairs": 0,
+    "wall_ground_points": [
+      [
+        130.0,
+        500.0
+      ],
+      [
+        430.0,
+        270.18666706430656
+      ],
+      [
+        650.0,
+        438.7164445504817
+      ],
+      [
+        950.0,
+        208.9031116147883
+      ],
+      [
+        1400.0,
+        553.6231110183284
+      ]
+    ],
+    "court_half_width": 225,
+    "ground_slope": 0.766044443118978,
+    "pillars": 5,
+    "native_target": [
+      896,
+      504
+    ],
+    "pillar_rule": "Only wall corners and endpoints; no freestanding floor pillars",
+    "court_center": [
+      835,
+      628
+    ],
+    "name": "Map-02-Wide"
+  },
+  {
+    "stairs": 0,
+    "wall_ground_points": [
+      [
+        200.0,
+        460.0
+      ],
+      [
+        500.0,
+        230.1866670643066
+      ],
+      [
+        785.0,
+        448.5093333532153
+      ],
+      [
+        1030.0,
+        260.82844478906566
+      ],
+      [
+        1480.0,
+        605.5484441926058
+      ]
+    ],
+    "court_half_width": 220,
+    "ground_slope": 0.766044443118978,
+    "pillars": 5,
+    "native_target": [
+      896,
+      504
+    ],
+    "pillar_rule": "Only wall corners and endpoints; no freestanding floor pillars",
+    "court_center": [
+      900,
+      620
+    ],
+    "name": "Map-03-Asymmetric"
+  }
+]

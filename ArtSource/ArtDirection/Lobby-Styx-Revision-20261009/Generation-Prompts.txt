@@ -1,0 +1,53 @@
+CHRONICLES OF STYX - CREATIVE LOBBY CONCEPT REVISION
+Date: 2026-10-09
+User direction: The previous DMD-inspired concept is WAY better. Give some creative freedom, make it more our style, and move the layout just a bit.
+Status: Two concept candidates for review, based on the positively received prior layout concept. Not a production implementation or final approval.
+Generator: Built-in image_gen.imagegen.
+Intended perspective remains the original -50/-45 camera. Generated concepts do not certify exact geometric traces, collision, traversability or native source-pixel density.
+
+OVERVIEW PROMPT
+Use case: precise-object-edit / stylized concept revision.
+Asset type: a revised widescreen 16:9 lobby overview concept for Chronicles of Styx.
+
+INPUT ROLES: Image 1 (Lobby-Overview.png) is the EDIT TARGET and the successful base composition. Image 2 (Lobby-Gameplay-Closeup.png) is the supporting art-fidelity/material reference. Revise this same hub with modest spatial changes and a stronger Greek underworld identity. The user loves this direction; retain about 80 percent of its established visual language, its generous scale, dark atmosphere and irregular cavern footprint. Make one continuous finished scene, not a comparison sheet.
+
+LOCK THESE INVARIANTS: the same orthographic camera view, same overall framing and room scale, dark desaturated blue-charcoal stone and violet shadows, restrained amber candles and natural orange campfire, muted deep teal cloth, visible substantial cavern walls, huge pillars and depth through overlap. Preserve the long southwest approach, the large circular central gathering court, the eastern service wing, and the broad southeast forecourt. Keep navigable spaces wide and uncluttered. Preserve the believable dimensional top/front/side faces. This is an iteration of the supplied image, not a different bright Greek temple or a compact square room.
+
+MAKE THESE DELIBERATE CREATIVE REVISIONS:
+1. Redesign the central circular dial into OUR ancient Greek underworld mosaic. Keep it circular, flat and walkable at approximately the same scale and location. Use a worn Greek-key/meander outer border, a broken laurel wreath and an understated interwoven river-wave design in the center, with a few tarnished bronze tesserae. Remove the astrolabe-like radial spokes, satellite socket circles and skull-looking center. Keep it mostly the same cool slate as the surrounding floor, not luminous. Replace the giant sharp triangle/arrow across the southeast forecourt with a quiet worn band of Greek wave mosaic and plain stone paving; leave plenty of visual rest.
+2. Give the upper-left achievement landmark a different architectural silhouette: a broad low ancient memorial wall with three unequal-height weathered stelae and recessed bronze laurel/shield reliefs, supported by a substantial stepped stone plinth and two shorter fluted pillars. A broken triangular pediment is partly swallowed by natural cave rock. No tall standing god in a glowing coffin shape, no tentacles, no skull gate. Tiny bronze oil lamps and muted red cloth create restrained warmth. Move this memorial a little inward/right into its alcove rather than keeping the exact original footprint.
+3. Shift the teal dealer canopy modestly rightward toward the upper-middle shoulder of the circle, around one support-post spacing from its original position. Give it an asymmetrical naturally sagging linen canopy with a subdued woven Greek border, thick dark timber supports, ivy, amphorae and an exposed solid counter with scrolls and small bronze wares. Do not create a huge pavilion. Keep a clear walking gap between memorial, stall and spectral recess.
+4. Move the spectral niche slightly farther right/deeper into the northern cavern wall. Redesign its jagged green slit as a substantial ancient stone doorway with weathered squared jambs, a cracked heavy lintel, faded carved wave ornament and a dim sea-green veil WITHIN the opening. Preserve supernatural green as a small localized accent, reducing neon intensity. Organic cavern rock surrounds the actual dimensional frame.
+5. Stagger the eastern service wing modestly upward/back into an offset alcove with one broad shallow transition step. Break up the straight row: carved dark wooden shelves on one recess, bronze-edged storage chest next to a pillar, a hoplite spear/shield rack and working counter in the next recess. Keep the merchant between court and east wing, nudged down/right with a weathered oxblood-and-ochre cloth roof. Preserve service identities and the open floor; avoid dense market clutter.
+6. Move the existing natural campfire from the extreme lower-right pocket toward a lower-CENTER side terrace off the broad forecourt, roughly one terrace-width to the left. Keep its organic logs, stones and bright orange flames. Make the terrace broadly connected to the main floor, with clear walkable stone apron around the fire and open access at both sides. Frame the resting spot with a broken fluted column, low stone bench and dark red cloth. Do not put fire directly across the route.
+7. Add only a narrow glimpse of dark ink-blue Styx water below the far southwest approach edge, with a few tiny restrained teal reflections against black rock. This stays below/outside the walkable route and subtly identifies the underworld; it must not become a bright river splitting the entire lobby.
+
+PIXEL ART: retain the deliberately coarse hand-clustered pixel-art look in Image 2. Larger visible square pixel clusters, chunky stepped contours, limited ramps of slate values, selective chips and broad quiet material planes. No smooth painting or photoreal 3D render, no uniformly busy high-frequency texture. Cloth, ivy, rock and fire stay organic, not cuboids. Art must read beautifully at gameplay size and belong to one asset family.
+
+PERSPECTIVE: maintain the same original game projection as the references, 50 degrees down and 45 degrees yaw. Rigid horizontal-world edges share screen diagonal directions of approximately +37.45 and -37.45 degrees, and supports are vertical. Parallel structural edges must agree across the room. No rotated camera, mismatched platform slopes, warped canopy beams or thin flat poster props.
+
+One tiny existing adventurer for scale is enough. No new game functions, no labels, no UI, no readable text, no logos, no watermark, no comparison panels. Do not raise global exposure. Produce a polished 16:9 revised whole-hub concept that is clearly our Greek-underworld take on the beloved base, with small but legible layout changes.
+
+MATCHING CLOSE-UP PROMPT
+Use case: stylized-concept / precise-object-edit.
+Asset type: a matching gameplay-scale close-up of the revised Chronicles of Styx lobby, 16:9.
+
+Image 1 is the PRIMARY revised environment and visual identity reference (the new wide overview with Greek river mosaic, broad memorial wall, stone-framed sea-green doorway, relocated fire).
+Image 2 is the earlier close-up whose camera framing and larger pixel-art clusters should be followed. Update that close view to faithfully match Image 1's revised architecture and station positions. This must be the SAME world as Image 1, not another redesign.
+
+Frame the circular floor mosaic across the lower center, Greek memorial bay at upper-left, the shifted muted teal canopy at upper-middle, and heavy stone spirit doorway at upper-right. The eastern merchant can be partly visible at the extreme right; lower routes leave the frame. Do not squeeze the distant armory, campfire, water or full entrance into this closer camera crop.
+
+Match the approved-looking new revision exactly in these landmarks:
+- A flat circular cool-slate mosaic edged with a worn Greek meander, broken laurel wreath and interwoven river-wave motif. No astrolabe spokes, satellite circles, skull face or glowing rune.
+- The upper-left memorial is the broad three-stele installation with recessed aged-bronze laurel/shield relief, shallow stone steps, short fluted pillars, weathered broken pediment, a little ivy and tiny bronze oil lamps. Keep the asymmetrical ruined outline.
+- Dealer's naturally sagging dark teal cloth canopy is slightly right of its old placement, with heavy timber structure, Greek woven edging, ivy, scrolls, pottery and bronze wares; exposed counter and clear approach.
+- Spirit doorway consists of real thick aged stone jambs, a heavy wave-carved lintel and shallow threshold, embedded in massive jagged cavern walls. A DIM dark sea-green veil is recessed inside; no vivid lime-green slash or overwhelming neon.
+- The open walking floor and subtle Greek wave runner continue to the right and down.
+
+Keep the reference's same dark blue-charcoal color grade, muted purple shadows and small pools of amber light. No overall exposure lift, sunny marble, oversaturated turquoise, smooth gradients or extra luminous objects. Dim but legible. Preserve one tiny existing adventurer near the mosaic as scale.
+
+Art medium is deliberate low-resolution game PIXEL ART, with the bigger obvious square clusters and stepped edges of Image 2. Use chunky authored pixel shapes, selected highlight clusters, limited ramps and quiet shadow areas. Do not add intricate high-resolution engraving everywhere, noisy microtexture, photoreal rendering, blur, antialiasing or a generic post-process pixelation effect. Retain strong dimensional top/front/side planes and grounded contact shadows while simplifying material information. Natural draped cloth, ivy and rock silhouettes remain organic.
+
+Maintain the same elevated orthographic camera: 50 degrees down, yaw45, rigid horizontal-world edges share approximately +37.45/-37.45-degree screen directions and vertical supports stay vertical. Floor, steps, tables, pillar bases and doorway agree in perspective. Do not rotate camera or flatten the stall into a front-facing card.
+
+One coherent 16:9 scene, no text, no UI, no captions, no border, no guide overlays, no collage. This is a closer art-direction view of the existing revision, with all new landmark silhouettes preserved.

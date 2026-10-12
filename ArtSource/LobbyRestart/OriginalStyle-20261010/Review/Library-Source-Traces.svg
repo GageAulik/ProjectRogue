@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="972" height="1619" viewBox="0 0 972 1619">
+<rect width="100%" height="100%" fill="#141b24"/>
+<image href="../Props/Library-Generated01.png" width="972" height="1619" transform="" style="image-rendering:pixelated"/>
+<line x1="178" y1="348" x2="609" y2="644" stroke="#ffd16a" stroke-width="2.43"/>
+<circle cx="178" cy="348" r="3.8880000000000003" fill="#ffd16a"/>
+<circle cx="609" cy="644" r="3.8880000000000003" fill="#ffd16a"/>
+<text x="182.86" y="343.14" font-family="sans-serif" font-size="27.0" fill="#ffd16a">1</text>
+<line x1="609" y1="644" x2="856" y2="502" stroke="#ffd16a" stroke-width="2.43"/>
+<circle cx="609" cy="644" r="3.8880000000000003" fill="#ffd16a"/>
+<circle cx="856" cy="502" r="3.8880000000000003" fill="#ffd16a"/>
+<text x="613.86" y="639.14" font-family="sans-serif" font-size="27.0" fill="#ffd16a">2</text>
+<line x1="229" y1="668" x2="575" y2="910" stroke="#57dec8" stroke-width="2.43"/>
+<circle cx="229" cy="668" r="3.8880000000000003" fill="#57dec8"/>
+<circle cx="575" cy="910" r="3.8880000000000003" fill="#57dec8"/>
+<text x="233.86" y="663.14" font-family="sans-serif" font-size="27.0" fill="#57dec8">3</text>
+<line x1="636" y1="1513" x2="853" y2="1388" stroke="#57dec8" stroke-width="2.43"/>
+<circle cx="636" cy="1513" r="3.8880000000000003" fill="#57dec8"/>
+<circle cx="853" cy="1388" r="3.8880000000000003" fill="#57dec8"/>
+<text x="640.86" y="1508.14" font-family="sans-serif" font-size="27.0" fill="#57dec8">4</text>
+<line x1="625" y1="919" x2="625" y2="1290" stroke="#57dec8" stroke-width="2.43"/>
+<circle cx="625" cy="919" r="3.8880000000000003" fill="#57dec8"/>
+<circle cx="625" cy="1290" r="3.8880000000000003" fill="#57dec8"/>
+<text x="629.86" y="914.14" font-family="sans-serif" font-size="27.0" fill="#57dec8">5</text>
+<path d="M 473.85 1457.1000000000001 H 498.15 M 486.0 1444.95 V 1469.2500000000002" fill="none" stroke="#f6f6ff" stroke-width="3.6450000000000005"/>
+</svg>

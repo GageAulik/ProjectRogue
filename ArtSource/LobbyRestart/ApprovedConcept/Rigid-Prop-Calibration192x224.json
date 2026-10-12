@@ -1,0 +1,529 @@
+{
+  "native_dimensions": [
+    192,
+    224
+  ],
+  "alpha_true": true,
+  "projection_center_native": [
+    96,
+    184
+  ],
+  "projection_pixels_per_world_unit": 0.72,
+  "geometry_stack": [
+    [
+      [
+        116,
+        92,
+        12
+      ],
+      0
+    ],
+    [
+      [
+        97,
+        78,
+        12
+      ],
+      12
+    ],
+    [
+      [
+        63,
+        46,
+        235
+      ],
+      24
+    ],
+    [
+      [
+        86,
+        67,
+        13
+      ],
+      259
+    ]
+  ],
+  "traces": [
+    {
+      "id": "Level0-X",
+      "world_start": [
+        -58.0,
+        -46.0,
+        12
+      ],
+      "world_end": [
+        58.0,
+        -46.0,
+        12
+      ],
+      "analytic_native_endpoints": [
+        [
+          43.05184422475132,
+          183.12638895673453
+        ],
+        [
+          102.10940258945178,
+          137.885674547281
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          43,
+          183
+        ],
+        [
+          102,
+          138
+        ]
+      ],
+      "analytic_angle_degrees": -37.45371955710515,
+      "raster_angle_degrees": -37.33319573818583,
+      "raster_angle_deviation_degrees": 0.12052381891932384,
+      "native_transverse_residual_pixels": 0.15608746779418053,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level0-Y",
+      "world_start": [
+        -58.0,
+        -46.0,
+        12
+      ],
+      "world_end": [
+        -58.0,
+        46.0,
+        12
+      ],
+      "analytic_native_endpoints": [
+        [
+          43.05184422475132,
+          183.12638895673453
+        ],
+        [
+          89.89059741054822,
+          219.00695555733557
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          43,
+          183
+        ],
+        [
+          90,
+          219
+        ]
+      ],
+      "analytic_angle_degrees": 37.45371955710514,
+      "raster_angle_degrees": 37.45057823173673,
+      "raster_angle_deviation_degrees": 0.003141325368410719,
+      "native_transverse_residual_pixels": 0.003245893753066828,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level0-Z",
+      "world_start": [
+        -58.0,
+        -46.0,
+        0
+      ],
+      "world_end": [
+        -58.0,
+        -46.0,
+        12
+      ],
+      "analytic_native_endpoints": [
+        [
+          43.05184422475132,
+          188.68007390442622
+        ],
+        [
+          43.05184422475132,
+          183.12638895673453
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          43,
+          189
+        ],
+        [
+          43,
+          183
+        ]
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_angle_deviation_degrees": 0.0,
+      "native_transverse_residual_pixels": 0.0,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level1-X",
+      "world_start": [
+        -48.5,
+        -39.0,
+        24
+      ],
+      "world_end": [
+        48.5,
+        -39.0,
+        24
+      ],
+      "analytic_native_endpoints": [
+        [
+          51.45227278524751,
+          176.59768861228736
+        ],
+        [
+          100.83661038331599,
+          138.76709121817538
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          51,
+          177
+        ],
+        [
+          101,
+          139
+        ]
+      ],
+      "analytic_angle_degrees": -37.453719557105146,
+      "raster_angle_degrees": -37.23483398157467,
+      "raster_angle_deviation_degrees": 0.2188855755304786,
+      "native_transverse_residual_pixels": 0.2399174887882122,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level1-Y",
+      "world_start": [
+        -48.5,
+        -39.0,
+        24
+      ],
+      "world_end": [
+        -48.5,
+        39.0,
+        24
+      ],
+      "analytic_native_endpoints": [
+        [
+          51.45227278524751,
+          176.59768861228736
+        ],
+        [
+          91.16338961668401,
+          207.01816899105782
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          51,
+          177
+        ],
+        [
+          91,
+          207
+        ]
+      ],
+      "analytic_angle_degrees": 37.45371955710515,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_angle_deviation_degrees": 0.5838219112611327,
+      "native_transverse_residual_pixels": 0.5094719134703555,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level1-Z",
+      "world_start": [
+        -48.5,
+        -39.0,
+        12
+      ],
+      "world_end": [
+        -48.5,
+        -39.0,
+        24
+      ],
+      "analytic_native_endpoints": [
+        [
+          51.45227278524751,
+          182.15137355997905
+        ],
+        [
+          51.45227278524751,
+          176.59768861228736
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          51,
+          182
+        ],
+        [
+          51,
+          177
+        ]
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_angle_deviation_degrees": 0.0,
+      "native_transverse_residual_pixels": 0.0,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level2-X",
+      "world_start": [
+        -31.5,
+        -23.0,
+        259
+      ],
+      "world_end": [
+        31.5,
+        -23.0,
+        259
+      ],
+      "analytic_native_endpoints": [
+        [
+          68.25312990623988,
+          67.44801889462272
+        ],
+        [
+          100.32749350086166,
+          42.87763089638506
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          68,
+          67
+        ],
+        [
+          100,
+          43
+        ]
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -36.86989764584402,
+      "raster_angle_deviation_degrees": 0.5838219112611185,
+      "native_transverse_residual_pixels": 0.40757753077627445,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level2-Y",
+      "world_start": [
+        -31.5,
+        -23.0,
+        259
+      ],
+      "world_end": [
+        -31.5,
+        23.0,
+        259
+      ],
+      "analytic_native_endpoints": [
+        [
+          68.25312990623988,
+          67.44801889462272
+        ],
+        [
+          91.67250649913834,
+          85.38830219492326
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          68,
+          67
+        ],
+        [
+          92,
+          85
+        ]
+      ],
+      "analytic_angle_degrees": 37.45371955710516,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_angle_deviation_degrees": 0.5838219112611398,
+      "native_transverse_residual_pixels": 0.305683148082217,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level2-Z",
+      "world_start": [
+        -31.5,
+        -23.0,
+        24
+      ],
+      "world_end": [
+        -31.5,
+        -23.0,
+        259
+      ],
+      "analytic_native_endpoints": [
+        [
+          68.25312990623988,
+          176.20768245358516
+        ],
+        [
+          68.25312990623988,
+          67.44801889462272
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          68,
+          176
+        ],
+        [
+          68,
+          67
+        ]
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_angle_deviation_degrees": 0.0,
+      "native_transverse_residual_pixels": 0.0,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level3-X",
+      "world_start": [
+        -43.0,
+        -33.5,
+        272
+      ],
+      "world_end": [
+        43.0,
+        -33.5,
+        272
+      ],
+      "analytic_native_endpoints": [
+        [
+          57.05255849224496,
+          61.821533026658884
+        ],
+        [
+          100.83661038331599,
+          28.281003378270952
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          57,
+          62
+        ],
+        [
+          101,
+          28
+        ]
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -37.69424046668917,
+      "raster_angle_deviation_degrees": 0.24052090958403483,
+      "native_transverse_residual_pixels": 0.23342570128206866,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level3-Y",
+      "world_start": [
+        -43.0,
+        -33.5,
+        272
+      ],
+      "world_end": [
+        -43.0,
+        33.5,
+        272
+      ],
+      "analytic_native_endpoints": [
+        [
+          57.05255849224496,
+          61.821533026658884
+        ],
+        [
+          91.16338961668401,
+          87.9519456597053
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          57,
+          62
+        ],
+        [
+          91,
+          88
+        ]
+      ],
+      "analytic_angle_degrees": 37.453719557105146,
+      "raster_angle_degrees": 37.40535663140856,
+      "raster_angle_deviation_degrees": 0.048362925696586956,
+      "native_transverse_residual_pixels": 0.036128723400070416,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    },
+    {
+      "id": "Level3-Z",
+      "world_start": [
+        -43.0,
+        -33.5,
+        259
+      ],
+      "world_end": [
+        -43.0,
+        -33.5,
+        272
+      ],
+      "analytic_native_endpoints": [
+        [
+          57.05255849224496,
+          67.8380250533249
+        ],
+        [
+          57.05255849224496,
+          61.821533026658884
+        ]
+      ],
+      "raster_native_endpoints": [
+        [
+          57,
+          68
+        ],
+        [
+          57,
+          62
+        ]
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_angle_deviation_degrees": 0.0,
+      "native_transverse_residual_pixels": 0.0,
+      "method": "Analytic projection and deterministic endpoint rounding; not manual image tracing or in-engine validation"
+    }
+  ],
+  "grounded_anchor_world": [
+    0,
+    0,
+    0
+  ],
+  "grounded_anchor_native": [
+    96,
+    184
+  ],
+  "grounded_anchor_uv": [
+    0.5,
+    0.8214285714285714
+  ],
+  "alpha128_bounds": [
+    43,
+    28,
+    150,
+    224
+  ],
+  "visible_faces": [
+    "negativeX",
+    "positiveY",
+    "positiveZ"
+  ],
+  "note": "Transparent construction scaffold for generator input. Genuine straight mesh edges only; organic decoration need not follow this cage. Ground center is distinct from the projected front-base alpha bottom; preserve the explicit anchor."
+}

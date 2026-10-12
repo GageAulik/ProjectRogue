@@ -1,0 +1,47 @@
+{
+  "file": "ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Equipment\\Equipment-Generated02.png",
+  "actual_canvas": [
+    1619,
+    971
+  ],
+  "alpha128_bounds": [
+    61,
+    122,
+    1566,
+    918
+  ],
+  "raw_alpha_width_height_ratio": 1.8907035175879396,
+  "source_sha256": "f539b11f74fba9db4cb20fcdf309d8e278508f1015586dcb66bc4d04d8c76b4f",
+  "sampled_rigid_edges": {
+    "up": [
+      [
+        88,
+        312
+      ],
+      [
+        316,
+        193
+      ]
+    ],
+    "down": [
+      [
+        439,
+        223
+      ],
+      [
+        1521,
+        557
+      ]
+    ]
+  },
+  "manual_endpoint_uncertainty_px": 6,
+  "measured_up_degrees": -27.561399073582912,
+  "measured_down_degrees": 17.15480926331709,
+  "candidate_affine": {
+    "k": 0.1966645550471765,
+    "s": 1.8445180805200274
+  },
+  "estimated_calibrated_alpha_width_height_ratio": 0.8993147908880382,
+  "raw_pixels_modified": false,
+  "selection_status": "Unselected candidate. Prompt requested true native camera slopes; output remains shallower and requires calibration. Not applied to header or import manifest."
+}

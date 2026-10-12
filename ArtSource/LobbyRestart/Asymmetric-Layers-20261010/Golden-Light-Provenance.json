@@ -1,0 +1,46 @@
+{
+  "method": "Static CPU evaluation of existing analytic material equations; no AI generation.",
+  "source_shader": "Scripts\\import_pixel_environment_materials.py",
+  "source_shader_sha256": "1d289b351a517f83f292c5e75f34161baebd677816073802cc655fa6dc703794",
+  "runtime_reference": "Saved/Validation/FractionalAscensions-20261006/Baseline/Source/RogueSanctuaryScenery.cpp",
+  "time_seconds": 0.0,
+  "tint_linear_rgba": [
+    1.0,
+    0.64,
+    0.13,
+    0.9
+  ],
+  "color_encoding": "sRGB PNG; alpha is linear opacity",
+  "materials": [
+    "/Game/Art/SanctuaryUpgrades/M_GoldenDescent",
+    "/Game/Art/SanctuaryUpgrades/M_GoldenGround"
+  ],
+  "service_id": "DifficultyLight",
+  "output": [
+    {
+      "file": "GoldenRay.png",
+      "canvas": [
+        72,
+        160
+      ],
+      "sha256": "d8f5edb4dbecf6307b8efc3264863ba5b3c57986cf20a5ec5740af423bc7d85b",
+      "alpha_extrema": [
+        0,
+        143
+      ]
+    },
+    {
+      "file": "GoldenGround.png",
+      "canvas": [
+        80,
+        80
+      ],
+      "sha256": "56454ddf2208524b26c229a0ffab94c4e8f68115c2ed591a5d3b4df52305e1b6",
+      "alpha_extrema": [
+        0,
+        230
+      ]
+    }
+  ],
+  "limits": "Static art-review frame. Does not reproduce Unreal scene tonemapping, dynamic lighting, or animation. Reuse original looping materials during editor implementation."
+}

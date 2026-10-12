@@ -1,0 +1,8 @@
+{
+  "tool": "image_gen.imagegen",
+  "prompt": "Create a single flat seamless fabric TEXTURE for the pitched canopy of a small Greek merchant stall: aged muted ochre-brown linen with coarse painterly pixel folds, subtle weave, dark frayed patches and tiny tears. Native64x64 pixel art authored directly at that grid, enlarged crisp chunky clusters; not a high-detail painting later pixelated. The whole square is opaque cloth material with no background, no objects, no perspective, no frame, no roof shape, no stall or text. Do not draw regular squares/checkerboard patches. Use organic uneven cloth creases and age marks, diagonal short natural folds not orthogonal architecture. Seamless muted texture, dull ochre highlights aroundRGB95/70/42, darkbrown shadows45/34/26. A quiet palette with local worn cloth richness; no orange or golden glowing cloth, no bright lighting. The game provides actual3D canopy shape and perspective, this file supplies ONLY native cloth surface colors.",
+  "source": "MerchantCloth-GeneratedTrial.png",
+  "status": "unused_source_trial",
+  "reason": "The generated image used a detailed illustrated weave rather than obeying the requested direct64x64 chunky native grid. It was not reduced/imported as production cloth. MerchantCloth64.png is original directly authored native64x64 organic folds from Scripts/prepare_merchant_surfaces.py.",
+  "production": "MerchantCloth64.png"
+}

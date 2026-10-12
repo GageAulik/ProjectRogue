@@ -11,6 +11,7 @@
 #include "RogueArtSpriteComponent.h"
 #include "RogueWorldProjection.h"
 #include "RogueLobbyLayout.h"
+#include "RogueLobbyTestFixture.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
@@ -38,6 +39,9 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     if(!World->SetGameMode(FURL()))return false;
     auto* Mode=World->GetAuthGameMode<ARogueGameMode>();
     auto* Hero=World->SpawnActor<ARogueHero>();auto* Arena=World->SpawnActor<ARogueArena>();
+    TArray<RogueLobbyTestFixture::FPlacedProp> SavedProps;FString PropError;
+    if(!TestTrue(TEXT("The flight fixture loads the saved lobby props"),RogueLobbyTestFixture::CloneSavedProps(World,SavedProps,PropError)))
+    {AddError(PropError);return false;}
     World->InitializeActorsForPlay(FURL());World->BeginPlay();
     if(!Mode||!Hero||!Arena)return false;
     auto* Profile=NewObject<URogueProgression>(Instance);Mode->Progression=Profile;
@@ -45,9 +49,9 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("The flight fixture cannot write the human profile"),Profile->IsPersistentProfile());
     auto* Divinity=Mode->Divinity.Get();
     const int32 Moon=URogueDivinity::FindPower(TEXT("MoonScythe"));
-    // Keep ordinary flight in a clear world lane; the cover case below uses
-    // an actual authored service footprint rather than an obsolete coordinate.
-    const FVector FlightOrigin(150,0,0);
+    // Translate the unchanged world-Y flight through the clear central mosaic
+    // lane; the cover case below uses a separate actual service footprint.
+    const FVector FlightOrigin(0,-170,0);
     auto Shots=[&]()
     {
         TArray<ARogueProjectile*> Result;
@@ -113,14 +117,14 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     Mode->Phase=ERoguePhase::Paused;Blade->Tick(5.f);
     TestTrue(TEXT("Menus freeze travel, animation and remaining lifetime"),Blade->GetActorLocation()==PausedPosition&&Blade->SpellAge==PausedAge&&Blade->RemainingLife==PausedLife&&
         Blade->GetSpellFrameIndex()==PausedFrame&&Blade->SpellSprite->GetUVMin()==PausedUV&&!Blade->IsActorBeingDestroyed());
-    Mode->Phase=ERoguePhase::Playing;Hero->SetActorLocation(FVector(-150,0,0));Hero->SetManualAim(true,FVector(-1000,0,0));
+    Mode->Phase=ERoguePhase::Playing;Hero->SetActorLocation(FlightOrigin+FVector(-300,0,0));Hero->SetManualAim(true,FlightOrigin+FVector(-1150,0,0));
     Blade->Tick(.85f);
-    TestTrue(TEXT("Changing player aim does not replace the reserved flight target"),FMath::IsNearlyEqual(Blade->GetActorLocation().X,FlightOrigin.X,.001)&&Blade->GetActorLocation().Y>450);
+    TestTrue(TEXT("Changing player aim does not replace the reserved flight target"),FMath::IsNearlyEqual(Blade->GetActorLocation().X,FlightOrigin.X,.001)&&Blade->GetActorLocation().Y>FlightOrigin.Y+450);
     TestTrue(TEXT("The same cast reaches and pierces the distant victim"),Far->Health<10000&&!Blade->IsActorBeingDestroyed());
     TestEqual(TEXT("An enemy outside the traveled lane is unaffected"),Side->Health,10000.f);
     const auto* Report=Mode->RunReport->GetSummary().Damage.FindByPredicate([](const FRogueDamageEntry& E){return E.SourceId==TEXT("Power.MoonScythe");});
     TestTrue(TEXT("Quest telemetry attributes two hits and exact damage to the power"),Report&&Report->Hits==2&&FMath::IsNearlyEqual(Report->Damage,double(ExpectedLoss*2.f),.01)&&Report->Category==ERogueDamageCategory::Power);
-    Blade->Tick(1.f);TestTrue(TEXT("The projectile expires at its finite travel limit"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,Base.TravelRange,.01));
+    Blade->Tick(1.f);TestTrue(TEXT("The projectile expires at its finite travel limit"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,FlightOrigin.Y+Base.TravelRange,.01));
 
     Reset();Divinity->Tick(0.f);Blade=Shots()[0];TArray<FVector2D> SampledFrames;SampledFrames.Add(Blade->SpellSprite->GetUVMin());
     const FVector2D FirstLoopUV=Blade->SpellSprite->GetUVMin();const FVector FirstLoopSize=Blade->SpellSprite->GetRelativeScale3D();
@@ -142,24 +146,63 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     for(int32 I=0;I<18;++I)Crowd.Add(EnemyAt(FlightOrigin+FVector(0,95+I*20,0)));
     Mode->Enemies.Add(Crowd[7]);Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(2.f);
     for(auto* Enemy:Crowd)TestTrue(TEXT("One long frame sweeps all pierced enemies once, beyond the ordinary weapon cap"),FMath::IsNearlyEqual(Enemy->Health,10000.f-Divinity->GetMoonScytheProfile().Damage*(1.f-Enemy->GetResistance(ERogueDamageType::Magic)),.002f));
-    TestTrue(TEXT("A long frame still stops exactly at range"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,520.f,.01));
+    TestTrue(TEXT("A long frame still stops exactly at range"),Blade->IsActorBeingDestroyed()&&FMath::IsNearlyEqual(Blade->GetActorLocation().Y,FlightOrigin.Y+520.f,.01));
 
-    const FVector Cover=RogueLobbyLayout::StationFoot(5),CoverDirection=RogueWorldProjection::Right();
-    const FVector CoverStart=Cover-CoverDirection*300.f,CoverEnd=Cover+CoverDirection*200.f;
+    // Use a real contact from the saved forge actor. Each separate furnace,
+    // bench or anvil polygon follows the actor's saved transform; a static
+    // compatibility AABB cannot establish this collision coverage.
+    const auto* CoverProp=ARogueLobbyProp::FindForService(World,TEXT("Forge"));
+    if(!TestNotNull(TEXT("The terrain fixture has the saved forge actor"),CoverProp))return false;
+    FVector Cover=FVector::ZeroVector,CoverDirection=FVector::ZeroVector,CoverStart=FVector::ZeroVector,
+        CoverNear=FVector::ZeroVector,CoverEnd=FVector::ZeroVector,AdjacentStart=FVector::ZeroVector;
+    bool CoverFixtureFound=false;
+    for(const auto& Contact:CoverProp->ContactPolygons)
+    {
+        if(Contact.Points.Num()<3)continue;
+        FVector CandidateCover=FVector::ZeroVector;
+        for(const auto& Point:Contact.Points)CandidateCover+=CoverProp->GetActorTransform().TransformPosition(FVector(Point,0));
+        CandidateCover/=Contact.Points.Num();CandidateCover.Z=0;
+        if(CoverProp->IsContactClear(CandidateCover,0.f))continue;
+        const auto ClearDistance=[&](const FVector& Direction,float Radius)
+        {
+            for(float Distance=1.f;Distance<=350.f;Distance+=1.f)
+                if(ARogueArena::IsPositionClear(CandidateCover+Direction*Distance,Radius,Mode))return Distance;
+            return -1.f;
+        };
+        for(int32 DirectionIndex=0;DirectionIndex<16&&!CoverFixtureFound;++DirectionIndex)
+        {
+            const double Angle=DirectionIndex*UE_PI/8.;const FVector Direction(FMath::Cos(Angle),FMath::Sin(Angle),0);
+            const float NearBlade=ClearDistance(-Direction,Base.Radius),NearHero=ClearDistance(-Direction,24.f),FarHero=ClearDistance(Direction,24.f);
+            if(NearBlade<0||NearHero<0||FarHero<0)continue;
+            const FVector Start=CandidateCover-Direction*(NearBlade+100.f),NearPoint=CandidateCover-Direction*(NearBlade+10.f),
+                End=CandidateCover+Direction*(FarHero+7.f),Adjacent=CandidateCover-Direction*(NearHero+7.f);
+            if(!ARogueArena::IsPositionClear(Start,24.f,Mode)||!ARogueArena::IsPositionClear(End,24.f,Mode)||
+                !ARogueArena::IsPositionClear(NearPoint,20.f,Mode)||!ARogueArena::IsPositionClear(Adjacent,24.f,Mode)||
+                !ARogueArena::IsPositionClear(Adjacent-Direction*90.f,Base.Radius,Mode)||
+                !ARogueHero::HasClearMeleePath(Mode,Start,NearPoint,Base.Radius)||
+                ARogueHero::HasClearMeleePath(Mode,Start,End,Base.Radius)||FVector::Dist2D(Start,End)>=Base.TravelRange)continue;
+            Cover=CandidateCover;CoverDirection=Direction;CoverStart=Start;CoverNear=NearPoint;CoverEnd=End;
+            AdjacentStart=Adjacent;CoverFixtureFound=true;
+        }
+        if(CoverFixtureFound)break;
+    }
+    if(!TestTrue(TEXT("A saved forge contact supplies legal cast, victim and return positions within blade range"),CoverFixtureFound))return false;
+    TestFalse(TEXT("The chosen cover lies inside the saved forge's own contact"),CoverProp->IsContactClear(Cover,0.f));
+    TestFalse(TEXT("The cast crosses the actual solid forge interior"),ARogueArena::IsPositionClear(Cover,Base.Radius,Mode));
     Reset();Hero->SetActorLocation(CoverStart);Hero->SetManualAim(true,CoverStart+CoverDirection*1000.f);
-    Near=EnemyAt(CoverStart+CoverDirection*150.f);Far=EnemyAt(Cover+CoverDirection*150.f);
+    Near=EnemyAt(CoverNear);Far=EnemyAt(CoverEnd);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(1.3f);
-    TestTrue(TEXT("A long frame hits a victim before the solid shrine then stops"),Near->Health<10000&&Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-Cover,CoverDirection)<-Base.Radius);
-    TestEqual(TEXT("Terrain stops damage to enemies behind the shrine"),Far->Health,10000.f);
+    TestTrue(TEXT("A long frame hits a victim before the solid forge then stops"),Near->Health<10000&&Blade->IsActorBeingDestroyed()&&
+        FVector::DotProduct(Blade->GetActorLocation()-Cover,CoverDirection)<0.f);
+    TestEqual(TEXT("Terrain stops damage to enemies behind the forge"),Far->Health,10000.f);
 
-    const FVector AdjacentStart=Cover-CoverDirection*(RogueLobbyLayout::Stations()[5].BlockerRadius+24.f+7.f);
     TestTrue(TEXT("The adjacent cast begins from a legal full hero footprint"),ARogueArena::IsPositionClear(AdjacentStart,24.f,Mode));
     Reset();Hero->SetActorLocation(AdjacentStart);Hero->SetManualAim(true,AdjacentStart-CoverDirection*1000.f);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(.2f);
-    TestTrue(TEXT("A legal caster next to a shrine can fire away while the blade emerges"),!Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<-70.f);
+    TestTrue(TEXT("A legal caster next to the forge can fire away while the blade emerges"),!Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<-70.f);
     Reset();Hero->SetActorLocation(AdjacentStart);Hero->SetManualAim(true,AdjacentStart+CoverDirection*1000.f);
     Divinity->Tick(0.f);Blade=Shots()[0];Blade->Tick(.2f);
-    TestTrue(TEXT("Launch clearance cannot let a blade fired into the adjacent shrine pass through"),Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<5.f);
+    TestTrue(TEXT("Launch clearance cannot let a blade fired into the adjacent forge pass through"),Blade->IsActorBeingDestroyed()&&FVector::DotProduct(Blade->GetActorLocation()-AdjacentStart,CoverDirection)<5.f);
 
     Reset();Hero->Stats.AreaMultiplier=1.5f;Mode->BoonRanks[URogueDivinity::FindPower(TEXT("PowerReach.MoonScythe"))]=1;
     Mode->BoonRanks[Moon]=3;Mode->BoonRarities[Moon]=ERogueRarity::Rare;
@@ -228,7 +271,7 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
         Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(Hero->GetActorLocation(),.01));
 
     Reset();Mode->BoonRanks[URogueDivinity::FindPower(TEXT("PowerEvolution.MoonScythe.ReturnFlight"))]=1;
-    TestFalse(TEXT("The terrain recovery fixture uses a real blocking shrine"),ARogueArena::IsPositionClear(Cover,Base.Radius,Mode));
+    TestFalse(TEXT("The terrain recovery fixture uses a real blocking forge"),ARogueArena::IsPositionClear(Cover,Base.Radius,Mode));
     Hero->SetActorLocation(CoverStart);Hero->SetManualAim(true,CoverStart+CoverDirection*1000.f);
     Divinity->Tick(0.f);Blade=Shots()[0];
     for(int32 Step=0;Step<100&&!Blade->IsActorBeingDestroyed()&&!Blade->IsMoonReturning();++Step)Blade->Tick(.01f);
@@ -238,7 +281,7 @@ bool FRogueMoonScytheProjectileTest::RunTest(const FString& Parameters)
     Blade->Tick(2.f);
     TestTrue(TEXT("The returning blade crosses blocking terrain and reaches a player beyond it"),
         Blade->IsActorBeingDestroyed()&&Blade->GetActorLocation().Equals(Hero->GetActorLocation(),.01));
-    TestEqual(TEXT("A long swept return crossing cannot damage a target inside the blocking shrine"),Near->Health,10000.f);
+    TestEqual(TEXT("A long swept return crossing cannot damage a target inside the blocking forge"),Near->Health,10000.f);
 
     Reset();const int32 TwinMoons=URogueDivinity::FindPower(TEXT("PowerEvolution.MoonScythe.TwinMoons"));
     if(!TestTrue(TEXT("Twin Moons exists as a real owned-power upgrade"),TwinMoons!=INDEX_NONE))return false;

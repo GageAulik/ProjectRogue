@@ -1,0 +1,21 @@
+{
+  "revision": "Step02",
+  "reviewed_for_integration": true,
+  "floor_only": true,
+  "content_folder": "StepMatchedFloor",
+  "floor_exposure": 0.60,
+  "floor_texture_contrast": 1.0,
+  "paving_tint": [1, 0.94, 0.83, 1],
+  "floor_repeat_world_units": [640, 768],
+  "pixel_world_units": 3,
+  "textures": [
+    {
+      "name": "PavingField",
+      "file": "Floor-Generated02.png",
+      "sha256": "d77249638f19821a8d45af850afa28b51bc45917661a2d82dbf381da5fb613d9",
+      "source_dimensions": [1254, 1254]
+    }
+  ],
+  "source_pixels_modified": false,
+  "scope": "Match the blue-violet monument step stone in the user's crop. Views02 reviewed adjacency, wrapping, mosaic continuity and original camera. Exposure 0.60 and tint [1,0.94,0.83] correct the brighter and bluer raw first render. Every non-floor lobby asset is byte-preserved; visual acceptance remains the user's decision."
+}

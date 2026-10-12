@@ -135,6 +135,9 @@ public:
     void RefreshInteractionFocus();
     bool GetFocusedInteraction(FRogueInteractionPrompt& Out) const;
     static constexpr float SanctuaryInteractionRadius=190.f;
+    // Pool-named helpers remain internal compatibility for the established
+    // destination/fade transaction. The rebuilt lobby activates its keystone
+    // only through deliberate interaction; overlap never opens a menu.
     bool IsInsideDescentPool() const;
     bool IsDescentPoolEntryArmed() const { return DescentPoolEntry.IsArmed(); }
     bool IsPoolDestinationSession() const { return bPoolDestinationSession; }

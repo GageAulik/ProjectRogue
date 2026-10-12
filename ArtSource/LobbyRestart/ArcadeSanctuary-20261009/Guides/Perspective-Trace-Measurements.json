@@ -1,0 +1,74 @@
+{
+  "reference": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ArcadeSanctuary-20261009\\Reference.png",
+  "reference_raster_modified": false,
+  "actual_camera_pitch": -50,
+  "actual_camera_yaw": -45,
+  "ground_axis_degrees": 37.453719556419905,
+  "sampled_painted_mosaic_edges": [
+    {
+      "start": [
+        794,
+        326
+      ],
+      "end": [
+        1079,
+        501
+      ],
+      "measured_degrees": 31.551384948313483,
+      "target_degrees": 37.453719556419905,
+      "absolute_error": 5.902334608106422,
+      "endpoint_uncertainty_pixels": 4
+    },
+    {
+      "start": [
+        1079,
+        501
+      ],
+      "end": [
+        785,
+        663
+      ],
+      "measured_degrees": 28.85566121971652,
+      "target_degrees": 37.453719556419905,
+      "absolute_error": 8.598058336703385,
+      "endpoint_uncertainty_pixels": 4
+    },
+    {
+      "start": [
+        785,
+        663
+      ],
+      "end": [
+        505,
+        489
+      ],
+      "measured_degrees": 31.85799889132785,
+      "target_degrees": 37.453719556419905,
+      "absolute_error": 5.595720665092056,
+      "endpoint_uncertainty_pixels": 4
+    },
+    {
+      "start": [
+        505,
+        489
+      ],
+      "end": [
+        794,
+        326
+      ],
+      "measured_degrees": 29.42359991941599,
+      "target_degrees": 37.453719556419905,
+      "absolute_error": 8.030119637003914,
+      "endpoint_uncertainty_pixels": 4
+    }
+  ],
+  "source_aspect": 1.7543859649122806,
+  "target_aspect": 1.7777777777777777,
+  "source_height_excess_pixels": 11.25,
+  "world_square_side": 880,
+  "projected_square_reference_pixels": [
+    565.685424949238,
+    433.3401763250258
+  ],
+  "limitation": "Hand-traced reference edge endpoints have about4px uncertainty. Raster art is not angle-certified by this overlay."
+}

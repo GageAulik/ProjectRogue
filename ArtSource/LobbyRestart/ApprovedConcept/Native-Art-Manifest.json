@@ -1,0 +1,657 @@
+{
+  "status": "Native surface revision02 authored after actual FullArt02 review; runtime reimport/review pending",
+  "revision": 2,
+  "revision_reason": "Replace repeated small brick courses with massive worn slate; replace black micro-tesserae mosaic carpet with large blue paving and a separate inlay mask; enlarge organic motif and quiet border.",
+  "generator_path": "B:\\Rogue\\ProjectRogue\\Scripts\\approved_concept_native_geometry.py",
+  "generator_sha256": "2e9dab372a3b604c92fe3e9418b0a0a2fcc16324caabece9fb1d80cddebe7d71",
+  "seed": 20261009,
+  "provenance": {
+    "reference_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\LobbyRestart-Approved-Concept-20261009.png",
+    "reference_sha256": "cdf20b6dd78f5130c15110b8ee3bd7e4df00fb40d1af2f930e02ec668c8bb740",
+    "reference_dimensions": [
+      1672,
+      941
+    ],
+    "read_only_scalar_color_samples": {
+      "quiet_floor": {
+        "source_rectangle": [
+          420,
+          405,
+          525,
+          490
+        ],
+        "selection_rule": "Muted blue stone only",
+        "sample_count": 8861,
+        "median_rgb": [
+          29,
+          31,
+          44
+        ],
+        "common_quantized_8_rgb": [
+          [
+            24,
+            24,
+            40
+          ],
+          [
+            24,
+            32,
+            48
+          ],
+          [
+            24,
+            24,
+            32
+          ],
+          [
+            24,
+            32,
+            40
+          ],
+          [
+            32,
+            32,
+            48
+          ]
+        ]
+      },
+      "rear_stone": {
+        "source_rectangle": [
+          479,
+          152,
+          516,
+          283
+        ],
+        "selection_rule": "Muted blue stone only",
+        "sample_count": 4133,
+        "median_rgb": [
+          9,
+          12,
+          22
+        ],
+        "common_quantized_8_rgb": [
+          [
+            0,
+            0,
+            8
+          ],
+          [
+            8,
+            8,
+            16
+          ],
+          [
+            16,
+            16,
+            32
+          ],
+          [
+            0,
+            8,
+            16
+          ],
+          [
+            8,
+            8,
+            24
+          ]
+        ]
+      },
+      "mosaic_inlay": {
+        "source_rectangle": [
+          807,
+          475,
+          963,
+          600
+        ],
+        "selection_rule": "Low-chroma warm gray inlay only",
+        "sample_count": 2817,
+        "median_rgb": [
+          100,
+          93,
+          90
+        ],
+        "common_quantized_8_rgb": [
+          [
+            96,
+            88,
+            88
+          ],
+          [
+            88,
+            88,
+            88
+          ],
+          [
+            88,
+            80,
+            80
+          ],
+          [
+            104,
+            96,
+            88
+          ],
+          [
+            104,
+            96,
+            96
+          ]
+        ]
+      }
+    },
+    "production_pixel_source": "Original procedural native drawing; no image pixels copied"
+  },
+  "palette_rgb": {
+    "floor_joint": [
+      18,
+      20,
+      33
+    ],
+    "floor_deep": [
+      23,
+      25,
+      38
+    ],
+    "floor_base": [
+      29,
+      31,
+      44
+    ],
+    "floor_lift": [
+      34,
+      36,
+      49
+    ],
+    "floor_worn": [
+      39,
+      41,
+      54
+    ],
+    "stone_joint": [
+      9,
+      17,
+      30
+    ],
+    "stone_shadow": [
+      16,
+      24,
+      37
+    ],
+    "stone_base": [
+      23,
+      31,
+      44
+    ],
+    "stone_lift": [
+      30,
+      38,
+      51
+    ],
+    "stone_edge": [
+      38,
+      46,
+      59
+    ],
+    "inlay_shadow": [
+      75,
+      76,
+      83
+    ],
+    "inlay_base": [
+      86,
+      87,
+      94
+    ],
+    "inlay_lift": [
+      91,
+      92,
+      99
+    ],
+    "inlay_worn": [
+      94,
+      95,
+      102
+    ],
+    "border_base": [
+      74,
+      77,
+      86
+    ],
+    "bronze_dark": [
+      60,
+      47,
+      33
+    ],
+    "bronze_dull": [
+      86,
+      70,
+      47
+    ]
+  },
+  "textures": [
+    {
+      "name": "ApprovedPaving64",
+      "production": "ApprovedPaving64.png",
+      "production_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\ApprovedPaving64.png",
+      "production_sha256": "6cab5338a82489c13d65d11bf2401a42819a4ab1e4c1ec97dfb01fd97c89c4ae",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "native_alpha": "Opaque RGB; structural depth/footprint belongs to the mesh",
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedPaving64",
+      "texture_parameter": "AtlasTexture",
+      "physical_tile_world_size": 150.0,
+      "physical_world_units_per_texture_texel": 2.34375,
+      "billboard_density_reference": 2.34375,
+      "filter": "nearest",
+      "mipmaps": false,
+      "srgb": true,
+      "address": "wrap",
+      "authoring": "Original pixel drawing directly at native dimensions; no high-resolution intermediate or image resampling",
+      "uv_axes": {
+        "floor_u": "+worldX",
+        "floor_v": "-worldY",
+        "vertical_faces": "physical face coordinate / TileWorldSize; V rises opposite Z"
+      },
+      "declared_footprint_world": [
+        150.0,
+        150.0
+      ],
+      "transparent_bounds": null,
+      "ground_pivot_uv": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "ApprovedStoneFaces64",
+      "production": "ApprovedStoneFaces64.png",
+      "production_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\ApprovedStoneFaces64.png",
+      "production_sha256": "6c2034f49702035904721344b915d55ade40779a9c74d6edff2c9d84a10a40d2",
+      "native_dimensions": [
+        64,
+        64
+      ],
+      "native_alpha": "Opaque RGB; structural depth/footprint belongs to the mesh",
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedStoneFaces64",
+      "texture_parameter": "AtlasTexture",
+      "physical_tile_world_size": 150.0,
+      "physical_world_units_per_texture_texel": 2.34375,
+      "billboard_density_reference": 2.34375,
+      "filter": "nearest",
+      "mipmaps": false,
+      "srgb": true,
+      "address": "wrap",
+      "authoring": "Original pixel drawing directly at native dimensions; no high-resolution intermediate or image resampling",
+      "uv_axes": {
+        "floor_u": "+worldX",
+        "floor_v": "-worldY",
+        "vertical_faces": "physical face coordinate / TileWorldSize; V rises opposite Z"
+      },
+      "declared_footprint_world": [
+        150.0,
+        150.0
+      ],
+      "transparent_bounds": null,
+      "ground_pivot_uv": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "ApprovedMosaic192",
+      "production": "ApprovedMosaic192.png",
+      "production_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\ApprovedMosaic192.png",
+      "production_sha256": "3aea40001604af833e279a747bc73a7f4a3fb9f026a4eafc832370b7bf11aa93",
+      "native_dimensions": [
+        192,
+        192
+      ],
+      "native_alpha": "Opaque RGB; structural depth/footprint belongs to the mesh",
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedMosaic192",
+      "texture_parameter": "AtlasTexture",
+      "physical_tile_world_size": 398.0,
+      "physical_world_units_per_texture_texel": 2.0729166666666665,
+      "billboard_density_reference": 2.34375,
+      "filter": "nearest",
+      "mipmaps": false,
+      "srgb": true,
+      "address": "clamp",
+      "authoring": "Original pixel drawing directly at native dimensions; no high-resolution intermediate or image resampling",
+      "uv_axes": {
+        "floor_u": "+worldX",
+        "floor_v": "-worldY",
+        "vertical_faces": "physical face coordinate / TileWorldSize; V rises opposite Z"
+      },
+      "declared_footprint_world": [
+        398.0,
+        398.0
+      ],
+      "transparent_bounds": null,
+      "ground_pivot_uv": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "ApprovedMosaicMask192",
+      "production": "ApprovedMosaicMask192.png",
+      "production_path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept\\ApprovedMosaicMask192.png",
+      "production_sha256": "3e28e8a464b58af5f7f3d97b481e6372e90a29ff903fad89a20fc32099512d9f",
+      "native_dimensions": [
+        192,
+        192
+      ],
+      "native_alpha": "Binary scalar L mask, opaque0/255 values; no blended edge pixels",
+      "texture_asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedMosaicMask192",
+      "texture_parameter": "InlayMaskTexture",
+      "physical_tile_world_size": 398.0,
+      "physical_world_units_per_texture_texel": 2.0729166666666665,
+      "billboard_density_reference": 2.34375,
+      "filter": "nearest",
+      "mipmaps": false,
+      "srgb": false,
+      "address": "clamp",
+      "authoring": "Original pixel drawing directly at native dimensions; no high-resolution intermediate or image resampling",
+      "uv_axes": {
+        "floor_u": "+worldX",
+        "floor_v": "-worldY",
+        "vertical_faces": "physical face coordinate / TileWorldSize; V rises opposite Z"
+      },
+      "declared_footprint_world": [
+        398.0,
+        398.0
+      ],
+      "transparent_bounds": null,
+      "ground_pivot_uv": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "fire_bitmap_hashes_before": {
+    "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Campfire-Source.png": "fa3dd706a978584a76d918137c5efa266cf42c66f8aced713a09d36c83f97581",
+    "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Campfire.png": "c3250ba824d873a91f95b9d8b83920eac4e538e019177c00681e4f1557a288f5"
+  },
+  "fire_bitmap_hashes_after": {
+    "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Campfire-Source.png": "fa3dd706a978584a76d918137c5efa266cf42c66f8aced713a09d36c83f97581",
+    "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Campfire.png": "c3250ba824d873a91f95b9d8b83920eac4e538e019177c00681e4f1557a288f5"
+  },
+  "original_fire_unchanged": true,
+  "mosaic_design": {
+    "motif": "Exactly three-pronged trident with two organic laurel branches and quieter Greek meander square border; flat worn stone inlay",
+    "canonical_to_native_uv_matrix": [
+      [
+        0.7071067811865476,
+        -0.7071067811865476
+      ],
+      [
+        -0.7071067811865476,
+        -0.7071067811865476
+      ]
+    ],
+    "canonical_center_native": [
+      95.5,
+      95.5
+    ],
+    "head_direction_uv": [
+      0.7071067811865476,
+      0.7071067811865476
+    ],
+    "physical_uv": {
+      "u": "worldX/side + 0.5",
+      "v": "0.5 - worldY/side"
+    },
+    "head_direction_world": [
+      0.7071067811865476,
+      -0.7071067811865476,
+      0
+    ],
+    "projected_head_direction": "screen up; both side prongs preserved",
+    "border_native_rect": [
+      7,
+      7,
+      184,
+      184
+    ],
+    "inner_border_native_rect": [
+      25,
+      25,
+      166,
+      166
+    ],
+    "border_line_native_width": 1,
+    "motif_scale_relative_to_first_revision": 1.3157894736842106,
+    "ground_base": "Large blue paving slabs, directly authored at native192. Runtime uses actual world-coordinate paving behind inlay mask for continuous grade, phase and lighting.",
+    "inlay_mask": "ApprovedMosaicMask192: black0 background, white255 actual inlay; chipped gaps0; nearest/native only",
+    "inlay_visible_native_bounds": [
+      7,
+      7,
+      185,
+      185
+    ],
+    "ornament_is_not_a_mesh": "All trident/laurel/meander detail is flush color inlay; no raised staff, void or emissive rune"
+  },
+  "material_suggestions": {
+    "common_texture_parameter": "AtlasTexture",
+    "paving_TileWorldSize": 150.0,
+    "mosaic_side_world": 398.0,
+    "mosaic_origin": "root runtime chooses shared mosaic world center",
+    "opaque_physical_mesh": true,
+    "tint_default": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "face_shading": {
+      "top": 1.05,
+      "positive_X": 0.78,
+      "positive_Y": 0.56
+    },
+    "local_light": "Small bounded warm MPC contribution; avoid a global brightness/gold wash",
+    "mosaic_material_contract": "Sample actual surrounding worldXY paving with the same floor grading/local light where InlayMaskTexture.R=0; sample quieter mosaic art with inlay grading where mask=1. Never multiply the floor background by the quieter inlay emissive scale.",
+    "UV": "Physical mesh/world face coordinates; no view-plane pixel-quantization warp",
+    "pixel_fidelity": "nearest; no mipmaps; no bloom/antialiasing introduced by this script"
+  },
+  "ground_texture_orientation": "Top-down orthographic textures; perimeter orientation comes from a yaw0 worldXY square",
+  "texture_density_note": "2.34375 is the common billboard/paving baseline. Mosaic uses the camera-agent fixed398 world side and192 native texels, so its uniform physical UV pitch is recorded separately; no anisotropic stretch.",
+  "paving_regions": [
+    {
+      "native_xywh": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        15,
+        0,
+        17,
+        15
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        32,
+        0,
+        14,
+        15
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        46,
+        0,
+        18,
+        15
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        57,
+        15,
+        15,
+        17
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        8,
+        15,
+        17,
+        17
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        25,
+        15,
+        14,
+        17
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        39,
+        15,
+        18,
+        17
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        57,
+        15,
+        15,
+        17
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        0,
+        32,
+        15,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        15,
+        32,
+        17,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        32,
+        32,
+        14,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        46,
+        32,
+        18,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        0,
+        32,
+        15,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        57,
+        48,
+        15,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        8,
+        48,
+        17,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        25,
+        48,
+        14,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        39,
+        48,
+        18,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    },
+    {
+      "native_xywh": [
+        57,
+        48,
+        15,
+        16
+      ],
+      "appearance": "Large worn cardinal slab; broad blue slate patch, sparse chips/cracks"
+    }
+  ],
+  "stone_regions": [
+    {
+      "native_xywh": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "appearance": "Continuous monolithic slate; four broad worn patches, sparse coarse chips and three branching surface cracks; zero brick/mortar rails"
+    }
+  ],
+  "source_bitmap_modified": false,
+  "reference_game_pixels_used": false,
+  "review_output": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\ApprovedConcept-20261009\\NativeSurfaces02\\Native-Art-Contact-Sheet.png"
+}

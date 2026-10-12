@@ -1,0 +1,12 @@
+{
+  "name": "Library",
+  "source": "Library-Original.png",
+  "native": [
+    64,
+    80
+  ],
+  "original": "C:\\Users\\Gage\\.codex\\generated_images\\01a11dc3-e5b0-7052-9502-2c4adff6c583\\exec-0806fa54-29b6-497b-8d20-d767fa919ef2.png",
+  "prompt": "Use case: stylized-concept.\nAsset type: original native pixel-art FRONT SURFACE of the library shelves in the approved lobby's upper-right recess.\nReference image1 is the exact approved sanctuary. Match the small dark shelving unit filled with old books and candles to the left of its upper-right weapon rack.\nDraw only a flat frontal rectangular shelf face with worn dark brown timber, three horizontal shelves filled with chunky muted leather books and parchment scrolls, one small candle and two tiny bronze containers. Straight-on orthographic, horizontal shelf edges and vertical uprights. No perspective, floor, table, legs, pillar, surrounding wall mass, player or other props; real game geometry will provide the correct structural angle. Native 64 by80 pixel design displayed with exact nearest-neighbor pixel enlargement: big crisp clusters, dark blue-charcoal and brown, muted warm book spines, tiny confined candle highlight, rich detail retained without high-resolution painting. No smooth gradients, anti-aliasing, photoreal texture, glow, global brightening, readable titles, letters, UI, labels or watermark. Fill the rectangle edge to edge, opaque dark shelf backing, no extra canvas margin.",
+  "mode": "built-in image_gen",
+  "role": "orthographic art mapped onto physical shelves to remove angle residual"
+}

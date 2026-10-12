@@ -1,0 +1,14 @@
+{
+  "Date": "2026-10-09",
+  "Status": "Concept revision pending user review",
+  "Tool": "Built-in image_gen.imagegen",
+  "Final": "Lobby-Overview.png",
+  "Source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-15358251-6e09-4b48-a49a-8c8bb71be033.png",
+  "Width": 1672,
+  "Height": 941,
+  "SHA256": "E3CB5787AFB34CD5599B20CB53D9BB667B86DF182A5A2057C0F7289F780E7803",
+  "Prompts": "Generation-Prompts.txt",
+  "Guide": "Guides/Lobby-Camera-Layout-Guide.png",
+  "AngleReview": "Perspective-Review.json",
+  "ProductionChanges": false
+}

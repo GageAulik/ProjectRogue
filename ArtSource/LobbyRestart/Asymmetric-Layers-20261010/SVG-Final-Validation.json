@@ -1,0 +1,235 @@
+{
+  "checked_utc": "2026-10-10T19:56:40.528817+00:00",
+  "status": "pass",
+  "scope": "Art artifact structure, final source byte identity, source cropping, placement and visibility settings. Visual composition was separately reviewed by the parent task; this check does not certify painted perspective or game integration.",
+  "svg": "Layered-Lobby.svg",
+  "svg_sha256": "e7b45891dd07f599bb231dbe9a7e7b9ec869b3616b928ae013f8e822b095657c",
+  "layout_sha256": "c87cff9b8cc911cd24e6372102df7178146a96386813f85213e2ba4f7d82b612",
+  "native_canvas": [
+    896,
+    504
+  ],
+  "display_size": [
+    1792,
+    1008
+  ],
+  "embedded_png_count": 12,
+  "prop_count": 10,
+  "foreground_count_including_player": 11,
+  "all_embedded_pngs_byte_identical_to_selected_files": true,
+  "all_foreground_layers_enabled_and_in_bounds": true,
+  "all_source_crops_in_bounds": true,
+  "all_svg_placements_and_depth_match_layout": true,
+  "background": {
+    "selected_source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Concept03-20261010\\BackgroundReview\\Map-03-Asymmetric.png",
+    "sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78",
+    "byte_identical": true
+  },
+  "layers_in_draw_order": [
+    {
+      "file": "Background.png",
+      "kind": "background",
+      "sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78",
+      "embedded_bytes_identical": true
+    },
+    {
+      "file": "Quest.png",
+      "kind": "prop",
+      "sha256": "83e328561ad327663c690a56be8bcd4eca491b8e621fae68af4e5552b7a7af35",
+      "embedded_bytes_identical": true,
+      "id": "Quest",
+      "visible": true,
+      "native_bounds": [
+        213.5,
+        147.6,
+        244.5,
+        223.6
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 3160
+    },
+    {
+      "file": "Library-Aligned.png",
+      "kind": "prop",
+      "sha256": "318db1d8c7c176f7620ba76bcfb8eb2b6a12b797cc1df19cd59e6d0abedf4ab0",
+      "embedded_bytes_identical": true,
+      "id": "Library",
+      "visible": true,
+      "native_bounds": [
+        508.5,
+        173.5,
+        533.5,
+        223.5
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 3190
+    },
+    {
+      "file": "Rack-Aligned.png",
+      "kind": "prop",
+      "sha256": "8126bfe5dabac40cb8a1e71496fb4694dc01a9d9864c42b5ea581fef960fd738",
+      "embedded_bytes_identical": true,
+      "id": "Rack",
+      "visible": true,
+      "native_bounds": [
+        600.01,
+        195.94,
+        649.01,
+        261.94
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 3560
+    },
+    {
+      "file": "Canopy-Aligned.png",
+      "kind": "prop",
+      "sha256": "c928293c85d82208a57d9a7d60de87ce4873c17666f7287eac044e992df4b8a7",
+      "embedded_bytes_identical": true,
+      "id": "Canopy",
+      "visible": true,
+      "native_bounds": [
+        289.75,
+        187.96,
+        364.75,
+        270.96
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 3610
+    },
+    {
+      "file": "Portal-Aligned.png",
+      "kind": "prop",
+      "sha256": "d4129a64487aef762c4737f3235be139e0e880fd61dd4066f20caed3f5917b09",
+      "embedded_bytes_identical": true,
+      "id": "Portal",
+      "visible": true,
+      "native_bounds": [
+        135.5,
+        201.2,
+        176.5,
+        286.2
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 3760
+    },
+    {
+      "file": "HeroSpear.png",
+      "kind": "character",
+      "sha256": "44c1615a4bccfb9210e261187cf001cd45be38b0f4c8456f74bab13871479dbf",
+      "embedded_bytes_identical": true,
+      "id": "Hoplite",
+      "visible": true,
+      "native_bounds": [
+        307.849021,
+        305.038894,
+        330.309021,
+        335.118894
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 4350
+    },
+    {
+      "file": "Forge-Aligned.png",
+      "kind": "prop",
+      "sha256": "1ea479212a499188ea6da7b53ce58004a80ecbd24a17ecd77358365c1a2a8610",
+      "embedded_bytes_identical": true,
+      "id": "Forge",
+      "visible": true,
+      "native_bounds": [
+        667.5,
+        281.8,
+        736.5,
+        349.8
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 4430
+    },
+    {
+      "file": "Lantern.png",
+      "kind": "prop",
+      "sha256": "848c93a91ea5c507608c8193b5e65167afe95ade3845b9b898c50d4742531081",
+      "embedded_bytes_identical": true,
+      "id": "Lantern",
+      "visible": true,
+      "native_bounds": [
+        220.56,
+        310.58,
+        238.56,
+        368.58
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 4680
+    },
+    {
+      "file": "Chest.png",
+      "kind": "prop",
+      "sha256": "58225f7c3ec2b0f6f5437b8dd4b9be376e690fee7b143facde1ab1cc4d003a50",
+      "embedded_bytes_identical": true,
+      "id": "Chest",
+      "visible": true,
+      "native_bounds": [
+        671.0,
+        390.12,
+        701.0,
+        416.12
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 5130
+    },
+    {
+      "file": "Hearth.png",
+      "kind": "prop",
+      "sha256": "e97bb2cc7cd333e06ac29b93e5b57a4202ad548d4aa0a7090bfac7ec10c50466",
+      "embedded_bytes_identical": true,
+      "id": "Hearth",
+      "visible": true,
+      "native_bounds": [
+        402.0,
+        420.5,
+        444.0,
+        450.5
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 5490
+    },
+    {
+      "file": "Flame.png",
+      "kind": "prop",
+      "sha256": "9bb3d1f33d6b4afef3e2fb4aed8586bd6037e10f34aed5691c66afa14854e99f",
+      "embedded_bytes_identical": true,
+      "id": "Flame",
+      "visible": true,
+      "native_bounds": [
+        415.0,
+        411.0,
+        431.0,
+        438.0
+      ],
+      "in_stage_bounds": true,
+      "source_crop_in_png_bounds": true,
+      "placement_matches_layout": true,
+      "depth": 5500
+    }
+  ],
+  "game_imported": false
+}

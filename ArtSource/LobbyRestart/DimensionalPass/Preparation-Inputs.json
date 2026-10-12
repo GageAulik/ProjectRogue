@@ -1,0 +1,106 @@
+{
+  "stage": "New dimensional lobby pass; generated sources and anchors pending",
+  "mode": "built-in image_gen owned by root; this helper never generates/repaints artwork",
+  "shared_world_units_per_native_pixel": 2.34375,
+  "assets": [
+    {
+      "name": "Monument",
+      "native_canvas": [
+        160,
+        200
+      ],
+      "source": "Monument-LeftRailCorrected05.png",
+      "generation_record": "Monument-Generation05-Record.json",
+      "ground_pivot_source_pixels": [
+        570,
+        1000
+      ],
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "Manual source05 lower-ground opposite visible corner midpoint: left(96,1081),right(1044,919),center(570,1000). Ground-center estimate from visible structural corners, not alpha bottom or construction-guide pivot; actual runtime grounding and footprint remain pending.",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "Saved/Validation/DimensionalPass-20261009/Monument05-SourceCore-ActualPixels.json: source cores pass; native/runtime pending"
+    },
+    {
+      "name": "Library",
+      "native_canvas": [
+        112,
+        128
+      ],
+      "source": null,
+      "generation_record": null,
+      "ground_pivot_source_pixels": null,
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "PENDING actual generated source foot measurement; never infer from alpha bottom",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "pending independent actual source/native traces"
+    },
+    {
+      "name": "Equipment",
+      "native_canvas": [
+        144,
+        128
+      ],
+      "source": null,
+      "generation_record": null,
+      "ground_pivot_source_pixels": null,
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "PENDING actual generated source foot measurement; never infer from alpha bottom",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "pending independent actual source/native traces"
+    },
+    {
+      "name": "Merchant",
+      "native_canvas": [
+        160,
+        144
+      ],
+      "source": null,
+      "generation_record": null,
+      "ground_pivot_source_pixels": null,
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "PENDING actual generated source foot measurement; never infer from alpha bottom",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "pending independent actual source/native traces"
+    },
+    {
+      "name": "Chest",
+      "native_canvas": [
+        80,
+        64
+      ],
+      "source": null,
+      "generation_record": null,
+      "ground_pivot_source_pixels": null,
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "PENDING actual generated source foot measurement; never infer from alpha bottom",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "pending independent actual source/native traces"
+    },
+    {
+      "name": "Portal",
+      "native_canvas": [
+        96,
+        160
+      ],
+      "source": null,
+      "generation_record": null,
+      "ground_pivot_source_pixels": null,
+      "ground_pivot_source_uv": null,
+      "anchor_provenance": "PENDING actual generated source foot measurement; never infer from alpha bottom",
+      "gutter_pixels": 4,
+      "crop_alpha_nonzero": true,
+      "depth_guides": [],
+      "source_angle_review": "pending independent actual source/native traces"
+    }
+  ]
+}

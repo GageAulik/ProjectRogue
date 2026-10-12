@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-09",
+  "status": "Concept candidates pending review; perspective/layout deviations recorded separately",
+  "tool": "built-in image_gen.imagegen",
+  "scope": "Concept art only",
+  "userDirection": "Restart with Death Must Die layout/art, horizontal mirror of entire layout, red theme replacing green/teal.",
+  "outputs": [
+    {
+      "file": "Lobby-Overview.png",
+      "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-4f4abe62-5769-4003-b912-b70ba473637f.png",
+      "width": 1671,
+      "height": 941,
+      "sha256": "4b01adf617c617d9aa882595faa8b993f968af75daad8fe80263ed1246105229"
+    },
+    {
+      "file": "Lobby-Gameplay-Closeup.png",
+      "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-74d206a1-5d38-46d1-b5b0-b716eb44a947.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a796918112c9eb9809a74116199bba97af9daf4886d0ec6b42dae2b3d74dff47"
+    }
+  ],
+  "referenceDirectory": "B:/Rogue/tmp/lobby-prompt-reference-20261008",
+  "referenceInputs": [
+    "DeathMustDie-CavernGround-reference-inspection-only.png (inspection and topology)",
+    "sample-02.png",
+    "sample-04.png",
+    "sample-07.png",
+    "sample-11.png"
+  ],
+  "guide": "Guides/Lobby-Camera-Layout-Guide.png",
+  "guideGeometry": "Guides/Lobby-Camera-Layout-Geometry.json",
+  "review": "Review/Perspective-Trace-Review.html",
+  "measurements": "Review/Perspective-Measurements.json",
+  "prompts": "Generation-Prompts.txt",
+  "productionChanges": false,
+  "verification": "Source files copied and dimensions/hashes verified. Generated images visually inspected; analytic guide and selected painted geometry measured independently. Actual paint retains deviations reported in review. No whole-image exactness, playable implementation or collision certification."
+}

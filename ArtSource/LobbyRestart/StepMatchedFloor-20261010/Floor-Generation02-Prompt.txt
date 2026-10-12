@@ -1,0 +1,7 @@
+Use case: precise-object-edit
+Edit target: attached Floor-Generated01, a top-down pixel-art paving texture.
+Make one focused correction: turn these visibly raised, outlined bricks into a single flat walkable paving plane with SHALLOW bevels and thin joints.
+Keep the existing blue-violet stone and broad dusty lavender-grey face colors, quiet coarse pixel clusters, individual stone locations, short rectangle proportions and sparse chipped corners unchanged. These colors intentionally match our monument steps.
+Reduce the thick near-black mortar gaps to about half their current width, with a softer dark navy value, so the faces fit close together. Remove the deep lower-side shadow strips that suggest tall raised blocks. Limit each bevel to a very shallow1–2 logical-pixel cut at the edge.
+Remove roughly70 percent of the continuous pale perimeter highlight lines. Preserve only short scattered worn-edge accents and corner chips. Most stone perimeter must be quiet blue-violet or midtone, not pale outlining. Do not add other texture or fine detail.
+The resulting field must read as chunky FLAT stone paving from exactly above, not a masonry wall or a collection of raised blocks. Horizontal/vertical orthogonal joints only; no perspective baked into the image. Preserve the seamless square repeat, coordinating opposite boundaries, no outer border. Opaque edge-to-edge square. No new props, symbols, stairs, plants, shadows, text or effects. Deliver only the corrected bitmap.

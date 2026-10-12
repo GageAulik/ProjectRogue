@@ -1,0 +1,241 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Authored sprite art candidates for the arcade sanctuary restyle",
+  "reference_image": "C:/Users/Gage/AppData/Local/Temp/codex-clipboard-3761dfca-6212-4a98-8d97-de20d515bc4a.png",
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "ground_angle_degrees": 37.45371956
+  },
+  "requested_world_units_per_logical_pixel": 3,
+  "assets": [
+    {
+      "name": "Canopy01",
+      "file": "Canopy/Canopy-Generated01.png",
+      "sha256": "db4e8e244643aada7efe79500d6d200b02dbe6d3c1a3afab0b932317debc28fd",
+      "actual_canvas": [
+        1161,
+        1354
+      ],
+      "mode": "RGBA",
+      "alpha128_bounds": [
+        66,
+        55,
+        1104,
+        1316
+      ],
+      "transparent_pixels": 591294,
+      "opaque_pixels": 686,
+      "requested_logical_canvas": [
+        192,
+        224
+      ],
+      "logical_grid_verified": false,
+      "logical_grid_note": "Generated artwork has visibly coarse clusters but returned raster is not an exact integer enlargement of the requested logical canvas; no downsampling or pixel cleanup was performed.",
+      "suggested_ground_approach_pivot_uv": null,
+      "pivot_status": "Approximate visual fit; engine and collision review required.",
+      "generated_source": "C:/Users/Gage/.codex/generated_images/01a12408-934c-7623-801c-9ccd8b816daf/exec-a7cb43ee-e7d8-48ef-bc4b-8b5befcaac03.png"
+    },
+    {
+      "name": "Canopy02",
+      "file": "Canopy/Canopy-Generated02.png",
+      "sha256": "9e81db06bf30e80ede82baa94c9a7605acaa4733f6e85d6b286d5a39f17e8ef5",
+      "actual_canvas": [
+        1161,
+        1354
+      ],
+      "mode": "RGBA",
+      "alpha128_bounds": [
+        77,
+        50,
+        1120,
+        1333
+      ],
+      "transparent_pixels": 559193,
+      "opaque_pixels": 1180,
+      "requested_logical_canvas": [
+        192,
+        224
+      ],
+      "logical_grid_verified": false,
+      "logical_grid_note": "Generated artwork has visibly coarse clusters but returned raster is not an exact integer enlargement of the requested logical canvas; no downsampling or pixel cleanup was performed.",
+      "suggested_ground_approach_pivot_uv": null,
+      "pivot_status": "Approximate visual fit; engine and collision review required.",
+      "generated_source": "C:/Users/Gage/.codex/generated_images/01a12408-934c-7623-801c-9ccd8b816daf/exec-d103255f-59be-4002-a788-2590127ab87a.png"
+    },
+    {
+      "name": "Canopy03",
+      "file": "Canopy/Canopy-Generated03.png",
+      "sha256": "b278fc04e36143019f74eecfb76b900cafa26c167a7d8cbc413d057dd9188354",
+      "actual_canvas": [
+        1315,
+        1196
+      ],
+      "mode": "RGBA",
+      "alpha128_bounds": [
+        76,
+        92,
+        1295,
+        1147
+      ],
+      "transparent_pixels": 655191,
+      "opaque_pixels": 1196,
+      "requested_logical_canvas": [
+        264,
+        240
+      ],
+      "logical_grid_verified": false,
+      "logical_grid_note": "Generated artwork has visibly coarse clusters but returned raster is not an exact integer enlargement of the requested logical canvas; no downsampling or pixel cleanup was performed.",
+      "suggested_ground_approach_pivot_uv": [
+        0.606,
+        0.867
+      ],
+      "pivot_status": "Approximate visual fit; engine and collision review required.",
+      "generated_source": "C:/Users/Gage/.codex/generated_images/01a12408-934c-7623-801c-9ccd8b816daf/exec-f33073fa-5570-42dc-88b8-69cca10005a4.png"
+    },
+    {
+      "name": "Merchant01",
+      "file": "Merchant/Merchant-Generated01.png",
+      "sha256": "9a7eabcf483b78761434201ccefb93de5cdf25c236fcf5841a97e7c2b090c0e2",
+      "actual_canvas": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha128_bounds": [
+        98,
+        81,
+        1161,
+        1160
+      ],
+      "transparent_pixels": 822858,
+      "opaque_pixels": 658,
+      "requested_logical_canvas": [
+        176,
+        176
+      ],
+      "logical_grid_verified": false,
+      "logical_grid_note": "Generated artwork has visibly coarse clusters but returned raster is not an exact integer enlargement of the requested logical canvas; no downsampling or pixel cleanup was performed.",
+      "suggested_ground_approach_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "pivot_status": "Approximate visual fit; engine and collision review required.",
+      "generated_source": "C:/Users/Gage/.codex/generated_images/01a12408-934c-7623-801c-9ccd8b816daf/exec-5d5a895e-803e-4a78-b8c6-fc166947ac67.png"
+    }
+  ],
+  "manual_trace_review": [
+    {
+      "asset": "Canopy03",
+      "feature": "counter short edge",
+      "points": [
+        [
+          516,
+          853
+        ],
+        [
+          652,
+          948
+        ]
+      ],
+      "measured_angle_degrees": 34.93543179274813,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -2.51828776725187,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    },
+    {
+      "asset": "Canopy03",
+      "feature": "counter long edge",
+      "points": [
+        [
+          652,
+          948
+        ],
+        [
+          1030,
+          769
+        ]
+      ],
+      "measured_angle_degrees": 25.33965987470388,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -12.114059685296123,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    },
+    {
+      "asset": "Merchant01",
+      "feature": "rear post cap left",
+      "points": [
+        [
+          405,
+          113
+        ],
+        [
+          450,
+          86
+        ]
+      ],
+      "measured_angle_degrees": 30.96375653207352,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -6.489963027926482,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    },
+    {
+      "asset": "Merchant01",
+      "feature": "rear post cap right",
+      "points": [
+        [
+          450,
+          86
+        ],
+        [
+          496,
+          111
+        ]
+      ],
+      "measured_angle_degrees": 28.523118606312032,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -8.930600953687971,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    },
+    {
+      "asset": "Merchant01",
+      "feature": "right post cap left",
+      "points": [
+        [
+          1045,
+          522
+        ],
+        [
+          1087,
+          496
+        ]
+      ],
+      "measured_angle_degrees": 31.759480084812793,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -5.69423947518721,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    },
+    {
+      "asset": "Merchant01",
+      "feature": "right post cap right",
+      "points": [
+        [
+          1087,
+          496
+        ],
+        [
+          1129,
+          521
+        ]
+      ],
+      "measured_angle_degrees": 30.76271953423892,
+      "target_angle_degrees": 37.45371956,
+      "error_degrees": -6.691000025761085,
+      "method": "Manual visual endpoints on raw generated raster; approximately +/-8px endpoint uncertainty. Diagnostic only, not exact edge certification."
+    }
+  ],
+  "camera_certified": false,
+  "selection_recommendation": "Canopy03 and Merchant01 are preferred visual candidates for representative integration. Their generator-produced rigid edge angles still deviate from the camera. Production selection requires perspective correction/review; do not present prompts or logical dimensions as verified output.",
+  "unmodified_artwork": true
+}

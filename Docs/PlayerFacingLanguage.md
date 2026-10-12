@@ -1,5 +1,20 @@
 # Player-facing naming and wording
 
+## Reference-matched lobby restart — October 8, 2026
+
+The fresh lobby replaces the former water entrance with **Descent Keystone** /
+**Choose destination**. A deliberate interaction opens **Destinations**; **Enter**
+confirms an unlocked chapter. Walking near or over the keystone never opens a menu
+or begins a run. Cancel restores the prior destination, and a fresh interaction
+can reopen the menu. Existing pending Forge choices still protect departure.
+`DescentGate` remains the stable service identity. Older pool-named internal
+transaction helpers remain compatibility code and are not player-facing wording.
+
+This supersedes only the prior lobby's walk-in pool wording. Existing menu names,
+character display names and saved identities remain unchanged. Keep one compact
+bottom-center contextual action and preserve meaningful lock/pending feedback.
+
+
 ## Lobby services and departure — October 8, 2026
 
 Use **Campfire** / **Change character** at the world bonfire. Its menu keeps

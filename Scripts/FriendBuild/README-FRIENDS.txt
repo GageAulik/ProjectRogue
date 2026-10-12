@@ -1,5 +1,5 @@
 CHRONICLES OF STYX
-Windows 64-bit early playtest - 0.28.1-balance - October 8, 2026
+Windows 64-bit early playtest - 0.31.0-asymmetric-lobby - October 12, 2026
 
 GET STARTED
 Extract the entire ZIP, then open Play.bat or ProjectRogue.exe. Keep all
@@ -10,7 +10,22 @@ Engine\Extras\Redist\en-us\vc_redist.x64.exe
 
 If the game has a graphics-related launch problem, try Play-DX11.bat.
 
-NEW IN 0.28.1: BOSS HEALTH, UI ALIGNMENT AND DISTANT LIGHTS
+NEW IN 0.31.0: THE ASYMMETRIC REFUGE
+The lobby has been rebuilt as a darker stone refuge with a central trident
+mosaic, level paths, larger pixel-art stations and a new arrangement of the
+existing preparation services. The Campfire sits on the left, the workshop
+and storage line the right, and the Achievement Mirror follows the rear wall.
+The original animated Golden Light returns to the center of the room and
+blends over the mirror. Your existing progression and service menus remain.
+Walk to the Descent Keystone and press E to choose a destination, then choose
+Enter. Walking near it does not open the menu or begin an expedition. Resolve
+any pending Forge choice before leaving.
+The lobby flame currently uses a static pose. The fixed camera and coarse
+pixel treatment are intentional. Full gameplay, behind-prop visibility and
+performance on other hardware still need human testing. See PATCH-NOTES.md
+for the completed checks and known limitations.
+
+FROM 0.28.1: BOSS HEALTH, UI ALIGNMENT AND DISTANT LIGHTS
 Talos and Aeacus now have about four million Life at their scheduled arrivals,
 before optional difficulty bonuses. Small fractional hits remain accurate at
 these larger health values. Optimized builds can still defeat them quickly;
@@ -45,7 +60,7 @@ Dense late Causeway crowds retain the CPU limitation from the previous release.
 See PATCH-NOTES.md for the change list and known limitations.
 
 FIRST EXPEDITION
-Walk to the blue portal, press E, select the Shores of Styx and choose Enter.
+Walk to the Descent Keystone, press E, select the Shores of Styx and choose Enter.
 Attacks aim and fire automatically. Find two Power Scrolls by following their
 edge markers; four timed champions also drop scrolls. Each scroll grants one
 new power, up to six. Your weapon uses no power slot. XP levels improve your

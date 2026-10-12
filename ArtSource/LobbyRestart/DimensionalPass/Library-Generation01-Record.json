@@ -1,0 +1,19 @@
+{
+  "name": "Library",
+  "mode": "built-in image_gen",
+  "source_sha256": "431002071b2f71788582bd66365efa2d3b2f1008530d063b1cb661998c248c1b",
+  "source_dimensions": [1174, 1340],
+  "source": "Library-GeneratedReference01.png",
+  "tool_original": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-b405bb36-c2da-4ef6-b814-691e8a84668a.png",
+  "prompt_file": "Library-Guide-Paint01-Prompt.txt",
+  "prompt": "Use case: sketch-to-render. Asset type: ONE complete3/4 dimensional Greek library bookcase, production2.5D pixel-art cutout for our dark dungeon lobby. Image1 is the EDIT TARGET and exact orthographic construction geometry: keep its thick side walls, visible top, projecting shelf edges, three recessed shelf compartments, front posts, grounded base and exact steepdiagonal orientations. Paint this scaffold into rich final art, not a simplegraybox. Image2 is ONLY a palette/bookcontents reference: dark aged timber, mutedbrown/red/tealbindings, scrolls and smallbronzevessels; do not use its flatfront perspective. Image3 is ONLY the room's grading/material/pixel detail reference, not a new scene. Follow Image1's50degree downward/45degreeazimuth camera: longfront shelfedges+37.45372degrees, depthedges−37.45372degrees, uprightsvertical. Preserve the whole top/side/front volume; do not flatten it into a frontal bookshelfposter or use30degreeisometric. Fill shelves naturally with thick books ofvaryingheights, horizontalstacks, tied scrolls andtwo modestbronzeGreekvessels. Recessed darkinteriors withmaterialcontactshadows, worn timbergrain formedfromcoarseclusters, carved subtlemeander onbase orcap. One tinycandlestickinsideone shelf, smalllocalamberonly. Keepall supportsconnected/grounded. Authordirectly as112x128nativepixelart, crisp large squareclusters enlarged8x, thoughtfullimitedcolorbands, no smoothrender/antialiasing/micrograin orhighdetailpainting laterpixelated. Dull darkbrownwood aroundRGB42/33/29, charcoaldeepshadow12/15/20, mutedbooks/colors andwornedgehighlights; match darkblue-charcoalroom, no broadorangegoldwash. One entirecabinet withsmalltransparentgutter, truealpha, no surroundingfloor/room, nootherobjectsoutsidecabinet, nocharacter, text, labels, diagramgrid/dots/crosshair or guide marks. Books/vessels must readas3D volumes restinginshelves. Finalasset shows obviousdepth comparable to the approvedtealcanopy.",
+  "transparent_background": true,
+  "status": "Unused whole-object trial. Latest user approved exact grayscale construction scaffold; this generated painting must not replace its geometry. Retained as material/content reference only.",
+  "references": [
+    "Guides/Library-Projection-Guide-Enlarged.png",
+    "C:/Users/Gage/AppData/Local/Temp/codex-clipboard-8df07316-c94b-4eed-bf01-ee451f9d6e03.png",
+    "B:/Rogue/ProjectRogue/ArtSource/ArtDirection/LobbyRestart-Approved-Concept-20261009.png"
+  ],
+  "grid_claim": "Direct-native coarse112x128 was requested. Returned source uses a larger canvas and mixed pixel clusters; no exact native-lattice claim.",
+  "preparation": "No preparation, texture import or game activation."
+}

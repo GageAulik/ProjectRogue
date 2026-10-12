@@ -1,0 +1,108 @@
+{
+  "assets": [
+    {
+      "family": "Floor",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Floor-Generated01.png",
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-33a97d67-3b09-48b3-9e24-5310c587b48c.png",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "e350f6156ff5aa3e3c7329d844cd8d4ae38b652c37b66eb36fcd6861179df486",
+      "original_byte_preserved": true,
+      "generation_mode": "builtin_image_gen",
+      "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Floor-Generation01-Prompt.txt",
+      "native_grid_target": [
+        512,
+        512
+      ],
+      "native_grid_verified": false,
+      "world_repeat_target": 1536,
+      "logical_world_units_per_pixel": 3,
+      "mean_rgb": [
+        38.021092949133745,
+        45.95255755744298,
+        59.244370804494196
+      ],
+      "left_right_edge_mean_absolute_rgb_difference": 2.483519404572036,
+      "top_bottom_edge_mean_absolute_rgb_difference": 7.189261031366295,
+      "seamless_certified": false
+    },
+    {
+      "family": "Stone",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Stone-Generated01.png",
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-68125f08-b454-41df-a7f4-bdd4dcb4d17b.png",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "771eb3dd78c17f1b8f29d8880d0b0cab25d7a14d0927fd7bfa71a80938ea4c07",
+      "original_byte_preserved": true,
+      "generation_mode": "builtin_image_gen",
+      "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Stone-Generation01-Prompt.txt",
+      "native_grid_target": [
+        128,
+        128
+      ],
+      "native_grid_verified": false,
+      "world_repeat_target": 384,
+      "logical_world_units_per_pixel": 3,
+      "mean_rgb": [
+        45.85873148508505,
+        53.93190403150111,
+        68.26311528785716
+      ],
+      "left_right_edge_mean_absolute_rgb_difference": 2.5393407761828812,
+      "top_bottom_edge_mean_absolute_rgb_difference": 2.7352472089314195,
+      "seamless_certified": false
+    },
+    {
+      "family": "Floor",
+      "variant": 2,
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Floor-Generated02.png",
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-95733254-6c6e-43ea-b49d-046bf2c96251.png",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "sha256": "7415fa2a80d4435fb8e118fce50f5b90a58a1c7d912703f0463b895b7f8e549f",
+      "original_byte_preserved": true,
+      "generation_mode": "builtin_image_gen",
+      "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\StoneRefinement-20261010\\Floor-Generation02-Prompt.txt",
+      "native_grid_target": [
+        512,
+        512
+      ],
+      "native_grid_verified": false,
+      "world_repeat_target": 1536,
+      "logical_world_units_per_pixel": 3,
+      "visible_course_count": 14,
+      "mean_rgb": [
+        33.77147323143294,
+        42.433086849354794,
+        56.101980520388985
+      ],
+      "left_right_edge_mean_absolute_rgb_difference": 3.691919191919192,
+      "top_bottom_edge_mean_absolute_rgb_difference": 5.606326422115896,
+      "seamless_certified": false
+    }
+  ],
+  "notes": [
+    "Generated source files are immutable exact copies. No painting, resampling, cropping or color editing applied.",
+    "Native grids are visual/runtime targets, not proof that the generator emitted an exact logical grid.",
+    "Seamless prompts are requests; actual wrap behavior still needs tiled in-engine review."
+  ],
+  "selected": {
+    "Floor": "Floor-Generated02.png",
+    "Stone": "Stone-Generated01.png"
+  },
+  "review": [
+    "Floor02 supplies fourteen broad rectangular courses with irregular staggered widths and restrained chipped rims. Uniform near-equal row heights remain, with modest variation; it is not mathematically randomized masonry.",
+    "Stone01 has broad low-contrast facets and sparse stepped veins without a block grid.",
+    "Both source textures are orthographic material maps without baked scene perspective. Engine camera and mesh geometry determine the final visible angles.",
+    "Opposite-edge mean differences are measured, not a certificate of seamless wrapping; engine tiled material review remains required."
+  ]
+}

@@ -1,5 +1,6 @@
 #include "RoguePlayerController.h"
 #include "RogueWorldProjection.h"
+#include "RogueLobbyLayout.h"
 #include "RogueArtPreviewSubsystem.h"
 #include "RogueGameMode.h"
 #include "RogueHero.h"
@@ -154,13 +155,15 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     URogueSettings* Preferences = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueSettings>() : nullptr;
     if (Preferences)
     {
-        const bool bZoomIn = !bInMenu && (WasInputKeyJustPressed(EKeys::Add) || WasInputKeyJustPressed(EKeys::Equals)
+        const bool bCanZoom = !bInMenu && (!Game->bInSanctuary || Game->bArtPreview);
+        const bool bZoomIn = bCanZoom && (WasInputKeyJustPressed(EKeys::Add) || WasInputKeyJustPressed(EKeys::Equals)
             || WasInputKeyJustPressed(EKeys::MouseScrollUp));
-        const bool bZoomOut = !bInMenu && (WasInputKeyJustPressed(EKeys::Subtract) || WasInputKeyJustPressed(EKeys::Hyphen)
+        const bool bZoomOut = bCanZoom && (WasInputKeyJustPressed(EKeys::Subtract) || WasInputKeyJustPressed(EKeys::Hyphen)
             || WasInputKeyJustPressed(EKeys::MouseScrollDown));
         if (bZoomIn) Preferences->SetCameraWidth(Preferences->CameraWidth - 70.f);
         if (bZoomOut) Preferences->SetCameraWidth(Preferences->CameraWidth + 70.f);
-        if (Hero && Hero->Camera) Hero->Camera->SetOrthoWidth(RogueWorldProjection::CameraWidthFromPreference(Preferences->CameraWidth));
+        if (Hero && Hero->Camera) Hero->Camera->SetOrthoWidth(Game->bInSanctuary && !Game->bArtPreview ?
+            RogueLobbyLayout::CameraWidth : RogueWorldProjection::CameraWidthFromPreference(Preferences->CameraWidth));
     }
     if (Hero && !bSmokeDriverActive)
     {

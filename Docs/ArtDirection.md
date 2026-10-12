@@ -1,5 +1,511 @@
 # Art direction
 
+## Selected asymmetric background and separate prop art — October 10, 2026
+
+The user selected `ArtSource/LobbyRestart/Concept03-20261010/BackgroundReview/`
+`Map-03-Asymmetric.png` and requested matching separate prop images placed over
+that exact background. This is the current lobby art target. The preceding
+requests require a darker, grungier pixel treatment, clean structural angles,
+purposeful wall pillars, and no stairs or raised platforms anywhere. Earlier
+visual directions below remain historical context.
+
+The art review is in `ArtSource/LobbyRestart/Asymmetric-Layers-20261010/`.
+Its background is byte-identical to the selected map. Ten independent transparent
+prop/effect layers include the forge, canopy, portal, furniture, and separate
+campfire flame. `Layout.json` records selected files, crops, sizes, foot anchors,
+and stable service IDs. The layered HTML preview includes an unchanged frame
+from the actual Hoplite production sprite to check scale. It samples props at
+the existing three-world-units-per-logical-pixel density. Camera construction
+guides use the retained -50/-45 camera and +/-37.45372-degree ground axes;
+painted edges have practical raster review, not exact geometry certification.
+
+The initial passes were art compositions for review, with implementation held
+while the user cleaned the art. On October 11 the user approved the complete v6
+composition and requested the same scale and placement in the editor, with all
+props separate and manually movable. This authorizes the saved actor scene
+described below; it does not change gameplay/save identities.
+
+The user then rejected the first prop composition as too small and disconnected
+from the room. The v2 art review enlarges the stations by approximately 1.3–1.7x
+according to their function, brings the portal and canopy against the left
+masonry, and groups the cabinet, rack, forge and chest along the right edge.
+The actual player dimensions stay unchanged; its reference is placed beside
+the forge to assess usable work-surface height. `Player-Hub-Preview-v2.jpg`
+and `Layout-v2.json` record this revision; the first JPG and layout are retained.
+
+The user explicitly wants to move these props in the game editor once the hub
+is implemented. Use independently selectable placed actors with editable
+transforms and stable foot pivots, preserving the separate background and PNG
+assets. Keep manual placements authoritative across construction and play;
+do not reset them from a hardcoded layout. The hearth and flame may share a
+movable parent while retaining separate art. Only the review JPG is flattened.
+These are implementation requirements, not a claim that editor support is built.
+
+The user next restored the original Golden Light difficulty effect to the center
+of the trident. V3 replaces the side difficulty lantern with the original gold
+shaft/motes and double ground ring, using `DifficultyLight` unchanged. Both
+effect components anchor at native (482,334) on the selected background. Other
+v2 props, player scale and placements stay unchanged. The review frames evaluate
+the existing `M_GoldenDescent` and `M_GoldenGround` analytic material equations
+at time zero, with the original dimensions and tint; they are not AI redraws.
+`Player-Hub-Preview-v3-Golden-Light.jpg` records the static placement. Reuse the
+existing eight-second material animation and local light during implementation,
+under one independently movable difficulty actor. The JPG does not reproduce
+Unreal's animated lighting or tonemapping, and no engine integration is claimed.
+
+In v4 the user placed the Achievement Mirror on the marked wall section between
+the center pillar and the blessing cabinet. Its native foot is (466,204), with
+the existing size preserved and a reversible horizontal facing transform to
+follow that wall's up-right axis. `Quest.png` remains unchanged; `Quests` stays
+the service identity. `Layout-v4.json` and `Player-Hub-Preview-v4-Mirror.jpg`
+record the change. Other v3 placements remain unchanged.
+
+In v5 the user moved the campfire to the pink mark on the open left floor.
+The stone ring/flame center is native (168,332): Hearth foot (168,347), Flame
+foot (168,332), preserving their relative offset and sizes. `Layout-v5.json`
+and `Player-Hub-Preview-v5-Campfire.jpg` record the placement. All other v4
+props and the central Golden Light remain in place.
+
+In v6 the mirror moves slightly forward and down from the wall lip, to native
+foot (470,212), retaining its size and facing. `Layout-v6.json` and
+`Player-Hub-Preview-v6-Mirror-Adjusted.jpg` record this art-only correction.
+All other v5 placements remain unchanged.
+
+### Approved v6 editor assembly — October 11, 2026
+
+The implementation uses `Layout-v6.json` as its placement source and
+`Scripts/build_asymmetric_lobby_layout.py` for the shared native-to-world
+registration, room boundary and initial service approach coordinates.
+`Scripts/import_asymmetric_lobby.py` imports unchanged source PNGs into
+`/Game/Art/LobbyRestart/AsymmetricV6` and assembles `/Game/Maps/LobbyRestart`.
+The earlier map is backed up before first replacement. Re-running the importer
+preserves existing actor transforms instead of resetting the approved layout.
+
+Each prop is a saved `ARogueLobbyProp` actor with an editable foot transform,
+size, pivot, material and local interaction/contact geometry. The background
+is separate. Hearth and Flame are separate attached actors; Golden Light has
+two components under one independently movable actor, using the original
+animated materials. The Forge source remains one compound workshop image.
+An editor-only player sprite provides the original scale reference and is
+hidden in gameplay. The approved flame image remains a static pose; it has not
+been replaced with an incompatible animation.
+
+The matching overview camera uses width 2688 and the retained -50/-45 basis;
+gameplay retains its existing 1500-width presentation. Saved prop transforms
+drive runtime service positions and contacts. Construction, loading and lobby
+transitions must preserve manual changes. `Open-Lobby-Editor.bat` opens the
+scene and pilots its composition camera. Verification evidence belongs in
+`Saved/Validation/AsymmetricV6-20261011`; only completed reports establish a
+successful engine import, render or persistence check.
+
+Completed verification: the saved scene matches all twelve approved actor
+positions, sizes and pivots. A separate map copy retained an edited mirror
+transform and the hearth/flame attachment after saving and reopening in a fresh
+engine process. The four focused engine tests passed without warnings, covering
+saved-prop navigation, construction/lifetime, interaction offsets and expedition
+return. `Views1920Final` passed the rendered review at 1920x1080, including all
+nine service views and the full-room overview; all sixteen protected player
+files were unchanged. `Player-Hub-Editor-v6.jpg` is a format conversion of that
+unretouched engine overview. Runtime gold/portal material lighting can differ
+from the earlier static art JPG. These checks do not certify every possible
+manual arrangement or every behind-prop occlusion path.
+
+The October 11 layering correction draws the Achievement Mirror behind the
+Golden Light shaft, so the beam blends over the mirror. Ordinary props and the
+player retain their foreground layer; the floor ring remains behind them.
+No image, camera, scale or actor placement changed. The background-only build
+and offscreen `Saved/Validation/MirrorLight-20261011/Layering` review passed,
+with the saved map and protected player files unchanged. The already-open
+editor was left untouched. After it is closed, `Open-Lobby-Editor.bat` restores
+the normal module build when needed and opens the corrected scene; it never
+closes a running editor.
+
+The normal editor module was subsequently rebuilt after the existing editor
+closed. `UnrealEditor.modules` now points to `UnrealEditor-ProjectRogue.dll`,
+so ordinary project launches also receive the mirror-behind-light correction
+and no longer depend on the temporary suffixed validation module.
+The `MirrorLight-20261011/Canonical` offscreen review passed on that normal
+module, with all sixteen protected player files unchanged.
+`Mirror-Behind-Light-Verified.jpg` shows its unretouched mirror approach view.
+
+## Original Styx style, whole-room cohesion — October 10, 2026
+
+The user rejected the latest lobby as nonuniform and unlike the original game,
+explicitly identifying residual earlier prompts. This is the current style
+authority and supersedes the Death Must Die imitation, mirrored-red, blue-purple
+stone and isolated step-matching directions below. Keep those entries as history,
+not simultaneous requirements. Preserve the current room layout and functioning
+services while replacing the incompatible visual family.
+
+Use the actual October 8 opening menu, original sanctuary and Shores of Styx
+gameplay, together with `PixelOverhaul/Environment/Prepared` production art:
+charcoal/olive paving, warm aged limestone, bronze, olive ivy, large connected
+pixel clusters, strong light/mid/shadow planes and dark contact shadows. The
+menu's crimson lighting belongs to its volcanic scene; it is not a lobby color
+requirement. Reuse the original 128-pixel paving at 384 world units. Author
+missing props to the original style rather than stacking prior concept styles.
+
+Preserve the -50/-45 camera, 1500 gameplay width, 16:9, service positions,
+heroes, original fire and save identities. Check new rigid artwork edges against
+the actual +/-37.45372-degree projection; organic shapes retain natural forms.
+The exact executable brief is `ArtSource/LobbyRestart/OriginalStyle-20261010/`
+`Implementation-Prompt.txt`. New source art and fresh validation are versioned
+under `OriginalStyle-20261010`. The seven redrawn props, original paving,
+subdued cavern, original brazier and warm limestone construction are implemented.
+Fresh Full02 engine captures record the whole room and nine gameplay views;
+technical verification and user visual acceptance remain separate.
+
+## Floor matched to monument steps — October 10, 2026
+
+The user requested that the floor match the stone of the upper-left monument
+steps in their cropped screenshot. That stone is the material authority:
+blue-violet faces, broad restrained lavender highlights, chunky shallow bevels
+and deep navy joints. Replace the previous thin-rim paving treatment while
+retaining coarse arcade pixels and the existing camera projection. Keep the
+mosaic's ground sampling continuous with the surrounding floor. This is a
+floor-material revision; the monument, pillars, layout and fire stay as approved.
+Source and screenshot evidence live in the matching
+`StepMatchedFloor-20261010` art and validation folders. Record implementation
+and actual engine review separately from user visual acceptance.
+
+The floor-only implementation uses `Floor-Generated02.png` unchanged, with
+640 by 768 world-unit repeat and the original three-world-unit sampling.
+Views02 records the comparison beside the monument: exposure 0.60 and tint
+(1, 0.94, 0.83) bring the raw generation into the step palette. The floor and
+mosaic use one shared paving treatment; the inlay artwork itself is retained.
+The import verifies all other lobby art assets remain byte-identical.
+
+## Floor and pillar refinement — October 10, 2026
+
+The user explicitly requested completion of the previously simplified floor
+and pillars. Replace the small repetitive paving with broad varied slate slabs,
+quiet wear and sparse fractures. Give the structural piers readable stone
+courses, worn profiles, carved Greek bands and restrained edge highlights.
+Use the same dark palette and coarse pixel clusters as the latest reference;
+preserve the camera, service positions, floor boundary, original fire and heroes.
+The paving beneath the square mosaic must remain continuous with the room.
+New source textures and exact prompts belong in
+`ArtSource/LobbyRestart/StoneRefinement-20261010`; rendered comparison and fresh
+build evidence belong in `Saved/Validation/StoneRefinement-20261010`.
+This direction requires actual gameplay-scale visual review, independently
+of source import, angle measurements and functional test success.
+
+The implemented pass uses the unmodified generated Floor-Generated02 and
+Stone-Generated01 sources. Gameplay review reduced the paving repeat to 512 by
+768 world units, paving contrast to 0.65 and structural contrast to 0.24, preserving three-world-
+unit sampling. Pillars now have separate uneven courses, recessed joints,
+chipped shoulders, sparse fractures and carved Greek collars within their
+existing footprints. Views03 records the reviewed engine appearance; it does
+not imply the user has accepted a literal one-to-one visual match.
+
+## Reference sanctuary and original arcade style — October 9, 2026
+
+The user rejected the mirrored-red implementation's visual execution and
+authorized the latest prompt: recreate the supplied compact sanctuary image's
+style and layout while restoring the original game's deliberate pixel clusters,
+material contrast and arcade readability. The new reference is preserved in
+`ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Reference.png`.
+This supersedes the mirrored elongated cavern, circular court and red theme.
+Use a square Greek trident/laurel mosaic, teal canopy at the back, monument
+upper-left, green portal left, equipment upper-right, merchant/chest/library
+right and original orange campfire on the broad lower apron. Enclose the room
+with dimensional ruined masonry and natural cavern silhouettes.
+
+Retain the orthographic -50/-45 camera, 1500 gameplay width and 16:9. Ground
+world-axis edges project at +/-37.45372 degrees; the reference's shallower
+painted edges must be reconciled without changing this camera. Compare native
+artwork with the opening menu, original sanctuary and first-level captures.
+Target coarse intentional pixel clusters near the original environment's
+3 world units per logical pixel, with transparent dimensional authored props,
+grouped shadows and highlights, sparse wear and localized warm illumination.
+Keep characters, original fire animation, service/save identities and expedition
+behavior intact. Functional test success is distinct from visual acceptance.
+This entry records the authorized work in progress, not a completed visual match.
+
+## Mirrored Death Must Die lobby, red theme — October 9, 2026
+
+The user explicitly restarted the concept direction: use Death Must Die's
+actual lobby layout and art as closely as possible, mirror the entire layout
+horizontally, and replace green/teal accents with red. This supersedes the
+recent requests to differentiate the concept through an invented Greek
+memorial, river/laurel mosaic or compact sanctuary. Preserve dark blue-charcoal
+stone, burgundy/oxblood fabric, localized crimson energy and natural orange fire.
+The user approved this concept and explicitly requested its implementation
+in-engine on October 9: "Honestly I really like that, let's move forward with
+that in engine." The mirrored red lobby is now the implementation target.
+This approval supersedes the earlier concept-only scope. Keep historical
+concepts and validation receipts separate from new implementation evidence.
+
+Candidates are in `ArtSource/ArtDirection/Lobby-DMD-Mirrored-Red-20261009/`:
+`Lobby-Overview.png` and `Lobby-Gameplay-Closeup.png`, with exact prompts and
+generation provenance. Services are west, monument/dealer northeast, spectral
+recess northwest of the court, campfire southwest and entrance southeast.
+The new guide mirrors measured reference station offsets at uniform scale0.72.
+It retains the actual -50/-45 camera and analytically verifies95 structural
+edges. Its cavern boundary is an observed topology approximation, not a copied
+collision polygon or exact reference-ground extraction.
+
+The separate `Review/Perspective-Trace-Review.html` overlays target directions
+on the unmodified generated artwork and reports remaining mismatches. The
+overview circle ratio is approximately0.763 versus the target0.766, but sampled
+rigid edges remain about30–31 degrees versus37.45372. Landmark scale/position
+drift, especially the monument, is also recorded. Neither candidate is a
+literal1:1 or camera-certified production asset; use the analytic guide for
+geometry and resolve these deviations before implementation. The close-up is
+a generated reframing, not an exact cropped proof of the overview. The user
+accepted the visual direction; exact in-engine projection, routes and rendering
+still require fresh validation. Preserve the original camera and native density,
+all service/save identities, characters, expedition systems and original fire.
+
+## Camera-led architectural cleanup — October 9, 2026
+
+The user requested a further move away from Death Must Die, alignment to our
+actual camera, and removal of stairs or pillars without a structural purpose.
+The latest concept uses a continuous level floor, broad Greek ruin walls,
+wall-integrated memorial and doorway, one teal awning, open eastern service
+furniture, a natural log fire with an open approach, and a connected southwest
+causeway. Remove ornamental isolated columns, duplicate terraces and stair runs.
+
+The candidate is `ArtSource/ArtDirection/Lobby-Styx-Camera-Revision-20261009/`
+`Lobby-Overview.png`, with prompts and a perspective review alongside it. Its
+`Guides/` directory contains a reproducible analytic construction reference from
+`RogueWorldProjection.h`: orthographic pitch -50, yaw -45, ground axes
+plus/minus37.45372 degrees and circle height/width0.766044. The guide's45 recorded
+structural edges pass analytic checks. A first generated shallow-angle version
+was rejected before a new guide paint-over and local cleanup passes.
+
+The selected illustration's measured circle ratio is approximately0.7694.
+Four manually sampled rigid edges remain approximately0.9–3.1 degrees from the
+exact target, with endpoint uncertainty of about3 pixels. These measurements
+show improved alignment, not exact raster or production certification. Preserve
+the analytic guide as the construction authority; generated painted edges must
+not override it. This entry records a concept revision only, not implemented
+game changes, tested routes or final visual approval.
+
+## Styx identity and modest layout revision — October 9, 2026
+
+The user described the preceding Death Must Die layout concepts as "WAY better"
+and requested creative freedom to bring them closer to our own style, with a
+small layout adjustment. Preserve that successful dark, spacious branching
+cavern as the foundation. The new candidate pass introduces a circular Greek
+river-and-laurel mosaic, a broad stele memorial, a shifted teal canopy, a thick
+stone-framed sea-green doorway, staggered eastern services, a campfire terrace
+moved inward and a small glimpse of Styx water below the entrance. Keep the
+original camera, natural organic forms and coarse pixel-art intent.
+
+The revised overview, matching close-up, exact prompts and provenance are in
+`ArtSource/ArtDirection/Lobby-Styx-Revision-20261009/`. Prior concepts remain in
+their original folder for comparison. The user's positive feedback concerns
+the preceding foundation; the new revision is a concept candidate awaiting
+visual review. It does not record implementation, final approval, exact angle
+verification or a change to the production lobby.
+
+## Death Must Die layout concept revision — October 9, 2026
+
+After the canopy implementation, the user requested a new concept pass much
+closer to Death Must Die's actual lobby layout and art. The new target is an
+elongated, branching cavern spanning several gameplay screens: a circular court
+left of center, a separate upper-left monument/dealer bay, a spectral recess
+above-right, a distant eastern merchant/storage/library/armory wing, a lower
+campfire alcove, a broad southeast forecourt and a long southwest entrance.
+Use actual recording frames and the inspected installed cavern ground as the
+layout reference. The current compact square room is not the layout target of
+this concept revision. Preserve the user's dark grading, larger pixel clusters,
+dimensional props, natural organic forms and restrained Greek details.
+
+Two candidate images and their exact generation prompts are saved under
+`ArtSource/ArtDirection/Lobby-DMD-Layout-Concepts-20261009/`:
+`Lobby-Overview.png`, `Lobby-Gameplay-Closeup.png` and `Generation-Prompts.txt`.
+They were generated with the built-in image tool using local reference images.
+The overview studies topology and spacing; the closer image studies art at a
+more readable gameplay scale. These are generated concepts, not user-approved
+replacements or evidence of an implemented scene. Both output images are
+1672x941; the native canvases requested in their prompts are visual targets,
+not verified pixel grids. The original -50/-45 camera remains the construction
+constraint. Any implementation must establish exact structural traces, native
+pixel density, dimensions and walking routes independently; no generated image
+certifies those properties. Existing production assets remain recorded below.
+
+## Canopy style match — October 9, 2026
+
+After the six-prop fixed-guide pass, the user rejected the retained teal canopy
+as sticking out from the rest of the lobby. Rebuild this Dealer installation
+using the same original camera, native pixel density, dark stone/timber palette
+and grouped coarse detail. Keep its recognizable teal cloth, natural sagging
+folds and ivy, connected supports, table and restrained bronze goods. The pale
+finely illustrated old Tent sprite is now a historical reference rather than a
+production asset to preserve. This latest instruction supersedes its prior role
+as a retained visual-quality benchmark.
+
+Keep Dealer's stable identity, original ground foot, interaction approach,
+surrounding routes, original fire and the existing six
+native assets. Trace genuinely straight support and table edges against the
+-50/-45 camera; cloth and foliage retain natural forms. Capture the finished
+geometry directly at its declared native canvas with density2.34375, avoiding a
+detailed painting reduced afterward. This entry records the authorized pass;
+implementation, actual screenshots, checks and final user acceptance remain
+separate and must be recorded after completion.
+
+The user then rejected the first168x192 grayscale canopy guide as very incorrect.
+Its arbitrary legacy support positions produced a tilted strip with a tiny table,
+rather than a substantial covered stall. That guide is a rejected diagnostic,
+not an approved foundation. Redraw coherent front/back roof depth, overhang,
+connected aligned supports and a substantial table beneath. Canopy-specific
+support placement/collision may be revised together to achieve this geometry;
+retain the service identity/foot and verify the surrounding walking routes.
+The cloth remains natural, while rails, caps and table sides use real projected
+structural directions. Judge the corrected shape before capturing final art.
+
+The corrected Guide03 is now implemented as sixteen rigid cores with a natural
+cloth loft, rear curtain and short valance. CanopyNativeBake01 captured the
+completed geometry directly at168x192, with the original camera and density.
+The actual render was inspected and selected for Canopy-only import: the broad
+teal roof, exposed counter, dark fluted supports and grouped ivy replace the
+retained painting. The new native texture has been imported with nearest
+sampling and no resizing. The original six native entries and files are
+preserved. Dealer's old circular blocker is removed; four actual supports and
+the190x96 counter at local offset(0,-80) define its walking bounds. Fresh runtime,
+test and package evidence is kept under Saved/Validation/CanopyMatch-20261009;
+these implementation records do not assert final visual acceptance by the user.
+
+## Fixed construction-guide foundation — October 9, 2026
+
+The user specifically approved the coarse grayscale Library construction image
+(`ArtSource/LobbyRestart/DimensionalPass/Guides/Library-Projection112x128.png`)
+as the foundation for the furniture. Preserve its exact cabinet proportions,
+deep sides, thick projecting shelves, book volumes and world-axis orientation.
+Apply dark aged wood, restrained bronze, Greek carving and grouped native pixel
+detail to that geometry. Do not let a generated whole-object painting redraw the
+approved structural edges. Actual meshes derived from the guide are authorized;
+natural cloth, flames, vessels and damage retain their appropriate shapes.
+
+The user's approval concerns the foundation and pixel scale. It does not assert
+that a finished colored cabinet or the remaining replacement family has already
+been implemented or visually accepted. The generated Library painting is retained
+as an unused material/content reference, rather than as the structural template.
+
+The user also rejected the generated monument after viewing its actual game
+capture and requested this same pass with the original angles. Rebuild its steps,
+thick carved columns, cap, recessed bronze centerpiece and relief from the exact
+Monument construction guide. Preserve a dimensional Greek design and larger pixel
+detail. The generated source05 sprite and its selected-edge passing measurements
+remain historical evidence only; they do not constitute visual acceptance or
+permission to retain that rejected monument as the final replacement.
+
+The current source implements all six props as guide-derived world geometry,
+with original native64px repeating surfaces, dark coarse contents and an
+independent material. Exact runtime core bounds, camera/mesh projection and
+visible pixel traces are checked separately; style and user acceptance remain
+distinct. `Docs/LobbyRestart.md` records this replacement before the historical
+flat-panel reconstruction, and fresh validation is kept under
+`Saved/Validation/DimensionalPass-20261009`.
+
+The first actual fixed-guide family preview verified all47 rigid cores and the
+original projection. Its materials remained too plain beside the preserved
+canopy, so a further coarse surface/decorator pass is in progress. Direct native
+pixel captures are rendered from the actual completed geometry at each guide's
+declared canvas and exact camera/pivot; they are not high-resolution pictures
+reduced afterward. The inspected Run02 native captures are selected for complete
+2.5D production presentation with the registered physical scaffolds retained.
+Nineteen selected long native raster edges pass the one-pixel limit; the short
+Chest vertical remains unverified. Clean alpha and capture containment passed.
+Runtime imported-size, ordering, floor contact, traversal and the fresh build
+have separate evidence. These measurements do not imply user visual acceptance.
+
+## Dimensional lobby asset replacement — October 9, 2026
+
+The user rejected the flat achievement, library and equipment panels, simple
+merchant and organic portal silhouette in the current playable reconstruction.
+They authorized a major replacement pass using complete dimensional pixel-art
+props, with the existing teal canopy as the visible-depth benchmark. Move the
+red flag to the bottom entrance boundary. Replace the upper-left installation
+with a substantial Greek monument; replace the shelves, equipment furniture,
+merchant, chest and portal with cohesive assets showing tops, sides, thickness,
+recesses and grounded supports. Convincing2.5D pixel art and selective geometry
+are allowed; frontal posters and generic boxes with flat front textures do not
+satisfy the requested appearance. Preserve natural organic shapes.
+
+This is the requested next pass, not a claim that those replacements are already
+implemented or visually accepted. The selected concept below still guides room
+composition, dark grading and Greek design, while this latest asset instruction
+supersedes retention of the rejected flat monument and organic portal artwork.
+Retain the camera, coarse native pixel scale, square mosaic, original fire,
+open walking routes and existing service/game/save identities. The executable
+pass is recorded in
+`ArtSource/LobbyRestart/DimensionalPass/Approved-Replacement-Prompt.txt`.
+
+## Chosen lobby concept — October 9, 2026
+
+The user selected the earlier open-campfire overview, generated as
+`exec-aff26c82-84d9-4758-a16d-f73cb1b64179.png`, as the authoritative visual
+reference for the next complete lobby rebuild. Its unchanged project copy is
+`ArtSource/ArtDirection/LobbyRestart-Approved-Concept-20261009.png`
+(SHA256 `cdf20b6dd78f5130c15110b8ee3bd7e4df00fb40d1af2f930e02ec668c8bb740`).
+This is approval of the concept, not an assertion that the playable lobby
+already reproduces it.
+
+Match its room composition, dark blue-charcoal grading, enclosed cavern
+architecture, detailed coarse pixel clusters, teal canopy, right-side services,
+original upper-left monument, flat square Greek meander/trident/laurel mosaic,
+and broad continuous campfire apron. This explicit selection supersedes the
+later circular mosaic and replacement memorial-shrine concept. Preserve the
+original approved fire artwork and natural organic forms.
+
+The requested 1:1 reconstruction remains subject to the user's retained
+original-camera requirement: pitch -50 degrees, yaw -45 degrees, orthographic
+width 1500 and 16:9. World-aligned rigid ground edges project to +/-37.45372
+degrees and upright edges remain vertical. The concept's painted floor edges
+are not proof of that projection; manual traces show a shallower mosaic.
+Preserve its chosen composition and visual design while correcting structural
+perspective for the actual game camera. Require recorded source/native pixel
+edge traces and unretouched in-game projection checks before accepting each
+structural asset. Do not change the camera or certify organic contours as
+orthogonal ground edges.
+
+The consolidated implementation prompt is retained at
+`ArtSource/LobbyRestart/ApprovedConcept-Rebuild-Prompt.txt`. The approved scene
+is now reconstructed in the fresh LobbyRestart map with world-axis procedural
+masonry, a continuous floor, broken enclosure, native slate surfaces, a flush
+Greek inlay, original ornament panels and the retained fire/hero art. Actual
+views and geometric traces are recorded under
+`Saved/Validation/ApprovedConcept-20261009`; `Docs/LobbyRestart.md` distinguishes
+implemented behavior, fresh validation results and remaining visual differences.
+This implementation record does not imply user visual acceptance or a
+pixel-identical copy. Final playable verification is recorded separately.
+
+## Fresh reference-matched lobby restart — October 8, 2026
+
+The user rejected the authored lobby below and requested a complete restart in a
+fresh level, matching Death Must Die's lobby layout, proportions, framing and
+traversal directly, with near-matching newly authored environmental art and
+limited decorative liberties. This is an explicit lobby-only exception to the
+previous art protocol, layout, camera, density and scenery reuse requirements.
+Character and expedition revamps remain deferred. The existing opening sequence,
+gameplay, profiles and stable identities remain in scope for preservation.
+
+The replacement is under development; this entry records the requested direction,
+not visual acceptance or completion. The historical authored lobby below is
+superseded. Reference evidence comes from the supplied October 8 17:29:52 recording,
+the live game and read-only installed scene/asset metadata. The comparison viewport
+is 1920 by 1080, 16:9; this is not a claim about internal art or render resolution.
+
+The subsequent user instruction requires all new assets to follow the original
+game camera angle. Preserve pitch -50 degrees and yaw -45 degrees. Rigid world
+X/Y ground edges project to +/-37.45372 degrees; vertical world edges stay
+vertical. Generated asset perspective must be checked with recorded pixel
+traces and actual camera projection evidence. Generic2:1 isometric prompts
+do not establish alignment. The circular dial uses a square physical footprint
+so its ellipse follows this camera. Reference proportions remain a layout guide
+where they conflict with this later camera-alignment requirement.
+
+The user clarified that these checks apply to genuine straight structural edges,
+not to turning organic elements into boxes. Preserve natural stone shapes,
+curved carvings, hanging crystals, cloth folds and the original fire artwork.
+Organic contours and rotated decorative forms do not all follow world X/Y axes.
+The rejected cuboid fire experiment and boxed grotto scaffolds remain historical
+inspection experiments only; they are not production replacements.
+
+
 ## Authored lobby overhaul — October 8, 2026
 
 The user approved a complete lobby rebuild after reviewing the two Death Must

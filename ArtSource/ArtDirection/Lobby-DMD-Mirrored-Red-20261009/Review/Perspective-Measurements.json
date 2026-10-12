@@ -1,0 +1,325 @@
+{
+  "source_png": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\Lobby-DMD-Mirrored-Red-20261009\\Lobby-Overview.png",
+  "source_sha256": "4b01adf617c617d9aa882595faa8b993f968af75daad8fe80263ed1246105229",
+  "canvas": [
+    1671,
+    941
+  ],
+  "measurement_method": "Manual visual endpoint selection on the original full-size image; approximate and selective, not automated line fitting.",
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "ground_axis_target_degrees": 37.453719557105146,
+    "circle_ratio_target": 0.766044443118978
+  },
+  "sampled_edges": [
+    {
+      "id": 1,
+      "label": "Dealer counter long rim",
+      "kind": "ground_axis",
+      "observed_endpoints": [
+        [
+          1012,
+          272
+        ],
+        [
+          1095,
+          224
+        ]
+      ],
+      "target_endpoint": [
+        1095,
+        208.41831122112484
+      ],
+      "observed_absolute_angle": 30.041363926279132,
+      "target_absolute_angle": 37.453719557105146,
+      "deviation_degrees": -7.4123556308260135,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        25.263098504499116,
+        35.04192940153902
+      ]
+    },
+    {
+      "id": 2,
+      "label": "Dealer counter return rim",
+      "kind": "ground_axis",
+      "observed_endpoints": [
+        [
+          976,
+          251
+        ],
+        [
+          1012,
+          272
+        ]
+      ],
+      "target_endpoint": [
+        1012,
+        278.5775999522832
+      ],
+      "observed_absolute_angle": 30.256437163529263,
+      "target_absolute_angle": 37.453719557105146,
+      "deviation_degrees": -7.1972823935758825,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        19.65382405805331,
+        41.98721249581666
+      ]
+    },
+    {
+      "id": 3,
+      "label": "Monument plinth front",
+      "kind": "ground_axis",
+      "observed_endpoints": [
+        [
+          1185,
+          362
+        ],
+        [
+          1334,
+          451
+        ]
+      ],
+      "target_endpoint": [
+        1334,
+        476.1406220247277
+      ],
+      "observed_absolute_angle": 30.85052391365481,
+      "target_absolute_angle": 37.453719557105146,
+      "deviation_degrees": -6.603195643450334,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        28.168331241758494,
+        33.59750576561091
+      ]
+    },
+    {
+      "id": 4,
+      "label": "Monument plinth return",
+      "kind": "ground_axis",
+      "observed_endpoints": [
+        [
+          1334,
+          451
+        ],
+        [
+          1384,
+          421
+        ]
+      ],
+      "target_endpoint": [
+        1384,
+        412.6977778440511
+      ],
+      "observed_absolute_angle": 30.96375653207352,
+      "target_absolute_angle": 37.453719557105146,
+      "deviation_degrees": -6.489963025031624,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        23.19859051364819,
+        39.28940686250036
+      ]
+    },
+    {
+      "id": 5,
+      "label": "Merchant-side chest top",
+      "kind": "ground_axis",
+      "observed_endpoints": [
+        [
+          476,
+          473
+        ],
+        [
+          506,
+          491
+        ]
+      ],
+      "target_endpoint": [
+        506,
+        495.9813332935693
+      ],
+      "observed_absolute_angle": 30.96375653207352,
+      "target_absolute_angle": 37.453719557105146,
+      "deviation_degrees": -6.489963025031624,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        18.43494882292201,
+        45.0
+      ]
+    },
+    {
+      "id": 6,
+      "label": "Dealer front post",
+      "kind": "vertical",
+      "observed_endpoints": [
+        [
+          1012,
+          237
+        ],
+        [
+          1012,
+          319
+        ]
+      ],
+      "target_endpoint": [
+        1012,
+        319
+      ],
+      "observed_absolute_angle": 90.0,
+      "target_absolute_angle": 90,
+      "deviation_degrees": 0.0,
+      "manual_endpoint_uncertainty_pixels": 3,
+      "conservative_angle_interval": [
+        85.48601154199875,
+        90.0
+      ]
+    }
+  ],
+  "ring": {
+    "estimated_outer_bounds": [
+      772,
+      301,
+      1110,
+      559
+    ],
+    "center": [
+      941.0,
+      430.0
+    ],
+    "width": 338,
+    "height": 258,
+    "observed_height_width": 0.7633136094674556,
+    "target_height_width": 0.766044443118978,
+    "required_height_at_observed_width": 258.9230217742146,
+    "boundary_uncertainty_pixels": 3,
+    "conservative_ratio_interval": [
+      0.7325581395348837,
+      0.7951807228915663
+    ]
+  },
+  "landmarks": [
+    {
+      "station": "achievements",
+      "approximate_ground_anchor": [
+        1290,
+        382
+      ],
+      "guide_anchor": [
+        1182.6399999999999,
+        268.72
+      ],
+      "screen_delta": [
+        107.36000000000013,
+        113.27999999999997
+      ],
+      "observed_anchor_uncertainty_pixels": 25
+    },
+    {
+      "station": "campfire",
+      "approximate_ground_anchor": [
+        710,
+        720
+      ],
+      "guide_anchor": [
+        767.9200000000001,
+        679.84
+      ],
+      "screen_delta": [
+        -57.92000000000007,
+        40.15999999999997
+      ],
+      "observed_anchor_uncertainty_pixels": 8
+    }
+  ],
+  "guide_precision": {
+    "analytic_edge_count": 95,
+    "maximum_analytic_error_degrees": 6.039613253960852e-13
+  },
+  "topology": "Mirrored relationships retained: northwest spectral recess, northeast dealer/achievement, western services, southwest campfire, southeast entrance.",
+  "limitations": [
+    "A concept illustration is not exact 1:1 scene geometry.",
+    "Selected ground edges remain shallower than the requested camera; upright verticals and circle ratio are stronger matches.",
+    "Short edges have large angular uncertainty; the long monument edge is the clearer mismatch.",
+    "Circle extrema are approximate because the outline is chipped and overlaps material highlights.",
+    "Landmark anchor deltas are approximate compositional checks, not measured world-space placements.",
+    "Floor routes, collision, native pixel density, and game implementation were not tested by this review."
+  ],
+  "closeup": {
+    "source_png": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\Lobby-DMD-Mirrored-Red-20261009\\Lobby-Gameplay-Closeup.png",
+    "source_sha256": "a796918112c9eb9809a74116199bba97af9daf4886d0ec6b42dae2b3d74dff47",
+    "canvas": [
+      1672,
+      941
+    ],
+    "view_type": "Generated reframing, not a literal uniform crop of the overview.",
+    "sampled_edges": [
+      {
+        "id": 1,
+        "label": "Dealer counter long rim",
+        "kind": "ground_axis",
+        "observed_endpoints": [
+          [
+            980,
+            350
+          ],
+          [
+            1124,
+            273
+          ]
+        ],
+        "observed_absolute_angle": 28.134405981826976,
+        "target_absolute_angle": 37.453719557105146,
+        "deviation_degrees": -9.31931357527817,
+        "manual_endpoint_uncertainty_pixels": 3,
+        "conservative_angle_interval": [
+          25.329754108199438,
+          31.02477437856182
+        ]
+      },
+      {
+        "id": 2,
+        "label": "Dealer front support",
+        "kind": "vertical",
+        "observed_endpoints": [
+          [
+            959,
+            295
+          ],
+          [
+            959,
+            445
+          ]
+        ],
+        "observed_absolute_angle": 90.0,
+        "target_absolute_angle": 90,
+        "deviation_degrees": 0.0,
+        "manual_endpoint_uncertainty_pixels": 3,
+        "conservative_angle_interval": [
+          87.61405596961119,
+          90.0
+        ]
+      }
+    ],
+    "ring": {
+      "estimated_outer_bounds": [
+        490,
+        418,
+        1155,
+        884
+      ],
+      "width": 665,
+      "height": 466,
+      "observed_height_width": 0.7007518796992481,
+      "target_height_width": 0.766044443118978,
+      "required_height_at_observed_width": 509.4195546741204,
+      "boundary_uncertainty_pixels": 4,
+      "conservative_ratio_interval": [
+        0.6805349182763745,
+        0.7214611872146118
+      ]
+    },
+    "conclusion": "Circle is materially shallower than the required projection; counter edge also remains shallower. Vertical support is upright. Geometry correction remains required before production."
+  }
+}

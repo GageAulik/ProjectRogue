@@ -1,0 +1,53 @@
+{
+  "status": "Native surface revision02 and final geometry/canopy/cavern imported in ImportRun06 and inspected in successful actual Integration05; packaged validation is separate",
+  "source_measurements": "Saved/Validation/ApprovedConcept-20261009/GradeCheck01/Material-Grade-Measurements.json",
+  "scope": "Independent new lobby materials only; original camera/exposure and all expedition materials unchanged",
+  "materials": [
+    {
+      "name": "M_ApprovedPaving",
+      "emissive_scale": 1.8,
+      "rgb_tint_gain": [
+        1.2,
+        1.15,
+        0.95
+      ]
+    },
+    {
+      "name": "M_ApprovedStructure",
+      "emissive_scale": 1.5,
+      "rgb_tint_gain": [
+        1.45,
+        1.15,
+        0.85
+      ],
+      "face_factors": "physical directional colors retain .55/.70/.88 factors",
+      "foreground_visibility": "native screen-cell masked fade only when tagged foreground masonry covers the hero"
+    },
+    {
+      "name": "M_ApprovedMosaic",
+      "emissive_scale": 0.65,
+      "rgb_tint_gain": [
+        0.9,
+        1,
+        1.2
+      ],
+      "base_paving": "Identical worldXY native paving,1.8 exposure and1.20/1.15/.95 tint, local illumination shared; only0/255 inlay mask pixels use this .65 inlay grade."
+    },
+    {
+      "name": "M_ApprovedPanel",
+      "emissive_scale": 0.85,
+      "rgb_tint_gain": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "preserved_native_texture_palette": true,
+  "fire_source_and_atlas_unchanged": true,
+  "receiver": "Paving and flush mosaic share local illumination coefficient0.035, added after base grade.",
+  "actual_grade_assessment": "Saved/Validation/ApprovedConcept-20261009/GradeCheckFullArt03/FullArt03-Material-Grade-Assessment.json",
+  "final_cavern_grade": "Original dark native640x360 colors use raw M_RestartEmission with RGB tint0.85, density2.34375 and view-up offset85. No global camera/exposure change.",
+  "final_visual_evidence": "Saved/Validation/ApprovedConcept-20261009/ApprovedConceptIntegration05/User/Saved/Validation/LobbyRestart/ApprovedConceptIntegration05/Overview/00-Full-Room.png",
+  "acceptance_scope": "Successful functional review and inspected dark presentation; no pixel-identical match or user visual acceptance claim. Historical FullArt03 measurements predate the raw cavern material change."
+}

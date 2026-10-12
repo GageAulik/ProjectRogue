@@ -1,0 +1,125 @@
+{
+  "mode": "built-in image_gen",
+  "textures": [
+    {
+      "name": "Achievement",
+      "source": "Achievement-Original.png",
+      "source_dimensions": [
+        1086,
+        1448
+      ],
+      "source_sha256": "61f9120b379bbfc4269986b5ff4356c7ac67ab518a7b288c9c5fadb68439f440",
+      "production": "AchievementNative.png",
+      "native_dimensions": [
+        96,
+        128
+      ],
+      "production_sha256": "0bd6083c2430dce94303a14b68340044d409059a586329ef41fe33378a3aff2c",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedAchievement",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "real world-axis vertical ornament plane"
+    },
+    {
+      "name": "Armory",
+      "source": "Armory-Original.png",
+      "source_dimensions": [
+        1374,
+        1145
+      ],
+      "source_sha256": "d9fee26decafceb3947ff9f8b00092ec66ec20a89ab58d460283fcb91dc68833",
+      "production": "ArmoryNative.png",
+      "native_dimensions": [
+        96,
+        80
+      ],
+      "production_sha256": "099bd57163cb631be5d01efac8033239e7196b01783f866efaa65104bfdf9f83",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedArmory",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "real world-axis vertical ornament plane"
+    },
+    {
+      "name": "Cavern",
+      "source": "Cavern-Frame-Original.png",
+      "source_dimensions": [
+        1672,
+        941
+      ],
+      "source_sha256": "e07770190757b38a11239caa84d2631555b9a7ecf72b08f80f3c189bb0c7a749",
+      "production": "CavernNative.png",
+      "native_dimensions": [
+        640,
+        360
+      ],
+      "production_sha256": "4e263d639a3a083864141fd446a851daa60fe25ab4694a9bd4540250f23a8ef1",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedCavern",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "organic backdrop, no structural angle claim",
+      "original": "Cavern-Frame-Original.png",
+      "original_sha256": "e07770190757b38a11239caa84d2631555b9a7ecf72b08f80f3c189bb0c7a749",
+      "anchor_uv": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "Drape",
+      "source": "Drape-Original.png",
+      "source_dimensions": [
+        1060,
+        1484
+      ],
+      "source_sha256": "226a2c11fa33c29444c68f062cb5432f80e088774a5b17f2424647906ff059d5",
+      "production": "DrapeNative.png",
+      "native_dimensions": [
+        40,
+        56
+      ],
+      "production_sha256": "0dc5f78647ae72e2ad5aa6561eed2fddf599892f06a76072bd6e0177e3a9f6ff",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedDrape",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "real world-axis vertical ornament plane"
+    },
+    {
+      "name": "Library",
+      "source": "Library-Original.png",
+      "source_dimensions": [
+        1123,
+        1400
+      ],
+      "source_sha256": "833f66c03df089fc3cd539d326bc0445cd4303aeb894b1a119d2ff7601394e12",
+      "production": "LibraryNative.png",
+      "native_dimensions": [
+        64,
+        80
+      ],
+      "production_sha256": "974be9cb5be848455ffc4a561567f86be5cfbbfe79f1f03f7d0d58de3895f0e3",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedLibrary",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "real world-axis vertical ornament plane"
+    },
+    {
+      "name": "MerchantFacade",
+      "source": "Merchant-Facade-Original.png",
+      "source_dimensions": [
+        1448,
+        1086
+      ],
+      "source_sha256": "4f7e7a60c9b571a4b049f1c059d829092a926e25a67483cf4fe85a6854ef8170",
+      "production": "MerchantFacadeNative.png",
+      "native_dimensions": [
+        64,
+        48
+      ],
+      "production_sha256": "78a435996fbfc20038340a88c60d98e3d7085fddd2b3341eb5988c6706935897",
+      "asset": "/Game/Art/LobbyRestart/ApprovedConcept/T_ApprovedMerchantFacade",
+      "content_edits": false,
+      "sampler": "nearest",
+      "intended_surface": "Flat front elevation painted ornament on actual world-axis plane; physical geometry supplies perspective"
+    }
+  ]
+}

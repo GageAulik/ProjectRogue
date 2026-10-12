@@ -22,3 +22,10 @@
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.zip filter=lfs diff=lfs merge=lfs -text
+
+# Review compositions embed full raster plates; keep those large files in LFS.
+ArtSource/ArtDirection/Lobby-DMD-Mirrored-Red-20261009/Review/*.svg filter=lfs diff=lfs merge=lfs -text
+ArtSource/ArtDirection/Lobby-DMD-Mirrored-Red-20261009/Review/*.html filter=lfs diff=lfs merge=lfs -text
+ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Guides/Reference-Perspective-*.svg filter=lfs diff=lfs merge=lfs -text
+ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Guides/Reference-Perspective-*.html filter=lfs diff=lfs merge=lfs -text
+ArtSource/LobbyRestart/Asymmetric-Layers-20261010/Layered-Lobby.svg filter=lfs diff=lfs merge=lfs -text

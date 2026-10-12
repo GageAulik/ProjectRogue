@@ -1,0 +1,216 @@
+{
+  "generated_utc": "2026-10-10T17:13:23.748203+00:00",
+  "assets": [
+    {
+      "family": "Monument",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Monument-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-80d107d2-280e-4a83-8318-b3ed102ac039.png",
+      "sha256": "2ec49e5245586390a23ca454cec9c2d6b45b2aab9b245ef55b1dc8116279ab07",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        44,
+        116,
+        1229,
+        1231
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "prompt": "Monument-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Portal",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Portal-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-027de9ad-0bfb-4d34-9d19-f1b5e23d8ddd.png",
+      "sha256": "3f354d26d614d16566daee246e8ef78f395c45a7e9ea173d927dd3ad5fea0f7b",
+      "dimensions": [
+        984,
+        1599
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        124,
+        44,
+        924,
+        1580
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "prompt": "Portal-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Canopy",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Canopy-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-194a0575-217b-45f0-b071-5d0260618be6.png",
+      "sha256": "14e505929f94a69324c3427250e2dd125df9eb04c995499a438998bfeda41d80",
+      "dimensions": [
+        1315,
+        1197
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        72,
+        79,
+        1298,
+        1146
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "prompt": "Canopy-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Equipment",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Equipment-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-6106779c-610a-4dd7-a5a8-f2de89014314.png",
+      "sha256": "707b0a605831b51759ef18f8008d8479f789b4b1475a0ca74ec95594e5c46aa7",
+      "dimensions": [
+        1620,
+        971
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        63,
+        77,
+        1586,
+        937
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "prompt": "Equipment-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Merchant",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Merchant-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-39a66d91-9aa2-4851-b89f-de102c530d56.png",
+      "sha256": "54b99454c47990eced45e106b6a434b48b1a7652659e3378970ef489a5b420b0",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        87,
+        59,
+        1183,
+        1188
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "prompt": "Merchant-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Library",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Library-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-92c8eb89-7db8-4bd4-9832-030f114bffd7.png",
+      "sha256": "425d9cba8cee5d8caedfdd812e683340b30e3c9529fbd63e3d2879e6def2bd9c",
+      "dimensions": [
+        972,
+        1619
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        117,
+        116,
+        866,
+        1546
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "prompt": "Library-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    },
+    {
+      "family": "Chest",
+      "source": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\OriginalStyle-20261010\\Props\\Chest-Generated01.png",
+      "generated_origin": "C:\\Users\\Gage\\.codex\\generated_images\\01a12408-934c-7623-801c-9ccd8b816daf\\exec-0a236cb2-1539-4f0d-b480-f896454404c0.png",
+      "sha256": "e5f079b37db2c6a087e719ca5e9c53db6201372bd66b18117edbe974cfc0f21b",
+      "dimensions": [
+        1197,
+        1314
+      ],
+      "mode": "RGBA",
+      "alpha128_bbox": [
+        134,
+        209,
+        1119,
+        1223
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "intended_source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "prompt": "Chest-Generation01-Prompt.txt",
+      "tool": "builtin image_gen",
+      "exact_byte_copy": true,
+      "pixel_grid_certified": false,
+      "geometry_status": "Fresh independent painted-edge calibration required; no old trace reused."
+    }
+  ],
+  "updated_utc": "2026-10-10T17:16:45.778414+00:00"
+}

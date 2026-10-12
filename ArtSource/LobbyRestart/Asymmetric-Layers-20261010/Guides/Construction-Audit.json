@@ -1,0 +1,97 @@
+{
+  "canvas": [
+    1280,
+    1280
+  ],
+  "purpose": "Analytic structural image-generation guides; not production art",
+  "projection": {
+    "world_x": [
+      1,
+      0.766044443118978
+    ],
+    "world_y": [
+      -1,
+      0.766044443118978
+    ],
+    "vertical": [
+      0,
+      -1
+    ],
+    "ground_axis_angle_degrees": 37.453719557105146
+  },
+  "raster_note": "SVG preserves exact vertices; PNG samples the same polygons at 2x then downsamples.",
+  "sources_read": [],
+  "existing_images_modified": false,
+  "guides": [
+    {
+      "name": "Rack",
+      "cuboids": 9,
+      "audited_world_horizontal_edges": 72,
+      "maximum_analytic_angle_error_degrees": 3.126388037344441e-13,
+      "guide_object_bounds": [
+        214.8253675226527,
+        100.0,
+        1065.1746324773474,
+        1180.0
+      ],
+      "stairs": 0,
+      "floor_platforms": 0
+    },
+    {
+      "name": "Library",
+      "cuboids": 7,
+      "audited_world_horizontal_edges": 56,
+      "maximum_analytic_angle_error_degrees": 3.410605131648481e-13,
+      "guide_object_bounds": [
+        378.471973984916,
+        100.00000000000011,
+        901.5280260150839,
+        1180.0000000000002
+      ],
+      "stairs": 0,
+      "floor_platforms": 0
+    },
+    {
+      "name": "Canopy",
+      "cuboids": 10,
+      "audited_world_horizontal_edges": 80,
+      "maximum_analytic_angle_error_degrees": 3.481659405224491e-13,
+      "guide_object_bounds": [
+        135.0073959021371,
+        100.0,
+        1144.992604097863,
+        1180.0
+      ],
+      "stairs": 0,
+      "floor_platforms": 0
+    },
+    {
+      "name": "Forge",
+      "cuboids": 10,
+      "audited_world_horizontal_edges": 80,
+      "maximum_analytic_angle_error_degrees": 2.7711166694643907e-13,
+      "guide_object_bounds": [
+        99.99999999999989,
+        174.36228615486402,
+        1180.0,
+        1105.637713845136
+      ],
+      "stairs": 0,
+      "floor_platforms": 0
+    },
+    {
+      "name": "Portal",
+      "cuboids": 3,
+      "audited_world_horizontal_edges": 24,
+      "maximum_analytic_angle_error_degrees": 8.526512829121202e-14,
+      "guide_object_bounds": [
+        385.35191824853337,
+        100.0,
+        894.6480817514666,
+        1180.0
+      ],
+      "stairs": 0,
+      "floor_platforms": 0
+    }
+  ]
+}

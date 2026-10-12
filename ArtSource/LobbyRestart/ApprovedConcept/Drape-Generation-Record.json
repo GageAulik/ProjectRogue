@@ -1,0 +1,12 @@
+{
+  "name": "Drape",
+  "source": "Drape-Original.png",
+  "native": [
+    40,
+    56
+  ],
+  "original": "C:\\Users\\Gage\\.codex\\generated_images\\01a11dc3-e5b0-7052-9502-2c4adff6c583\\exec-9028e6f5-6312-4a89-88d4-519e9cc406cf.png",
+  "prompt": "Use case: stylized-concept.\nAsset type: single small transparent native pixel-art hanging cloth prop for a dark Greek sanctuary.\nReference image1 supplies the exact dark grading and the small burgundy drape hanging from the foreground edge below the campfire court.\nProduce only that complete hanging cloth: deep muted burgundy/red fabric suspended from two tiny bronze ties at its upper corners, a sagging upper edge, natural weight and folds, frayed uneven bottom, subdued embroidered border. No giant emblem, lettering, laurel logo or bright pattern. Cloth remains organic, not folded into cuboid geometry. Rich coarse pixel clusters authored as a 40 by56 native sprite with big hard square pixels shown by exact nearest-neighbor enlargement. Match the reference's very dark fabric, no smooth painting or anti-aliased edges, no bloom, gold wash or glossy render. True alpha outside the cloth silhouette, ample transparent gutter. No poles, stone, pillars, walls, flooring, campfire, characters, other props, labels, trace lines or watermark. Front-facing orthographic; cloth has no rigid ground-plane edge to certify.",
+  "mode": "built-in image_gen",
+  "role": "organic hanging cloth; rigid geometry supplies its support"
+}

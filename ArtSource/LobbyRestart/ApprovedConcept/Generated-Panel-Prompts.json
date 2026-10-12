@@ -1,0 +1,25 @@
+{
+  "mode": "built-in image_gen",
+  "reference": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\LobbyRestart-Approved-Concept-20261009.png",
+  "assets": [
+    {
+      "name": "Achievement",
+      "source": "Achievement-Original.png",
+      "native": [
+        96,
+        128
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: native pixel-art inlay texture for the upper-left achievement monument in an Unreal game, NOT a new room overview.\nReference image 1 is the approved lobby overview; reproduce the three narrow ochre/gold trophy strips and dark curling underworld creature silhouettes of its upper-left monument.\nCreate ONLY the flat rectangular FRONT ORNAMENT SURFACE, straight-on orthographic with no perspective, no stone frame, columns, floor, stairs, shadows, props or surrounding room. It will be mapped onto real perspective-correct stone geometry.\nThe design has three tall weathered ochre-bronze vertical relief strips of varied heights on a nearly black blue-charcoal basalt backing, original dark serpentine underworld figures curled across the strips, a few small warm-gold medallion/trophy relief symbols, and deep recessed seams. Match the selected reference's artwork and dark grading closely; rich but restrained coarse pixel clusters, large visible pixel cells, no thin noise or bright gold wash. Sharp hard pixels authored as a 96 by 128 native design and displayed by exact nearest-neighbor integer enlargement; no smooth illustration, anti-aliasing, gradients, gloss or photoreal texture. Keep sparse gold accents local; stone stays dark. Fill the rectangular texture edge to edge, opaque. No readable text, UI, border, watermark, angle guide or background margin."
+    },
+    {
+      "name": "Armory",
+      "source": "Armory-Original.png",
+      "native": [
+        96,
+        80
+      ],
+      "prompt": "Use case: stylized-concept.\nAsset type: native pixel-art front-wall texture for a modular game armory alcove.\nReference image 1 is the approved sanctuary. Reproduce ONLY the dark weapon display above the swords in the upper-right alcove. Output a flat, front-on ORTHOGRAPHIC rectangular wall texture; actual perspective and structural frame will be supplied by real game geometry.\nDark charcoal-brown timber and blue-black recessed stone, two mounted weathered bronze/iron Greek helmets, a compact round Greek bronze shield, six narrow iron swords and spears arranged as a clear rack, a small candle at one side, a few shelves with folded dark cloth. Rich readable chunky native pixel art in a 96 by 80 design with crisp hard visible clusters and exact nearest-neighbor integer presentation. Match the selected image's very dark blue/charcoal grading, subdued bronze, tiny local candle highlight. All shelf/rack rails are strictly horizontal in this front-facing texture and vertical posts straight. No perspective, no angled floor, columns, pillars or plinth, no scene overview, no player, readable writing, icons, interface or watermark. Fill the rectangle edge to edge with opaque dark wall, no extra frame and no bright lighting or smooth rendered detail."
+    }
+  ],
+  "preparation": "Generated native-pixel designs are supplied by the tool as enlarged images; nearest-neighbor import sampling restores their declared native grid. No painted content edits; geometry supplies perspective."
+}

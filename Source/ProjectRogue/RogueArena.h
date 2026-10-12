@@ -131,8 +131,6 @@ private:
     void BuildSanctuaryUpgrades();
     void BuildLobbyFloor();
     void UpdateLobbyAmbient(float DeltaSeconds);
-    UStaticMeshComponent* LobbySolid(const TCHAR* Shape,FVector Position,FVector Size,FLinearColor Tint,FRotator Rotation=FRotator::ZeroRotator);
-    URogueArtSpriteComponent* LobbyProp(FName Asset,FName Tag,FVector Foot,FVector2D NativeSize,FVector2D Anchor,FLinearColor LightColor=FLinearColor::Black,float LightRadius=0.f);
     struct FLobbyIdle { TWeakObjectPtr<URogueSpriteComponent> Sprite;TWeakObjectPtr<UStaticMeshComponent> Shadow;FVector Foot;FName Character; };
     TArray<FLobbyIdle> LobbyIdleHeroes;
     struct FLobbyParticle { TWeakObjectPtr<UStaticMeshComponent> Mesh;FVector Foot;float Phase;bool bSmoke; };

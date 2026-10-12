@@ -1,0 +1,1516 @@
+{
+  "name": "Portal",
+  "role": "CONSTRUCTION JSON ONLY; never production/imported artwork",
+  "native_canvas": [
+    160,
+    264
+  ],
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "ground_axes_degrees": [
+    -37.453719557105146,
+    37.453719557105146
+  ],
+  "front_long_axis": "WorldX -37.45372deg",
+  "upright_axis_degrees": 90,
+  "shared_world_units_per_native_pixel": 2.34375,
+  "projection_pixels_per_world_unit": 0.4266666666666667,
+  "world_to_screen_rows": [
+    [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+    ],
+    [
+      -0.5416752204197018,
+      0.5416752204197018,
+      -0.6427876096865394
+    ]
+  ],
+  "provisional_geometry_uniform_world_fit": 1.59656636809057,
+  "ground_center_world": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "ground_center_native": [
+    80.0,
+    210.16927307229088
+  ],
+  "ground_center_uv": [
+    0.5,
+    0.7960957313344351
+  ],
+  "ground_center_note": "Scaled true ground origin plus symmetric canvas padding; fixed native density and original camera retained.",
+  "components": [
+    {
+      "name": "LowerBase",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -135.70814128769845,
+          -68.65235382789452,
+          0.0
+        ],
+        [
+          135.70814128769845,
+          -68.65235382789452,
+          0.0
+        ],
+        [
+          135.70814128769845,
+          68.65235382789452,
+          0.0
+        ],
+        [
+          -135.70814128769845,
+          68.65235382789452,
+          0.0
+        ],
+        [
+          -135.70814128769845,
+          -68.65235382789452,
+          25.54506188944912
+        ],
+        [
+          135.70814128769845,
+          -68.65235382789452,
+          25.54506188944912
+        ],
+        [
+          135.70814128769845,
+          68.65235382789452,
+          25.54506188944912
+        ],
+        [
+          -135.70814128769845,
+          68.65235382789452,
+          25.54506188944912
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          18.344664788106186,
+          225.66685534544544
+        ],
+        [
+          100.23065686640265,
+          162.93854614458178
+        ],
+        [
+          141.65533521189383,
+          194.67169079913631
+        ],
+        [
+          59.769343133597346,
+          257.4
+        ],
+        [
+          18.344664788106186,
+          218.66096765639423
+        ],
+        [
+          100.23065686640265,
+          155.9326584555306
+        ],
+        [
+          141.65533521189383,
+          187.66580311008514
+        ],
+        [
+          59.769343133597346,
+          250.3941123109488
+        ]
+      ],
+      "raster_vertices": [
+        [
+          18,
+          226
+        ],
+        [
+          100,
+          163
+        ],
+        [
+          142,
+          195
+        ],
+        [
+          60,
+          257
+        ],
+        [
+          18,
+          219
+        ],
+        [
+          100,
+          156
+        ],
+        [
+          142,
+          188
+        ],
+        [
+          60,
+          250
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "RaisedSill",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -122.93561034297389,
+          -52.68669014698881,
+          25.54506188944912
+        ],
+        [
+          122.93561034297389,
+          -52.68669014698881,
+          25.54506188944912
+        ],
+        [
+          122.93561034297389,
+          52.68669014698881,
+          25.54506188944912
+        ],
+        [
+          -122.93561034297389,
+          52.68669014698881,
+          25.54506188944912
+        ],
+        [
+          -122.93561034297389,
+          -52.68669014698881,
+          44.703858306535956
+        ],
+        [
+          122.93561034297389,
+          -52.68669014698881,
+          44.703858306535956
+        ],
+        [
+          122.93561034297389,
+          52.68669014698881,
+          44.703858306535956
+        ],
+        [
+          -122.93561034297389,
+          52.68669014698881,
+          44.703858306535956
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          27.01494630227876,
+          219.3989477646397
+        ],
+        [
+          101.19402147908849,
+          162.57447942973968
+        ],
+        [
+          132.98505369772124,
+          186.92782300183967
+        ],
+        [
+          58.8059785209115,
+          243.75229133673972
+        ],
+        [
+          27.01494630227876,
+          214.14453199785132
+        ],
+        [
+          101.19402147908849,
+          157.3200636629513
+        ],
+        [
+          132.98505369772124,
+          181.6734072350513
+        ],
+        [
+          58.8059785209115,
+          238.49787556995133
+        ]
+      ],
+      "raster_vertices": [
+        [
+          27,
+          219
+        ],
+        [
+          101,
+          163
+        ],
+        [
+          133,
+          187
+        ],
+        [
+          59,
+          244
+        ],
+        [
+          27,
+          214
+        ],
+        [
+          101,
+          157
+        ],
+        [
+          133,
+          182
+        ],
+        [
+          59,
+          238
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "StoneUpright-62",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -118.94419442274746,
+          -38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          -79.03003522048321,
+          -38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          -79.03003522048321,
+          38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          -118.94419442274746,
+          38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          -118.94419442274746,
+          -38.31759283417368,
+          546.025697886975
+        ],
+        [
+          -79.03003522048321,
+          -38.31759283417368,
+          546.025697886975
+        ],
+        [
+          -79.03003522048321,
+          38.31759283417368,
+          546.025697886975
+        ],
+        [
+          -118.94419442274746,
+          38.31759283417368,
+          546.025697886975
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          32.55429282522235,
+          216.54296734964905
+        ],
+        [
+          44.596350483795355,
+          207.31821599658085
+        ],
+        [
+          67.71710118825553,
+          225.02973859447178
+        ],
+        [
+          55.675043529682526,
+          234.25448994753995
+        ],
+        [
+          32.55429282522235,
+          79.05242145201953
+        ],
+        [
+          44.596350483795355,
+          69.82767009895136
+        ],
+        [
+          67.71710118825553,
+          87.53919269684228
+        ],
+        [
+          55.675043529682526,
+          96.76394404991046
+        ]
+      ],
+      "raster_vertices": [
+        [
+          33,
+          217
+        ],
+        [
+          45,
+          207
+        ],
+        [
+          68,
+          225
+        ],
+        [
+          56,
+          234
+        ],
+        [
+          33,
+          79
+        ],
+        [
+          45,
+          70
+        ],
+        [
+          68,
+          88
+        ],
+        [
+          56,
+          97
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "StoneUpright62",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          79.03003522048321,
+          -38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          118.94419442274746,
+          -38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          118.94419442274746,
+          38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          79.03003522048321,
+          38.31759283417368,
+          44.703858306535956
+        ],
+        [
+          79.03003522048321,
+          -38.31759283417368,
+          546.025697886975
+        ],
+        [
+          118.94419442274746,
+          -38.31759283417368,
+          546.025697886975
+        ],
+        [
+          118.94419442274746,
+          38.31759283417368,
+          546.025697886975
+        ],
+        [
+          79.03003522048321,
+          38.31759283417368,
+          546.025697886975
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          92.28289881174447,
+          170.78820063843085
+        ],
+        [
+          104.32495647031747,
+          161.56344928536265
+        ],
+        [
+          127.44570717477765,
+          179.27497188325358
+        ],
+        [
+          115.40364951620464,
+          188.49972323632176
+        ],
+        [
+          92.28289881174447,
+          33.297654740801335
+        ],
+        [
+          104.32495647031747,
+          24.072903387733163
+        ],
+        [
+          127.44570717477765,
+          41.78442598562407
+        ],
+        [
+          115.40364951620464,
+          51.00917733869227
+        ]
+      ],
+      "raster_vertices": [
+        [
+          92,
+          171
+        ],
+        [
+          104,
+          162
+        ],
+        [
+          127,
+          179
+        ],
+        [
+          115,
+          188
+        ],
+        [
+          92,
+          33
+        ],
+        [
+          104,
+          24
+        ],
+        [
+          127,
+          42
+        ],
+        [
+          115,
+          51
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "StoneHeader",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -121.33904397488331,
+          -44.703858306535956,
+          546.025697886975
+        ],
+        [
+          121.33904397488331,
+          -44.703858306535956,
+          546.025697886975
+        ],
+        [
+          121.33904397488331,
+          44.703858306535956,
+          546.025697886975
+        ],
+        [
+          -121.33904397488331,
+          44.703858306535956,
+          546.025697886975
+        ],
+        [
+          -121.33904397488331,
+          -44.703858306535956,
+          571.5707597764241
+        ],
+        [
+          121.33904397488331,
+          -44.703858306535956,
+          571.5707597764241
+        ],
+        [
+          121.33904397488331,
+          44.703858306535956,
+          571.5707597764241
+        ],
+        [
+          -121.33904397488331,
+          44.703858306535956,
+          571.5707597764241
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          29.905040140336276,
+          78.12994631671273
+        ],
+        [
+          103.12075070446018,
+          22.043458090058152
+        ],
+        [
+          130.09495985966373,
+          42.706901120930894
+        ],
+        [
+          56.87924929553982,
+          98.79338934758546
+        ],
+        [
+          29.905040140336276,
+          71.12405862766155
+        ],
+        [
+          103.12075070446018,
+          15.037570401006974
+        ],
+        [
+          130.09495985966373,
+          35.701013431879716
+        ],
+        [
+          56.87924929553982,
+          91.78750165853428
+        ]
+      ],
+      "raster_vertices": [
+        [
+          30,
+          78
+        ],
+        [
+          103,
+          22
+        ],
+        [
+          130,
+          43
+        ],
+        [
+          57,
+          99
+        ],
+        [
+          30,
+          71
+        ],
+        [
+          103,
+          15
+        ],
+        [
+          130,
+          36
+        ],
+        [
+          57,
+          92
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "HeaderCap",
+      "role": "rigid architectural/furniture scaffold",
+      "world_vertices": [
+        [
+          -130.91844218342675,
+          -52.68669014698881,
+          571.5707597764241
+        ],
+        [
+          130.91844218342675,
+          -52.68669014698881,
+          571.5707597764241
+        ],
+        [
+          130.91844218342675,
+          52.68669014698881,
+          571.5707597764241
+        ],
+        [
+          -130.91844218342675,
+          52.68669014698881,
+          571.5707597764241
+        ],
+        [
+          -130.91844218342675,
+          -52.68669014698881,
+          587.5364234573298
+        ],
+        [
+          130.91844218342675,
+          -52.68669014698881,
+          587.5364234573298
+        ],
+        [
+          130.91844218342675,
+          52.68669014698881,
+          587.5364234573298
+        ],
+        [
+          -130.91844218342675,
+          52.68669014698881,
+          587.5364234573298
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          24.606534770564153,
+          71.49304868178427
+        ],
+        [
+          103.6024330108031,
+          10.97867980565698
+        ],
+        [
+          135.39346522943583,
+          35.332023377757
+        ],
+        [
+          56.3975669891969,
+          95.84639225388428
+        ],
+        [
+          24.606534770564153,
+          67.11436887612729
+        ],
+        [
+          103.6024330108031,
+          6.599999999999994
+        ],
+        [
+          135.39346522943583,
+          30.95334357210001
+        ],
+        [
+          56.3975669891969,
+          91.46771244822729
+        ]
+      ],
+      "raster_vertices": [
+        [
+          25,
+          71
+        ],
+        [
+          104,
+          11
+        ],
+        [
+          135,
+          35
+        ],
+        [
+          56,
+          96
+        ],
+        [
+          25,
+          67
+        ],
+        [
+          104,
+          7
+        ],
+        [
+          135,
+          31
+        ],
+        [
+          56,
+          91
+        ]
+      ],
+      "faces": [
+        [
+          0,
+          3,
+          7,
+          4
+        ],
+        [
+          3,
+          2,
+          6,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7
+        ]
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "component": "LowerBase",
+      "axis": "WorldX",
+      "world_start": [
+        -135.70814128769845,
+        68.65235382789452,
+        25.54506188944912
+      ],
+      "world_end": [
+        135.70814128769845,
+        68.65235382789452,
+        25.54506188944912
+      ],
+      "native_start": [
+        59.769343133597346,
+        250.3941123109488
+      ],
+      "native_end": [
+        141.65533521189383,
+        187.66580311008514
+      ],
+      "raster_start": [
+        60,
+        250
+      ],
+      "raster_end": [
+        142,
+        188
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -37.09283729704154,
+      "raster_native_segment_length": 102.80077820717118,
+      "raster_transverse_endpoint_residual_pixels": 0.6474950195644809,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "LowerBase",
+      "axis": "WorldY",
+      "world_start": [
+        -135.70814128769845,
+        -68.65235382789452,
+        25.54506188944912
+      ],
+      "world_end": [
+        -135.70814128769845,
+        68.65235382789452,
+        25.54506188944912
+      ],
+      "native_start": [
+        18.344664788106186,
+        218.66096765639423
+      ],
+      "native_end": [
+        59.769343133597346,
+        250.3941123109488
+      ],
+      "raster_start": [
+        18,
+        219
+      ],
+      "raster_end": [
+        60,
+        250
+      ],
+      "analytic_angle_degrees": 37.453719557105146,
+      "raster_angle_degrees": 36.430858120162355,
+      "raster_native_segment_length": 52.20153254455275,
+      "raster_transverse_endpoint_residual_pixels": 0.9318679121935887,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "LowerBase",
+      "axis": "WorldZ",
+      "world_start": [
+        -135.70814128769845,
+        68.65235382789452,
+        0.0
+      ],
+      "world_end": [
+        -135.70814128769845,
+        68.65235382789452,
+        25.54506188944912
+      ],
+      "native_start": [
+        59.769343133597346,
+        257.4
+      ],
+      "native_end": [
+        59.769343133597346,
+        250.3941123109488
+      ],
+      "raster_start": [
+        60,
+        257
+      ],
+      "raster_end": [
+        60,
+        250
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 7.0,
+      "raster_transverse_endpoint_residual_pixels": 4.286263797015736e-16,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "RaisedSill",
+      "axis": "WorldX",
+      "world_start": [
+        -122.93561034297389,
+        52.68669014698881,
+        44.703858306535956
+      ],
+      "world_end": [
+        122.93561034297389,
+        52.68669014698881,
+        44.703858306535956
+      ],
+      "native_start": [
+        58.8059785209115,
+        238.49787556995133
+      ],
+      "native_end": [
+        132.98505369772124,
+        181.6734072350513
+      ],
+      "raster_start": [
+        59,
+        238
+      ],
+      "raster_end": [
+        133,
+        182
+      ],
+      "analytic_angle_degrees": -37.45371955710516,
+      "raster_angle_degrees": -37.116860683270275,
+      "raster_native_segment_length": 92.80086206496145,
+      "raster_transverse_endpoint_residual_pixels": 0.5456006368704394,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "RaisedSill",
+      "axis": "WorldY",
+      "world_start": [
+        -122.93561034297389,
+        -52.68669014698881,
+        44.703858306535956
+      ],
+      "world_end": [
+        -122.93561034297389,
+        52.68669014698881,
+        44.703858306535956
+      ],
+      "native_start": [
+        27.01494630227876,
+        214.14453199785132
+      ],
+      "native_end": [
+        58.8059785209115,
+        238.49787556995133
+      ],
+      "raster_start": [
+        27,
+        214
+      ],
+      "raster_end": [
+        59,
+        238
+      ],
+      "analytic_angle_degrees": 37.45371955710515,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_native_segment_length": 40.0,
+      "raster_transverse_endpoint_residual_pixels": 0.4075775307762832,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "RaisedSill",
+      "axis": "WorldZ",
+      "world_start": [
+        -122.93561034297389,
+        52.68669014698881,
+        25.54506188944912
+      ],
+      "world_end": [
+        -122.93561034297389,
+        52.68669014698881,
+        44.703858306535956
+      ],
+      "native_start": [
+        58.8059785209115,
+        243.75229133673972
+      ],
+      "native_end": [
+        58.8059785209115,
+        238.49787556995133
+      ],
+      "raster_start": [
+        59,
+        244
+      ],
+      "raster_end": [
+        59,
+        238
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 6.0,
+      "raster_transverse_endpoint_residual_pixels": 3.6739403974420594e-16,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright-62",
+      "axis": "WorldX",
+      "world_start": [
+        -118.94419442274746,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "world_end": [
+        -79.03003522048321,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        55.675043529682526,
+        96.76394404991046
+      ],
+      "native_end": [
+        67.71710118825553,
+        87.53919269684228
+      ],
+      "raster_start": [
+        56,
+        97
+      ],
+      "raster_end": [
+        68,
+        88
+      ],
+      "analytic_angle_degrees": -37.45371955710517,
+      "raster_angle_degrees": -36.86989764584402,
+      "raster_native_segment_length": 15.0,
+      "raster_transverse_endpoint_residual_pixels": 0.15284157404110932,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright-62",
+      "axis": "WorldY",
+      "world_start": [
+        -118.94419442274746,
+        -38.31759283417368,
+        546.025697886975
+      ],
+      "world_end": [
+        -118.94419442274746,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        32.55429282522235,
+        79.05242145201953
+      ],
+      "native_end": [
+        55.675043529682526,
+        96.76394404991046
+      ],
+      "raster_start": [
+        33,
+        79
+      ],
+      "raster_end": [
+        56,
+        97
+      ],
+      "analytic_angle_degrees": 37.453719557105174,
+      "raster_angle_degrees": 38.04704253182609,
+      "raster_native_segment_length": 29.206163733020468,
+      "raster_transverse_endpoint_residual_pixels": 0.3024372543291207,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright-62",
+      "axis": "WorldZ",
+      "world_start": [
+        -118.94419442274746,
+        38.31759283417368,
+        44.703858306535956
+      ],
+      "world_end": [
+        -118.94419442274746,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        55.675043529682526,
+        234.25448994753995
+      ],
+      "native_end": [
+        55.675043529682526,
+        96.76394404991046
+      ],
+      "raster_start": [
+        56,
+        234
+      ],
+      "raster_end": [
+        56,
+        97
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 137.0,
+      "raster_transverse_endpoint_residual_pixels": 8.388830574159369e-15,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright62",
+      "axis": "WorldX",
+      "world_start": [
+        79.03003522048321,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "world_end": [
+        118.94419442274746,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        115.40364951620464,
+        51.00917733869227
+      ],
+      "native_end": [
+        127.44570717477765,
+        41.78442598562407
+      ],
+      "raster_start": [
+        115,
+        51
+      ],
+      "raster_end": [
+        127,
+        42
+      ],
+      "analytic_angle_degrees": -37.45371955710518,
+      "raster_angle_degrees": -36.86989764584402,
+      "raster_native_segment_length": 15.0,
+      "raster_transverse_endpoint_residual_pixels": 0.15284157404111287,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright62",
+      "axis": "WorldY",
+      "world_start": [
+        79.03003522048321,
+        -38.31759283417368,
+        546.025697886975
+      ],
+      "world_end": [
+        79.03003522048321,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        92.28289881174447,
+        33.297654740801335
+      ],
+      "native_end": [
+        115.40364951620464,
+        51.00917733869227
+      ],
+      "raster_start": [
+        92,
+        33
+      ],
+      "raster_end": [
+        115,
+        51
+      ],
+      "analytic_angle_degrees": 37.45371955710519,
+      "raster_angle_degrees": 38.04704253182609,
+      "raster_native_segment_length": 29.206163733020468,
+      "raster_transverse_endpoint_residual_pixels": 0.30243725432911184,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneUpright62",
+      "axis": "WorldZ",
+      "world_start": [
+        79.03003522048321,
+        38.31759283417368,
+        44.703858306535956
+      ],
+      "world_end": [
+        79.03003522048321,
+        38.31759283417368,
+        546.025697886975
+      ],
+      "native_start": [
+        115.40364951620464,
+        188.49972323632176
+      ],
+      "native_end": [
+        115.40364951620464,
+        51.00917733869227
+      ],
+      "raster_start": [
+        115,
+        188
+      ],
+      "raster_end": [
+        115,
+        51
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 137.0,
+      "raster_transverse_endpoint_residual_pixels": 8.388830574159369e-15,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneHeader",
+      "axis": "WorldX",
+      "world_start": [
+        -121.33904397488331,
+        44.703858306535956,
+        571.5707597764241
+      ],
+      "world_end": [
+        121.33904397488331,
+        44.703858306535956,
+        571.5707597764241
+      ],
+      "native_start": [
+        56.87924929553982,
+        91.78750165853428
+      ],
+      "native_end": [
+        130.09495985966373,
+        35.701013431879716
+      ],
+      "raster_start": [
+        57,
+        92
+      ],
+      "raster_end": [
+        130,
+        36
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -37.49265333305034,
+      "raster_native_segment_length": 92.00543462209176,
+      "raster_transverse_endpoint_residual_pixels": 0.06251976554092664,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneHeader",
+      "axis": "WorldY",
+      "world_start": [
+        -121.33904397488331,
+        -44.703858306535956,
+        571.5707597764241
+      ],
+      "world_end": [
+        -121.33904397488331,
+        44.703858306535956,
+        571.5707597764241
+      ],
+      "native_start": [
+        29.905040140336276,
+        71.12405862766155
+      ],
+      "native_end": [
+        56.87924929553982,
+        91.78750165853428
+      ],
+      "raster_start": [
+        30,
+        71
+      ],
+      "raster_end": [
+        57,
+        92
+      ],
+      "analytic_angle_degrees": 37.45371955710513,
+      "raster_angle_degrees": 37.874983651098205,
+      "raster_native_segment_length": 34.20526275297414,
+      "raster_transverse_endpoint_residual_pixels": 0.2514900629821071,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "StoneHeader",
+      "axis": "WorldZ",
+      "world_start": [
+        -121.33904397488331,
+        44.703858306535956,
+        546.025697886975
+      ],
+      "world_end": [
+        -121.33904397488331,
+        44.703858306535956,
+        571.5707597764241
+      ],
+      "native_start": [
+        56.87924929553982,
+        98.79338934758546
+      ],
+      "native_end": [
+        56.87924929553982,
+        91.78750165853428
+      ],
+      "raster_start": [
+        57,
+        99
+      ],
+      "raster_end": [
+        57,
+        92
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 7.0,
+      "raster_transverse_endpoint_residual_pixels": 4.286263797015736e-16,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "HeaderCap",
+      "axis": "WorldX",
+      "world_start": [
+        -130.91844218342675,
+        52.68669014698881,
+        587.5364234573298
+      ],
+      "world_end": [
+        130.91844218342675,
+        52.68669014698881,
+        587.5364234573298
+      ],
+      "native_start": [
+        56.3975669891969,
+        91.46771244822729
+      ],
+      "native_end": [
+        135.39346522943583,
+        30.95334357210001
+      ],
+      "raster_start": [
+        56,
+        91
+      ],
+      "raster_end": [
+        135,
+        31
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -37.216440473534604,
+      "raster_native_segment_length": 99.20181449953424,
+      "raster_transverse_endpoint_residual_pixels": 0.4108234245293403,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "HeaderCap",
+      "axis": "WorldY",
+      "world_start": [
+        -130.91844218342675,
+        -52.68669014698881,
+        587.5364234573298
+      ],
+      "world_end": [
+        -130.91844218342675,
+        52.68669014698881,
+        587.5364234573298
+      ],
+      "native_start": [
+        24.606534770564153,
+        67.11436887612729
+      ],
+      "native_end": [
+        56.3975669891969,
+        91.46771244822729
+      ],
+      "raster_start": [
+        25,
+        67
+      ],
+      "raster_end": [
+        56,
+        91
+      ],
+      "analytic_angle_degrees": 37.45371955710513,
+      "raster_angle_degrees": 37.74680538727467,
+      "raster_native_segment_length": 39.20459156782532,
+      "raster_transverse_endpoint_residual_pixels": 0.20054287163507212,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    },
+    {
+      "component": "HeaderCap",
+      "axis": "WorldZ",
+      "world_start": [
+        -130.91844218342675,
+        52.68669014698881,
+        571.5707597764241
+      ],
+      "world_end": [
+        -130.91844218342675,
+        52.68669014698881,
+        587.5364234573298
+      ],
+      "native_start": [
+        56.3975669891969,
+        95.84639225388428
+      ],
+      "native_end": [
+        56.3975669891969,
+        91.46771244822729
+      ],
+      "raster_start": [
+        56,
+        96
+      ],
+      "raster_end": [
+        56,
+        91
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_native_segment_length": 5.0,
+      "raster_transverse_endpoint_residual_pixels": 3.061616997868383e-16,
+      "raster_scope": "Reprojected scaled mathematical edge only; actual native capture needs separate traces."
+    }
+  ],
+  "full_scaffold_native_bounds": [
+    18.344664788106186,
+    6.599999999999994,
+    141.65533521189383,
+    257.4
+  ],
+  "maximum_independently_rounded_endpoint_residual_native_pixels": 0.9318679121935887,
+  "raster_uncertainty_note": "Native corners rounded independently; short edges may deviate by up tosqrt(2) transverse pixels between their rounded endpoints. Exact continuous coordinates are preserved. This guide supplies no output-source/native pass.",
+  "acceptance_limit": "Mathematical scaled geometry/trace validation only; no rendered-art or runtime acceptance claim.",
+  "schema": "mirrored-red-scaled-native-construction-v1",
+  "source_native_canvas": [
+    96,
+    160
+  ],
+  "camera_roll": 0,
+  "source_guide": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\DimensionalPass\\Guides\\Portal-Projection96x160.json",
+  "source_guide_sha256": "6bd37724fcbbec9dd369893f4fab3c4ff880880fdb27c778e1258ca307e99fc5",
+  "source_guide_recorded_diagnostic_png_sha256": "e34e41c402b4819cb36e2daad7f6320cfc63e0d7662ce7fdc6b80d42ad295b36",
+  "source_world_scale": 1.65,
+  "canvas_padding_native": [
+    0.8000000000000114,
+    0.0
+  ],
+  "native_art_resized": false,
+  "diagnostic_image_generated": false,
+  "scaled_analytic_verification": {
+    "passed": true,
+    "trace_count": 18,
+    "maximum_axis_change_degrees": 2.842170943040401e-14,
+    "complete_scaffold_inside_native_canvas": true,
+    "fixed_density": 2.34375,
+    "ground_pivot_formula_verified": true
+  }
+}

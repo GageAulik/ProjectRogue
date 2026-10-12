@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-09",
+  "status": "User-approved visual concept; rebuild prompt updated; game reconstruction pending",
+  "selected_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a11dc3-e5b0-7052-9502-2c4adff6c583\\exec-aff26c82-84d9-4758-a16d-f73cb1b64179.png",
+  "approved_reference": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\LobbyRestart-Approved-Concept-20261009.png",
+  "reference_sha256": "cdf20b6dd78f5130c15110b8ee3bd7e4df00fb40d1af2f930e02ec668c8bb740",
+  "reference_dimensions": [
+    1672,
+    941
+  ],
+  "prompt": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\ApprovedConcept-Rebuild-Prompt.txt",
+  "trace_report": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\LobbyRestart-20261008\\ConceptReview\\ApprovedConceptTraces\\Approved-Concept-Structural-Traces.json",
+  "trace_overlay": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\LobbyRestart-20261008\\ConceptReview\\ApprovedConceptTraces\\Approved-Concept-Structural-Traces.png",
+  "user_direction": "Use selected earlier image as 1:1 new-lobby visual target, adhere to angles using traces, add to earlier implementation prompt",
+  "supersedes": [
+    "Circular mosaic concept v8",
+    "Replacement upper-left memorial shrine v8",
+    "Floor bident correction v7",
+    "Brighter Greek v5 direction",
+    "Minimal-detail v3 direction"
+  ],
+  "retains": [
+    "Selected square trident/laurel/meander mosaic",
+    "Selected original upper-left monument",
+    "Open campfire circulation",
+    "Dark blue-charcoal grading",
+    "Large visible pixels with rich detail",
+    "Original camera pitch -50/yaw -45 and native game identities"
+  ],
+  "perspective_resolution": "Selected visual design and room composition take precedence; correct structural perspective where selected concept painted edges disagree with retained actual-camera projection. Do not change camera or certify this source raster as an exact angle match.",
+  "manual_trace_mosaic_absolute_degrees": [
+    28.471851,
+    30.163819,
+    29.434443,
+    31.127614
+  ],
+  "target_projected_ground_axes_degrees": [
+    -37.453719557105146,
+    37.453719557105146
+  ],
+  "this_turn_changes": "Prompt, approved-reference copy, direction documentation, manual trace diagnostics/provenance only. No production code, maps, runtime assets, or gameplay changes."
+}

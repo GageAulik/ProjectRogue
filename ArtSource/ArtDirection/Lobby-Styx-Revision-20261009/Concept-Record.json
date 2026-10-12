@@ -1,0 +1,32 @@
+{
+  "Date": "2026-10-09",
+  "Status": "Concept candidates pending review",
+  "Generator": "Built-in image_gen.imagegen",
+  "ParentConcept": "ArtSource/ArtDirection/Lobby-DMD-Layout-Concepts-20261009",
+  "Changes": [
+    "Greek river-and-laurel circular mosaic",
+    "Broad stele memorial",
+    "Shifted teal canopy",
+    "Stone-framed sea-green doorway",
+    "Staggered eastern services",
+    "Campfire moved inward",
+    "Subtle Styx water beneath entrance"
+  ],
+  "Outputs": [
+    {
+      "Path": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\Lobby-Styx-Revision-20261009\\Lobby-Overview.png",
+      "Width": 1672,
+      "Height": 941,
+      "SHA256": "04613468A32CEA36A4DB97CD518AA4380FC1A3CAF6A59D8BB32F6DC25B66F678"
+    },
+    {
+      "Path": "B:\\Rogue\\ProjectRogue\\ArtSource\\ArtDirection\\Lobby-Styx-Revision-20261009\\Lobby-Gameplay-Closeup.png",
+      "Width": 1672,
+      "Height": 941,
+      "SHA256": "164A4A1B417885BFEEB7E96DA58014CE7DCC36B835BD96CA11492920776C12A7"
+    }
+  ],
+  "PromptFile": "Generation-Prompts.txt",
+  "ProductionChanges": false,
+  "Verification": "Visual concept inspection and file dimensions/hashes only. Exact structural angles, native pixel grid and gameplay routes require independent implementation verification."
+}

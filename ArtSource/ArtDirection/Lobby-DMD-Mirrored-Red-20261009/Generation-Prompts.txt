@@ -1,0 +1,83 @@
+CHRONICLES OF STYX - MIRRORED DEATH MUST DIE / RED THEME CONCEPTS
+Date: 2026-10-09
+User direction: Start over using Death Must Die's layout/art, mirror the full layout horizontally, change the green/teal theme to red.
+Scope: Concept art only. No game implementation or camera changes.
+Generator: Built-in image_gen.imagegen.
+Actual references: B:/Rogue/tmp/lobby-prompt-reference-20261008/
+Camera guide: Guides/Lobby-Camera-Layout-Guide.png
+Output: Lobby-Overview.png and Lobby-Gameplay-Closeup.png
+Read the separate trace review for approximate illustrated geometry and remaining mismatches; neither image certifies literal pixel-exact layout or production geometry.
+
+
+PASS 1
+Use case: sketch-to-render, reference-matched game environment concept.
+Create ONE clean widescreen16:9 overview of Death Must Die's ACTUAL lobby, recreated as closely as possible with its entire layout MIRRORED HORIZONTALLY and its green/teal accents changed to red. This is a fresh start, not a variation of our previous Greek sanctuary designs.
+
+INPUT ROLES:
+Image1 is the PRIMARY EXACT MIRRORED LAYOUT AND CAMERA CONSTRUCTION GUIDE. Paint this drawing into finished art; keep its floor topology, station locations, spacing and structural projection. Image1 is already mirrored; DO NOT FLIP IT AGAIN.
+Image2 is actual Death Must Die upper-left achievement/dealer gameplay, used ONLY for landmark design, pixel-art treatment and materials; place these objects in Image1's UPPER-RIGHT bay and make green cloth burgundy.
+Image3 is actual Death Must Die central dial and spectral recess gameplay, used for exact dial design, wall massing and materials; put the spectral niche ABOVE-LEFT of the mirrored court and turn its emerald light crimson.
+Image4 is actual Death Must Die eastern service wing gameplay; rebuild it on the WEST/LEFT as shown in Image1.
+Image5 is actual Death Must Die campfire/forecourt gameplay; use its natural orange fire and open accessible stone apron in the LOWER-LEFT mirrored alcove.
+Images2–5 show the original unmirrored world. Their art is authoritative, their left/right placement is NOT; follow the already mirrored guide.
+
+CAMERA/GEOMETRY FIRST: paint directly over Image1's construction. Same1672x941 framing. Main dial center(940,430), width324, height248.2, bounds approximately(778,306) to(1102,554). Keep its ground-circle shape exactly: height/width0.766044 for our50degree-down orthographic camera. Every rigid ground/counter/plinth/step/cornice edge follows the guide's common steep +37.45372/-37.45372degree directions; uprights vertical. Keep its structural corners in place. Do NOT use the shallower camera from the style screenshots. No generic2:1 isometric. Finish surfaces inside these exact planes without changing the projected geometry.
+
+LAYOUT: a large irregular cavern across several gameplay screens, not a square hall or compact circular arena. Circular dial RIGHT of center. Upper-right tall achievement monument and dealer canopy, spectral wall opening upper-left of dial, merchant farther west/southwest, separate broad library/storage/armory wing at farLEFT, fire lowerLEFT, long entrance corridor entering from lowerRIGHT, broad forecourt sweeping SOUTHWEST. Preserve large walkable gaps and thick cave masses separating bays. Mirror the full topology, floor ornaments, architecture and negative space. Do not just swap objects. Entrance continues out of frame along a real connected floor.
+
+ART: reproduce the original reference's architecture, chipped slate paving, huge wall-integrated pillars, occult monument silhouette, asymmetrical draped dealer tent, old wooden services, chest, books/weapons, original concentric dial with small satellite medallions and etched forecourt design. Do not substitute a Greek shield memorial, new laurel/river mosaic, bright temple, water island, statuary or invented landmarks. Every retained pillar must make sense as part of the reference's actual masonry or broken ruin structure. No random extra columns. Add stairs only at a genuine understandable elevation change, never decorative stair skirts, disconnected stages or pointless loops. Campfire is natural logs/stones/orange flame with clear floor access around it.
+
+RED THEME: emerald spectral energy becomes deep crimson with a small scarlet core, tightly localized. Green/teal dealer cloth becomes muted oxblood/burgundy. Other green supernatural accent points become dim red. Keep predominantly very dark navy, slate, charcoal and muted-purple stone, aged wood, bronze and original amber candles. No overall red color wash, no global exposure lift, no bright white marble, no surviving green/cyan glow or teal cloth.
+
+FIDELITY: authentic directly-authored LOW-RESOLUTION PIXEL ART like the gameplay screenshots, deliberate visible large square clusters, stepped edges and limited value ramps. Broad quiet floor and wall masses, selected chips, convincing dimensional top/front/side faces. Not a smooth painting, photoreal render or highly detailed illustration with a pixelation filter. Cloth, rock, ivy and fire stay organic.
+
+One tiny adventurer for scale, optional tiny stationary NPCs at original services. No HUD, dialogue, text, cursor, FPS, watermarks, labels, grid lines, construction marks or comparison panels. Final result is a coherent dark near1:1 mirrored DMD hub with red accents, painted onto our exact camera/layout guide.
+
+PASS 2
+Precise architectural correction of Image1, the red mirrored lobby concept. Image2 is the exact mirrored placement/camera guide; its boxes are stand-ins for landmarks, NOT extra objects to retain alongside them. Preserve Image1's dark pixel art, red theme, cavern, floor, central circle, fire, western services and lower-right entrance.
+
+Fix these accidental duplications:
+- There is an empty rectangular red-curtain frame just left-above the circle around x780,y255, AND a huge red spectral portal farther left around x590,y195. These are the SAME service accidentally drawn twice. Remove both current versions and place ONE red spectral cavern recess occupying the guide's x770 anchor: approximately x690..850,y120..345, with its ground foot near(770,344). It should be built organically into the existing northern wall, with dark carved stone sides and localized crimson energy. No additional empty doorframe, no separate massive platform, no green.
+- There is an empty tall rectangular frame around x1190,y195 beside the dealer, AND a huge occult achievement tower at far-right around x1340,y255. These are also ONE landmark accidentally drawn twice. Remove the empty frame. Move/rebuild the existing occult achievement monument into that upper-right spot, centered about x1183 with its ground foot about y290 and top about y40. Overall width around170pixels. Match the real Death Must Die tall parchment/stone monument with dark tendril silhouettes and scattered tiny warm lights, in this more appropriate scale. Exactly ONE achievement monument to the RIGHT of the burgundy dealer canopy; no additional memorial, empty frame, banners-as-doors or columns detached from the architecture.
+- Retain a generous clear walking area in front of both landmarks.
+
+Keep the burgundy dealer at upper-right above the circle; western merchant/library/armory and stash remain in the same left-side wing. Keep circular court center(940,430) and outer size approximately324x248; do not flatten its ellipse. Finish its design with the reference's weathered concentric channels, narrow radial connections, stone medallion sockets and a subtle engraved center. It must be flush floor art, not a raised wheel or generic empty circles. Add a restrained worn floor-runner motif continuing southwest from the circle across the existing broad forecourt; this is paving ornament only, not new stairs or a platform.
+
+Ground structural edges must continue the exact guide axes +/-37.45372degrees, verticals upright. No extra stairs, no new random pillar field. The natural orange campfire stays accessible with clear stone apron. The southeast entrance remains connected out of the bottom-right frame. Remove any literal construction-box outlines. Keep actual masonry walls framing the cavern.
+
+Do not change the established dark navy/slate grading, burgundy tents and red supernatural theme. No global red wash, no brightening, no Greek river/laurel reinterpretation, no UI or text. One scene, same16:9framing and crisp pixel-art treatment.
+
+PASS 3 - SELECTED OVERVIEW
+Paint Image1 directly into a finished pixel-art environment. Image1 is the EXACT EDIT TARGET: preserve its coordinates, structural angles, object scale, positions and floor footprint. Image2 is ONLY an appearance reference for the finished red-themed Death Must Die art. Its shallower edge angles and oversized monument are WRONG. Reconstruct the pictured environment on Image1, do not lightly retouch Image2.
+
+Same1672x941 canvas. Preserve these fixed ground anchors: circular dial(940,430), achievement monument(1183,269), burgundy dealer(1027,274), crimson spectral recess(769,344), merchant(638,507), stash(509,496), library(379,449), armory(294,460), campfire(768,680), southeast approach(1512,725). The ring is324wide and248.2high: bounds(778,306)..(1102,554). Do not compress it. All rigid top/base/stonecourse edges follow the steep +/-37.45372degree slopes of the diagram; verticals stay vertical. Trace the actual drawing, not familiar shallow-isometric proportions. The guide is already horizontally mirrored: DO NOT mirror it again.
+
+Every simple diagram stand-in must become ONE finished landmark, with no duplicate scaffold:
+- UPPER-RIGHT narrow stone rectangle -> ONE tall occult achievement monument from the art reference: old parchment/stone panels, black spectral tendrils and tiny amber votive lights. Keep within approximately x1118..1260,y35..315, including its thick base, upright sides and perspective-guided top. Not a giant tower extending to x1500 or y500. No extra empty frame beside it.
+- UPPER-RIGHT red roof -> ONE burgundy naturally draped dealer canopy with timber supports, little goods and counter directly below. Respect the guide footprint, keep the counter's structural edges steep. Natural cloth sags between straight supports.
+- UPPER-LEFT red rectangle -> ONE spectral niche embedded in dark cavern stone, with dim crimson/scarlet energy and craggy organic carved sides. Keep its guide foot near(769,344) and silhouette near x690..850,y135..380. No second portal elsewhere, no unused curtain doorway.
+- WEST roofs/boxes -> warm red/ochre merchant cart, small chest, complete deep wooden bookcase and weapon rack at the exact guide positions. Real volume with visible top/side faces, no empty boxes or flat posters.
+- Ring -> Death Must Die's aged concentric stone dial with satellite medallions, radial channels and etched center, finished directly inside the guide's exact ellipse. No Greek wave/laurel replacement.
+- LowerLEFT flame -> natural orange campfire with charred logs and irregular stones, clear broad same-level apron.
+- Broad Southwest forecourt -> quiet worn etched runner motif in the stone, not a raised stage. Southeast entrance remains a connected long corridor out of the frame.
+
+Surround with genuine Death Must Die-style layered blue-charcoal cavern walls, large masonry masses at actual bay boundaries and meaningful ruined supports, not a uniform square room, Greek temple, floating water island or forest of unrelated columns. No invented stairs or additional structures. Render guide grid as finished paving at the SAME steep perspective then remove all visible guide marks.
+
+Very dark slate/navy/purple shadows; localized amber candles and orange fire. Replace supernatural green with crimson, green/teal cloth with oxblood. No green glow, no teal cloth, no global red wash or brighter exposure. Direct low-resolution PIXEL ART, distinct larger square clusters, stepped edges, selected highlights and quiet planes. No smooth illustration or post-pixelation.
+
+One tiny adventurer. No UI, lettering, diagrams, labels, watermark. This is a precise paint-over of Image1 using Image2's art identity, retaining Image1's exact steeper camera and mirrored spatial proportions.
+
+PASS 4 - MATCHING CLOSE-UP
+Create a matching16:9 gameplay close-up of THIS EXACT mirrored red Death Must Die-style lobby. The supplied image is the only environment reference and edit target. Preserve its architecture, layout, red palette, lighting, object identities and spatial relationships. Do not redesign anything or mirror it again.
+
+Camera crop: conceptually take source region x460..1460,y0..562.5 of the supplied1672x941 overview and view that region uniformly enlarged into the full16:9 output. Do not distort or squeeze one axis. The circular dial should appear large across the LOWER-MIDDLE, crimson spectral recess UPPER-LEFT, burgundy dealer canopy UPPER-MIDDLE/RIGHT, and tall occult achievement monument UPPER-RIGHT. The western merchant may enter at the extreme lower-left; the far-west service wing, campfire and entrance remain offscreen beyond this crop. Do not cram all stations into the close-up.
+
+Preserve the original50degree-down/-45yaw orthographic projection: ground axes±37.45372degrees and vertical upright edges. The floor-circle has height/width0.766; maintain its existing shape at the uniform crop scale. Counters, plinths and floor courses must share the same steep ground directions. Show dimensional top/front/side faces. No shallow26.6degreeisometric substitution. No new stairs, doorways, columns, platforms or wall openings.
+
+Same reference identity: dark chipped blue-slate concentric dial with stone satellite medallions and radial channels, thick layered cavern walls, crimson spectral energy within the carved rock recess, dark burgundy naturally draped dealer cloth over timber supports, tiny goods, and tall parchment/stone occult achievement monument with black tendrils and scattered amber votive lights. Maintain coherent original scale; do not enlarge the monument independently of the scene.
+
+Render as deliberate larger-cluster low-resolution PIXEL ART at gameplay scale. Crisp visible square clusters, stepped silhouettes, limited shade ramps, thoughtful selected details and quiet shadow areas. Do not invent finer high-resolution texture simply because the view is closer. No smoothing, photoreal3Drender or dense painted micrograin. Natural cloth folds and flame remain organic.
+
+Keep the very dark navy/charcoal and muted purple stone grade. Oxblood cloth, localized red spectral light, modest amber candles. No green or cyan energy, no teal cloth, no global red wash, no brighter exposure. A single small adventurer near the dial is sufficient. No UI, text, labels, cursors, FPS, watermark, border, panels or guide marks.
+
+Deliver ONE clean gameplay-scale image clearly showing this SAME scene's final mirrored red art direction.

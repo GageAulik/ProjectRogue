@@ -1,0 +1,1612 @@
+{
+  "role": "CONSTRUCTION_DIAGNOSTIC_ONLY; never production/imported artwork",
+  "native_canvas": [
+    160,
+    200
+  ],
+  "opaque_white_background": true,
+  "grayscale_only": true,
+  "pixel_grid_spacing": 4,
+  "camera_pitch": -50,
+  "camera_yaw": -45,
+  "ground_axes_degrees": [
+    -37.453719557105146,
+    37.453719557105146
+  ],
+  "world_to_screen_rows": [
+    [
+      0.7071067811865476,
+      0.7071067811865476,
+      0
+    ],
+    [
+      -0.5416752204197018,
+      0.5416752204197018,
+      -0.6427876096865394
+    ]
+  ],
+  "projection_pixels_per_world_unit": 0.4266666666666667,
+  "shared_world_units_per_native_pixel": 2.34375,
+  "ground_center_world": [
+    0,
+    0,
+    0
+  ],
+  "ground_center_native": [
+    80,
+    140
+  ],
+  "ground_center_uv": [
+    0.5,
+    0.7
+  ],
+  "ground_center_note": "Crosshair is the true ground-center, not the frontmost visible base corner. Generated artwork requires its own explicitly measured anchor.",
+  "components": [
+    {
+      "name": "LowerPlinth",
+      "world_center": [
+        0,
+        0,
+        6
+      ],
+      "world_size": [
+        260,
+        180,
+        12
+      ],
+      "world_vertices": [
+        [
+          -130.0,
+          -90.0,
+          0.0
+        ],
+        [
+          130.0,
+          -90.0,
+          0.0
+        ],
+        [
+          130.0,
+          90.0,
+          0.0
+        ],
+        [
+          -130.0,
+          90.0,
+          0.0
+        ],
+        [
+          -130.0,
+          -90.0,
+          12.0
+        ],
+        [
+          130.0,
+          -90.0,
+          12.0
+        ],
+        [
+          130.0,
+          90.0,
+          12.0
+        ],
+        [
+          -130.0,
+          90.0,
+          12.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          13.626243472622733,
+          149.24459042849625
+        ],
+        [
+          92.06795573225041,
+          89.15475264327065
+        ],
+        [
+          146.37375652737728,
+          130.75540957150375
+        ],
+        [
+          67.93204426774959,
+          190.84524735672935
+        ],
+        [
+          13.626243472622733,
+          145.95351786690117
+        ],
+        [
+          92.06795573225041,
+          85.86368008167557
+        ],
+        [
+          146.37375652737728,
+          127.46433700990868
+        ],
+        [
+          67.93204426774959,
+          187.55417479513426
+        ]
+      ],
+      "raster_vertices": [
+        [
+          14,
+          149
+        ],
+        [
+          92,
+          89
+        ],
+        [
+          146,
+          131
+        ],
+        [
+          68,
+          191
+        ],
+        [
+          14,
+          146
+        ],
+        [
+          92,
+          86
+        ],
+        [
+          146,
+          127
+        ],
+        [
+          68,
+          188
+        ]
+      ]
+    },
+    {
+      "name": "MiddleStep",
+      "world_center": [
+        0,
+        0,
+        18.5
+      ],
+      "world_size": [
+        235,
+        145,
+        13
+      ],
+      "world_vertices": [
+        [
+          -117.5,
+          -72.5,
+          12.0
+        ],
+        [
+          117.5,
+          -72.5,
+          12.0
+        ],
+        [
+          117.5,
+          72.5,
+          12.0
+        ],
+        [
+          -117.5,
+          72.5,
+          12.0
+        ],
+        [
+          -117.5,
+          -72.5,
+          25.0
+        ],
+        [
+          117.5,
+          -72.5,
+          25.0
+        ],
+        [
+          117.5,
+          72.5,
+          25.0
+        ],
+        [
+          -117.5,
+          72.5,
+          25.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          22.677210271810537,
+          147.1090916704632
+        ],
+        [
+          93.57645019878171,
+          92.79712290304775
+        ],
+        [
+          137.32278972818946,
+          126.30876320634664
+        ],
+        [
+          66.42354980121829,
+          180.62073197376208
+        ],
+        [
+          22.677210271810537,
+          143.54376306206854
+        ],
+        [
+          93.57645019878171,
+          89.23179429465307
+        ],
+        [
+          137.32278972818946,
+          122.74343459795196
+        ],
+        [
+          66.42354980121829,
+          177.0554033653674
+        ]
+      ],
+      "raster_vertices": [
+        [
+          23,
+          147
+        ],
+        [
+          94,
+          93
+        ],
+        [
+          137,
+          126
+        ],
+        [
+          66,
+          181
+        ],
+        [
+          23,
+          144
+        ],
+        [
+          94,
+          89
+        ],
+        [
+          137,
+          123
+        ],
+        [
+          66,
+          177
+        ]
+      ]
+    },
+    {
+      "name": "UpperPedestal",
+      "world_center": [
+        0,
+        0,
+        30
+      ],
+      "world_size": [
+        212,
+        105,
+        10
+      ],
+      "world_vertices": [
+        [
+          -106.0,
+          -52.5,
+          25.0
+        ],
+        [
+          106.0,
+          -52.5,
+          25.0
+        ],
+        [
+          106.0,
+          52.5,
+          25.0
+        ],
+        [
+          -106.0,
+          52.5,
+          25.0
+        ],
+        [
+          -106.0,
+          -52.5,
+          35.0
+        ],
+        [
+          106.0,
+          -52.5,
+          35.0
+        ],
+        [
+          106.0,
+          52.5,
+          35.0
+        ],
+        [
+          -106.0,
+          52.5,
+          35.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          32.18072541095774,
+          145.50823852812397
+        ],
+        [
+          96.14089079188493,
+          96.51190925709386
+        ],
+        [
+          127.81927458904227,
+          120.77895913189651
+        ],
+        [
+          63.85910920811507,
+          169.7752884029266
+        ],
+        [
+          32.18072541095774,
+          142.76567806012807
+        ],
+        [
+          96.14089079188493,
+          93.76934878909796
+        ],
+        [
+          127.81927458904227,
+          118.03639866390061
+        ],
+        [
+          63.85910920811507,
+          167.03272793493073
+        ]
+      ],
+      "raster_vertices": [
+        [
+          32,
+          146
+        ],
+        [
+          96,
+          97
+        ],
+        [
+          128,
+          121
+        ],
+        [
+          64,
+          170
+        ],
+        [
+          32,
+          143
+        ],
+        [
+          96,
+          94
+        ],
+        [
+          128,
+          118
+        ],
+        [
+          64,
+          167
+        ]
+      ]
+    },
+    {
+      "name": "InsetMonument",
+      "world_center": [
+        0,
+        -14,
+        181
+      ],
+      "world_size": [
+        186,
+        18,
+        264
+      ],
+      "world_vertices": [
+        [
+          -93.0,
+          -23.0,
+          49.0
+        ],
+        [
+          93.0,
+          -23.0,
+          49.0
+        ],
+        [
+          93.0,
+          -5.0,
+          49.0
+        ],
+        [
+          -93.0,
+          -5.0,
+          49.0
+        ],
+        [
+          -93.0,
+          -23.0,
+          313.0
+        ],
+        [
+          93.0,
+          -23.0,
+          313.0
+        ],
+        [
+          93.0,
+          -5.0,
+          313.0
+        ],
+        [
+          -93.0,
+          -5.0,
+          313.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          45.002928376473804,
+          142.73948695668852
+        ],
+        [
+          101.11892253143822,
+          99.75214146418097
+        ],
+        [
+          106.54950261095091,
+          103.91220715700427
+        ],
+        [
+          50.433508455986484,
+          146.89955264951183
+        ],
+        [
+          45.002928376473804,
+          70.33589060159672
+        ],
+        [
+          101.11892253143822,
+          27.34854510908916
+        ],
+        [
+          106.54950261095091,
+          31.508610801912496
+        ],
+        [
+          50.433508455986484,
+          74.49595629442003
+        ]
+      ],
+      "raster_vertices": [
+        [
+          45,
+          143
+        ],
+        [
+          101,
+          100
+        ],
+        [
+          107,
+          104
+        ],
+        [
+          50,
+          147
+        ],
+        [
+          45,
+          70
+        ],
+        [
+          101,
+          27
+        ],
+        [
+          107,
+          32
+        ],
+        [
+          50,
+          74
+        ]
+      ]
+    },
+    {
+      "name": "LeftFrame",
+      "world_center": [
+        -105,
+        0,
+        189
+      ],
+      "world_size": [
+        24,
+        54,
+        302
+      ],
+      "world_vertices": [
+        [
+          -117.0,
+          -27.0,
+          38.0
+        ],
+        [
+          -93.0,
+          -27.0,
+          38.0
+        ],
+        [
+          -93.0,
+          27.0,
+          38.0
+        ],
+        [
+          -117.0,
+          27.0,
+          38.0
+        ],
+        [
+          -117.0,
+          -27.0,
+          340.0
+        ],
+        [
+          -93.0,
+          -27.0,
+          340.0
+        ],
+        [
+          -93.0,
+          27.0,
+          340.0
+        ],
+        [
+          -117.0,
+          27.0,
+          340.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          36.55535936389852,
+          150.37859868573213
+        ],
+        [
+          43.79613280324876,
+          144.83184442863438
+        ],
+        [
+          60.08787304178682,
+          157.3120415071043
+        ],
+        [
+          52.84709960243657,
+          162.85879576420206
+        ],
+        [
+          36.55535936389852,
+          67.55327255225589
+        ],
+        [
+          43.79613280324876,
+          62.006518295158145
+        ],
+        [
+          60.08787304178682,
+          74.48671537362807
+        ],
+        [
+          52.84709960243657,
+          80.03346963072583
+        ]
+      ],
+      "raster_vertices": [
+        [
+          37,
+          150
+        ],
+        [
+          44,
+          145
+        ],
+        [
+          60,
+          157
+        ],
+        [
+          53,
+          163
+        ],
+        [
+          37,
+          68
+        ],
+        [
+          44,
+          62
+        ],
+        [
+          60,
+          74
+        ],
+        [
+          53,
+          80
+        ]
+      ]
+    },
+    {
+      "name": "RightFrame",
+      "world_center": [
+        105,
+        0,
+        189
+      ],
+      "world_size": [
+        24,
+        54,
+        302
+      ],
+      "world_vertices": [
+        [
+          93.0,
+          -27.0,
+          38.0
+        ],
+        [
+          117.0,
+          -27.0,
+          38.0
+        ],
+        [
+          117.0,
+          27.0,
+          38.0
+        ],
+        [
+          93.0,
+          27.0,
+          38.0
+        ],
+        [
+          93.0,
+          -27.0,
+          340.0
+        ],
+        [
+          117.0,
+          -27.0,
+          340.0
+        ],
+        [
+          117.0,
+          27.0,
+          340.0
+        ],
+        [
+          93.0,
+          27.0,
+          340.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          99.91212695821318,
+          101.84449893612683
+        ],
+        [
+          107.15290039756343,
+          96.29774467902908
+        ],
+        [
+          123.44464063610148,
+          108.77794175749904
+        ],
+        [
+          116.20386719675125,
+          114.32469601459677
+        ],
+        [
+          99.91212695821318,
+          19.019172802650615
+        ],
+        [
+          107.15290039756343,
+          13.472418545552856
+        ],
+        [
+          123.44464063610148,
+          25.952615624022798
+        ],
+        [
+          116.20386719675125,
+          31.499369881120543
+        ]
+      ],
+      "raster_vertices": [
+        [
+          100,
+          102
+        ],
+        [
+          107,
+          96
+        ],
+        [
+          123,
+          109
+        ],
+        [
+          116,
+          114
+        ],
+        [
+          100,
+          19
+        ],
+        [
+          107,
+          13
+        ],
+        [
+          123,
+          26
+        ],
+        [
+          116,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "TopLintel",
+      "world_center": [
+        0,
+        0,
+        349
+      ],
+      "world_size": [
+        230,
+        68,
+        18
+      ],
+      "world_vertices": [
+        [
+          -115.0,
+          -34.0,
+          340.0
+        ],
+        [
+          115.0,
+          -34.0,
+          340.0
+        ],
+        [
+          115.0,
+          34.0,
+          340.0
+        ],
+        [
+          -115.0,
+          34.0,
+          340.0
+        ],
+        [
+          -115.0,
+          -34.0,
+          358.0
+        ],
+        [
+          115.0,
+          -34.0,
+          358.0
+        ],
+        [
+          115.0,
+          34.0,
+          358.0
+        ],
+        [
+          -115.0,
+          34.0,
+          358.0
+        ]
+      ],
+      "native_projected_vertices": [
+        [
+          35.046864897367215,
+          65.47323970584424
+        ],
+        [
+          104.43761035780709,
+          12.316844741990835
+        ],
+        [
+          124.95313510263279,
+          28.032648470434452
+        ],
+        [
+          55.56238964219291,
+          81.18904343428787
+        ],
+        [
+          35.046864897367215,
+          60.53663086345162
+        ],
+        [
+          104.43761035780709,
+          7.380235899598205
+        ],
+        [
+          124.95313510263279,
+          23.096039628041822
+        ],
+        [
+          55.56238964219291,
+          76.25243459189524
+        ]
+      ],
+      "raster_vertices": [
+        [
+          35,
+          65
+        ],
+        [
+          104,
+          12
+        ],
+        [
+          125,
+          28
+        ],
+        [
+          56,
+          81
+        ],
+        [
+          35,
+          61
+        ],
+        [
+          104,
+          7
+        ],
+        [
+          125,
+          23
+        ],
+        [
+          56,
+          76
+        ]
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "id": "LowerPlinth-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -130.0,
+        90.0,
+        12.0
+      ],
+      "world_end": [
+        130.0,
+        90.0,
+        12.0
+      ],
+      "native_start": [
+        67.93204426774959,
+        187.55417479513426
+      ],
+      "native_end": [
+        146.37375652737728,
+        127.46433700990868
+      ],
+      "raster_start": [
+        68,
+        188
+      ],
+      "raster_end": [
+        146,
+        127
+      ],
+      "analytic_angle_degrees": -37.45371955710513,
+      "raster_angle_degrees": -38.02723071397354,
+      "raster_transverse_endpoint_residual_pixels": 0.9911417839814579
+    },
+    {
+      "id": "LowerPlinth-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -130.0,
+        -90.0,
+        12.0
+      ],
+      "world_end": [
+        -130.0,
+        90.0,
+        12.0
+      ],
+      "native_start": [
+        13.626243472622733,
+        145.95351786690117
+      ],
+      "native_end": [
+        67.93204426774959,
+        187.55417479513426
+      ],
+      "raster_start": [
+        14,
+        146
+      ],
+      "raster_end": [
+        68,
+        188
+      ],
+      "analytic_angle_degrees": 37.45371955710513,
+      "raster_angle_degrees": 37.874983651098205,
+      "raster_transverse_endpoint_residual_pixels": 0.5029801259642185
+    },
+    {
+      "id": "LowerPlinth-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -130.0,
+        90.0,
+        0.0
+      ],
+      "world_end": [
+        -130.0,
+        90.0,
+        12.0
+      ],
+      "native_start": [
+        67.93204426774959,
+        190.84524735672935
+      ],
+      "native_end": [
+        67.93204426774959,
+        187.55417479513426
+      ],
+      "raster_start": [
+        68,
+        191
+      ],
+      "raster_end": [
+        68,
+        188
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "MiddleStep-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -117.5,
+        72.5,
+        25.0
+      ],
+      "world_end": [
+        117.5,
+        72.5,
+        25.0
+      ],
+      "native_start": [
+        66.42354980121829,
+        177.0554033653674
+      ],
+      "native_end": [
+        137.32278972818946,
+        122.74343459795196
+      ],
+      "raster_start": [
+        66,
+        177
+      ],
+      "raster_end": [
+        137,
+        123
+      ],
+      "analytic_angle_degrees": -37.45371955710514,
+      "raster_angle_degrees": -37.255289453577085,
+      "raster_transverse_endpoint_residual_pixels": 0.308929041835275
+    },
+    {
+      "id": "MiddleStep-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -117.5,
+        -72.5,
+        25.0
+      ],
+      "world_end": [
+        -117.5,
+        72.5,
+        25.0
+      ],
+      "native_start": [
+        22.677210271810537,
+        143.54376306206854
+      ],
+      "native_end": [
+        66.42354980121829,
+        177.0554033653674
+      ],
+      "raster_start": [
+        23,
+        144
+      ],
+      "raster_end": [
+        66,
+        177
+      ],
+      "analytic_angle_degrees": 37.453719557105124,
+      "raster_angle_degrees": 37.504142360270144,
+      "raster_transverse_endpoint_residual_pixels": 0.04770129759398312
+    },
+    {
+      "id": "MiddleStep-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -117.5,
+        72.5,
+        12.0
+      ],
+      "world_end": [
+        -117.5,
+        72.5,
+        25.0
+      ],
+      "native_start": [
+        66.42354980121829,
+        180.62073197376208
+      ],
+      "native_end": [
+        66.42354980121829,
+        177.0554033653674
+      ],
+      "raster_start": [
+        66,
+        181
+      ],
+      "raster_end": [
+        66,
+        177
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "UpperPedestal-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -106.0,
+        52.5,
+        35.0
+      ],
+      "world_end": [
+        106.0,
+        52.5,
+        35.0
+      ],
+      "native_start": [
+        63.85910920811507,
+        167.03272793493073
+      ],
+      "native_end": [
+        127.81927458904227,
+        118.03639866390061
+      ],
+      "raster_start": [
+        64,
+        167
+      ],
+      "raster_end": [
+        128,
+        118
+      ],
+      "analytic_angle_degrees": -37.45371955710515,
+      "raster_angle_degrees": -37.43857157233304,
+      "raster_transverse_endpoint_residual_pixels": 0.021310255453122637
+    },
+    {
+      "id": "UpperPedestal-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -106.0,
+        -52.5,
+        35.0
+      ],
+      "world_end": [
+        -106.0,
+        52.5,
+        35.0
+      ],
+      "native_start": [
+        32.18072541095774,
+        142.76567806012807
+      ],
+      "native_end": [
+        63.85910920811507,
+        167.03272793493073
+      ],
+      "raster_start": [
+        32,
+        143
+      ],
+      "raster_end": [
+        64,
+        167
+      ],
+      "analytic_angle_degrees": 37.453719557105174,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_transverse_endpoint_residual_pixels": 0.4075775307762993
+    },
+    {
+      "id": "UpperPedestal-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -106.0,
+        52.5,
+        25.0
+      ],
+      "world_end": [
+        -106.0,
+        52.5,
+        35.0
+      ],
+      "native_start": [
+        63.85910920811507,
+        169.7752884029266
+      ],
+      "native_end": [
+        63.85910920811507,
+        167.03272793493073
+      ],
+      "raster_start": [
+        64,
+        170
+      ],
+      "raster_end": [
+        64,
+        167
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "InsetMonument-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -93.0,
+        -5.0,
+        313.0
+      ],
+      "world_end": [
+        93.0,
+        -5.0,
+        313.0
+      ],
+      "native_start": [
+        50.433508455986484,
+        74.49595629442003
+      ],
+      "native_end": [
+        106.54950261095091,
+        31.508610801912496
+      ],
+      "raster_start": [
+        50,
+        74
+      ],
+      "raster_end": [
+        107,
+        32
+      ],
+      "analytic_angle_degrees": -37.45371955710513,
+      "raster_angle_degrees": -36.384351815835885,
+      "raster_transverse_endpoint_residual_pixels": 1.3213810812698166
+    },
+    {
+      "id": "InsetMonument-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -93.0,
+        -23.0,
+        313.0
+      ],
+      "world_end": [
+        -93.0,
+        -5.0,
+        313.0
+      ],
+      "native_start": [
+        45.002928376473804,
+        70.33589060159672
+      ],
+      "native_end": [
+        50.433508455986484,
+        74.49595629442003
+      ],
+      "raster_start": [
+        45,
+        70
+      ],
+      "raster_end": [
+        50,
+        74
+      ],
+      "analytic_angle_degrees": 37.45371955710517,
+      "raster_angle_degrees": 38.65980825409009,
+      "raster_transverse_endpoint_residual_pixels": 0.13477721234106516
+    },
+    {
+      "id": "InsetMonument-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -93.0,
+        -5.0,
+        49.0
+      ],
+      "world_end": [
+        -93.0,
+        -5.0,
+        313.0
+      ],
+      "native_start": [
+        50.433508455986484,
+        146.89955264951183
+      ],
+      "native_end": [
+        50.433508455986484,
+        74.49595629442003
+      ],
+      "raster_start": [
+        50,
+        147
+      ],
+      "raster_end": [
+        50,
+        74
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "LeftFrame-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -117.0,
+        27.0,
+        340.0
+      ],
+      "world_end": [
+        -93.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        52.84709960243657,
+        80.03346963072583
+      ],
+      "native_end": [
+        60.08787304178682,
+        74.48671537362807
+      ],
+      "raster_start": [
+        53,
+        80
+      ],
+      "raster_end": [
+        60,
+        74
+      ],
+      "analytic_angle_degrees": -37.453719557105195,
+      "raster_angle_degrees": -40.60129464500447,
+      "raster_transverse_endpoint_residual_pixels": 0.506226019717266
+    },
+    {
+      "id": "LeftFrame-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -117.0,
+        -27.0,
+        340.0
+      ],
+      "world_end": [
+        -117.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        36.55535936389852,
+        67.55327255225589
+      ],
+      "native_end": [
+        52.84709960243657,
+        80.03346963072583
+      ],
+      "raster_start": [
+        37,
+        68
+      ],
+      "raster_end": [
+        53,
+        80
+      ],
+      "analytic_angle_degrees": 37.453719557105174,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_transverse_endpoint_residual_pixels": 0.20378876538814966
+    },
+    {
+      "id": "LeftFrame-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -117.0,
+        27.0,
+        38.0
+      ],
+      "world_end": [
+        -117.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        52.84709960243657,
+        162.85879576420206
+      ],
+      "native_end": [
+        52.84709960243657,
+        80.03346963072583
+      ],
+      "raster_start": [
+        53,
+        163
+      ],
+      "raster_end": [
+        53,
+        80
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "RightFrame-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        93.0,
+        27.0,
+        340.0
+      ],
+      "world_end": [
+        117.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        116.20386719675125,
+        31.499369881120543
+      ],
+      "native_end": [
+        123.44464063610148,
+        25.952615624022798
+      ],
+      "raster_start": [
+        116,
+        31
+      ],
+      "raster_end": [
+        123,
+        26
+      ],
+      "analytic_angle_degrees": -37.45371955710519,
+      "raster_angle_degrees": -35.53767779197438,
+      "raster_transverse_endpoint_residual_pixels": 0.28761878638217886
+    },
+    {
+      "id": "RightFrame-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        93.0,
+        -27.0,
+        340.0
+      ],
+      "world_end": [
+        93.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        99.91212695821318,
+        19.019172802650615
+      ],
+      "native_end": [
+        116.20386719675125,
+        31.499369881120543
+      ],
+      "raster_start": [
+        100,
+        19
+      ],
+      "raster_end": [
+        116,
+        31
+      ],
+      "analytic_angle_degrees": 37.45371955710512,
+      "raster_angle_degrees": 36.86989764584402,
+      "raster_transverse_endpoint_residual_pixels": 0.20378876538812982
+    },
+    {
+      "id": "RightFrame-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        93.0,
+        27.0,
+        38.0
+      ],
+      "world_end": [
+        93.0,
+        27.0,
+        340.0
+      ],
+      "native_start": [
+        116.20386719675125,
+        114.32469601459677
+      ],
+      "native_end": [
+        116.20386719675125,
+        31.499369881120543
+      ],
+      "raster_start": [
+        116,
+        114
+      ],
+      "raster_end": [
+        116,
+        31
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    },
+    {
+      "id": "TopLintel-WorldX",
+      "axis": "WorldX",
+      "world_start": [
+        -115.0,
+        34.0,
+        358.0
+      ],
+      "world_end": [
+        115.0,
+        34.0,
+        358.0
+      ],
+      "native_start": [
+        55.56238964219291,
+        76.25243459189524
+      ],
+      "native_end": [
+        124.95313510263279,
+        23.096039628041822
+      ],
+      "raster_start": [
+        56,
+        76
+      ],
+      "raster_end": [
+        125,
+        23
+      ],
+      "analytic_angle_degrees": -37.453719557105146,
+      "raster_angle_degrees": -37.52844082340763,
+      "raster_transverse_endpoint_residual_pixels": 0.11346695688796239
+    },
+    {
+      "id": "TopLintel-WorldY",
+      "axis": "WorldY",
+      "world_start": [
+        -115.0,
+        -34.0,
+        358.0
+      ],
+      "world_end": [
+        -115.0,
+        34.0,
+        358.0
+      ],
+      "native_start": [
+        35.046864897367215,
+        60.53663086345162
+      ],
+      "native_end": [
+        55.56238964219291,
+        76.25243459189524
+      ],
+      "raster_start": [
+        35,
+        61
+      ],
+      "raster_end": [
+        56,
+        76
+      ],
+      "analytic_angle_degrees": 37.45371955710515,
+      "raster_angle_degrees": 35.53767779197438,
+      "raster_transverse_endpoint_residual_pixels": 0.8628563591465205
+    },
+    {
+      "id": "TopLintel-WorldZ",
+      "axis": "WorldZ",
+      "world_start": [
+        -115.0,
+        34.0,
+        340.0
+      ],
+      "world_end": [
+        -115.0,
+        34.0,
+        358.0
+      ],
+      "native_start": [
+        55.56238964219291,
+        81.18904343428787
+      ],
+      "native_end": [
+        55.56238964219291,
+        76.25243459189524
+      ],
+      "raster_start": [
+        56,
+        81
+      ],
+      "raster_end": [
+        56,
+        76
+      ],
+      "analytic_angle_degrees": -90.0,
+      "raster_angle_degrees": -90.0,
+      "raster_transverse_endpoint_residual_pixels": 0.0
+    }
+  ],
+  "full_scaffold_native_bounds": [
+    13.626243472622733,
+    7.380235899598205,
+    146.37375652737728,
+    190.84524735672935
+  ],
+  "guide_sha256": "e0143b6cec5d3d3fe0fa4d07f48a668096ec58d0eefe7c4734f37e0ddb1b79e8",
+  "acceptance_limit": "Mathematical input scaffold only. It does not certify generated source/native edges, source style or runtime projection/placement.",
+  "maximum_independently_rounded_endpoint_residual_native_pixels": 1.3213810812698166,
+  "raster_uncertainty_note": "Each projected corner is independently rounded to a native pixel; two-endpoint transverse differences may reachsqrt(2) pixels. Analytic coordinates supply the exact axes. No source/native output pass is inferred from this guide."
+}

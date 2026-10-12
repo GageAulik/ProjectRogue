@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="1599" viewBox="0 0 984 1599">
+<rect width="100%" height="100%" fill="#141b24"/>
+<image href="../Props/Portal-Generated01.png" width="984" height="1599" transform="" style="image-rendering:pixelated"/>
+<line x1="169" y1="432" x2="674" y2="52" stroke="#ffd16a" stroke-width="2.46"/>
+<circle cx="169" cy="432" r="3.936" fill="#ffd16a"/>
+<circle cx="674" cy="52" r="3.936" fill="#ffd16a"/>
+<text x="173.92" y="427.08" font-family="sans-serif" font-size="27.333333333333332" fill="#ffd16a">1</text>
+<line x1="682" y1="52" x2="854" y2="182" stroke="#ffd16a" stroke-width="2.46"/>
+<circle cx="682" cy="52" r="3.936" fill="#ffd16a"/>
+<circle cx="854" cy="182" r="3.936" fill="#ffd16a"/>
+<text x="686.92" y="47.08" font-family="sans-serif" font-size="27.333333333333332" fill="#ffd16a">2</text>
+<line x1="359" y1="629" x2="859" y2="253" stroke="#57dec8" stroke-width="2.46"/>
+<circle cx="359" cy="629" r="3.936" fill="#57dec8"/>
+<circle cx="859" cy="253" r="3.936" fill="#57dec8"/>
+<text x="363.92" y="624.08" font-family="sans-serif" font-size="27.333333333333332" fill="#57dec8">3</text>
+<line x1="166" y1="486" x2="353" y2="627" stroke="#57dec8" stroke-width="2.46"/>
+<circle cx="166" cy="486" r="3.936" fill="#57dec8"/>
+<circle cx="353" cy="627" r="3.936" fill="#57dec8"/>
+<text x="170.92" y="481.08" font-family="sans-serif" font-size="27.333333333333332" fill="#57dec8">4</text>
+<line x1="219" y1="744" x2="219" y2="1026" stroke="#57dec8" stroke-width="2.46"/>
+<circle cx="219" cy="744" r="3.936" fill="#57dec8"/>
+<circle cx="219" cy="1026" r="3.936" fill="#57dec8"/>
+<text x="223.92" y="739.08" font-family="sans-serif" font-size="27.333333333333332" fill="#57dec8">5</text>
+<path d="M 479.7 1391.1299999999999 H 504.3 M 492.0 1378.83 V 1403.4299999999998" fill="none" stroke="#f6f6ff" stroke-width="3.69"/>
+</svg>

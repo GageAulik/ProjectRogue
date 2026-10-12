@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Stone",
+    "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-2e63518e-d84d-41e2-a23e-6b01b8c92f0e.png",
+    "file": "Surfaces/Stone-Generated01.png",
+    "sha256": "3d57e595333a1b2c5e9070dc7bd133d8527225684b90ed0ffd70afc48c7b3eee",
+    "tool": "built-in image_gen",
+    "source_pixels_modified": false
+  },
+  {
+    "name": "Cavern",
+    "source": "C:/Users/Gage/.codex/generated_images/01a11dc3-e5b0-7052-9502-2c4adff6c583/exec-a9d08e5c-a8de-48c4-b716-49b6a6d3db2d.png",
+    "file": "Surfaces/Cavern-Generated01.png",
+    "sha256": "cd871b127d7365d7ebaa9bdc5c0c5aba45da9031dc9cb29669129afa625d683f",
+    "tool": "built-in image_gen",
+    "source_pixels_modified": false
+  }
+]

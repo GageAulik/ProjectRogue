@@ -1,0 +1,27 @@
+{
+  "status": "First actual preview passed all47 rigid guide-core comparisons and camera projection. Refined direct-native captures passed clean alpha and geometry containment; selected2.5D runtime ordering, final traversal and fresh playable build remain pending.",
+  "authorization": "User approved the coarse Library construction scaffold as the art foundation and subsequently requested the same fixed-guide pass for the rejected Monument",
+  "production_method": "Complete world-XYZ procedural meshes with separate material groups, recessed furniture and volumetric contents, captured directly at exact native resolution for complete2.5D presentation. Registered scaffolds/full shared physical bounds remain; no whole-object front elevation artwork.",
+  "native_presentation_manifest": "NativeRendered/Native-Render-Manifest.json",
+  "native_presentation_material": "/Game/Art/LobbyRestart/DimensionalPass/M_DimensionalNativeSprite",
+  "native_hero_reveal": "Character-centered local screen region only; native object stays opaque outside it. Generic whole-object/interaction fade is bypassed for the six native replacements.",
+  "camera": {"projection": "orthographic", "pitch": -50, "yaw": -45, "width": 1500, "aspect": "16:9", "world_xy_screen_angles_degrees": [-37.45371956, 37.45371956]},
+  "material": "/Game/Art/LobbyRestart/DimensionalPass/M_DimensionalFurniture",
+  "native_surface_density": {"world_units_per_native_texel": 2.34375, "texture_canvas": [64,64], "world_tile_period": 150, "filter": "nearest", "mips": false},
+  "native_scope": "Existing directly authored64px repeating stone, wood and cloth surfaces and coarse dark sRGB contents supply the meshes. Their selected unchanged native captures use the six guide canvases/density without downsampling. Guide grayscale rasters remain diagnostics. Hidden scaffold projection and visible native raster measurements are separately scoped.",
+  "ground_anchor": "Each scaffold local world origin is the actual existing service foot. Selected native captures and presentation use that exact guide ground-center pivot, never alpha-bottom. Physical bases retain explicit world-XYZ geometry and shared rounded-rectangle walking boundaries.",
+  "families": [
+    {"name":"Library","service":"BlessingAltar","guide":"Guides/Library-Projection112x128.json","builder":"Source/ProjectRogue/RogueLobbyRestartScenery.cpp","rigid_core_count":10},
+    {"name":"Monument","service":"Quests","guide":"Guides/Monument-Projection160x200.json","builder":"Source/ProjectRogue/RogueDimensionalMonument.h","rigid_core_count":7},
+    {"name":"Equipment","service":"TalentShrine","guide":"Guides/Equipment-Projection144x128.json","builder":"Source/ProjectRogue/RogueDimensionalLobbyProps.h","rigid_core_count":6},
+    {"name":"Merchant","service":"Forge","guide":"Guides/Merchant-Projection160x144.json","builder":"Source/ProjectRogue/RogueDimensionalLobbyProps.h","rigid_core_count":11},
+    {"name":"Chest","service":"Armory","guide":"Guides/Chest-Projection80x64.json","builder":"Source/ProjectRogue/RogueDimensionalLobbyProps.h","rigid_core_count":7},
+    {"name":"Portal","service":"DescentGate","guide":"Guides/Portal-Projection96x160.json","builder":"Source/ProjectRogue/RogueDimensionalLobbyProps.h","rigid_core_count":6}
+  ],
+  "rejected_bitmap_trials": ["Monument-Generation05-Record.json", "Library-Generation01-Record.json"],
+  "preserved": ["Original campfire source and8frame animation", "Existing teal canopy", "Current hero art", "Square Greek inlay", "Original game camera and dark grading", "All9 service/game/save identities", "Expedition art and progression"],
+  "measurement_policy": "Compare all47 rigid runtime core bounds with guide coordinates within.01worldunits; verify actual camera and produced mesh edge projection separately. Trace visible long rendered structural cores within1nativepixel. Decorative contours, cloth, short and hidden edges remain excluded or unverified. Selected passes do not certify every face or user visual acceptance.",
+  "material_import_script": "Scripts/import_dimensional_furniture_material.py",
+  "runtime_geometry_verifier": "Scripts/verify_dimensional_mesh_guides.py",
+  "pixel_edge_verifier": "Scripts/audit_dimensional_sprite_edges.py"
+}

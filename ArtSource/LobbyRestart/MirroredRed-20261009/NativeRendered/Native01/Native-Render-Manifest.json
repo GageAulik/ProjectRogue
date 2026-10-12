@@ -1,0 +1,166 @@
+{
+  "schema": "mirrored-red-seven-native-v1",
+  "utc": "2026-10-10T02:03:04.318557+00:00",
+  "reviewed_for_import": true,
+  "review_note": "Inspected all seven actual native PNGs at declared dimensions: coherent rigid projection, complete silhouettes and margins; burgundy canopy and merchant, crimson portal, amber monument, dimensional wood furniture. Selected for current in-engine scene review; final user visual approval is not claimed.",
+  "capture_directory": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake",
+  "capture_report_sha256": "329b9a9ce1d966651733a3c1d0c1620d50dd63b7303faf556be04e5a7bcd6307",
+  "textures": [
+    {
+      "name": "Monument",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMonument",
+      "sha256": "210e88115e984c17c51b1ee105020ce4d7419c6ca281bcb605804e3e286269a9",
+      "native_dimensions": [
+        256,
+        312
+      ],
+      "ground_pivot_native": [
+        128.0,
+        218.0
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6987179487179487
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Monument-Metadata.json",
+      "capture_metadata_sha256": "cfd17e0c013bdc3e2ffd4f9e1cd44df15cdc4426c23a8e493e10c00cb9c50ca5",
+      "guide_sha256": "317daa2dbf9f7dee91d46fb4804ea61783773a97e3bb13aa586204f26017b095",
+      "reviewed": true,
+      "file": "Monument-Native.png"
+    },
+    {
+      "name": "Library",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeLibrary",
+      "sha256": "ef4533dbb011f79b76bdb2898d343fec083df6968e4b0e30e8a98e86ddc0c611",
+      "native_dimensions": [
+        200,
+        224
+      ],
+      "ground_pivot_native": [
+        100.0,
+        161.99009776817798
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7231700793222231
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Library-Metadata.json",
+      "capture_metadata_sha256": "08ae118444e82cfb3f72830ea4ece5b61f555b0ff872ccdfdea382ecb8a0d2d9",
+      "guide_sha256": "0a5d98655b144cfa40a21b1472a277c29c7c876b5d423ef2adf47e182d65d154",
+      "reviewed": true,
+      "file": "Library-Native.png"
+    },
+    {
+      "name": "Equipment",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeEquipment",
+      "sha256": "f3e08fd0cbab1738ead10371c4cf64999565787b8df21b17e79847b8f95a26fb",
+      "native_dimensions": [
+        224,
+        200
+      ],
+      "ground_pivot_native": [
+        112.6411372784971,
+        139.62949142435406
+      ],
+      "ground_pivot_uv": [
+        0.5028622199932906,
+        0.6981474571217703
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Equipment-Metadata.json",
+      "capture_metadata_sha256": "b8ef4307fc64cf6ee8bd798439c20a7b830f2314e423c93137f81576f40b2988",
+      "guide_sha256": "05e0973f4fe25eeace78e55cc1a84c0a3f581773b18056e237f416c28956cc13",
+      "reviewed": true,
+      "file": "Equipment-Native.png"
+    },
+    {
+      "name": "Merchant",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeMerchant",
+      "sha256": "56611a7bcaf44ba08a4f6ba2c894a0029ddf8cf5b2c598e7812ea0901aca89dd",
+      "native_dimensions": [
+        296,
+        272
+      ],
+      "ground_pivot_native": [
+        148.0,
+        177.96379350617363
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6542786525962265
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Merchant-Metadata.json",
+      "capture_metadata_sha256": "d04311635a8577e952dbf77c17aa735ced95fa26023cc9608e1da85eb7b4f264",
+      "guide_sha256": "99faf07841b9f11e7bf0cf78c9417a1362906ef0cd8d9df1f992fd9f6d725964",
+      "reviewed": true,
+      "file": "Merchant-Native.png"
+    },
+    {
+      "name": "Chest",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeChest",
+      "sha256": "488f94959341176f0e6b30e4f4d4c8cf1c2091db925706f90a4e287dee664dca",
+      "native_dimensions": [
+        160,
+        128
+      ],
+      "ground_pivot_native": [
+        80.0,
+        82.53715977887796
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.6448215607724841
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Chest-Metadata.json",
+      "capture_metadata_sha256": "0bfdefe7fb018c0e5df0bab91f719afe7094b109bec4184e040b4b1eb819b742",
+      "guide_sha256": "423b8f860abe20cdc157086f53b2869f62434bd53c1c4e7657c57d2bba17337c",
+      "reviewed": true,
+      "file": "Chest-Native.png"
+    },
+    {
+      "name": "Portal",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativePortal",
+      "sha256": "a67671785c549c9bf94ffc8306837796d1a463ad4ce23248b86d65b4b497d04b",
+      "native_dimensions": [
+        160,
+        264
+      ],
+      "ground_pivot_native": [
+        80.0,
+        210.16927307229088
+      ],
+      "ground_pivot_uv": [
+        0.5,
+        0.7960957313344351
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Portal-Metadata.json",
+      "capture_metadata_sha256": "248a6ffcaf2562a8e40f3ddf28ca2c81f6c37a2bca85f346f19f46ab3bb53729",
+      "guide_sha256": "ca0f9c482b6ceadb4a9ea793fbec3e514d28a788c06b34732b5059cf617e1f80",
+      "reviewed": true,
+      "file": "Portal-Native.png"
+    },
+    {
+      "name": "Canopy",
+      "asset": "/Game/Art/LobbyRestart/DimensionalPass/T_DimensionalNativeCanopy",
+      "sha256": "1e061449f8df6f1afe019e368dd020173fa1bebb6f211dddc194f26b8215ff75",
+      "native_dimensions": [
+        336,
+        384
+      ],
+      "ground_pivot_native": [
+        222.90919858173936,
+        319.0822609575308
+      ],
+      "ground_pivot_uv": [
+        0.6634202338742243,
+        0.8309433879102365
+      ],
+      "capture_metadata": "B:\\Rogue\\ProjectRogue\\Saved\\Validation\\MirroredRed-20261009\\Bake02\\User\\Saved\\Validation\\DimensionalPass-20261009\\NativeBake\\Canopy-Metadata.json",
+      "capture_metadata_sha256": "197dae5785699bb308def654e931cb719bc815bf66d3cf476bc4be5eefcab95a",
+      "guide_sha256": "39aab0a4ec91ed265c1c54bc257cbefcda955acf9056a68c3e3e95dacfcb4fd9",
+      "reviewed": true,
+      "file": "Canopy-Native.png"
+    }
+  ],
+  "source_pixels_modified": false,
+  "final_user_visual_acceptance_claimed": false
+}

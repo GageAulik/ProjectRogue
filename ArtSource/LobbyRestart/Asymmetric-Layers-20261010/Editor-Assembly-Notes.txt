@@ -1,0 +1,41 @@
+EDITABLE LOBBY — APPROVED V6, OCTOBER 11, 2026
+
+Open ProjectRogue/Open-Lobby-Editor.bat to open /Game/Maps/LobbyRestart
+through the approved orthographic composition camera.
+
+Find the separate actors in the Outliner under Lobby/Props. Select an actor,
+press W to move it or R to scale it, then Ctrl+S to save the level. Move props
+on the world XY ground plane to preserve their floor contact. Location and
+scale belong to the saved actor; construction and Play do not reset them.
+
+Hearth and Flame are separate actors, with Flame attached to Hearth so moving
+the hearth moves the complete fire. You can still select and adjust the flame.
+Golden Light has its original animated ray and floor ring under one actor.
+The workshop remains one combined forge/bench/anvil image, as approved.
+
+The selected background remains separate under Lobby/Reference. That folder
+also contains the matching camera and an editor-only player scale reference.
+The reference is hidden in gameplay; the actual player retains its scale.
+
+All source PNGs stay unchanged. Props sample on the approved native pixel grid.
+Source placement: Layout-v6.json. World scale: 3 units per native pixel.
+The approved flame is a static image; no replacement fire animation was added.
+
+Service interaction offsets and contact polygons follow each prop's transform.
+Keep Layer ID and Service ID unchanged when rearranging the scene.
+
+Scripts/import_asymmetric_lobby.py can refresh imported assets while preserving
+existing actor transforms. Scripts/prepare_editor_map.py uses that importer.
+Saved/Validation/AsymmetricV6-20261011 contains the import, exact saved-scene,
+and successful fresh-process save/reopen persistence reports. The earlier
+LobbyRestart map is retained in timestamped BeforeImport folders there.
+
+Final checks: all four focused engine tests passed (Tests02), and the rendered
+overview plus nine station views passed (Views1920Final). Player-Hub-Editor-v6.jpg
+shows the actual Unreal overview, converted to JPG without visual retouching.
+
+The later mirror/light fix draws the golden shaft over the wall mirror while
+keeping the player in front. Player-Hub-Editor-v7-Mirror-Light.jpg shows the
+verified result. After closing your current editor, Open-Lobby-Editor.bat
+finishes any pending normal module rebuild before opening the corrected scene.
+It refuses to rebuild while an editor/game is still running and never closes it.

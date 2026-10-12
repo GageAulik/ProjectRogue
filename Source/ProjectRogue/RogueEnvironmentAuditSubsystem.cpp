@@ -320,16 +320,16 @@ void URogueEnvironmentAuditSubsystem::Tick(float DeltaTime)
         if(StationIndex==0)
         {
             Game->Tick(1.f/60.f);
-            Check(!Game->IsInsideDescentPool()&&!Game->bSanctuaryMenuOpen,TEXT("The pool shoreline leaves destination selection closed"));
-            Game->Hero->SetActorLocation(RogueLobbyLayout::ToWorld(170,930));Game->Tick(1.f/60.f);
+            Check(!Game->bSanctuaryMenuOpen,TEXT("Keystone proximity leaves destination selection closed"));
+            Game->InteractSanctuary();
             const auto* HUD=Cast<ARogueHUD>(PC->GetHUD());
-            Check(Game->IsInsideDescentPool()&&Game->IsPoolDestinationSession()&&Game->bSanctuaryMenuOpen&&
+            Check(Game->IsPoolDestinationSession()&&Game->bSanctuaryMenuOpen&&
                 HUD&&HUD->GetPreparationTab()==0&&Game->Phase==ERoguePhase::Preparation,
-                TEXT("Entering the authored water opens the existing destination interface without starting a run"));
+                TEXT("Deliberate keystone interaction opens the existing destination interface without starting a run"));
             Game->CloseSanctuaryMenu();Game->Tick(1.f/60.f);
-            Check(!Game->bSanctuaryMenuOpen&&!Game->IsDescentPoolEntryArmed(),TEXT("Cancelling in the pool suppresses immediate destination reopening"));
-            Game->Hero->SetActorLocation(Desired);Game->Tick(1.f/60.f);
-            Check(Game->IsDescentPoolEntryArmed(),TEXT("Leaving the pool rearms its next deliberate entry"));
+            Check(!Game->bSanctuaryMenuOpen,TEXT("Cancelling beside the keystone cannot immediately reopen Destinations"));
+            Game->InteractSanctuary();
+            Check(Game->bSanctuaryMenuOpen&&Game->IsPoolDestinationSession(),TEXT("A fresh interaction can reopen Destinations at the same authored approach"));
         }
         else
         {

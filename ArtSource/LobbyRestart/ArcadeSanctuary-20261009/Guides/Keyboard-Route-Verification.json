@@ -1,0 +1,61 @@
+{
+  "keyboard_checks": [
+    {
+      "start": [
+        -640.2000122070312,
+        258.47064208984375
+      ],
+      "frames": 1589,
+      "targets": 220,
+      "passed": true
+    },
+    {
+      "start": [
+        -628.2000122070312,
+        258.47064208984375
+      ],
+      "frames": 1575,
+      "targets": 220,
+      "passed": true
+    },
+    {
+      "start": [
+        -652.2000122070312,
+        258.47064208984375
+      ],
+      "frames": 1578,
+      "targets": 220,
+      "passed": true
+    },
+    {
+      "start": [
+        -640.2000122070312,
+        270.47064208984375
+      ],
+      "frames": 1573,
+      "targets": 220,
+      "passed": true
+    },
+    {
+      "start": [
+        -640.2000122070312,
+        246.47064208984375
+      ],
+      "frames": 1583,
+      "targets": 220,
+      "passed": true
+    }
+  ],
+  "minimum_focus_separation": [
+    228.42273751283503,
+    "Armory",
+    "BlessingAltar"
+  ],
+  "planning_radius": 50,
+  "hero_radius": 24,
+  "keyboard_fps": 15,
+  "keyboard_speed": 283.5,
+  "arrival_tolerance": 18,
+  "key_deadband": 8,
+  "collision_sliding_required": false
+}

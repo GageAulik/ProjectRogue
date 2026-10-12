@@ -1,0 +1,96 @@
+{
+  "purpose": "Deterministic inspection/generation geometry only; no production image is edited.",
+  "camera_pitch_yaw_degrees": [
+    -50,
+    -45
+  ],
+  "screen_x_formula": "sqrt(0.5)*(X+Y)",
+  "screen_y_formula": "sin(50deg)*sqrt(0.5)*(-X+Y)-cos(50deg)*Z",
+  "screen_y_down": true,
+  "right_basis": [
+    0.7071067811865476,
+    0.7071067811865476,
+    0.0
+  ],
+  "down_basis": [
+    -0.5416752204197018,
+    0.5416752204197018,
+    -0.6427876096865394
+  ],
+  "toward_camera_basis": [
+    -0.45451947767204376,
+    0.45451947767204376,
+    0.7660444431189781
+  ],
+  "world_ground_axis_absolute_acute_angle_degrees": 37.453719557105146,
+  "world_vertical_axis_absolute_acute_angle_degrees": 90,
+  "raster_method": "Flat face colors, transparent RGBA, uniform canvas fit, orthographic triangle depth test, no texture/no text/no perspective.",
+  "guides": [
+    {
+      "name": "Pillar",
+      "png": "Pillar-GeometryGuide.png",
+      "geometry": "Pillar-Geometry.json",
+      "canvas": [
+        477,
+        1536
+      ],
+      "axis_edges": 149
+    },
+    {
+      "name": "Stash",
+      "png": "Stash-GeometryGuide.png",
+      "geometry": "Stash-Geometry.json",
+      "canvas": [
+        1276,
+        1536
+      ],
+      "axis_edges": 252
+    },
+    {
+      "name": "Library",
+      "png": "Library-GeometryGuide.png",
+      "geometry": "Library-Geometry.json",
+      "canvas": [
+        1303,
+        1536
+      ],
+      "axis_edges": 228
+    },
+    {
+      "name": "Shop",
+      "png": "Shop-GeometryGuide.png",
+      "geometry": "Shop-Geometry.json",
+      "canvas": [
+        1486,
+        1536
+      ],
+      "axis_edges": 204
+    },
+    {
+      "name": "Tent",
+      "png": "Tent-GeometryGuide.png",
+      "geometry": "Tent-Geometry.json",
+      "canvas": [
+        1225,
+        1536
+      ],
+      "axis_edges": 145
+    },
+    {
+      "name": "Grotto",
+      "png": "Grotto-GeometryGuide.png",
+      "geometry": "Grotto-Geometry.json",
+      "canvas": [
+        997,
+        1536
+      ],
+      "axis_edges": 208,
+      "production_status": "rejected_by_user_preserve_natural_grotto"
+    }
+  ],
+  "production_rejected_experiments": [
+    "Campfire",
+    "Grotto"
+  ],
+  "production_scope": "Straight architectural edges follow the camera; natural organic silhouettes must not be boxed."
+}

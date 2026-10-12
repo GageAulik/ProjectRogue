@@ -1,0 +1,4074 @@
+{
+  "schema": "arcade-lobby-renderer-affine-v1",
+  "source_rasters_unchanged": true,
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "roll": 0,
+    "ground_slope": 0.766044443118978,
+    "ground_angle_degrees": 37.453719557105146
+  },
+  "world_units_per_logical_pixel": 3,
+  "forward_formula": "source pixel x'=x, y'=k*x+s*y-min_y",
+  "inverse_formula": "source_u=output_u; source_v=A*output_u+B*output_v+C",
+  "renderer_contract": "Quantize output UV at logical_canvas pixel centers, then apply inverse_uv. Reject source UV outside [0,1] before sampling. Use point sampling and no mipmaps. Logical canvas is padded upward to whole pixels without an anisotropic fit.",
+  "interpretation": "Two selected fit edges establish each affine correction. Separate review edges report residual disagreement. Hand-sampled endpoints have stated uncertainty. This correction preserves vertical lines; it cannot fix local non-affine drawing inconsistencies or certify unmeasured art.",
+  "assets": [
+    {
+      "family": "Monument",
+      "station": 8,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Monument/Monument-Generated02.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Monument/Monument-Generated02.png",
+      "source_sha256": "d7c3dac00bbc169e559b7da9ba9f6df2c2de404ce33d7aa1be3e1359dfc90702",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        45,
+        117,
+        1228,
+        1229
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        339
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "logical_pivot": [
+        104.00000000000001,
+        277.77537987432856
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "fit_source_slopes": {
+        "up": -0.39004108063411624,
+        "down": 0.619343814080656
+      },
+      "forward_affine": {
+        "k": -0.1740228981714157,
+        "s": 1.5178440793597245,
+        "min_y": -218.2247143069553,
+        "unpadded_height": 2121.60118982405,
+        "padded_height": 2125.5299999999997
+      },
+      "inverse_uv": [
+        0.11465136672326987,
+        1.116715493408918,
+        -0.11465136672326987
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.740274591099933e-14,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.8451014963294057,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "bottom tread long alpha boundary",
+          "a": [
+            350,
+            1220.703715881932
+          ],
+          "b": [
+            1159,
+            905.1604816489321
+          ],
+          "family": "up",
+          "fit": true,
+          "alpha_contour": {
+            "x_range": [
+              350,
+              1159
+            ],
+            "boundary": "bottom",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              350,
+              1220
+            ],
+            [
+              1159,
+              904
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 810,
+            "slope": -0.39004108063411613,
+            "intercept": 1357.2180941038728,
+            "rms_error_source_pixels": 0.8056198771823103
+          },
+          "points_source": [
+            [
+              350,
+              1220.703715881932
+            ],
+            [
+              1159,
+              905.1604816489321
+            ]
+          ],
+          "points_logical": [
+            [
+              55.8213716108453,
+              320.59882101288133
+            ],
+            [
+              184.84848484848487,
+              221.7583179055044
+            ]
+          ],
+          "angle_before_degrees": -21.307826595193692,
+          "angle_after_degrees": -37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 48.5146284290675,
+          "endpoint_deviation_after_logical_pixels": 1.4210854715202004e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6730033889337439,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear capital positive alpha boundary",
+          "a": [
+            1064,
+            123.02460697197535
+          ],
+          "b": [
+            1139,
+            169.47539302802454
+          ],
+          "family": "down",
+          "fit": true,
+          "alpha_contour": {
+            "x_range": [
+              1064,
+              1139
+            ],
+            "boundary": "top",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              1064,
+              123
+            ],
+            [
+              1139,
+              169
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 76,
+            "slope": 0.6193438140806562,
+            "intercept": -535.9572112098429,
+            "rms_error_source_pixels": 0.6130623255206918
+          },
+          "points_source": [
+            [
+              1064,
+              123.02460697197535
+            ],
+            [
+              1139,
+              169.47539302802454
+            ]
+          ],
+          "points_logical": [
+            [
+              169.69696969696972,
+              35.05526666037303
+            ],
+            [
+              181.658692185008,
+              44.21847770246607
+            ]
+          ],
+          "angle_before_degrees": 31.771747458239684,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 1.7547922133770586,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.7840227817065769,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear capital negative alpha boundary",
+          "a": [
+            955,
+            158.0331053351573
+          ],
+          "b": [
+            1039,
+            121.778659370725
+          ],
+          "family": "up",
+          "fit": false,
+          "alpha_contour": {
+            "x_range": [
+              955,
+              1039
+            ],
+            "boundary": "top",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              955,
+              158
+            ],
+            [
+              1039,
+              121
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 85,
+            "slope": -0.4316005471956224,
+            "intercept": 570.2116279069767,
+            "rms_error_source_pixels": 0.5460981813062332
+          },
+          "points_source": [
+            [
+              955,
+              158.0331053351573
+            ],
+            [
+              1039,
+              121.778659370725
+            ]
+          ],
+          "points_logical": [
+            [
+              152.31259968102074,
+              46.5554162406784
+            ],
+            [
+              165.70972886762362,
+              35.44751837720478
+            ]
+          ],
+          "angle_before_degrees": -23.34505421415865,
+          "angle_after_degrees": -39.66298401167615,
+          "endpoint_deviation_before_logical_pixels": 4.480588079355956,
+          "endpoint_deviation_after_logical_pixels": 0.8451014963294057,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6730033889337439,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left column upright",
+          "a": [
+            127,
+            590
+          ],
+          "b": [
+            127,
+            921
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              127,
+              590
+            ],
+            [
+              127,
+              921
+            ]
+          ],
+          "points_logical": [
+            [
+              20.25518341307815,
+              174.10714721872773
+            ],
+            [
+              20.25518341307815,
+              254.235758106777
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.5396704872507624,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Library",
+      "station": 6,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Library/Library-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Library/Library-Generated01.png",
+      "source_sha256": "9cfa161e5ccf4aca3db41265251c14673d2a6bc51aaf9a2d7a8c75f1b445fa94",
+      "source_canvas": [
+        972,
+        1619
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "source_alpha128_bounds": [
+        119,
+        127,
+        863,
+        1543
+      ],
+      "requested_logical_width": 70,
+      "logical_canvas": [
+        70,
+        157
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "logical_pivot": [
+        35.0,
+        138.04301227734683
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "fit_source_slopes": {
+        "up": -0.5104895104895105,
+        "down": 0.6887755102040817
+      },
+      "forward_affine": {
+        "k": -0.11388225038721733,
+        "s": 1.2775231994608465,
+        "min_y": -110.69354737637525,
+        "unpadded_height": 2179.0036073034858,
+        "padded_height": 2180.0571428571425
+      },
+      "inverse_uv": [
+        0.053518836233033745,
+        1.0540282064546793,
+        -0.053518836233033745
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.1168809805503308,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "top slab front long rim",
+          "a": [
+            177,
+            342
+          ],
+          "b": [
+            569,
+            612
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              177,
+              342
+            ],
+            [
+              569,
+              612
+            ]
+          ],
+          "points_logical": [
+            [
+              12.746913580246915,
+              37.98503356907542
+            ],
+            [
+              40.977366255144034,
+              59.61081496741365
+            ]
+          ],
+          "angle_before_degrees": 34.55811897572533,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 2.1813369538937843,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "top slab right short rim",
+          "a": [
+            569,
+            612
+          ],
+          "b": [
+            855,
+            466
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              569,
+              612
+            ],
+            [
+              855,
+              466
+            ]
+          ],
+          "points_logical": [
+            [
+              40.977366255144034,
+              59.61081496741365
+            ],
+            [
+              61.574074074074076,
+              43.83282139617708
+            ]
+          ],
+          "angle_before_degrees": -27.043834847373265,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 5.263590279055495,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.389691126064635,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "middle shelf long front rim",
+          "a": [
+            216,
+            677
+          ],
+          "b": [
+            570,
+            922
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              216,
+              677
+            ],
+            [
+              570,
+              922
+            ]
+          ],
+          "points_logical": [
+            [
+              15.555555555555557,
+              68.48608344952784
+            ],
+            [
+              41.04938271604939,
+              88.12345043117216
+            ]
+          ],
+          "angle_before_degrees": 34.68673634611558,
+          "angle_after_degrees": 37.606315561003726,
+          "endpoint_deviation_before_logical_pixels": 1.8853717083212693,
+          "endpoint_deviation_after_logical_pixels": 0.10796235151234868,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "bottom shelf long front rim",
+          "a": [
+            210,
+            922
+          ],
+          "b": [
+            569,
+            1168
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              210,
+              922
+            ],
+            [
+              569,
+              1168
+            ]
+          ],
+          "points_logical": [
+            [
+              15.123456790123457,
+              91.0759532189889
+            ],
+            [
+              40.977366255144034,
+              110.76431591701873
+            ]
+          ],
+          "angle_before_degrees": 34.42037570411552,
+          "angle_after_degrees": 37.29012865442748,
+          "endpoint_deviation_before_logical_pixels": 2.0891942958641128,
+          "endpoint_deviation_after_logical_pixels": 0.1168809805503308,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right cabinet upright",
+          "a": [
+            641,
+            675
+          ],
+          "b": [
+            641,
+            1375
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              641,
+              675
+            ],
+            [
+              641,
+              1375
+            ]
+          ],
+          "points_logical": [
+            [
+              46.162551440329224,
+              64.81648448147823
+            ],
+            [
+              46.162551440329224,
+              129.21837416623285
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0020409618247375,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Equipment",
+      "station": 2,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Equipment/Equipment-Generated02.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Equipment/Equipment-Generated02.png",
+      "source_sha256": "f539b11f74fba9db4cb20fcdf309d8e278508f1015586dcb66bc4d04d8c76b4f",
+      "source_canvas": [
+        1619,
+        971
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1619,
+        971
+      ],
+      "source_alpha128_bounds": [
+        61,
+        122,
+        1566,
+        918
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        261
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "logical_pivot": [
+        104.0,
+        193.0289140737956
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "fit_source_slopes": {
+        "up": -0.5219298245614035,
+        "down": 0.30868761552680224
+      },
+      "forward_affine": {
+        "k": 0.1966645550471765,
+        "s": 1.8445180805200274,
+        "min_y": 0.0,
+        "unpadded_height": 2109.4269708063252,
+        "padded_height": 2112.795
+      },
+      "inverse_uv": [
+        -0.1777750445041294,
+        1.1796555460755846,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.1368683772161603e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.6020082155291835,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "long header top front edge",
+          "a": [
+            439,
+            223
+          ],
+          "b": [
+            1521,
+            557
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              439,
+              223
+            ],
+            [
+              1521,
+              557
+            ]
+          ],
+          "points_logical": [
+            [
+              54.23100679431748,
+              61.477859372659246
+            ],
+            [
+              187.89376158122298,
+              163.86946992914278
+            ]
+          ],
+          "angle_before_degrees": 17.15480926331709,
+          "angle_after_degrees": 37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 61.131573496570006,
+          "endpoint_deviation_after_logical_pixels": 1.4210854715202004e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.5783539991478626,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left return header top edge",
+          "a": [
+            88,
+            312
+          ],
+          "b": [
+            316,
+            193
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              88,
+              312
+            ],
+            [
+              316,
+              193
+            ]
+          ],
+          "points_logical": [
+            [
+              10.87090796788141,
+              73.22991006379249
+            ],
+            [
+              39.03644224830142,
+              51.653859040799645
+            ]
+          ],
+          "angle_before_degrees": -27.561399073582912,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 6.875618657335021,
+          "endpoint_deviation_after_logical_pixels": 1.0658141036401503e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.161423711455736,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "bench front top edge",
+          "a": [
+            307,
+            525
+          ],
+          "b": [
+            859,
+            699
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              307,
+              525
+            ],
+            [
+              859,
+              699
+            ]
+          ],
+          "points_logical": [
+            [
+              37.92464484249537,
+              127.08437438820229
+            ],
+            [
+              106.1148857319333,
+              180.14243249771758
+            ]
+          ],
+          "angle_before_degrees": 17.49575787718643,
+          "angle_after_degrees": 37.88608296547789,
+          "endpoint_deviation_before_logical_pixels": 30.742005262714745,
+          "endpoint_deviation_after_logical_pixels": 0.8213030012168403,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.5783539991478626,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear cap short top edge",
+          "a": [
+            255,
+            166
+          ],
+          "b": [
+            322,
+            124
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              255,
+              166
+            ],
+            [
+              322,
+              124
+            ]
+          ],
+          "points_logical": [
+            [
+              31.500926497838172,
+              44.01969893803021
+            ],
+            [
+              39.777640518838794,
+              36.07735993942857
+            ]
+          ],
+          "angle_before_degrees": -32.08218715606604,
+          "angle_after_degrees": -43.81894682974466,
+          "endpoint_deviation_before_logical_pixels": 1.1519428893108745,
+          "endpoint_deviation_after_logical_pixels": 1.6020082155291835,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.161423711455736,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right upright",
+          "a": [
+            1495,
+            582
+          ],
+          "b": [
+            1495,
+            755
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              1495,
+              582
+            ],
+            [
+              1495,
+              755
+            ]
+          ],
+          "points_logical": [
+            [
+              184.6819024088944,
+              168.9342844543774
+            ],
+            [
+              184.6819024088944,
+              208.3538802456022
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.0258420786666393,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Merchant",
+      "station": 4,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Merchant/Merchant-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Merchant/Merchant-Generated01.png",
+      "source_sha256": "9a7eabcf483b78761434201ccefb93de5cdf25c236fcf5841a97e7c2b090c0e2",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        98,
+        81,
+        1161,
+        1160
+      ],
+      "requested_logical_width": 140,
+      "logical_canvas": [
+        140,
+        201
+      ],
+      "source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "logical_pivot": [
+        72.10000000000001,
+        155.8365133582049
+      ],
+      "calibrated_pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "fit_source_slopes": {
+        "up": -0.5324675324675324,
+        "down": 0.5454545454545454
+      },
+      "forward_affine": {
+        "k": -0.009229451121915422,
+        "s": 1.4213354727749714,
+        "min_y": -11.573731706881938,
+        "unpadded_height": 1793.9284145666961,
+        "padded_height": 1800.3857142857144
+      },
+      "inverse_uv": [
+        0.0064935064935065095,
+        1.0101164103863822,
+        -0.0064935064935065095
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 3.410605131648481e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.49253179352358734,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "rear left counter top edge",
+          "a": [
+            215,
+            694
+          ],
+          "b": [
+            347,
+            766
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              215,
+              694
+            ],
+            [
+              347,
+              766
+            ]
+          ],
+          "points_logical": [
+            [
+              24.003189792663477,
+              111.19574999602078
+            ],
+            [
+              38.740031897926634,
+              122.48482599987939
+            ]
+          ],
+          "angle_before_degrees": 28.610459665965216,
+          "angle_after_degrees": 37.45371955710512,
+          "endpoint_deviation_before_logical_pixels": 3.250798491896901,
+          "endpoint_deviation_after_logical_pixels": 1.2434497875801753e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.452354955201125,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear left counter side edge",
+          "a": [
+            215,
+            694
+          ],
+          "b": [
+            292,
+            653
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              215,
+              694
+            ],
+            [
+              292,
+              653
+            ]
+          ],
+          "points_logical": [
+            [
+              24.003189792663477,
+              111.19574999602078
+            ],
+            [
+              32.59968102073365,
+              104.61045566043657
+            ]
+          ],
+          "angle_before_degrees": -28.03385189146381,
+          "angle_after_degrees": -37.45371955710521,
+          "endpoint_deviation_before_logical_pixels": 2.007941863494883,
+          "endpoint_deviation_after_logical_pixels": 1.509903313490213e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.4317469303675017,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap right",
+          "a": [
+            449,
+            86
+          ],
+          "b": [
+            494,
+            113
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              449,
+              86
+            ],
+            [
+              494,
+              113
+            ]
+          ],
+          "points_logical": [
+            [
+              50.12759170653907,
+              14.476107044378407
+            ],
+            [
+              55.15151515151515,
+              18.714147351412958
+            ]
+          ],
+          "angle_before_degrees": 30.96375653207352,
+          "angle_after_degrees": 40.15003604297695,
+          "endpoint_deviation_before_logical_pixels": 0.8341945706934301,
+          "endpoint_deviation_after_logical_pixels": 0.38949166935547375,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.452354955201125,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap left",
+          "a": [
+            406,
+            112
+          ],
+          "b": [
+            449,
+            86
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              406,
+              112
+            ],
+            [
+              449,
+              86
+            ]
+          ],
+          "points_logical": [
+            [
+              45.326953748006375,
+              18.646140869462002
+            ],
+            [
+              50.12759170653907,
+              14.476107044378407
+            ]
+          ],
+          "angle_before_degrees": -31.159304508344377,
+          "angle_after_degrees": -40.97893917867369,
+          "endpoint_deviation_before_logical_pixels": 0.7747907077960505,
+          "endpoint_deviation_after_logical_pixels": 0.49253179352358734,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.4317469303675017,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right mast upright",
+          "a": [
+            1075,
+            635
+          ],
+          "b": [
+            1075,
+            885
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              1075,
+              635
+            ],
+            [
+              1075,
+              885
+            ]
+          ],
+          "points_logical": [
+            [
+              120.01594896331738,
+              100.94737924626008
+            ],
+            [
+              120.01594896331738,
+              140.61782705098418
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5971219246057748,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Chest",
+      "station": 1,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Chest/Chest-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Chest/Chest-Generated01.png",
+      "source_sha256": "fd4e932960c2a998115064ece15d20da3b31bb79993b87fd1ee092874788236c",
+      "source_canvas": [
+        1196,
+        1315
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1196,
+        1315
+      ],
+      "source_alpha128_bounds": [
+        135,
+        210,
+        1111,
+        1219
+      ],
+      "requested_logical_width": 62,
+      "logical_canvas": [
+        62,
+        88
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "logical_pivot": [
+        31.0,
+        73.86932689155212
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "fit_source_slopes": {
+        "up": -0.5934579439252337,
+        "down": 0.5945273631840796
+      },
+      "forward_affine": {
+        "k": -0.0006895899096569513,
+        "s": 1.2896530597385407,
+        "min_y": -0.8247495319497138,
+        "unpadded_height": 1696.7185230881307,
+        "padded_height": 1697.5483870967741
+      },
+      "inverse_uv": [
+        0.0004863214576348533,
+        1.000975658715418,
+        -0.0004863214576348533
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.25677612793610827,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "flat front base lower beam",
+          "a": [
+            242,
+            848
+          ],
+          "b": [
+            644,
+            1087
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              242,
+              848
+            ],
+            [
+              644,
+              1087
+            ]
+          ],
+          "points_logical": [
+            [
+              12.545150501672241,
+              56.72707954246647
+            ],
+            [
+              33.38461538461539,
+              72.69103581361814
+            ]
+          ],
+          "angle_before_degrees": 30.732641696582036,
+          "angle_after_degrees": 37.45371955710513,
+          "endpoint_deviation_before_logical_pixels": 3.574324164128268,
+          "endpoint_deviation_after_logical_pixels": 8.881784197001252e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0660200648124154,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat side base lower beam",
+          "a": [
+            819,
+            1080
+          ],
+          "b": [
+            1033,
+            953
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              819,
+              1080
+            ],
+            [
+              1033,
+              953
+            ]
+          ],
+          "points_logical": [
+            [
+              42.45652173913044,
+              72.21679544702425
+            ],
+            [
+              53.55016722408027,
+              63.71856996934649
+            ]
+          ],
+          "angle_before_degrees": -30.687348988861633,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 1.9146134375439807,
+          "endpoint_deviation_after_logical_pixels": 5.329070518200751e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0653051053743097,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat front upper frame",
+          "a": [
+            269,
+            680
+          ],
+          "b": [
+            627,
+            889
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              269,
+              680
+            ],
+            [
+              627,
+              889
+            ]
+          ],
+          "points_logical": [
+            [
+              13.944816053511706,
+              45.494487030973666
+            ],
+            [
+              32.50334448160535,
+              59.45436847784428
+            ]
+          ],
+          "angle_before_degrees": 30.276334985098877,
+          "angle_after_degrees": 36.950793250642754,
+          "endpoint_deviation_before_logical_pixels": 3.3822094142716024,
+          "endpoint_deviation_after_logical_pixels": 0.25677612793610827,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0660200648124154,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat side upper frame",
+          "a": [
+            785,
+            872
+          ],
+          "b": [
+            1075,
+            702
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              785,
+              872
+            ],
+            [
+              1075,
+              702
+            ]
+          ],
+          "points_logical": [
+            [
+              40.69397993311037,
+              58.312186581757814
+            ],
+            [
+              55.72742474916388,
+              46.93648250465091
+            ]
+          ],
+          "angle_before_degrees": -30.379126011368342,
+          "angle_after_degrees": -37.114541754494596,
+          "endpoint_deviation_before_logical_pixels": 2.7035778321732655,
+          "endpoint_deviation_after_logical_pixels": 0.14058278516669453,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0653051053743097,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front corner upright",
+          "a": [
+            697,
+            965
+          ],
+          "b": [
+            697,
+            1100
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              697,
+              965
+            ],
+            [
+              697,
+              1100
+            ]
+          ],
+          "points_logical": [
+            [
+              36.13210702341137,
+              64.53284038192461
+            ],
+            [
+              36.13210702341137,
+              73.55825518962662
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6689067247340156,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Portal",
+      "station": 0,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Portal/Portal-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Portal/Portal-Generated01.png",
+      "source_sha256": "f80fbb19190393b9a88a091c55aab9c756b2b9d8bea8cddb3c6c5301c13a3a0a",
+      "source_canvas": [
+        984,
+        1599
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "source_alpha128_bounds": [
+        123,
+        46,
+        913,
+        1575
+      ],
+      "requested_logical_width": 124,
+      "logical_canvas": [
+        124,
+        199
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "logical_pivot": [
+        61.99999999999999,
+        170.36023823258998
+      ],
+      "calibrated_pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "fit_source_slopes": {
+        "up": -0.7544204322200393,
+        "down": 0.848314606741573
+      },
+      "forward_affine": {
+        "k": -0.04487773018306562,
+        "s": 0.9559215023030714,
+        "min_y": -44.15968650013657,
+        "unpadded_height": 1572.6781686827476,
+        "padded_height": 1579.1612903225807
+      },
+      "inverse_uv": [
+        0.02889051523739498,
+        1.033131956682431,
+        -0.02889051523739498
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.7812082583336135,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lintel upper long rim",
+          "a": [
+            168,
+            431
+          ],
+          "b": [
+            677,
+            47
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              168,
+              431
+            ],
+            [
+              677,
+              47
+            ]
+          ],
+          "points_logical": [
+            [
+              21.17073170731707,
+              56.53371648366733
+            ],
+            [
+              85.3130081300813,
+              7.397882061007359
+            ]
+          ],
+          "angle_before_degrees": -37.03164816206533,
+          "angle_after_degrees": -37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 0.7455905202209538,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.11340384847189,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel short far end",
+          "a": [
+            677,
+            47
+          ],
+          "b": [
+            855,
+            198
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              677,
+              47
+            ],
+            [
+              855,
+              198
+            ]
+          ],
+          "points_logical": [
+            [
+              85.3130081300813,
+              7.397882061007359
+            ],
+            [
+              107.74390243902438,
+              24.580944000562322
+            ]
+          ],
+          "angle_before_degrees": 40.30842843417321,
+          "angle_after_degrees": 37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 1.8453933449978819,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2265103229170147,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel lower long rim",
+          "a": [
+            355,
+            578
+          ],
+          "b": [
+            854,
+            203
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              355,
+              578
+            ],
+            [
+              854,
+              203
+            ]
+          ],
+          "points_logical": [
+            [
+              44.735772357723576,
+              73.184033898805
+            ],
+            [
+              107.61788617886178,
+              25.188907587930824
+            ]
+          ],
+          "angle_before_degrees": -36.92497207250216,
+          "angle_after_degrees": -37.35288704156109,
+          "endpoint_deviation_before_logical_pixels": 0.9143963032824052,
+          "endpoint_deviation_after_logical_pixels": 0.17536755338383614,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.11340384847189,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel short near end",
+          "a": [
+            169,
+            436
+          ],
+          "b": [
+            355,
+            579
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              169,
+              436
+            ],
+            [
+              355,
+              579
+            ]
+          ],
+          "points_logical": [
+            [
+              21.296747967479675,
+              57.130369423591326
+            ],
+            [
+              44.735772357723576,
+              73.30449555153425
+            ]
+          ],
+          "angle_before_degrees": 37.55370227357197,
+          "angle_after_degrees": 34.607661574701744,
+          "endpoint_deviation_before_logical_pixels": 0.06499081697550056,
+          "endpoint_deviation_after_logical_pixels": 1.7812082583336135,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2265103229170147,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right jamb upright",
+          "a": [
+            765,
+            438
+          ],
+          "b": [
+            765,
+            1021
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              765,
+              438
+            ],
+            [
+              765,
+              1021
+            ]
+          ],
+          "points_logical": [
+            [
+              96.40243902439023,
+              54.0007197905851
+            ],
+            [
+              96.40243902439023,
+              124.22986333173716
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.2611697645150506,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Canopy",
+      "station": 7,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Canopy/Canopy-Generated03.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Canopy/Canopy-Generated03.png",
+      "source_sha256": "b278fc04e36143019f74eecfb76b900cafa26c167a7d8cbc413d057dd9188354",
+      "source_canvas": [
+        1315,
+        1196
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1315,
+        1196
+      ],
+      "source_alpha128_bounds": [
+        76,
+        92,
+        1295,
+        1147
+      ],
+      "requested_logical_width": 214,
+      "logical_canvas": [
+        214,
+        275
+      ],
+      "source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "logical_pivot": [
+        129.684,
+        246.96970272840306
+      ],
+      "calibrated_pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "fit_source_slopes": {
+        "up": -0.4973544973544973,
+        "down": 0.72
+      },
+      "forward_affine": {
+        "k": -0.14010409495152365,
+        "s": 1.2585396362090302,
+        "min_y": -184.2368848612536,
+        "unpadded_height": 1689.4502897672537,
+        "padded_height": 1689.836448598131
+      },
+      "inverse_uv": [
+        0.12239917892091794,
+        1.1226557264839536,
+        -0.12239917892091794
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.0156079296543616,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "countertop front long rim",
+          "a": [
+            654,
+            957
+          ],
+          "b": [
+            1032,
+            769
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              654,
+              957
+            ],
+            [
+              1032,
+              769
+            ]
+          ],
+          "points_logical": [
+            [
+              106.43041825095057,
+              211.07580613202262
+            ],
+            [
+              167.94524714828896,
+              163.95271328580185
+            ]
+          ],
+          "angle_before_degrees": -26.443661995327222,
+          "angle_after_degrees": -37.45371955710513,
+          "endpoint_deviation_before_logical_pixels": 16.52841604013716,
+          "endpoint_deviation_after_logical_pixels": 2.842170943040401e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop left short rim",
+          "a": [
+            504,
+            849
+          ],
+          "b": [
+            654,
+            957
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              504,
+              849
+            ],
+            [
+              654,
+              957
+            ]
+          ],
+          "points_logical": [
+            [
+              82.01977186311787,
+              192.37616611368105
+            ],
+            [
+              106.43041825095057,
+              211.07580613202262
+            ]
+          ],
+          "angle_before_degrees": 35.75388725443675,
+          "angle_after_degrees": 37.45371955710511,
+          "endpoint_deviation_before_logical_pixels": 1.1239746191020492,
+          "endpoint_deviation_after_logical_pixels": 2.4868995751603507e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop rear long rim",
+          "a": [
+            504,
+            849
+          ],
+          "b": [
+            880,
+            664
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              504,
+              849
+            ],
+            [
+              880,
+              664
+            ]
+          ],
+          "points_logical": [
+            [
+              82.01977186311787,
+              192.37616611368105
+            ],
+            [
+              143.20912547528516,
+              145.91310900820966
+            ]
+          ],
+          "angle_before_degrees": -26.198167528718077,
+          "angle_after_degrees": -37.210579106634285,
+          "endpoint_deviation_before_logical_pixels": 16.767300434315928,
+          "endpoint_deviation_after_logical_pixels": 0.41070720717152653,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop right short rim",
+          "a": [
+            880,
+            664
+          ],
+          "b": [
+            1032,
+            769
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              880,
+              664
+            ],
+            [
+              1032,
+              769
+            ]
+          ],
+          "points_logical": [
+            [
+              143.20912547528516,
+              145.91310900820966
+            ],
+            [
+              167.94524714828896,
+              163.95271328580185
+            ]
+          ],
+          "angle_before_degrees": 34.636308177552905,
+          "angle_after_degrees": 36.10259194896928,
+          "endpoint_deviation_before_logical_pixels": 1.8615160804365913,
+          "endpoint_deviation_after_logical_pixels": 0.9093642743272845,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left capital long rim",
+          "a": [
+            84,
+            609
+          ],
+          "b": [
+            213,
+            535
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              84,
+              609
+            ],
+            [
+              213,
+              535
+            ]
+          ],
+          "points_logical": [
+            [
+              13.669961977186311,
+              152.7974287285458
+            ],
+            [
+              34.66311787072243,
+              134.70013038311768
+            ]
+          ],
+          "angle_before_degrees": -29.840453817998092,
+          "angle_after_degrees": -40.76321402772038,
+          "endpoint_deviation_before_logical_pixels": 4.03910486444297,
+          "endpoint_deviation_after_logical_pixels": 2.0156079296543616,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left capital short rim",
+          "a": [
+            84,
+            609
+          ],
+          "b": [
+            213,
+            694
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              84,
+              609
+            ],
+            [
+              213,
+              694
+            ]
+          ],
+          "points_logical": [
+            [
+              13.669961977186311,
+              152.7974287285458
+            ],
+            [
+              34.66311787072243,
+              167.26520236916215
+            ]
+          ],
+          "angle_before_degrees": 33.38147564720536,
+          "angle_after_degrees": 34.57329875756382,
+          "endpoint_deviation_before_logical_pixels": 2.2489907960019053,
+          "endpoint_deviation_after_logical_pixels": 1.6139167751574242,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left stone shaft upright",
+          "a": [
+            132,
+            742
+          ],
+          "b": [
+            132,
+            948
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              132,
+              742
+            ],
+            [
+              132,
+              948
+            ]
+          ],
+          "points_logical": [
+            [
+              21.481368821292772,
+              178.9429845174731
+            ],
+            [
+              21.481368821292772,
+              221.1342098578829
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.1865677707657936,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "ground_landmarks": {
+        "left_stone_foot": {
+          "source_uv": [
+            0.164,
+            0.93
+          ],
+          "logical_pixel": [
+            35.096,
+            252.87322242860063
+          ],
+          "planar_offset_world": [
+            -283.764,
+            23.119492948063822
+          ]
+        },
+        "right_stone_foot": {
+          "source_uv": [
+            0.882,
+            0.587
+          ],
+          "logical_pixel": [
+            188.74799999999996,
+            147.32642381292644
+          ],
+          "planar_offset_world": [
+            177.1919999999999,
+            -390.22518788769764
+          ]
+        },
+        "rear_wood_mast_foot": {
+          "source_uv": [
+            0.082,
+            0.741
+          ],
+          "logical_pixel": [
+            17.548,
+            209.0352965584236
+          ],
+          "planar_offset_world": [
+            -336.408,
+            -148.55955099234768
+          ]
+        },
+        "table_front_ground_center": {
+          "source_uv": [
+            0.6,
+            0.848
+          ],
+          "logical_pixel": [
+            128.39999999999998,
+            219.7146497028327
+          ],
+          "planar_offset_world": [
+            -3.8520000000000607,
+            -106.73683467215197
+          ]
+        }
+      }
+    }
+  ],
+  "entries": [
+    {
+      "family": "Monument",
+      "station": 8,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Monument/Monument-Generated02.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Monument/Monument-Generated02.png",
+      "source_sha256": "d7c3dac00bbc169e559b7da9ba9f6df2c2de404ce33d7aa1be3e1359dfc90702",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        45,
+        117,
+        1228,
+        1229
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        339
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.86
+      ],
+      "logical_pivot": [
+        104.00000000000001,
+        277.77537987432856
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "pivot_uv": [
+        0.52,
+        0.8193964008092288
+      ],
+      "fit_source_slopes": {
+        "up": -0.39004108063411624,
+        "down": 0.619343814080656
+      },
+      "forward_affine": {
+        "k": -0.1740228981714157,
+        "s": 1.5178440793597245,
+        "min_y": -218.2247143069553,
+        "unpadded_height": 2121.60118982405,
+        "padded_height": 2125.5299999999997
+      },
+      "inverse_uv": [
+        0.11465136672326987,
+        1.116715493408918,
+        -0.11465136672326987
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.740274591099933e-14,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.8451014963294057,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "bottom tread long alpha boundary",
+          "a": [
+            350,
+            1220.703715881932
+          ],
+          "b": [
+            1159,
+            905.1604816489321
+          ],
+          "family": "up",
+          "fit": true,
+          "alpha_contour": {
+            "x_range": [
+              350,
+              1159
+            ],
+            "boundary": "bottom",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              350,
+              1220
+            ],
+            [
+              1159,
+              904
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 810,
+            "slope": -0.39004108063411613,
+            "intercept": 1357.2180941038728,
+            "rms_error_source_pixels": 0.8056198771823103
+          },
+          "points_source": [
+            [
+              350,
+              1220.703715881932
+            ],
+            [
+              1159,
+              905.1604816489321
+            ]
+          ],
+          "points_logical": [
+            [
+              55.8213716108453,
+              320.59882101288133
+            ],
+            [
+              184.84848484848487,
+              221.7583179055044
+            ]
+          ],
+          "angle_before_degrees": -21.307826595193692,
+          "angle_after_degrees": -37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 48.5146284290675,
+          "endpoint_deviation_after_logical_pixels": 1.4210854715202004e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6730033889337439,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear capital positive alpha boundary",
+          "a": [
+            1064,
+            123.02460697197535
+          ],
+          "b": [
+            1139,
+            169.47539302802454
+          ],
+          "family": "down",
+          "fit": true,
+          "alpha_contour": {
+            "x_range": [
+              1064,
+              1139
+            ],
+            "boundary": "top",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              1064,
+              123
+            ],
+            [
+              1139,
+              169
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 76,
+            "slope": 0.6193438140806562,
+            "intercept": -535.9572112098429,
+            "rms_error_source_pixels": 0.6130623255206918
+          },
+          "points_source": [
+            [
+              1064,
+              123.02460697197535
+            ],
+            [
+              1139,
+              169.47539302802454
+            ]
+          ],
+          "points_logical": [
+            [
+              169.69696969696972,
+              35.05526666037303
+            ],
+            [
+              181.658692185008,
+              44.21847770246607
+            ]
+          ],
+          "angle_before_degrees": 31.771747458239684,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 1.7547922133770586,
+          "endpoint_deviation_after_logical_pixels": 1.7763568394002505e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.7840227817065769,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear capital negative alpha boundary",
+          "a": [
+            955,
+            158.0331053351573
+          ],
+          "b": [
+            1039,
+            121.778659370725
+          ],
+          "family": "up",
+          "fit": false,
+          "alpha_contour": {
+            "x_range": [
+              955,
+              1039
+            ],
+            "boundary": "top",
+            "threshold": 128
+          },
+          "declared_contour_endpoints": [
+            [
+              955,
+              158
+            ],
+            [
+              1039,
+              121
+            ]
+          ],
+          "measurement": {
+            "method": "Least-squares regression of actual alpha contour pixels",
+            "sample_count": 85,
+            "slope": -0.4316005471956224,
+            "intercept": 570.2116279069767,
+            "rms_error_source_pixels": 0.5460981813062332
+          },
+          "points_source": [
+            [
+              955,
+              158.0331053351573
+            ],
+            [
+              1039,
+              121.778659370725
+            ]
+          ],
+          "points_logical": [
+            [
+              152.31259968102074,
+              46.5554162406784
+            ],
+            [
+              165.70972886762362,
+              35.44751837720478
+            ]
+          ],
+          "angle_before_degrees": -23.34505421415865,
+          "angle_after_degrees": -39.66298401167615,
+          "endpoint_deviation_before_logical_pixels": 4.480588079355956,
+          "endpoint_deviation_after_logical_pixels": 0.8451014963294057,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6730033889337439,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left column upright",
+          "a": [
+            127,
+            590
+          ],
+          "b": [
+            127,
+            921
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              127,
+              590
+            ],
+            [
+              127,
+              921
+            ]
+          ],
+          "points_logical": [
+            [
+              20.25518341307815,
+              174.10714721872773
+            ],
+            [
+              20.25518341307815,
+              254.235758106777
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.5396704872507624,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Library",
+      "station": 6,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Library/Library-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Library/Library-Generated01.png",
+      "source_sha256": "9cfa161e5ccf4aca3db41265251c14673d2a6bc51aaf9a2d7a8c75f1b445fa94",
+      "source_canvas": [
+        972,
+        1619
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        972,
+        1619
+      ],
+      "source_alpha128_bounds": [
+        119,
+        127,
+        863,
+        1543
+      ],
+      "requested_logical_width": 70,
+      "logical_canvas": [
+        70,
+        157
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.9
+      ],
+      "logical_pivot": [
+        35.0,
+        138.04301227734683
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "pivot_uv": [
+        0.5,
+        0.879254855269725
+      ],
+      "fit_source_slopes": {
+        "up": -0.5104895104895105,
+        "down": 0.6887755102040817
+      },
+      "forward_affine": {
+        "k": -0.11388225038721733,
+        "s": 1.2775231994608465,
+        "min_y": -110.69354737637525,
+        "unpadded_height": 2179.0036073034858,
+        "padded_height": 2180.0571428571425
+      },
+      "inverse_uv": [
+        0.053518836233033745,
+        1.0540282064546793,
+        -0.053518836233033745
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.1168809805503308,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "top slab front long rim",
+          "a": [
+            177,
+            342
+          ],
+          "b": [
+            569,
+            612
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              177,
+              342
+            ],
+            [
+              569,
+              612
+            ]
+          ],
+          "points_logical": [
+            [
+              12.746913580246915,
+              37.98503356907542
+            ],
+            [
+              40.977366255144034,
+              59.61081496741365
+            ]
+          ],
+          "angle_before_degrees": 34.55811897572533,
+          "angle_after_degrees": 37.45371955710515,
+          "endpoint_deviation_before_logical_pixels": 2.1813369538937843,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "top slab right short rim",
+          "a": [
+            569,
+            612
+          ],
+          "b": [
+            855,
+            466
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              569,
+              612
+            ],
+            [
+              855,
+              466
+            ]
+          ],
+          "points_logical": [
+            [
+              40.977366255144034,
+              59.61081496741365
+            ],
+            [
+              61.574074074074076,
+              43.83282139617708
+            ]
+          ],
+          "angle_before_degrees": -27.043834847373265,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 5.263590279055495,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.389691126064635,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "middle shelf long front rim",
+          "a": [
+            216,
+            677
+          ],
+          "b": [
+            570,
+            922
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              216,
+              677
+            ],
+            [
+              570,
+              922
+            ]
+          ],
+          "points_logical": [
+            [
+              15.555555555555557,
+              68.48608344952784
+            ],
+            [
+              41.04938271604939,
+              88.12345043117216
+            ]
+          ],
+          "angle_before_degrees": 34.68673634611558,
+          "angle_after_degrees": 37.606315561003726,
+          "endpoint_deviation_before_logical_pixels": 1.8853717083212693,
+          "endpoint_deviation_after_logical_pixels": 0.10796235151234868,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "bottom shelf long front rim",
+          "a": [
+            210,
+            922
+          ],
+          "b": [
+            569,
+            1168
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              210,
+              922
+            ],
+            [
+              569,
+              1168
+            ]
+          ],
+          "points_logical": [
+            [
+              15.123456790123457,
+              91.0759532189889
+            ],
+            [
+              40.977366255144034,
+              110.76431591701873
+            ]
+          ],
+          "angle_before_degrees": 34.42037570411552,
+          "angle_after_degrees": 37.29012865442748,
+          "endpoint_deviation_before_logical_pixels": 2.0891942958641128,
+          "endpoint_deviation_after_logical_pixels": 0.1168809805503308,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5537190587211207,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right cabinet upright",
+          "a": [
+            641,
+            675
+          ],
+          "b": [
+            641,
+            1375
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              641,
+              675
+            ],
+            [
+              641,
+              1375
+            ]
+          ],
+          "points_logical": [
+            [
+              46.162551440329224,
+              64.81648448147823
+            ],
+            [
+              46.162551440329224,
+              129.21837416623285
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0020409618247375,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Equipment",
+      "station": 2,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Equipment/Equipment-Generated02.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Equipment/Equipment-Generated02.png",
+      "source_sha256": "f539b11f74fba9db4cb20fcdf309d8e278508f1015586dcb66bc4d04d8c76b4f",
+      "source_canvas": [
+        1619,
+        971
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1619,
+        971
+      ],
+      "source_alpha128_bounds": [
+        61,
+        122,
+        1566,
+        918
+      ],
+      "requested_logical_width": 200,
+      "logical_canvas": [
+        200,
+        261
+      ],
+      "source_pivot_uv": [
+        0.52,
+        0.78
+      ],
+      "logical_pivot": [
+        104.0,
+        193.0289140737956
+      ],
+      "calibrated_pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "pivot_uv": [
+        0.52,
+        0.7395743834245042
+      ],
+      "fit_source_slopes": {
+        "up": -0.5219298245614035,
+        "down": 0.30868761552680224
+      },
+      "forward_affine": {
+        "k": 0.1966645550471765,
+        "s": 1.8445180805200274,
+        "min_y": 0.0,
+        "unpadded_height": 2109.4269708063252,
+        "padded_height": 2112.795
+      },
+      "inverse_uv": [
+        -0.1777750445041294,
+        1.1796555460755846,
+        0.0
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 1.1368683772161603e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.6020082155291835,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "long header top front edge",
+          "a": [
+            439,
+            223
+          ],
+          "b": [
+            1521,
+            557
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              439,
+              223
+            ],
+            [
+              1521,
+              557
+            ]
+          ],
+          "points_logical": [
+            [
+              54.23100679431748,
+              61.477859372659246
+            ],
+            [
+              187.89376158122298,
+              163.86946992914278
+            ]
+          ],
+          "angle_before_degrees": 17.15480926331709,
+          "angle_after_degrees": 37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 61.131573496570006,
+          "endpoint_deviation_after_logical_pixels": 1.4210854715202004e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.5783539991478626,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left return header top edge",
+          "a": [
+            88,
+            312
+          ],
+          "b": [
+            316,
+            193
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              88,
+              312
+            ],
+            [
+              316,
+              193
+            ]
+          ],
+          "points_logical": [
+            [
+              10.87090796788141,
+              73.22991006379249
+            ],
+            [
+              39.03644224830142,
+              51.653859040799645
+            ]
+          ],
+          "angle_before_degrees": -27.561399073582912,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 6.875618657335021,
+          "endpoint_deviation_after_logical_pixels": 1.0658141036401503e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.161423711455736,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "bench front top edge",
+          "a": [
+            307,
+            525
+          ],
+          "b": [
+            859,
+            699
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              307,
+              525
+            ],
+            [
+              859,
+              699
+            ]
+          ],
+          "points_logical": [
+            [
+              37.92464484249537,
+              127.08437438820229
+            ],
+            [
+              106.1148857319333,
+              180.14243249771758
+            ]
+          ],
+          "angle_before_degrees": 17.49575787718643,
+          "angle_after_degrees": 37.88608296547789,
+          "endpoint_deviation_before_logical_pixels": 30.742005262714745,
+          "endpoint_deviation_after_logical_pixels": 0.8213030012168403,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.5783539991478626,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear cap short top edge",
+          "a": [
+            255,
+            166
+          ],
+          "b": [
+            322,
+            124
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              255,
+              166
+            ],
+            [
+              322,
+              124
+            ]
+          ],
+          "points_logical": [
+            [
+              31.500926497838172,
+              44.01969893803021
+            ],
+            [
+              39.777640518838794,
+              36.07735993942857
+            ]
+          ],
+          "angle_before_degrees": -32.08218715606604,
+          "angle_after_degrees": -43.81894682974466,
+          "endpoint_deviation_before_logical_pixels": 1.1519428893108745,
+          "endpoint_deviation_after_logical_pixels": 1.6020082155291835,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.161423711455736,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right upright",
+          "a": [
+            1495,
+            582
+          ],
+          "b": [
+            1495,
+            755
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              1495,
+              582
+            ],
+            [
+              1495,
+              755
+            ]
+          ],
+          "points_logical": [
+            [
+              184.6819024088944,
+              168.9342844543774
+            ],
+            [
+              184.6819024088944,
+              208.3538802456022
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.0258420786666393,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Merchant",
+      "station": 4,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Merchant/Merchant-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Merchant/Merchant-Generated01.png",
+      "source_sha256": "9a7eabcf483b78761434201ccefb93de5cdf25c236fcf5841a97e7c2b090c0e2",
+      "source_canvas": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "source_alpha128_bounds": [
+        98,
+        81,
+        1161,
+        1160
+      ],
+      "requested_logical_width": 140,
+      "logical_canvas": [
+        140,
+        201
+      ],
+      "source_pivot_uv": [
+        0.515,
+        0.78
+      ],
+      "logical_pivot": [
+        72.10000000000001,
+        155.8365133582049
+      ],
+      "calibrated_pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "pivot_uv": [
+        0.515,
+        0.7753060366079846
+      ],
+      "fit_source_slopes": {
+        "up": -0.5324675324675324,
+        "down": 0.5454545454545454
+      },
+      "forward_affine": {
+        "k": -0.009229451121915422,
+        "s": 1.4213354727749714,
+        "min_y": -11.573731706881938,
+        "unpadded_height": 1793.9284145666961,
+        "padded_height": 1800.3857142857144
+      },
+      "inverse_uv": [
+        0.0064935064935065095,
+        1.0101164103863822,
+        -0.0064935064935065095
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 3.410605131648481e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.49253179352358734,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "rear left counter top edge",
+          "a": [
+            215,
+            694
+          ],
+          "b": [
+            347,
+            766
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              215,
+              694
+            ],
+            [
+              347,
+              766
+            ]
+          ],
+          "points_logical": [
+            [
+              24.003189792663477,
+              111.19574999602078
+            ],
+            [
+              38.740031897926634,
+              122.48482599987939
+            ]
+          ],
+          "angle_before_degrees": 28.610459665965216,
+          "angle_after_degrees": 37.45371955710512,
+          "endpoint_deviation_before_logical_pixels": 3.250798491896901,
+          "endpoint_deviation_after_logical_pixels": 1.2434497875801753e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.452354955201125,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear left counter side edge",
+          "a": [
+            215,
+            694
+          ],
+          "b": [
+            292,
+            653
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              215,
+              694
+            ],
+            [
+              292,
+              653
+            ]
+          ],
+          "points_logical": [
+            [
+              24.003189792663477,
+              111.19574999602078
+            ],
+            [
+              32.59968102073365,
+              104.61045566043657
+            ]
+          ],
+          "angle_before_degrees": -28.03385189146381,
+          "angle_after_degrees": -37.45371955710521,
+          "endpoint_deviation_before_logical_pixels": 2.007941863494883,
+          "endpoint_deviation_after_logical_pixels": 1.509903313490213e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.4317469303675017,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap right",
+          "a": [
+            449,
+            86
+          ],
+          "b": [
+            494,
+            113
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              449,
+              86
+            ],
+            [
+              494,
+              113
+            ]
+          ],
+          "points_logical": [
+            [
+              50.12759170653907,
+              14.476107044378407
+            ],
+            [
+              55.15151515151515,
+              18.714147351412958
+            ]
+          ],
+          "angle_before_degrees": 30.96375653207352,
+          "angle_after_degrees": 40.15003604297695,
+          "endpoint_deviation_before_logical_pixels": 0.8341945706934301,
+          "endpoint_deviation_after_logical_pixels": 0.38949166935547375,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.452354955201125,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "rear mast cap left",
+          "a": [
+            406,
+            112
+          ],
+          "b": [
+            449,
+            86
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              406,
+              112
+            ],
+            [
+              449,
+              86
+            ]
+          ],
+          "points_logical": [
+            [
+              45.326953748006375,
+              18.646140869462002
+            ],
+            [
+              50.12759170653907,
+              14.476107044378407
+            ]
+          ],
+          "angle_before_degrees": -31.159304508344377,
+          "angle_after_degrees": -40.97893917867369,
+          "endpoint_deviation_before_logical_pixels": 0.7747907077960505,
+          "endpoint_deviation_after_logical_pixels": 0.49253179352358734,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.4317469303675017,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "right mast upright",
+          "a": [
+            1075,
+            635
+          ],
+          "b": [
+            1075,
+            885
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              1075,
+              635
+            ],
+            [
+              1075,
+              885
+            ]
+          ],
+          "points_logical": [
+            [
+              120.01594896331738,
+              100.94737924626008
+            ],
+            [
+              120.01594896331738,
+              140.61782705098418
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.5971219246057748,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Chest",
+      "station": 1,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Chest/Chest-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Chest/Chest-Generated01.png",
+      "source_sha256": "fd4e932960c2a998115064ece15d20da3b31bb79993b87fd1ee092874788236c",
+      "source_canvas": [
+        1196,
+        1315
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1196,
+        1315
+      ],
+      "source_alpha128_bounds": [
+        135,
+        210,
+        1111,
+        1219
+      ],
+      "requested_logical_width": 62,
+      "logical_canvas": [
+        62,
+        88
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.84
+      ],
+      "logical_pivot": [
+        31.0,
+        73.86932689155212
+      ],
+      "calibrated_pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "pivot_uv": [
+        0.5,
+        0.8394241692221832
+      ],
+      "fit_source_slopes": {
+        "up": -0.5934579439252337,
+        "down": 0.5945273631840796
+      },
+      "forward_affine": {
+        "k": -0.0006895899096569513,
+        "s": 1.2896530597385407,
+        "min_y": -0.8247495319497138,
+        "unpadded_height": 1696.7185230881307,
+        "padded_height": 1697.5483870967741
+      },
+      "inverse_uv": [
+        0.0004863214576348533,
+        1.000975658715418,
+        -0.0004863214576348533
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 0.25677612793610827,
+      "all_review_traces_within_one_logical_pixel": true,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "flat front base lower beam",
+          "a": [
+            242,
+            848
+          ],
+          "b": [
+            644,
+            1087
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              242,
+              848
+            ],
+            [
+              644,
+              1087
+            ]
+          ],
+          "points_logical": [
+            [
+              12.545150501672241,
+              56.72707954246647
+            ],
+            [
+              33.38461538461539,
+              72.69103581361814
+            ]
+          ],
+          "angle_before_degrees": 30.732641696582036,
+          "angle_after_degrees": 37.45371955710513,
+          "endpoint_deviation_before_logical_pixels": 3.574324164128268,
+          "endpoint_deviation_after_logical_pixels": 8.881784197001252e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0660200648124154,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat side base lower beam",
+          "a": [
+            819,
+            1080
+          ],
+          "b": [
+            1033,
+            953
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              819,
+              1080
+            ],
+            [
+              1033,
+              953
+            ]
+          ],
+          "points_logical": [
+            [
+              42.45652173913044,
+              72.21679544702425
+            ],
+            [
+              53.55016722408027,
+              63.71856996934649
+            ]
+          ],
+          "angle_before_degrees": -30.687348988861633,
+          "angle_after_degrees": -37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 1.9146134375439807,
+          "endpoint_deviation_after_logical_pixels": 5.329070518200751e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0653051053743097,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat front upper frame",
+          "a": [
+            269,
+            680
+          ],
+          "b": [
+            627,
+            889
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              269,
+              680
+            ],
+            [
+              627,
+              889
+            ]
+          ],
+          "points_logical": [
+            [
+              13.944816053511706,
+              45.494487030973666
+            ],
+            [
+              32.50334448160535,
+              59.45436847784428
+            ]
+          ],
+          "angle_before_degrees": 30.276334985098877,
+          "angle_after_degrees": 36.950793250642754,
+          "endpoint_deviation_before_logical_pixels": 3.3822094142716024,
+          "endpoint_deviation_after_logical_pixels": 0.25677612793610827,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0660200648124154,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "flat side upper frame",
+          "a": [
+            785,
+            872
+          ],
+          "b": [
+            1075,
+            702
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              785,
+              872
+            ],
+            [
+              1075,
+              702
+            ]
+          ],
+          "points_logical": [
+            [
+              40.69397993311037,
+              58.312186581757814
+            ],
+            [
+              55.72742474916388,
+              46.93648250465091
+            ]
+          ],
+          "angle_before_degrees": -30.379126011368342,
+          "angle_after_degrees": -37.114541754494596,
+          "endpoint_deviation_before_logical_pixels": 2.7035778321732655,
+          "endpoint_deviation_after_logical_pixels": 0.14058278516669453,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.0653051053743097,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "front corner upright",
+          "a": [
+            697,
+            965
+          ],
+          "b": [
+            697,
+            1100
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              697,
+              965
+            ],
+            [
+              697,
+              1100
+            ]
+          ],
+          "points_logical": [
+            [
+              36.13210702341137,
+              64.53284038192461
+            ],
+            [
+              36.13210702341137,
+              73.55825518962662
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 0.6689067247340156,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Portal",
+      "station": 0,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Portal/Portal-Generated01.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Portal/Portal-Generated01.png",
+      "source_sha256": "f80fbb19190393b9a88a091c55aab9c756b2b9d8bea8cddb3c6c5301c13a3a0a",
+      "source_canvas": [
+        984,
+        1599
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        984,
+        1599
+      ],
+      "source_alpha128_bounds": [
+        123,
+        46,
+        913,
+        1575
+      ],
+      "requested_logical_width": 124,
+      "logical_canvas": [
+        124,
+        199
+      ],
+      "source_pivot_uv": [
+        0.5,
+        0.87
+      ],
+      "logical_pivot": [
+        61.99999999999999,
+        170.36023823258998
+      ],
+      "calibrated_pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "pivot_uv": [
+        0.49999999999999994,
+        0.8560815991587436
+      ],
+      "fit_source_slopes": {
+        "up": -0.7544204322200393,
+        "down": 0.848314606741573
+      },
+      "forward_affine": {
+        "k": -0.04487773018306562,
+        "s": 0.9559215023030714,
+        "min_y": -44.15968650013657,
+        "unpadded_height": 1572.6781686827476,
+        "padded_height": 1579.1612903225807
+      },
+      "inverse_uv": [
+        0.02889051523739498,
+        1.033131956682431,
+        -0.02889051523739498
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 1.7812082583336135,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "lintel upper long rim",
+          "a": [
+            168,
+            431
+          ],
+          "b": [
+            677,
+            47
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              168,
+              431
+            ],
+            [
+              677,
+              47
+            ]
+          ],
+          "points_logical": [
+            [
+              21.17073170731707,
+              56.53371648366733
+            ],
+            [
+              85.3130081300813,
+              7.397882061007359
+            ]
+          ],
+          "angle_before_degrees": -37.03164816206533,
+          "angle_after_degrees": -37.45371955710514,
+          "endpoint_deviation_before_logical_pixels": 0.7455905202209538,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.11340384847189,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel short far end",
+          "a": [
+            677,
+            47
+          ],
+          "b": [
+            855,
+            198
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              677,
+              47
+            ],
+            [
+              855,
+              198
+            ]
+          ],
+          "points_logical": [
+            [
+              85.3130081300813,
+              7.397882061007359
+            ],
+            [
+              107.74390243902438,
+              24.580944000562322
+            ]
+          ],
+          "angle_before_degrees": 40.30842843417321,
+          "angle_after_degrees": 37.45371955710516,
+          "endpoint_deviation_before_logical_pixels": 1.8453933449978819,
+          "endpoint_deviation_after_logical_pixels": 7.105427357601002e-15,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2265103229170147,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel lower long rim",
+          "a": [
+            355,
+            578
+          ],
+          "b": [
+            854,
+            203
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              355,
+              578
+            ],
+            [
+              854,
+              203
+            ]
+          ],
+          "points_logical": [
+            [
+              44.735772357723576,
+              73.184033898805
+            ],
+            [
+              107.61788617886178,
+              25.188907587930824
+            ]
+          ],
+          "angle_before_degrees": -36.92497207250216,
+          "angle_after_degrees": -37.35288704156109,
+          "endpoint_deviation_before_logical_pixels": 0.9143963032824052,
+          "endpoint_deviation_after_logical_pixels": 0.17536755338383614,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.11340384847189,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "lintel short near end",
+          "a": [
+            169,
+            436
+          ],
+          "b": [
+            355,
+            579
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              169,
+              436
+            ],
+            [
+              355,
+              579
+            ]
+          ],
+          "points_logical": [
+            [
+              21.296747967479675,
+              57.130369423591326
+            ],
+            [
+              44.735772357723576,
+              73.30449555153425
+            ]
+          ],
+          "angle_before_degrees": 37.55370227357197,
+          "angle_after_degrees": 34.607661574701744,
+          "endpoint_deviation_before_logical_pixels": 0.06499081697550056,
+          "endpoint_deviation_after_logical_pixels": 1.7812082583336135,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 2.2265103229170147,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "right jamb upright",
+          "a": [
+            765,
+            438
+          ],
+          "b": [
+            765,
+            1021
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              765,
+              438
+            ],
+            [
+              765,
+              1021
+            ]
+          ],
+          "points_logical": [
+            [
+              96.40243902439023,
+              54.0007197905851
+            ],
+            [
+              96.40243902439023,
+              124.22986333173716
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 1.2611697645150506,
+          "after_within_one_logical_pixel": true
+        }
+      ]
+    },
+    {
+      "family": "Canopy",
+      "station": 7,
+      "source": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Canopy/Canopy-Generated03.png",
+      "source_file": "ArtSource/LobbyRestart/ArcadeSanctuary-20261009/Canopy/Canopy-Generated03.png",
+      "source_sha256": "b278fc04e36143019f74eecfb76b900cafa26c167a7d8cbc413d057dd9188354",
+      "source_canvas": [
+        1315,
+        1196
+      ],
+      "source_mode": "RGBA",
+      "source_dimensions": [
+        1315,
+        1196
+      ],
+      "source_alpha128_bounds": [
+        76,
+        92,
+        1295,
+        1147
+      ],
+      "requested_logical_width": 214,
+      "logical_canvas": [
+        214,
+        275
+      ],
+      "source_pivot_uv": [
+        0.606,
+        0.96
+      ],
+      "logical_pivot": [
+        129.684,
+        246.96970272840306
+      ],
+      "calibrated_pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "pivot_uv": [
+        0.606,
+        0.898071646285102
+      ],
+      "fit_source_slopes": {
+        "up": -0.4973544973544973,
+        "down": 0.72
+      },
+      "forward_affine": {
+        "k": -0.14010409495152365,
+        "s": 1.2585396362090302,
+        "min_y": -184.2368848612536,
+        "unpadded_height": 1689.4502897672537,
+        "padded_height": 1689.836448598131
+      },
+      "inverse_uv": [
+        0.12239917892091794,
+        1.1226557264839536,
+        -0.12239917892091794
+      ],
+      "projection_arithmetic_checks": {
+        "source_corners_inside_logical_canvas": true,
+        "normalized_pivot_inside_canvas": true,
+        "maximum_inverse_roundtrip_error_source_pixels": 2.2737367544323206e-13,
+        "fit_edge_error_below_one_e_minus_8_logical_pixels": true
+      },
+      "maximum_review_endpoint_deviation_logical_pixels": 2.0156079296543616,
+      "all_review_traces_within_one_logical_pixel": false,
+      "whole_asset_angle_certified": false,
+      "trace_measurements": [
+        {
+          "feature": "countertop front long rim",
+          "a": [
+            654,
+            957
+          ],
+          "b": [
+            1032,
+            769
+          ],
+          "family": "up",
+          "fit": true,
+          "points_source": [
+            [
+              654,
+              957
+            ],
+            [
+              1032,
+              769
+            ]
+          ],
+          "points_logical": [
+            [
+              106.43041825095057,
+              211.07580613202262
+            ],
+            [
+              167.94524714828896,
+              163.95271328580185
+            ]
+          ],
+          "angle_before_degrees": -26.443661995327222,
+          "angle_after_degrees": -37.45371955710513,
+          "endpoint_deviation_before_logical_pixels": 16.52841604013716,
+          "endpoint_deviation_after_logical_pixels": 2.842170943040401e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop left short rim",
+          "a": [
+            504,
+            849
+          ],
+          "b": [
+            654,
+            957
+          ],
+          "family": "down",
+          "fit": true,
+          "points_source": [
+            [
+              504,
+              849
+            ],
+            [
+              654,
+              957
+            ]
+          ],
+          "points_logical": [
+            [
+              82.01977186311787,
+              192.37616611368105
+            ],
+            [
+              106.43041825095057,
+              211.07580613202262
+            ]
+          ],
+          "angle_before_degrees": 35.75388725443675,
+          "angle_after_degrees": 37.45371955710511,
+          "endpoint_deviation_before_logical_pixels": 1.1239746191020492,
+          "endpoint_deviation_after_logical_pixels": 2.4868995751603507e-14,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop rear long rim",
+          "a": [
+            504,
+            849
+          ],
+          "b": [
+            880,
+            664
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              504,
+              849
+            ],
+            [
+              880,
+              664
+            ]
+          ],
+          "points_logical": [
+            [
+              82.01977186311787,
+              192.37616611368105
+            ],
+            [
+              143.20912547528516,
+              145.91310900820966
+            ]
+          ],
+          "angle_before_degrees": -26.198167528718077,
+          "angle_after_degrees": -37.210579106634285,
+          "endpoint_deviation_before_logical_pixels": 16.767300434315928,
+          "endpoint_deviation_after_logical_pixels": 0.41070720717152653,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "countertop right short rim",
+          "a": [
+            880,
+            664
+          ],
+          "b": [
+            1032,
+            769
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              880,
+              664
+            ],
+            [
+              1032,
+              769
+            ]
+          ],
+          "points_logical": [
+            [
+              143.20912547528516,
+              145.91310900820966
+            ],
+            [
+              167.94524714828896,
+              163.95271328580185
+            ]
+          ],
+          "angle_before_degrees": 34.636308177552905,
+          "angle_after_degrees": 36.10259194896928,
+          "endpoint_deviation_before_logical_pixels": 1.8615160804365913,
+          "endpoint_deviation_after_logical_pixels": 0.9093642743272845,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": true
+        },
+        {
+          "feature": "left capital long rim",
+          "a": [
+            84,
+            609
+          ],
+          "b": [
+            213,
+            535
+          ],
+          "family": "up",
+          "fit": false,
+          "points_source": [
+            [
+              84,
+              609
+            ],
+            [
+              213,
+              535
+            ]
+          ],
+          "points_logical": [
+            [
+              13.669961977186311,
+              152.7974287285458
+            ],
+            [
+              34.66311787072243,
+              134.70013038311768
+            ]
+          ],
+          "angle_before_degrees": -29.840453817998092,
+          "angle_after_degrees": -40.76321402772038,
+          "endpoint_deviation_before_logical_pixels": 4.03910486444297,
+          "endpoint_deviation_after_logical_pixels": 2.0156079296543616,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.2934616221991995,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left capital short rim",
+          "a": [
+            84,
+            609
+          ],
+          "b": [
+            213,
+            694
+          ],
+          "family": "down",
+          "fit": false,
+          "points_source": [
+            [
+              84,
+              609
+            ],
+            [
+              213,
+              694
+            ]
+          ],
+          "points_logical": [
+            [
+              13.669961977186311,
+              152.7974287285458
+            ],
+            [
+              34.66311787072243,
+              167.26520236916215
+            ]
+          ],
+          "angle_before_degrees": 33.38147564720536,
+          "angle_after_degrees": 34.57329875756382,
+          "endpoint_deviation_before_logical_pixels": 2.2489907960019053,
+          "endpoint_deviation_after_logical_pixels": 1.6139167751574242,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 4.9318675058110095,
+          "after_within_one_logical_pixel": false
+        },
+        {
+          "feature": "left stone shaft upright",
+          "a": [
+            132,
+            742
+          ],
+          "b": [
+            132,
+            948
+          ],
+          "family": "vertical",
+          "fit": false,
+          "points_source": [
+            [
+              132,
+              742
+            ],
+            [
+              132,
+              948
+            ]
+          ],
+          "points_logical": [
+            [
+              21.481368821292772,
+              178.9429845174731
+            ],
+            [
+              21.481368821292772,
+              221.1342098578829
+            ]
+          ],
+          "angle_before_degrees": 90,
+          "angle_after_degrees": 90,
+          "endpoint_deviation_before_logical_pixels": 0.0,
+          "endpoint_deviation_after_logical_pixels": 0.0,
+          "endpoint_uncertainty_upper_bound_logical_pixels": 3.1865677707657936,
+          "after_within_one_logical_pixel": true
+        }
+      ],
+      "ground_landmarks": {
+        "left_stone_foot": {
+          "source_uv": [
+            0.164,
+            0.93
+          ],
+          "logical_pixel": [
+            35.096,
+            252.87322242860063
+          ],
+          "planar_offset_world": [
+            -283.764,
+            23.119492948063822
+          ]
+        },
+        "right_stone_foot": {
+          "source_uv": [
+            0.882,
+            0.587
+          ],
+          "logical_pixel": [
+            188.74799999999996,
+            147.32642381292644
+          ],
+          "planar_offset_world": [
+            177.1919999999999,
+            -390.22518788769764
+          ]
+        },
+        "rear_wood_mast_foot": {
+          "source_uv": [
+            0.082,
+            0.741
+          ],
+          "logical_pixel": [
+            17.548,
+            209.0352965584236
+          ],
+          "planar_offset_world": [
+            -336.408,
+            -148.55955099234768
+          ]
+        },
+        "table_front_ground_center": {
+          "source_uv": [
+            0.6,
+            0.848
+          ],
+          "logical_pixel": [
+            128.39999999999998,
+            219.7146497028327
+          ],
+          "planar_offset_world": [
+            -3.8520000000000607,
+            -106.73683467215197
+          ]
+        }
+      }
+    }
+  ]
+}

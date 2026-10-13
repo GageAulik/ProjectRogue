@@ -1,0 +1,20 @@
+Use case: style-transfer.
+Asset type: production-candidate background for the Chronicles of Styx pixel-art lobby.
+
+Input image 1 is the EDIT TARGET and exact spatial/layout authority: the current empty room background. Input image 2 (forge, workbench and anvil on transparency) is a MATERIAL/PIXEL-ART STYLE REFERENCE ONLY. Do not insert any objects from image 2 into image 1.
+
+Completely repaint the surfaces of image 1 into deliberate, crisp, richly dimensional pixel art matching the placed forge's craftsmanship. This must read as a true newly authored environmental texture pass, preserving the existing room exactly while making masonry, floor slabs and cavern rocks materially convincing. Replace the blurry flat fine-textured appearance with strong connected pixel clusters, stepped edges, broad light/mid/shadow planes and selectively placed chips and highlights.
+
+ABSOLUTE COMPOSITION LOCK:
+Keep the exact wide framing, crop, image aspect ratio, camera, room footprint and every landmark of image 1. Five pillars remain at their exact sizes and positions. Preserve the precise zigzag wall silhouette, height and block course alignment, all pillar bases and caps, existing floor tile grid and tile sizes, asymmetric room perimeter and open spaces, and every surrounding cavern formation. The square/diamond trident-and-laurel mosaic, Greek-key border, corners, proportions, motif and location remain exactly registered. No design changes, no new details altering silhouettes, no new rocks crossing onto the floor, no platform, no stairs. Repaint within the existing shapes. The existing placed game assets must continue to land correctly without moving. Use image 1 as an exact tracing foundation rather than inventing a similar room.
+
+ART TREATMENT:
+Walls and pillars: substantial worn stone blocks with coherent top/front/side planes, deep narrow recessed mortar, purposeful angular chipped corners, muted highlights and dark grounding shadows. Give each block sculpted volume like the forge stone. Floor: retain the current alternating large slabs/smaller paving and exact seams; use restrained clustered stone shading, broad irregular wear patches, occasional readable cracks and bevels instead of tiny noisy speckles. Cavern: retain the exact original silhouettes and dark masses; articulate their existing rock facets with angular connected clusters and selective subdued highlights. Mosaic: aged muted bronze/ochre inlay embedded flush in the same paving, its pattern unchanged.
+
+Maintain the existing low-key charcoal, muted slate/navy, olive weathering and aged bronze colors and original lighting direction. The room must remain dark and atmospheric but readable. Do not globally brighten it, add blue/purple lighting, or copy the forge's orange fire into the room. No glow, fog, bloom, smooth gradients or new light sources.
+
+PIXEL CRAFT:
+Clearly visible square pixels on a consistent approximately 896x504 logical whole-room canvas, with roughly 2x crisp enlargement if needed for output. Richness must come from intelligent pixel shapes and volume, not a finer detail budget. Draw every stone and rock in controlled color clusters; discrete shading steps, clear stepped contours, no anti-aliased edges, no airbrush, photographic grain, fine high-frequency noise, blurry painterly shading, patchwork mosaic filter, or coarse filter laid over unchanged art. Keep the material definition at the same apparent pixel size as the placed forge.
+
+OUTPUT:
+One complete opaque background image only, matching input image 1's aspect and framing, preferably its 1672x941 source size or the closest faithful wide canvas. No comparison panel, labels, borders, characters, props, portal, fire, furniture, golden light or watermark. Preserve the exact original spatial layout while substantially improving the surface rendering and pixel-art dimensionality.

@@ -36,15 +36,6 @@ bool ActivationHeld(const APlayerController* PC)
         || PC->IsInputKeyDown(EKeys::SpaceBar) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom));
 }
 
-TArray<FName> LaunchSettingActions(bool bTelemetry)
-{
-    if (bTelemetry)
-        return {TEXT("TogglePlaytestData"),TEXT("BackPlaytestData"),TEXT("BackPauseSettings")};
-    return {TEXT("Slider_MasterVolume"),TEXT("Slider_SoundEffects"),TEXT("Slider_CameraZoom"),
-        TEXT("Slider_InterfaceText"),TEXT("Slider_ImpactFlashes"),TEXT("Slider_CameraShake"),
-        TEXT("ToggleDamageNumbers"),TEXT("ToggleCriticalNumbers"),TEXT("ToggleHealingNumbers"),
-        TEXT("ResetView"),TEXT("OpenPlaytestData"),TEXT("BackPauseSettings")};
-}
 }
 
 void FRogueLaunchFlowState::Enter(ERogueLaunchPhase Next)
@@ -109,7 +100,8 @@ bool RogueLaunchFlow::ShouldSkipLaunch(const TCHAR* CommandLine, bool bAutomated
 {
     // A dedicated launch audit exercises this very sequence. Old world/UI
     // audits retain their existing direct entry and never acquire a new gate.
-    if (FParse::Param(CommandLine,TEXT("RogueLaunchAudit"))) return false;
+    if (FParse::Param(CommandLine,TEXT("RogueLaunchAudit"))
+        || FParse::Param(CommandLine,TEXT("RogueSettingsMenuAudit"))) return false;
     if (bAutomatedEngine || FParse::Param(CommandLine,TEXT("RogueSkipLaunch"))
         || FParse::Param(CommandLine,TEXT("RogueSmoke"))
         || FParse::Param(CommandLine,TEXT("RogueBalance"))
@@ -133,8 +125,10 @@ void URogueLaunchSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     const TCHAR* CommandLine = FCommandLine::Get();
     bSkip = RogueLaunchFlow::ShouldSkipLaunch(CommandLine,
         GIsAutomationTesting || IsRunningCommandlet() || FApp::IsUnattended() || FApp::IsBenchmarking());
-    bAuditClock = FParse::Param(CommandLine,TEXT("RogueLaunchAudit"))
-        && FParse::Param(CommandLine,TEXT("RogueLaunchFixedCapture"));
+    bAuditClock = (FParse::Param(CommandLine,TEXT("RogueLaunchAudit"))
+        && FParse::Param(CommandLine,TEXT("RogueLaunchFixedCapture")))
+        || (FParse::Param(CommandLine,TEXT("RogueSettingsMenuAudit"))
+        && FParse::Param(CommandLine,TEXT("RogueSettingsFixedCapture")));
     if (bSkip) State.BeginOnce(0.,true);
 }
 
@@ -198,34 +192,7 @@ bool ARogueHUD::HandleLaunchClick(FName Id)
         || bLaunchInputDrain || GetLaunchPhaseElapsed() < .25f || LaunchActionFrame == GFrameCounter) return true;
     if (bLaunchSettings)
     {
-        if (Id == TEXT("BackPauseSettings"))
-        {
-            bLaunchSettings = bTelemetrySettings = false;
-            DraggedSetting = FocusedSetting = NAME_None;
-            LaunchFocus = 1;
-            bLaunchInputDrain = true;
-            LaunchActionFrame = GFrameCounter;
-            FRogueAudio::Play(this,TEXT("Menu"));
-        }
-        else
-        {
-            const bool bPreviousTelemetrySettings = bTelemetrySettings;
-            if (HandleSettingClick(Id))
-            {
-                LaunchActionFrame = GFrameCounter;
-                const auto Actions = LaunchSettingActions(bTelemetrySettings);
-                FString FocusAction = Id.ToString();
-                if (FocusAction.StartsWith(TEXT("SettingUp_"))) FocusAction = TEXT("Slider_") + FocusAction.RightChop(10);
-                else if (FocusAction.StartsWith(TEXT("SettingDown_"))) FocusAction = TEXT("Slider_") + FocusAction.RightChop(12);
-                const int32 ActionIndex = Actions.IndexOfByKey(FName(*FocusAction));
-                if (bPreviousTelemetrySettings != bTelemetrySettings)
-                    LaunchSettingsFocus = bTelemetrySettings ? 0 : Actions.IndexOfByKey(FName(TEXT("OpenPlaytestData")));
-                else if (ActionIndex != INDEX_NONE) LaunchSettingsFocus = ActionIndex;
-                LaunchSettingsFocus = FMath::Clamp(LaunchSettingsFocus,0,Actions.Num()-1);
-                if (PlayerOwner && (PlayerOwner->WasInputKeyJustPressed(EKeys::LeftMouseButton)
-                    || PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton))) bLaunchKeyboardFocus = false;
-            }
-        }
+        if (HandleSettingClick(Id)) LaunchActionFrame = GFrameCounter;
         return true;
     }
     if (Id == TEXT("LaunchPlay"))
@@ -243,9 +210,7 @@ bool ARogueHUD::HandleLaunchClick(FName Id)
     else if (Id == TEXT("LaunchSettings"))
     {
         bLaunchSettings = true;
-        bTelemetrySettings = false;
-        LaunchSettingsFocus = 0;
-        DraggedSetting = FocusedSetting = NAME_None;
+        ResetSettingsMenu();
         LaunchActionFrame = GFrameCounter;
         bLaunchInputDrain = true;
         FRogueAudio::Play(this,TEXT("Menu"));
@@ -289,6 +254,11 @@ bool ARogueHUD::HandleLaunchInput(float DeltaTime)
     }
     if (Phase == ERogueLaunchPhase::Complete) return false;
     if (Phase != ERogueLaunchPhase::MainMenu || !PlayerOwner || GetLaunchPhaseElapsed() < .25f) return true;
+    if (bLaunchSettings)
+    {
+        HandleSettingsInput();
+        return true;
+    }
 
     const bool Up = PlayerOwner->WasInputKeyJustPressed(EKeys::Up) || PlayerOwner->WasInputKeyJustPressed(EKeys::W)
         || PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
@@ -300,33 +270,6 @@ bool ARogueHUD::HandleLaunchInput(float DeltaTime)
     LaunchHeldVerticalAxis = Axis;
     const bool Confirm = PlayerOwner->WasInputKeyJustPressed(EKeys::Enter) || PlayerOwner->WasInputKeyJustPressed(EKeys::SpaceBar)
         || PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
-    const bool Back = PlayerOwner->WasInputKeyJustPressed(EKeys::Escape) || PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
-
-    if (bLaunchSettings)
-    {
-        const auto Actions = LaunchSettingActions(bTelemetrySettings);
-        LaunchSettingsFocus = FMath::Clamp(LaunchSettingsFocus,0,Actions.Num()-1);
-        if (Direction)
-        {
-            LaunchSettingsFocus = (LaunchSettingsFocus+Direction+Actions.Num())%Actions.Num();
-            bLaunchKeyboardFocus = true;
-            FRogueAudio::Play(this,TEXT("UIHover"));
-        }
-        const FName Action = Actions[LaunchSettingsFocus];
-        const FString ActionText = Action.ToString();
-        if (bLaunchKeyboardFocus && ActionText.StartsWith(TEXT("Slider_")))
-            FocusedSetting = FName(*ActionText.RightChop(7));
-        const bool Left = PlayerOwner->WasInputKeyJustPressed(EKeys::Left) || PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left);
-        const bool Right = PlayerOwner->WasInputKeyJustPressed(EKeys::Right) || PlayerOwner->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right);
-        if (ActionText.StartsWith(TEXT("Slider_")) && (Left||Right))
-        {
-            bLaunchKeyboardFocus = true;
-            HandleSettingClick(FName(*((Right?FString(TEXT("SettingUp_")):FString(TEXT("SettingDown_")))+ActionText.RightChop(7))));
-        }
-        if (Back) HandleLaunchClick(bTelemetrySettings?FName(TEXT("BackPlaytestData")):FName(TEXT("BackPauseSettings")));
-        else if (Confirm && !ActionText.StartsWith(TEXT("Slider_"))) HandleLaunchClick(Action);
-        return true;
-    }
     if (Direction)
     {
         LaunchFocus = (LaunchFocus+Direction+3)%3;
@@ -343,13 +286,5 @@ bool ARogueHUD::HandleLaunchInput(float DeltaTime)
 
 void ARogueHUD::DrawLaunchSettingsFocus()
 {
-    if (!bLaunchSettings || !bLaunchKeyboardFocus || GetLaunchPhase()!=ERogueLaunchPhase::MainMenu) return;
-    const auto Actions = LaunchSettingActions(bTelemetrySettings);
-    const FName Action = Actions[FMath::Clamp(LaunchSettingsFocus,0,Actions.Num()-1)];
-    if (const FBox2D* Bounds = LaunchSettingsRegions.Find(Action))
-    {
-        const FVector2D Position = Bounds->Min;
-        const FVector2D Size = Bounds->GetSize();
-        Border(Position.X-3,Position.Y-3,Size.X+6,Size.Y+6,FLinearColor(.83f,.58f,.25f,1),2.f);
-    }
+    // All entry points now use the settings panel's shared row focus drawing.
 }

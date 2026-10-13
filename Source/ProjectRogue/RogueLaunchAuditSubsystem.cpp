@@ -96,12 +96,17 @@ bool URogueLaunchAuditSubsystem::Click(ARogueHUD* H,FName Id)
     FVector2D Min(Width,Height),Max(-1,-1);
     for(int32 Y=4;Y<Height;Y+=8)for(int32 X=4;X<Width;X+=8)if(Hit->Contains(FVector2D(X,Y)))
     {Min.X=FMath::Min(Min.X,double(X));Min.Y=FMath::Min(Min.Y,double(Y));Max.X=FMath::Max(Max.X,double(X));Max.Y=FMath::Max(Max.Y,double(Y));}
-    const FVector2D Center=(Min+Max)*.5;
-    const auto* Actual=H->GetHitBoxAtCoordinates(Center,true);
+    FVector2D Center=(Min+Max)*.5;
+    if(Id.ToString().StartsWith(TEXT("Slider_")))
+        if(const FBox2D* Track=H->SettingsSliderTracks.Find(FName(*Id.ToString().Mid(7))))
+            Center=H->SettingsOrigin+Track->GetCenter()*H->SettingsScale;
+    const FVector2D ScreenCenter=H->CanvasToScreen(Center);
+    const auto* Actual=H->GetHitBoxAtScreenCoordinates(ScreenCenter,true);
     const bool bCorrect=Max.X>=0&&Actual&&Actual->GetName()==Id;
-    if(auto* PC=UGameplayStatics::GetPlayerController(this,0))PC->SetMouseLocation(FMath::RoundToInt(Center.X),FMath::RoundToInt(Center.Y));
-    const bool bSent=bCorrect&&H->UpdateAndDispatchHitBoxClickEvents(Center,IE_Pressed);
-    H->UpdateAndDispatchHitBoxClickEvents(Center,IE_Released);
+    if(auto* PC=UGameplayStatics::GetPlayerController(this,0))PC->SetMouseLocation(FMath::RoundToInt(ScreenCenter.X),FMath::RoundToInt(ScreenCenter.Y));
+    H->Pointer=(Center-H->UIOrigin)/H->UIScale;
+    const bool bSent=bCorrect&&H->UpdateAndDispatchHitBoxClickEvents(ScreenCenter,IE_Pressed);
+    H->UpdateAndDispatchHitBoxClickEvents(ScreenCenter,IE_Released);
     Check(bCorrect&&bSent,TEXT("Real screen-coordinate click: ")+Id.ToString());return bCorrect&&bSent;
 }
 bool URogueLaunchAuditSubsystem::Key(ARogueHUD* H,APlayerController* PC,const FKey& Input)
@@ -265,17 +270,22 @@ void URogueLaunchAuditSubsystem::Tick(float DeltaTime)
     if(Stage==11)
     {
         if(!Shot(H,TEXT("08-Settings-Mouse.png")))return;
-        SoundEffectsBefore=Settings->SoundEffectsVolume;MasterVolumeBefore=Settings->MasterVolume;CameraWidthBefore=Settings->CameraWidth;
-        if(!Click(H,TEXT("SettingDown_SoundEffects"))){Finish(H,G);return;}
-        Check(H->LaunchSettingsFocus==1&&H->FocusedSetting==TEXT("SoundEffects")
-            &&FMath::IsNearlyEqual(Settings->SoundEffectsVolume,SoundEffectsBefore-.05f),
-            TEXT("A mouse adjustment focuses its actual Sound effects row and changes it by five percent"));
+        if(!Click(H,TEXT("SettingsCategory_6"))){Finish(H,G);return;}
+        Stage=110;return;
+    }
+    if(Stage==110)
+    {
+        MasterVolumeBefore=Settings->MasterVolume;CameraWidthBefore=Settings->CameraWidth;
+        if(!Click(H,TEXT("Slider_SoundEffects"))){Finish(H,G);return;}
+        SoundEffectsBefore=Settings->SoundEffectsVolume;
+        Check(H->SettingsPage==6&&H->FocusedSetting==TEXT("SoundEffects")&&SoundEffectsBefore<.95f,
+            TEXT("An audio-track click focuses its actual Sound effects row and changes its value"));
         Stage=100;return;
     }
     if(Stage==100)
     {
         Key(H,PC,EKeys::Right);
-        Check(FMath::IsNearlyEqual(Settings->SoundEffectsVolume,SoundEffectsBefore)
+        Check(Settings->SoundEffectsVolume>SoundEffectsBefore
             &&FMath::IsNearlyEqual(Settings->MasterVolume,MasterVolumeBefore)
             &&FMath::IsNearlyEqual(Settings->CameraWidth,CameraWidthBefore),
             TEXT("Keyboard Right changes the mouse-focused audio row once and leaves master volume and camera zoom intact"));
@@ -283,7 +293,13 @@ void URogueLaunchAuditSubsystem::Tick(float DeltaTime)
     }
     if(Stage==101)
     {
-        if(!Click(H,TEXT("BackPauseSettings"))){Finish(H,G);return;}
+        if(!Click(H,TEXT("SettingsBack"))){Finish(H,G);return;}
+        Check(H->SettingsPage==-1&&H->IsLaunchSettingsOpen(),TEXT("Audio Back restores the category menu"));
+        Stage=102;return;
+    }
+    if(Stage==102)
+    {
+        if(!Click(H,TEXT("SettingsBack"))){Finish(H,G);return;}
         Check(!H->IsLaunchSettingsOpen()&&G->Phase==ERoguePhase::Preparation,TEXT("Settings Back returns to the opening without entering an expedition"));
         H->MainMenuTitle=TEXT("YOUR GAME TITLE");Stage=12;SegmentFrame=0;return;
     }

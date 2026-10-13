@@ -1,0 +1,45 @@
+{
+  "status": "preview revision; regenerated Hoplite sequences preferred by user, game integration not authorized",
+  "characters": 4,
+  "states": [
+    "idle",
+    "move",
+    "attack",
+    "dodge",
+    "hit",
+    "death"
+  ],
+  "authoredPoses": 96,
+  "facingDirections": 1,
+  "gameIntegration": false,
+  "checks": [
+    "source hashes match masks",
+    "unique nonoverlapping pose ownership",
+    "pixel-grid sampling before enlargement",
+    "all six state controls exercised",
+    "pause and frame inspection checked",
+    "normal and half speed checked",
+    "3x and4x scale checked",
+    "light/dark transparency inspected",
+    "replacement clip source loading exercised",
+    "revised archer attack frame 3 inspected",
+    "revised wolf death ground alignment inspected",
+    "new Hoplite move sequence played at half speed",
+    "preview zoom and anchors stable throughout clip playback",
+    "new wolf image has zero visible boundary pixels",
+    "user-visible stale preview tab refreshed and new idle/wolf verified",
+    "new idle body height43logical and stable feet/head verified"
+  ],
+  "screenshot": "Atalanta-Idle-Verified.jpg",
+  "imageGeneration": "built-in",
+  "revision": "Atalanta idle regenerated with smaller braid, visible quiver and stable pose alignment",
+  "replacementHopliteClips": [
+    "move",
+    "attack",
+    "dodge",
+    "hit"
+  ],
+  "replacementAtalantaClips": [
+    "idle"
+  ]
+}

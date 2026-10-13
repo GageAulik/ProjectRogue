@@ -1,0 +1,4 @@
+Clean the alpha of this finished pixel-art menu banner. Preserve the banner's complete design and all main pixels: continuous Greek bronze top and bottom rails, dark crimson center, symmetrical olive-gold laurels and scroll ends, no subtitle plate and no lettering. Outside the actual complete banner silhouette every pixel must be fully transparent; remove all faint stray specks, faint ghost remnants and colored fringe outside the silhouette. Use hard-edged square pixel alpha, no semitransparent halos. Keep the entire ornament, no clipping or cut-off leaves. Make the canvas closely fit the full intact banner with a small clean transparent margin, roughly 6:1 wide aspect ratio. Do not redesign the banner.
+
+Generation mode: built-in image_gen; transparent_background=true.
+Edit target: MenuBanner-Generated.png. Final saved artwork: MenuBanner.png.

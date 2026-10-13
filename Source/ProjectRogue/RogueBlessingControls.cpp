@@ -74,7 +74,8 @@ void ARogueHUD::DrawBlessingActions(ARogueGameMode* Game)
             Armed?FLinearColor(1.1f,1.f,.74f,1):FLinearColor::White;
         if(Enabled&&Hover&&PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton))
             FrameTint=FrameTint*FLinearColor(.86f,.86f,.86f,1.f);
-        ArtFrame(TEXT("Button"),24,10,X,Y,W,95,FrameTint);
+        // Compact action tiles need a quiet rim, not long-button endcaps.
+        ThemeFrame(ERogueUIFrameRole::Panel,X,Y,W,95,false,false,true,Accent,true,FrameTint);
         BeginKeywordSource(FName(*(TEXT("BlessingAction_")+D.Id.ToString())),D.Name,
             FBox2D(FVector2D(X,Y),FVector2D(X+W,Y+155)),D.Description);
         BlessingActionIcon(D.Id,X+16,Y+18,37,Accent);

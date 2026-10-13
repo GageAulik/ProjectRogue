@@ -46,6 +46,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, meta=(ClampMin="1")) int32 Rows = 8;
     UPROPERTY(EditAnywhere, BlueprintReadOnly) TMap<ERogueAnimationState, FRogueAnimationClip> Clips;
     UPROPERTY(EditAnywhere, BlueprintReadOnly) TMap<int32, FRogueAnimationFrame> FrameLayouts;
+    /** Optional physical size of the whole atlas. Native pixel art keeps one scale across poses and padding. */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly) FVector2D AtlasWorldSize = FVector2D::ZeroVector;
+    FVector2D GetAtlasWorldSize(float LegacyCellWidth, float LegacyCellHeight) const;
+    bool HasAuthoredPixelScale() const { return AtlasWorldSize.X > 0.f && AtlasWorldSize.Y > 0.f; }
     FRogueAnimationFrame GetFrameLayout(int32 Frame) const;
     const FRogueAnimationClip* FindClip(ERogueAnimationState State) const { return Clips.Find(State); }
     bool IsValidProfile() const;

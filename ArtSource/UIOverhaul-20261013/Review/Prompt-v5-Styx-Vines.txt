@@ -1,0 +1,23 @@
+Use case: precise-object-edit.
+Asset type: Chronicles of Styx UI art-review mockup, Campfire screen, revision 5.
+INPUTS: Image 1 is the edit target Campfire-Concept-v4.png and the STRICT COLOR PALETTE MASTER. Image 2 is our own game's Ornaments-Review-Dark.png, supplied ONLY for Greek-underworld motif vocabulary (laurel, obol coin, spear, little funeral mask), NOT its much brighter colors.
+
+PRIMARY REQUEST: Completely redesign the large decorative outer body border in OUR OWN Chronicles of Styx style with WEIRD UNDERWORLD VINES, while retaining the EXACT SAME dark palette, overall shadow depth, ornate richness, and clear margins of Image 1. This must be an unmistakably NEW border silhouette and carving design, not the same beast-head frame with a few vines added.
+
+BORDER DESIGN: Build a continuous original frame from ancient chipped Greek funerary rails almost swallowed by black, sinewy, impossible climbing vines. Thick twisted roots braid around the outside rails, split into small hooked thorn tendrils, curl back through hollow knots and grow over carved stone/iron meander bands. Vine bark is charred charcoal with faint existing warm-gray edge planes; tendril recesses are pitch black. Let a few crooked laurel-like leaves emerge from the tendrils in the very dark desaturated olive already present in Image 1. Design different but balanced tangles down left and right sides, with strange knotted root crowns at the top corners and dense intertwined roots hugging the lower corners. Nest understated worn obol-shaped discs, broken Greek-key fragments and small spearhead-shaped metal ties INTO the vines. These are frame decoration, not new icons or buttons.
+Replace the current beast/dragon-headed corner finials, large hanging sword, duplicated ragged banners and chains completely with this authored vine-and-Greek-ruin construction. The new frame should feel ancient, eerie, organic, dimensional and distinctly Styx. Keep the body frame approximately as substantial as Image1 so it still has its dark flair. Outer vines can make an irregular silhouette; the inner edge stays clean and rectangular. Do not thicken into the content. A small dark funerary bowl with the existing muted amber light may nest in each top root knot if it helps preserve the earlier tiny light accents; avoid lantern silhouettes copied from the old border.
+
+PALETTE LOCK: Reuse Image1's exact black, charcoal, blackened umber, dull warm-gray metal edges, sparse muted old-gold glints, existing dark olive, dark crimson and ivory. Keep approximately the same luminance hierarchy and balance: border mostly black and charcoal; highlights tiny and selective. DO NOT recolor it all bronze. DO NOT add green glowing vines, purple, blue lighting, lush green foliage, bright gold surfaces, white stone, more saturation, a warm sepia wash, or a lighter overall border. New organic vines must use the SAME shadow/material colors already present in the target.
+
+INVARIANTS: Preserve every interior element and its position from Image1: all four character sprites, the large wolf sword, current coarse jagged fire/log base, Atalanta text, descriptions, four DIAMOND frames with their upright icons, labels/values, divider lines, bottom Back and Select controls. No new floating corner focus brackets/chevrons. Keep the selected button's integrated ember edge treatment. Preserve the Equipment-family header as it is: dark crimson straight inset, muted olive laurels, thin blackened rails, small angled sword standards and red pennants. Blend the new border roots around its outer mounting points, without redesigning the banner itself. The banner is the only place the existing small sword/pennant motifs remain.
+
+Exact text stays:
+CAMPFIRE
+ATALANTA
+Bow / Level 1
+Every third volley gains one chain jump.
+Swift Step moves faster during a dodge.
+Life / 90 ; Stamina / 100 ; Dodge / Swift Step ; Innate / Windborne.
+BACK [TAB] ; SELECT.
+Change the small external footer to UI ART REVIEW — REVISION 5.
+CRISP PIXEL ART: deliberate connected clusters, stepped silhouettes, deep overlapping roots, defined lit/mid/shadow planes. No smooth airbrushed vines, no photorealism, no generic vector scrollwork. Full uncropped landscape menu on black. This is preview artwork for approval, not game implementation.

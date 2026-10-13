@@ -8,6 +8,7 @@
 #include "RoguePowerScrollMarkerMotion.h"
 #include "RogueQuestNavigation.h"
 #include "RogueLaunchFlow.h"
+#include "RogueUITheme.h"
 #include "RogueHUD.generated.h"
 
 class URogueCharacterDefinition;
@@ -33,6 +34,7 @@ class PROJECTROGUE_API ARogueHUD : public AHUD
     friend class URogueRefinementPickupAudit;
     friend class URogueUnifiedUIAuditSubsystem;
     friend class URogueLaunchAuditSubsystem;
+    friend class URogueSettingsMenuAudit;
 
 public:
     UPROPERTY(EditAnywhere, Config, Category="Launch Menu") FString MainMenuTitle = TEXT("Chronicles of Styx");
@@ -52,6 +54,11 @@ public:
     virtual void DrawHUD() override;
     virtual void NotifyHitBoxClick(FName BoxName) override;
     virtual void NotifyHitBoxRelease(FName BoxName) override;
+    // Canvas hitboxes/drawing are local to the constrained camera view. Mouse
+    // input and engine click dispatch use full viewport pixels.
+    FVector2D CanvasToScreen(FVector2D Position) const { return Position + CanvasScreenOrigin; }
+    FVector2D ScreenToCanvas(FVector2D Position) const { return Position - CanvasScreenOrigin; }
+    const FHUDHitBox* GetHitBoxAtScreenCoordinates(FVector2D Position, bool bConsumingInput = false) const;
     bool IsStartupTelemetryPromptOpen() const;
     bool IsStartupTelemetryInputBlocked() const;
     bool HandleStartupTelemetryInput();
@@ -76,7 +83,14 @@ public:
             FName(TEXT("AscensionGoddessLeft")),FName(TEXT("AscensionGoddessRight")),FName(TEXT("MenuShrine")),
             FName(TEXT("MenuOptions")),FName(TEXT("MenuReroll")),FName(TEXT("MenuBanish")),FName(TEXT("MenuLock")),FName(TEXT("MenuCrest")),FName(TEXT("AscensionTreeScene"))})
             if(!UIArt.FindRef(Name)) return false;
-        return TalentLockedMaterials.Num()==5 && HasWayfarerArt();
+        return TalentLockedMaterials.Num()==5 && HasWayfarerArt() && HasUIThemeArt();
+    }
+    bool HasUIThemeArt() const
+    {
+        for(FName Name:{FName(TEXT("ThemePanelFrame")),FName(TEXT("ThemeMenuBanner")),FName(TEXT("ThemeButtonFrame")),
+            FName(TEXT("ThemeTraitDiamond")),FName(TEXT("ThemeEquipmentSlot"))})
+            if(!UIArt.FindRef(Name))return false;
+        return true;
     }
     bool HasImportedFonts() const;
     bool HasChronicleArt() const { return IsValid(ChronicleMeters); }
@@ -95,7 +109,11 @@ public:
     int32 GetGiftFocus() const { return GiftFocus; }
     int32 GetGiftHover() const { return GiftHover; }
     bool IsPauseSettingsOpen() const { return bPauseSettings; }
-    void ClosePauseSettings() { bPauseSettings = false; }
+    void ClosePauseSettings();
+    bool IsSettingsMenuOpen() const;
+    bool HandleSettingsInput();
+    void ResetSettingsMenu();
+    void SettingsBack();
     bool IsTalentTreeOpen() const;
     void HandleTalentInput(float DeltaTime);
     bool HandleGearInput(float DeltaTime);
@@ -303,6 +321,22 @@ private:
     bool bTelemetrySettings = false;
     FName DraggedSetting;
     FName FocusedSetting;
+    int32 SettingsPage = -1;
+    int32 SettingsFocus = 0;
+    int32 SettingsResolutionPage = 0;
+    bool bSettingsKeyboardFocus = false;
+    bool bSettingsInputDrain = false;
+    bool bSettingsQuitConfirm = false;
+    uint64 SettingsActionFrame = MAX_uint64;
+    int32 SettingsHeldAxis = 0;
+    double SettingsRepeatAt = 0.;
+    FVector2D SettingsLastPointer = FVector2D(-1000,-1000);
+    FVector2D SettingsOrigin = FVector2D::ZeroVector;
+    float SettingsScale = 1.f;
+    TArray<FName> SettingsActions;
+    TMap<FName,FBox2D> SettingsRegions;
+    TMap<FName,FBox2D> SettingsSliderTracks;
+    TMap<FName,FString> SettingsHelp;
     int32 WorldChoiceFocus = 0;
     bool WorldChoiceKeyboardFocus = false;
     FVector2D WorldChoiceLastPointer = FVector2D(-1000,-1000);
@@ -322,6 +356,7 @@ private:
     float ReadingScale = 1.f;
     float TextDPI = 1.f;
     FVector2D UIOrigin = FVector2D::ZeroVector;
+    FVector2D CanvasScreenOrigin = FVector2D::ZeroVector;
     FVector2D Pointer = FVector2D(-1000.f, -1000.f);
     TMap<FName,FBox2D> BuildHoverRegions;
     FName BuildHoverId;
@@ -377,7 +412,12 @@ private:
     void Ornament(int32 Index, float X, float Y, float W, float H, FLinearColor Tint = FLinearColor::White);
     void PowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
     bool SampledMasteryIcon(int32 Cell,float X,float Y,float Size,FLinearColor Tint,bool bDiamond=false,bool bMuted=false);
+    void SampledPowerAtlasIcon(FName AtlasName,int32 Cell,int32 Columns,float X,float Y,float Size,FLinearColor Tint,bool bDiamond);
     void PixelIconFrame(float X,float Y,float Size,bool bEmphasized=false);
+    void ThemeFrame(ERogueUIFrameRole FrameRole,float X,float Y,float W,float H,bool bHover=false,bool bSelected=false,bool bEnabled=true,
+        FLinearColor Accent=FLinearColor(.70f,.48f,.23f,1),bool bFill=true,FLinearColor ArtTint=FLinearColor::White);
+    void ThemeSlotRim(float X,float Y,float Size,FLinearColor Rarity,bool bFocused=false);
+    void TraitDiamondFrame(float X,float Y,float Size,bool bFocused=false);
     void DiamondPowerIcon(int32 Index, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White);
     static bool TalentIconRegion(int32 CatalogIndex, FName& TextureName, FVector2D& UV, FVector2D& UVSize);
     void TalentIcon(int32 CatalogIndex, float X, float Y, float Size, FLinearColor Tint = FLinearColor::White, float Desaturation = 0.f);
@@ -412,6 +452,7 @@ private:
     void DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression);
     void DrawSanctuary(ARogueGameMode* Game);
     void DrawSettings(bool bFromPause = false);
+    void DrawGroundItemLabels();
     void DrawTelemetrySettings();
     void DrawStartupTelemetryPrompt();
     bool HandleStartupTelemetryClick(FName Id);

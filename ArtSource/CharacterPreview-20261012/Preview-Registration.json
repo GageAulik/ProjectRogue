@@ -1,0 +1,264 @@
+{
+  "note": "Preview-only source-pixel registration. Wider sheet cells add padding; they never change body scale. Set source_body_scale only when the authored body pixels were actually resized. Frame overrides are local to each cell and use current source pixels.",
+  "grid": [
+    4,
+    6
+  ],
+  "logical_scale": 0.17,
+  "characters": {
+    "Keiana": {
+      "source_body_scale": 1.0,
+      "body_anchor_x": 128,
+      "wide_cell_minimum_width": 320,
+      "wide_cell_minimum_aspect_ratio": 1.2,
+      "wide_cell_body_anchor_x": 140,
+      "ground_local_y": [
+        251,
+        230,
+        242,
+        234,
+        215,
+        199
+      ],
+      "frame_anchor_overrides": {
+        "0": {
+          "y": 176.0,
+          "x": 118.0
+        },
+        "1": {
+          "y": 176.0,
+          "x": 106.0
+        },
+        "2": {
+          "y": 176.0,
+          "x": 110.5
+        },
+        "3": {
+          "y": 176.0,
+          "x": 106.5
+        },
+        "4": {
+          "y": 162.333333
+        },
+        "5": {
+          "y": 164.333333
+        },
+        "6": {
+          "y": 166.333333
+        },
+        "7": {
+          "y": 165.333333
+        },
+        "8": {
+          "y": 157.666667
+        },
+        "9": {
+          "y": 166.666667
+        },
+        "10": {
+          "y": 166.666667
+        },
+        "11": {
+          "y": 165.666667
+        },
+        "12": {
+          "y": 156.0
+        },
+        "13": {
+          "y": 156.0
+        },
+        "14": {
+          "y": 156.0
+        },
+        "15": {
+          "y": 156.0
+        },
+        "16": {
+          "y": 150.333333
+        },
+        "17": {
+          "y": 152.333333
+        },
+        "18": {
+          "y": 153.333333
+        },
+        "19": {
+          "y": 152.333333
+        },
+        "20": {
+          "y": 149.666667
+        },
+        "21": {
+          "y": 140.666667
+        },
+        "22": {
+          "y": 144.666667
+        },
+        "23": {
+          "y": 141.666667
+        }
+      },
+      "logical_scale": 0.23,
+      "source_size": [
+        1536,
+        1024
+      ],
+      "source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "body_anchor_x_source": 110,
+      "ground_local_y_source": [
+        176.0,
+        166.333333,
+        166.666667,
+        156.0,
+        153.333333,
+        149.666667
+      ],
+      "registration_note": "Final wild-wolf revision on a 1536 by 1024 canvas with 4 by 6 poses. Standing body height 144\u2013145 source pixels becomes 33.1\u201333.4 logical pixels at 0.23. Canvas width and greatsword length do not set body scale. Grounded poses follow paw baselines; attack lunge and dodge retain a shared groundline, and idle foot anchors correct minor source placement drift."
+    },
+    "Atalanta": {
+      "frame_anchor_overrides": {
+        "10": {
+          "x": 139
+        }
+      },
+      "registration_note": "Attack sourcepose10 is shifted11source pixels to the right relative to its draw/recovery neighbors. Its local anchor moves128 to139; fixedfootbaseline770 is retained. This reduces whole-body snapping without altering the release drawing. Any measured Attack-Revision clip supersedes this fallback."
+    }
+  },
+  "clips": {
+    "Hoplite-Attack-Revision": {
+      "source_sha256": "2d89e1ee0b6d117e35198ca5101d73fc8cb22b9ecba856b1fc30045133a8ba10",
+      "source_size": [
+        2172,
+        724
+      ],
+      "logical_scale": 0.085,
+      "registration_note": "Same source-to-logical ratio across the three replacement strips to preserve helmet and armor size. Crouches retain their shorter silhouette. Source groundline is shared across this clip; foot anchors do not follow spear extents.",
+      "frame_anchor_overrides": {
+        "0": {
+          "x": 271.5,
+          "y": 573
+        },
+        "1": {
+          "x": 271.5,
+          "y": 573
+        },
+        "2": {
+          "x": 271.5,
+          "y": 573
+        },
+        "3": {
+          "x": 271.5,
+          "y": 573
+        }
+      }
+    },
+    "Hoplite-Dodge-Revision": {
+      "source_sha256": "e25419606d2b027db6f7f85763cb54c8022b724da67bdd2357c72f239dcac7f7",
+      "source_size": [
+        2172,
+        724
+      ],
+      "logical_scale": 0.085,
+      "registration_note": "Same source-to-logical ratio across the three replacement strips to preserve helmet and armor size. Crouches retain their shorter silhouette. Source groundline is shared across this clip; foot anchors do not follow spear extents.",
+      "frame_anchor_overrides": {
+        "0": {
+          "x": 271.5,
+          "y": 652
+        },
+        "1": {
+          "x": 271.5,
+          "y": 652
+        },
+        "2": {
+          "x": 271.5,
+          "y": 652
+        },
+        "3": {
+          "x": 271.5,
+          "y": 652
+        }
+      }
+    },
+    "Hoplite-Hit-Revision": {
+      "source_sha256": "4bff412fa823bdda418fbb827b4bc2093b5a9b7c44f674c374ad84f868328bfc",
+      "source_size": [
+        2172,
+        724
+      ],
+      "logical_scale": 0.085,
+      "registration_note": "Same source-to-logical ratio across the three replacement strips to preserve helmet and armor size. Crouches retain their shorter silhouette. Source groundline is shared across this clip; foot anchors do not follow spear extents.",
+      "frame_anchor_overrides": {
+        "0": {
+          "x": 271.5,
+          "y": 661
+        },
+        "1": {
+          "x": 271.5,
+          "y": 661
+        },
+        "2": {
+          "x": 271.5,
+          "y": 661
+        },
+        "3": {
+          "x": 271.5,
+          "y": 661
+        }
+      }
+    },
+    "Hoplite-Move-Revision": {
+      "source_sha256": "47fe07220da0e3cdcc44ea29bfa58156b0e608bed2937a21a5e0070aac393e66",
+      "source_size": [
+        2172,
+        724
+      ],
+      "logical_scale": 0.085,
+      "registration_note": "Matches the other corrected Hoplite strips at0.085 logical pixels per source pixel. Fixed groundline preserves the drawn running leg cycle; no normalization to the raised foot or spear tip.",
+      "frame_anchor_overrides": {
+        "0": {
+          "x": 271.5,
+          "y": 660
+        },
+        "1": {
+          "x": 271.5,
+          "y": 660
+        },
+        "2": {
+          "x": 271.5,
+          "y": 660
+        },
+        "3": {
+          "x": 271.5,
+          "y": 660
+        }
+      }
+    },
+    "Atalanta-Idle-Revision": {
+      "source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+      "source_size": [
+        2172,
+        724
+      ],
+      "logical_scale": 0.068,
+      "registration_note": "Four revised idle drawings have matching 632-source-pixel body height, rendered as 42.98 logical pixels to match the original 42.84. Fixed source groundline and per-pose foot-midpoint anchors remove source placement drift while retaining the subtle idle drawing. Head tops remain level; anchored whole-body centroid variation stays below 0.07 logical pixels.",
+      "frame_anchor_overrides": {
+        "0": {
+          "x": 310.5,
+          "y": 681
+        },
+        "1": {
+          "x": 283.5,
+          "y": 681
+        },
+        "2": {
+          "x": 255.0,
+          "y": 681
+        },
+        "3": {
+          "x": 226.5,
+          "y": 681
+        }
+      }
+    }
+  }
+}

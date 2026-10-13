@@ -364,7 +364,11 @@ bool FRogueAnimationTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Dodge immediately cancels an unreleased attack"), Hero->bAttackPending);
         TestTrue(TEXT("Dodge uses its own authored frames"), Hero->Sprite->GetAnimationState() == ERogueAnimationState::Dodge);
         Hero->Sprite->AdvanceAnimation(.1f);
-        TestTrue(TEXT("A dodge progresses through roll poses"), Hero->Sprite->GetFrameIndex() >= 18);
+        const auto* DodgeClip = Hero->Sprite->GetAnimationProfile()->FindClip(ERogueAnimationState::Dodge);
+        if (TestNotNull(TEXT("The selected character has an authored dodge clip"), DodgeClip))
+            TestTrue(TEXT("A dodge progresses through its own poses"),
+                Hero->Sprite->GetFrameIndex() >= DodgeClip->FirstFrame + DodgeClip->FrameCount / 2 &&
+                Hero->Sprite->GetFrameIndex() < DodgeClip->FirstFrame + DodgeClip->FrameCount);
     }
     Enemy->TakeHit(2000.f);
     TestTrue(TEXT("Lethal hit removes combat eligibility immediately"), Enemy->bDead);
@@ -398,7 +402,9 @@ bool FRogueCasterAndRelicsTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Hecate can be selected on an isolated transient profile"), Mode->Progression->SelectCharacter(TEXT("Hecate")));
     Hero->ResetForRun();
     TestTrue(TEXT("Hecate uses a magical primary and blink identity"), Hero->IsMagicalPrimary() && Hero->bBlinkDodge);
-    TestTrue(TEXT("Equipped staff selects Hecate's own animation sheet"), Hero->Sprite->GetAnimationProfile()->Texture.ToString().Contains(TEXT("HecateStaff")));
+    const auto* EquippedProfile=Hero->Sprite->GetAnimationProfile();
+    TestTrue(TEXT("Equipped staff selects Hecate's approved animation sheet"), EquippedProfile&&
+        EquippedProfile->Texture.ToString()==TEXT("/Game/Art/Characters20261012/T_Hecate.T_Hecate"));
     Mode->Phase = ERoguePhase::Playing; Mode->bInSanctuary = false;
     Mode->BoonRanks.Init(0,URogueDivinity::GetDefinitions().Num()); Mode->LootChance = 0.f;
     Hero->SetActorLocation(FVector::ZeroVector); Hero->SetMoveInput(FVector2D(1,0));

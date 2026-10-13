@@ -1,0 +1,389 @@
+{
+  "method": "Read-only local mean-normalized luminance template correlation. Patches sampled every 2 source pixels; integer shifts searched from -8 through +8 on both axes. This detects local image-pattern translations, not exact vector geometry or pixel-grid authoring.",
+  "original": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Background.png",
+  "candidate": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Background-Pixel-20261012\\Background-Remade.png",
+  "original_sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78",
+  "candidate_sha256": "72e86b66a6e3f6cc0e4c4debd106adffbf34a4647050b78c810f159e5203d875",
+  "source_dimensions": [
+    1672,
+    941
+  ],
+  "candidate_dimensions": [
+    1672,
+    941
+  ],
+  "logical_canvas": [
+    896,
+    504
+  ],
+  "regions": [
+    {
+      "region": "West pillar cap",
+      "source_center": [
+        195,
+        274
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.899109,
+      "peak_luminance_correlation": 0.94131
+    },
+    {
+      "region": "West pillar base",
+      "source_center": [
+        195,
+        459
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.848187,
+      "peak_luminance_correlation": 0.926406
+    },
+    {
+      "region": "Northwest pillar cap",
+      "source_center": [
+        507,
+        48
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        1
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.5356
+      ],
+      "zero_offset_luminance_correlation": 0.915531,
+      "peak_luminance_correlation": 0.920033
+    },
+    {
+      "region": "Northwest pillar base",
+      "source_center": [
+        506,
+        245
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        1
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.5356
+      ],
+      "zero_offset_luminance_correlation": 0.88698,
+      "peak_luminance_correlation": 0.90261
+    },
+    {
+      "region": "Middle pillar cap",
+      "source_center": [
+        787,
+        260
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.927759,
+      "peak_luminance_correlation": 0.927759
+    },
+    {
+      "region": "Middle pillar base",
+      "source_center": [
+        788,
+        451
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.908774,
+      "peak_luminance_correlation": 0.908774
+    },
+    {
+      "region": "Northeast pillar cap",
+      "source_center": [
+        1037,
+        75
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        1
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.5356
+      ],
+      "zero_offset_luminance_correlation": 0.904227,
+      "peak_luminance_correlation": 0.909911
+    },
+    {
+      "region": "Northeast pillar base",
+      "source_center": [
+        1036,
+        279
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.864001,
+      "peak_luminance_correlation": 0.864001
+    },
+    {
+      "region": "East pillar cap",
+      "source_center": [
+        1485,
+        420
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        1
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.5356
+      ],
+      "zero_offset_luminance_correlation": 0.91825,
+      "peak_luminance_correlation": 0.935527
+    },
+    {
+      "region": "East pillar base",
+      "source_center": [
+        1485,
+        610
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.940021,
+      "peak_luminance_correlation": 0.940021
+    },
+    {
+      "region": "Mosaic top",
+      "source_center": [
+        903,
+        447
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.884388,
+      "peak_luminance_correlation": 0.884388
+    },
+    {
+      "region": "Mosaic right",
+      "source_center": [
+        1119,
+        614
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.718949,
+      "peak_luminance_correlation": 0.781887
+    },
+    {
+      "region": "Mosaic bottom",
+      "source_center": [
+        896,
+        781
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.776817,
+      "peak_luminance_correlation": 0.793778
+    },
+    {
+      "region": "Mosaic left",
+      "source_center": [
+        681,
+        613
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.852081,
+      "peak_luminance_correlation": 0.852081
+    },
+    {
+      "region": "Mosaic trident junction",
+      "source_center": [
+        899,
+        614
+      ],
+      "source_radius": 45,
+      "best_integer_offset_source_px": [
+        0,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.0,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.92537,
+      "peak_luminance_correlation": 0.92537
+    },
+    {
+      "region": "Left ground edge",
+      "source_center": [
+        103,
+        594
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.796534,
+      "peak_luminance_correlation": 0.881578
+    },
+    {
+      "region": "Right ground edge",
+      "source_center": [
+        1541,
+        720
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.882043,
+      "peak_luminance_correlation": 0.883048
+    },
+    {
+      "region": "Foreground left ground edge",
+      "source_center": [
+        469,
+        827
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.756579,
+      "peak_luminance_correlation": 0.772249
+    },
+    {
+      "region": "Foreground right ground edge",
+      "source_center": [
+        1230,
+        851
+      ],
+      "source_radius": 35,
+      "best_integer_offset_source_px": [
+        1,
+        0
+      ],
+      "best_integer_offset_logical_px": [
+        0.5359,
+        0.0
+      ],
+      "zero_offset_luminance_correlation": 0.842811,
+      "peak_luminance_correlation": 0.853747
+    }
+  ],
+  "limits": [
+    "Tone/texture changes can bias template scores or best offsets.",
+    "Results are local within the searched +/-8 source-pixel window. Visual review independently checks gross changes.",
+    "Identical dimensions and small translation estimates do not certify every drawn edge or tile as 1:1.",
+    "Source footprint traces are raster observations, not an exact camera geometry certificate."
+  ],
+  "visual_review": {
+    "result": "Layout retained convincingly at whole-room review scale; no visible macro drift requiring regeneration.",
+    "retained": [
+      "All five pillar caps and bases",
+      "Asymmetric zigzag wall arrangement",
+      "Floor perimeter and open lower exit",
+      "Trident-and-laurel mosaic and border placement",
+      "Existing cavern formation silhouettes and voids"
+    ],
+    "changed": [
+      "Brighter and warmer stone-edge highlights",
+      "More strongly grouped cavern face facets",
+      "Larger/clearer floor shading clusters and recessed paving joints"
+    ],
+    "caveat": "This is a source-art review. It does not establish gameplay-scale sampling or final in-engine visual acceptance."
+  },
+  "review_tolerance": {
+    "landmark_logical_px": 1,
+    "meaning": "About 1.87 source pixels; pragmatic manual artwork review tolerance, not a guarantee of exact geometry."
+  }
+}

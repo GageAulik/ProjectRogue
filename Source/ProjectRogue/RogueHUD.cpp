@@ -32,6 +32,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
 #include "Misc/ScopeExit.h"
+#include "SceneView.h"
 
 namespace RogueUI
 {
@@ -75,6 +76,16 @@ URogueSettings* ARogueHUD::Settings() const
     return Instance ? Instance->GetSubsystem<URogueSettings>() : nullptr;
 }
 
+const FHUDHitBox* ARogueHUD::GetHitBoxAtScreenCoordinates(FVector2D Position, bool bConsumingInput) const
+{
+    const FVector2D CanvasPosition = ScreenToCanvas(Position);
+    // Preserve AHUD's priority order and consuming-input semantics while using
+    // the same screen-to-canvas direction as its real click dispatch.
+    for (const FHUDHitBox& Hit : HitBoxMap)
+        if ((!bConsumingInput || Hit.ConsumesInput()) && Hit.Contains(CanvasPosition)) return &Hit;
+    return nullptr;
+}
+
 void ARogueHUD::SetPreparationTab(int32 Tab)
 {
     ClearKeywordInspection();
@@ -85,6 +96,7 @@ void ARogueHUD::SetPreparationTab(int32 Tab)
     ResetSalvageMode();
     if(NewTab==5 && PreparationTab!=5) ForgeTab=0;
     if(NewTab==0&&PreparationTab!=0)DestinationPreviewMap=NAME_None;
+    if(NewTab==3&&PreparationTab!=3)ResetSettingsMenu();
     PreparationTab = NewTab;
     if(NewTab==4)ResetCharacterPreview();
     SanctuaryUpgradeStatus.Reset();
@@ -118,8 +130,10 @@ void ARogueHUD::Border(float X, float Y, float W, float H, FLinearColor Color, f
 void ARogueHUD::Button(FName Id, const FString& Value, float X, float Y, float W, float H, bool bEnabled, bool bPrimary)
 {
     const bool bHover = bEnabled && Pointer.X >= X && Pointer.X <= X + W && Pointer.Y >= Y && Pointer.Y <= Y + H;
-    SelectionFrame(X,Y,W,H,bHover,bPrimary,bEnabled,RogueSelectionStyle::Bronze,2.5f);
-    const float HorizontalPadding=FMath::Clamp(W*.075f,12.f,22.f);
+    ThemeFrame(ERogueUIFrameRole::Button,X,Y,W,H,bHover,bPrimary,bEnabled,RogueSelectionStyle::Bronze);
+    // Keep live text inside the plain center, clear of the fixed end ornaments.
+    const float HorizontalPadding=FMath::Max(FMath::Clamp(W*.075f,12.f,22.f),
+        W>=H*1.4f&&H>=26.f?154.f*H/231.f+4.f:0.f);
     const float VerticalPadding=FMath::Clamp(H*.16f,5.f,8.f);
     const float InnerWidth=FMath::Max(12.f,W-HorizontalPadding*2.f);
     const float InnerHeight=FMath::Max(12.f,H-VerticalPadding*2.f);
@@ -148,7 +162,7 @@ void ARogueHUD::Bar(float X, float Y, float W, float H, float Ratio, FLinearColo
 
 void ARogueHUD::Panel(float X,float Y,float W,float H,bool bHighlight)
 {
-    SelectionFrame(X,Y,W,H,false,bHighlight,true,RogueSelectionStyle::Bronze,4.f);
+    ThemeFrame(ERogueUIFrameRole::Panel,X,Y,W,H,false,bHighlight,true,RogueSelectionStyle::Bronze);
 }
 
 void ARogueHUD::DrawCornerOrnament(float X,float Y,float W,float H)
@@ -167,6 +181,7 @@ void ARogueHUD::DrawHUD()
 {
     Super::DrawHUD();
     if (!Canvas || !GEngine || Canvas->SizeX <= 0 || Canvas->SizeY <= 0) return;
+    CanvasScreenOrigin = Canvas->SceneView ? FVector2D(Canvas->SceneView->UnscaledViewRect.Min) : FVector2D::ZeroVector;
     LoadFonts();
     TextOverflowCount = 0;
     UIScale = FMath::Min(Canvas->SizeX / 1440.f, Canvas->SizeY / 900.f);
@@ -186,7 +201,8 @@ void ARogueHUD::DrawHUD()
     }
     UIOrigin = FVector2D((Canvas->SizeX - 1440.f * UIScale) * .5f, (Canvas->SizeY - 900.f * UIScale) * .5f);
     float MouseX = -1000.f, MouseY = -1000.f;
-    if (PlayerOwner && PlayerOwner->GetMousePosition(MouseX, MouseY)) Pointer = (FVector2D(MouseX, MouseY) - UIOrigin) / UIScale;
+    if (CursorAuditState > 0) Pointer = (ScreenToCanvas(CursorAuditPosition) - UIOrigin) / UIScale;
+    else if (PlayerOwner && PlayerOwner->GetMousePosition(MouseX, MouseY)) Pointer = (ScreenToCanvas(FVector2D(MouseX, MouseY)) - UIOrigin) / UIScale;
     else Pointer = FVector2D(-1000.f, -1000.f);
     ON_SCOPE_EXIT
     {
@@ -231,6 +247,7 @@ void ARogueHUD::DrawHUD()
     }
     else
     {
+        if(Game->Phase==ERoguePhase::Playing||Game->Phase==ERoguePhase::Paused)DrawGroundItemLabels();
         DrawPlaying(Game);
         if(Game->Phase==ERoguePhase::Playing&&!Game->bRunOverviewOpen)DrawPowerScrollMarkers(Game);
         if(Game->bRunOverviewOpen) { DrawRunOverview(Game,Profile()); DrawGearOverlay(); DrawEvolutionNotice(Game); return; }
@@ -248,13 +265,16 @@ void ARogueHUD::DrawHUD()
 
 void ARogueHUD::DrawPreparation(ARogueGameMode* Game, URogueProgression* Progression)
 {
+    if(PreparationTab==3){DrawSettings();return;}
     if (PreparationTab==2 && Progression) { DrawTalents(Progression); return; }
     if (PreparationTab==0 && Progression) { DrawEmbark(Game,Progression); return; }
     if (PreparationTab==4 && Progression) { DrawCharacters(Progression); return; }
     DrawRect(FLinearColor(0,0,0,.72f),0,0,Canvas->SizeX,Canvas->SizeY);
     const int32 Themes[]={3,1,4,4,4,1,0,2,7,5};
     DrawMenuBackdrop(Themes[FMath::Clamp(PreparationTab,0,9)]);
-    Panel(72,38,1296,138,true);
+    // The heading owns its ornament; a second frame behind it only crowds the
+    // navigation row and duplicates the banner's rails.
+    Line(102,174,1336,174,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.42f),1.f);
 
     const bool bUpgradeMenu=PreparationTab>=6;
     const TCHAR* Titles[]={TEXT("DESTINATIONS"),TEXT("EQUIPMENT"),TEXT("TALENTS"),TEXT("SETTINGS"),TEXT("CAMPFIRE"),TEXT("FORGE"),TEXT("DIFFICULTY"),TEXT("BLESSING UPGRADES"),TEXT("SHADY DEALER"),TEXT("ACHIEVEMENTS")};
@@ -379,7 +399,7 @@ void ARogueHUD::DrawBoons(ARogueGameMode* Game)
         const ERogueRarity Rarity=Game->BoonChoiceRarities.IsValidIndex(Choice)?Game->BoonChoiceRarities[Choice]:ERogueRarity::Common;
         const FLinearColor Quality=Rarity==ERogueRarity::Common?RogueUI::Ivory:URogueProgression::RarityColor(Rarity);
         const bool bFocused=bGiftKeyboardFocus?GiftFocus==Choice:GiftHover==Choice;
-        SelectionFrame(Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,GiftHover==Choice,bFocused,true,Quality,4.f);
+        ThemeFrame(ERogueUIFrameRole::ProtectedPowerCard,Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,GiftHover==Choice,bFocused,true,Quality);
         SelectionPowerIcon(Boon.IconIndex,X+153,188,98,GiftHover==Choice,bFocused,Quality);
         Label(Boon.Name,X+202,326,23,Quality,288,true,54,true);
         const int32 CurrentRank=Game->BoonRank(Index);
@@ -508,6 +528,15 @@ void ARogueHUD::DrawDescentPoolFade(ARogueGameMode* Game)
 }
 void ARogueHUD::NotifyHitBoxClick(FName BoxName)
 {
+    // Native hit-box notifications come from the pointer. Keyboard activation
+    // calls HandleSettingClick directly, so it cannot be confused with a click
+    // after navigating while the pointer stayed still.
+    if(IsSettingsMenuOpen()&&SettingsRegions.Contains(BoxName))
+    {
+        bSettingsKeyboardFocus=false;
+        const int32 Index=SettingsActions.IndexOfByKey(BoxName);
+        if(Index!=INDEX_NONE)SettingsFocus=Index;
+    }
     if(PlayerOwner&&PlayerOwner->IsInputKeyDown(EKeys::LeftMouseButton)&&RogueSelectionStyle::IsActionableHit(BoxName))
         FRogueAudio::Play(this,TEXT("UIClick"));
     if (HandleStartupTelemetryClick(BoxName)) return;
@@ -574,8 +603,8 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
         || (Game->Phase == ERoguePhase::Paused && bPauseSettings);
     if (bSettingsVisible)
     {
-        if (HandleSettingClick(BoxName)) return;
-        if (Id == TEXT("BackPauseSettings")) { bPauseSettings = false; FRogueAudio::Play(this,TEXT("Menu")); return; }
+        HandleSettingClick(BoxName);
+        return;
     }
     if (Game->Phase == ERoguePhase::Preparation && Game->bSanctuaryMenuOpen)
     {
@@ -623,7 +652,7 @@ void ARogueHUD::NotifyHitBoxClick(FName BoxName)
     else if (Game->Phase == ERoguePhase::Paused)
     {
         if (Id == TEXT("InspectRun") && !bPauseSettings) Game->ToggleRunOverview();
-        else if (Id == TEXT("PauseSettings")) bPauseSettings = true;
+        else if (Id == TEXT("PauseSettings")) {bPauseSettings = true;ResetSettingsMenu();}
         else if (Id == TEXT("Resume") && !bPauseSettings) { Game->TogglePause(); FRogueAudio::Play(this,TEXT("Menu")); }
         else if (Id == TEXT("EndDescent") && !bPauseSettings) { Game->TogglePause(); Game->EndRun(false); }
     }

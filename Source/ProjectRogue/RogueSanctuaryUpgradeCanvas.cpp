@@ -88,7 +88,7 @@ void ARogueHUD::DrawSanctuaryBlessingUpgrades(URogueProgression* Progression)
         const int32 Capacity=Progression->GetBlessingCapacity(UpgradeCharacterId,D.Id);
         const int32 Maximum=D.BaseCapacity+D.RankCosts.Num(),Cost=Progression->GetBlessingPurchaseCost(UpgradeCharacterId,D.Id);
         const FString Reason=Progression->GetBlessingPurchaseReason(UpgradeCharacterId,D.Id);
-        SelectionFrame(X,316,W,474,false,false,true,Accent);
+        ThemeFrame(ERogueUIFrameRole::Panel,X,316,W,474,false,false,true,Accent);
         Art(Illustrations[FMath::Min(I,2)],X+100,338,64,64);
         BeginKeywordSource(FName(*(TEXT("BlessingUpgrade_")+D.Id.ToString())),D.Name,FBox2D(FVector2D(X+Inset,424),FVector2D(X+W-Inset,682)));
         CardText(D.Name,X+W*.5f,444,22,Accent,W-Inset*2,40,true);

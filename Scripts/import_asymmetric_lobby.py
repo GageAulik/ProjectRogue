@@ -10,9 +10,14 @@ import hashlib
 import json
 import math
 import shutil
+import sys
 import unreal
 
 ROOT = Path(unreal.Paths.project_dir()).resolve()
+sys.path.insert(0, str(ROOT / 'Scripts'))
+from import_lobby_pixel_background import (
+    BACKGROUND_GRID, approved_background_source, configure_background_material)
+
 ART = ROOT / 'ArtSource/LobbyRestart/Asymmetric-Layers-20261010'
 DATA = json.loads((ART / 'Layout-v6.json').read_text())
 DEST = '/Game/Art/LobbyRestart/AsymmetricV6'
@@ -27,7 +32,10 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 assert DATA['revision'].startswith('v6:')
+# Layout-v6 and its original PNG hashes remain historical registration evidence.
 assert sha(ART / DATA['background']) == DATA['background_sha256']
+assert tuple(DATA['canvas']) == BACKGROUND_GRID
+background_source = approved_background_source(ROOT)
 for layer in DATA['layers']:
     assert sha(ART / layer['file']) == layer['source_sha256'], layer['id']
 protected = [ROOT / 'Content/Maps/ShoresOfStyx.umap']
@@ -70,7 +78,7 @@ def import_texture(key, filename):
     assert unreal.EditorAssetLibrary.save_loaded_asset(texture)
     return texture
 
-textures = {'Background': import_texture('Background', DATA['background'])}
+textures = {'Background': import_texture('Background', background_source)}
 for row in DATA['layers']:
     if not row.get('source_material'):
         textures[row['id']] = import_texture(row['id'], row['file'])
@@ -144,8 +152,9 @@ def instance(key, filename, bbox, size, flip=False, background=False):
     lib.set_material_instance_vector_parameter_value(material, 'Crop', unreal.LinearColor(*crop))
     lib.set_material_instance_vector_parameter_value(material, 'NativeGrid', unreal.LinearColor(round(size[0]),round(size[1]),0,0))
     lib.set_material_instance_scalar_parameter_value(material, 'FlipX', float(flip))
-    # The approved JPG retains the full background detail; only the props sample on a native grid.
-    lib.set_material_instance_scalar_parameter_value(material, 'Quantize', 0.0 if background else 1.0)
+    lib.set_material_instance_scalar_parameter_value(material, 'Quantize', 1.0)
+    if background:
+        configure_background_material(unreal, material, textures[key])
     assert unreal.EditorAssetLibrary.save_loaded_asset(material)
     return material
 
@@ -263,7 +272,9 @@ assert unreal.EditorLoadingAndSavingUtils.save_map(world,MAP)
 assert all(sha(Path(p))==digest for p,digest in before.items()), 'Protected assets changed'
 assert len(existing)==12, 'Expected background, nine sprite props, Golden Light and editor player reference'
 report=dict(map=MAP,first_assembly=first_assembly,source='Layout-v6.json',
-    source_sha256=sha(ART/'Layout-v6.json'),background_sha256=sha(ART/'Background.png'),
+    source_sha256=sha(ART/'Layout-v6.json'),background_sha256=sha(background_source),
+    background_source=str(background_source.relative_to(ROOT)),
+    original_background_sha256=sha(ART/'Background.png'),
     source_pngs_unchanged=True,protected_assets_unchanged=True,
     backup=str(BACKUP),actors=records,actor_transforms_preserved_on_refresh=True,
     camera=dict(pitch=-50,yaw=-45,width=2688,aspect=16/9),

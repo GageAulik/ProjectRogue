@@ -67,6 +67,7 @@ bool FRogueLaunchAutomationRoutingTest::RunTest(const FString& Parameters)
     TestFalse(TEXT("A path or unrelated argument containing Audit does not skip the opening"),RogueLaunchFlow::ShouldSkipLaunch(TEXT("-UserDir=Saved/AuditReview -OtherAudit"),false));
     TestFalse(TEXT("The new dedicated visual audit exercises the opening even unattended"),RogueLaunchFlow::ShouldSkipLaunch(TEXT("-RogueLaunchAudit -RogueLaunchFixedCapture"),true));
     TestFalse(TEXT("The new consent capture exercises the opening"),RogueLaunchFlow::ShouldSkipLaunch(TEXT("-RogueLaunchAudit -RogueLaunchConsentAudit"),true));
+    TestFalse(TEXT("Settings review exercises its title-screen entry even unattended"),RogueLaunchFlow::ShouldSkipLaunch(TEXT("-RogueSettingsMenuAudit -RogueSettingsFixedCapture"),true));
     return true;
 }
 #endif

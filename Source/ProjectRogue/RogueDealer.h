@@ -30,6 +30,7 @@ struct FConfig
     int32 StockCount=6;
     int32 RarityWeights[5]={6000,3300,650,45,5};
     int32 BasePrices[5]={70,150,350,1800,4200};
+    int32 RefreshCostObols=50;
     int32 MinimumItemLevel=1,MaximumItemLevel=20,LevelSpread=2;
     float PricePerItemLevel=.07f;
     float MinimumSurvivalSeconds=120.f;

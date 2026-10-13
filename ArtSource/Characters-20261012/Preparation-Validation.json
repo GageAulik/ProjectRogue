@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "prepared_poses": 96,
+  "all_alpha_binary": true,
+  "all_frames_inside_padded_cells": true,
+  "pivots_constant_per_character": true,
+  "approved_png_sources_byte_identical": 9,
+  "gameplay_timing_assertions": true,
+  "unreal_imported": false,
+  "characters": [
+    {
+      "name": "Atalanta",
+      "native_atlas": [
+        188,
+        288
+      ],
+      "native_cell": [
+        47,
+        48
+      ],
+      "foot_pivot": [
+        24,
+        45
+      ],
+      "poses": 24
+    },
+    {
+      "name": "Hecate",
+      "native_atlas": [
+        236,
+        324
+      ],
+      "native_cell": [
+        59,
+        54
+      ],
+      "foot_pivot": [
+        25,
+        52
+      ],
+      "poses": 24
+    },
+    {
+      "name": "Hoplite",
+      "native_atlas": [
+        240,
+        354
+      ],
+      "native_cell": [
+        60,
+        59
+      ],
+      "foot_pivot": [
+        27,
+        56
+      ],
+      "poses": 24
+    },
+    {
+      "name": "Keiana",
+      "native_atlas": [
+        412,
+        234
+      ],
+      "native_cell": [
+        103,
+        39
+      ],
+      "foot_pivot": [
+        32,
+        37
+      ],
+      "poses": 24
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "source": "B:\\Rogue\\ProjectRogue\\Source\\ProjectRogue\\RogueOptionsCanvas.cpp",
+    "sha256": "B5E409EAE3A0B60325CE7E9B58FEE792F2584806C62C26EE385DC7B762280C61"
+  },
+  {
+    "source": "B:\\Rogue\\ProjectRogue\\Source\\ProjectRogue\\RogueInteractionPrompts.cpp",
+    "sha256": "D16FE35293DFB4ABE8CFE81452DC92216E13946E81B72E67BDCC8C68BEDC6373"
+  },
+  {
+    "source": "B:\\Rogue\\ProjectRogue\\Source\\ProjectRogue\\RogueTelemetryHUD.cpp",
+    "sha256": "D67441D43968D9EE9C96B7CA6BBBC4B600D08ED904A8078ADBAFB3E18B61C626"
+  },
+  {
+    "source": "B:\\Rogue\\ProjectRogue\\Source\\ProjectRogue\\RogueMainMenuHUD.cpp",
+    "sha256": "0849BE6674B70F24F2BC7B70ADCF058318A7ACB2D60C903293933859BB47314F"
+  }
+]

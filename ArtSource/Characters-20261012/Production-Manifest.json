@@ -1,0 +1,129 @@
+{
+  "version": "20261012",
+  "approved_preview_manifest_sha256": "540f5ef2214c390931a8b7780b56e2a702cba844ed0bd9dd99a5405732bb9e5c",
+  "world_units_per_logical_pixel": 3,
+  "grid": [
+    4,
+    6
+  ],
+  "state_order": [
+    "idle",
+    "move",
+    "attack",
+    "dodge",
+    "hit",
+    "death"
+  ],
+  "sampling": {
+    "filter": "nearest",
+    "source_sample": "floor((destination+0.5)*source_extent/destination_extent)",
+    "size_and_anchor_rounding": "floor(value+0.5), matching JavaScript Math.round",
+    "alpha": "source alpha >160 becomes255; otherwise0",
+    "ownership": "only approved absolute ownershipSpans may contribute pixels"
+  },
+  "characters": [
+    {
+      "name": "Atalanta",
+      "stable_character_id": "Atalanta",
+      "metadata": "Prepared/Atalanta-Frames.json",
+      "atlas_sha256": "ebb6136ff7fee074f9025aae06b05ff525e0a37f99de620f9843622d8d2e5ff9",
+      "size": [
+        188,
+        288
+      ],
+      "cell_size": [
+        47,
+        48
+      ],
+      "cell_pivot": [
+        24,
+        45
+      ],
+      "atlas_world_size": [
+        564,
+        864
+      ],
+      "pose_count": 24
+    },
+    {
+      "name": "Hecate",
+      "stable_character_id": "Hecate",
+      "metadata": "Prepared/Hecate-Frames.json",
+      "atlas_sha256": "916f6fcaf37cb6af24b332345d47202a4d4946cf51e1053ac6774e86e39de0cc",
+      "size": [
+        236,
+        324
+      ],
+      "cell_size": [
+        59,
+        54
+      ],
+      "cell_pivot": [
+        25,
+        52
+      ],
+      "atlas_world_size": [
+        708,
+        972
+      ],
+      "pose_count": 24
+    },
+    {
+      "name": "Hoplite",
+      "stable_character_id": "FallenHoplite",
+      "metadata": "Prepared/Hoplite-Frames.json",
+      "atlas_sha256": "d6190da92f994795589b9358c0bbaf46eb436b253990bafed7213383b1097de2",
+      "size": [
+        240,
+        354
+      ],
+      "cell_size": [
+        60,
+        59
+      ],
+      "cell_pivot": [
+        27,
+        56
+      ],
+      "atlas_world_size": [
+        720,
+        1062
+      ],
+      "pose_count": 24
+    },
+    {
+      "name": "Keiana",
+      "stable_character_id": "StyxWolf",
+      "metadata": "Prepared/Keiana-Frames.json",
+      "atlas_sha256": "2f0389f16d11c1928e81e838e34c1a6d3b9c66f3273466b75212fe91c0e29aaf",
+      "size": [
+        412,
+        234
+      ],
+      "cell_size": [
+        103,
+        39
+      ],
+      "cell_pivot": [
+        32,
+        37
+      ],
+      "atlas_world_size": [
+        1236,
+        702
+      ],
+      "pose_count": 24
+    }
+  ],
+  "approved_sources": {
+    "Atalanta-Idle-Revision.png": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+    "Atalanta-Source.png": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+    "Hecate-Source.png": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+    "Hoplite-Source.png": "6a8589b255b70a661153ebf246cfe0f5d9268f10f8103363727f824f42708961",
+    "Hoplite-Move-Revision.png": "47fe07220da0e3cdcc44ea29bfa58156b0e608bed2937a21a5e0070aac393e66",
+    "Hoplite-Attack-Revision.png": "2d89e1ee0b6d117e35198ca5101d73fc8cb22b9ecba856b1fc30045133a8ba10",
+    "Hoplite-Dodge-Revision.png": "e25419606d2b027db6f7f85763cb54c8022b724da67bdd2357c72f239dcac7f7",
+    "Hoplite-Hit-Revision.png": "4bff412fa823bdda418fbb827b4bc2093b5a9b7c44f674c374ad84f868328bfc",
+    "Keiana-Source.png": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181"
+  }
+}

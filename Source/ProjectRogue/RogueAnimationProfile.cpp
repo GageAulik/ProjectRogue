@@ -3,6 +3,23 @@
 #include "RogueAnimationFrames.inl"
 #include "RogueWolfFrames.inl"
 
+namespace
+{
+FName ApprovedCharacterArt(FName Id)
+{
+    if (Id == TEXT("Atalanta") || Id == TEXT("AtalantaBow")) return TEXT("Atalanta");
+    if (Id == TEXT("Hecate") || Id == TEXT("HecateSpear") || Id == TEXT("HecateBow") || Id == TEXT("HecateStaff")) return TEXT("Hecate");
+    if (Id == TEXT("StyxWolf") || Id == TEXT("StyxWolfSword")) return TEXT("Keiana");
+    if (Id == TEXT("FallenHoplite") || Id == TEXT("Hoplite") || Id == TEXT("HopliteSpear") || Id == TEXT("HopliteBow") || Id == TEXT("HopliteStaff")) return TEXT("Hoplite");
+    return NAME_None;
+}
+}
+
+FVector2D URogueAnimationProfile::GetAtlasWorldSize(float LegacyCellWidth, float LegacyCellHeight) const
+{
+    return HasAuthoredPixelScale() ? AtlasWorldSize : FVector2D(LegacyCellWidth * Columns, LegacyCellHeight * Rows);
+}
+
 FRogueAnimationFrame URogueAnimationProfile::GetFrameLayout(int32 Frame) const
 {
     if (const FRogueAnimationFrame* Layout = FrameLayouts.Find(Frame)) return *Layout;
@@ -25,6 +42,7 @@ int32 FRogueAnimationClip::FrameAt(float Time, float DurationOverride) const
 bool URogueAnimationProfile::IsValidProfile() const
 {
     if (Columns < 1 || Rows < 1 || Texture.IsNull()) return false;
+    if (AtlasWorldSize.ContainsNaN() || (!AtlasWorldSize.IsZero() && !HasAuthoredPixelScale())) return false;
     for (const auto& Entry : FrameLayouts)
     {
         const FRogueAnimationFrame& F = Entry.Value;
@@ -49,6 +67,14 @@ URogueAnimationProfile* URogueAnimationProfile::Resolve(FName Id)
     if (const auto* Override = GetDefault<URogueAnimationConfiguration>()->Profiles.Find(Id))
         if (URogueAnimationProfile* Asset = Override->LoadSynchronous(); Asset && Asset->IsValidProfile())
         { Cache.Add(Id, Asset); return Asset; }
+    const FName ApprovedArt = ApprovedCharacterArt(Id);
+    if (!ApprovedArt.IsNone())
+    {
+        const FString ApprovedPath = FString::Printf(TEXT("/Game/Art/Characters20261012/DA_%s.DA_%s"), *ApprovedArt.ToString(), *ApprovedArt.ToString());
+        if (URogueAnimationProfile* Asset = LoadObject<URogueAnimationProfile>(nullptr, *ApprovedPath, nullptr, LOAD_NoWarn);
+            Asset && Asset->HasAuthoredPixelScale() && Asset->IsValidProfile())
+        { Cache.Add(Id, Asset); return Asset; }
+    }
     const FString AssetPath = FString::Printf(TEXT("/Game/Art/Animations/DA_%s.DA_%s"), *Id.ToString(), *Id.ToString());
     if (URogueAnimationProfile* Asset = LoadObject<URogueAnimationProfile>(nullptr, *AssetPath, nullptr, LOAD_NoWarn); Asset && Asset->IsValidProfile())
     { Cache.Add(Id, Asset); return Asset; }

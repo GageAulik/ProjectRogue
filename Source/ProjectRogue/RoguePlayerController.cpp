@@ -7,6 +7,7 @@
 #include "RogueHUD.h"
 #include "RogueAudio.h"
 #include "RogueSettings.h"
+#include "RogueInputBindings.h"
 #include "RogueTelemetrySubsystem.h"
 #include "RogueProgression.h"
 #include "RogueWorldInteraction.h"
@@ -41,10 +42,12 @@ void ARoguePlayerController::BeginPlay()
     FInputModeGameAndUI MenuInput;
     MenuInput.SetHideCursorDuringCapture(false);
     MenuInput.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-    SetInputMode(MenuInput);
+    const bool bOffscreen=FParse::Param(FCommandLine::Get(),TEXT("RenderOffscreen"));
+    if(!bOffscreen)SetInputMode(MenuInput);
     // A playable launch should be visible on the player's desktop, even when
-    // started by an editor helper. Headless automation has no Slate window.
-    if (GEngine && GEngine->GameViewport)
+    // started by an editor helper. Offscreen validation must never show or
+    // focus a native window, even if the engine creates a Slate viewport.
+    if (!bOffscreen && GEngine && GEngine->GameViewport)
         if (const TSharedPtr<SWindow> Window=GEngine->GameViewport->GetWindow())
         {
             Window->ShowWindow();
@@ -54,10 +57,109 @@ void ARoguePlayerController::BeginPlay()
 
 FKey ARoguePlayerController::GetInteractKey()
 {
-    TArray<FInputActionKeyMapping> Mappings;
-    GetDefault<UInputSettings>()->GetActionMappingByName(TEXT("Interact"),Mappings);
-    for(const auto& Mapping:Mappings) if(Mapping.Key.IsValid()&&!Mapping.Key.IsGamepadKey()) return Mapping.Key;
-    return EKeys::E;
+    return FRogueInputBindings::GetKey(TEXT("Interact"));
+}
+
+void ARoguePlayerController::BeginBindingCapture(FName Action)
+{
+    if (!FRogueInputBindings::GetKey(Action).IsValid()) return;
+    BindingCaptureAction = Action;
+    BindingCaptureMessage = TEXT("Press a keyboard key. Escape cancels.");
+    BindingCaptureStartFrame = GFrameCounter;
+    BindingInputDrain = EKeys::Invalid;
+    CaptureHeldKeys.Reset();
+    TArray<FKey> Keys;
+    EKeys::GetAllKeys(Keys);
+    for (const FKey& Key : Keys) if (IsInputKeyDown(Key)) CaptureHeldKeys.Add(Key);
+}
+
+void ARoguePlayerController::CancelBindingCapture()
+{
+    BindingCaptureAction = NAME_None;
+    BindingCaptureMessage = TEXT("Binding unchanged.");
+    CaptureHeldKeys.Reset();
+}
+
+bool ARoguePlayerController::HandleBindingCapture()
+{
+    if (BindingInputDrain.IsValid())
+    {
+        // Consume both the binding press and its release before ordinary
+        // navigation can see it. This also protects Escape cancellation.
+        if (!IsInputKeyDown(BindingInputDrain)) BindingInputDrain = EKeys::Invalid;
+        return true;
+    }
+    if (!IsBindingCaptureActive()) return false;
+    if (GFrameCounter == BindingCaptureStartFrame) return true;
+    CaptureHeldKeys.RemoveAll([&](const FKey& Key) { return !IsInputKeyDown(Key); });
+    const bool bCancelKeyboard = WasInputKeyJustPressed(EKeys::Escape) && !CaptureHeldKeys.Contains(EKeys::Escape);
+    const bool bCancelGamepad = WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right) && !CaptureHeldKeys.Contains(EKeys::Gamepad_FaceButton_Right);
+    if (bCancelKeyboard || bCancelGamepad)
+    {
+        CancelBindingCapture();
+        BindingInputDrain = bCancelGamepad ? EKeys::Gamepad_FaceButton_Right : EKeys::Escape;
+        bLastInteractionDeviceGamepad = bCancelGamepad;
+        return true;
+    }
+    TArray<FKey> Keys;
+    EKeys::GetAllKeys(Keys);
+    for (const FKey& Key : Keys)
+    {
+        if (Key.IsMouseButton() || Key.IsGamepadKey() || Key.IsAxis1D() || Key.IsAxis2D() || Key.IsAxis3D()
+            || Key == EKeys::AnyKey || CaptureHeldKeys.Contains(Key) || !WasInputKeyJustPressed(Key)) continue;
+        bLastInteractionDeviceGamepad = false;
+        FString Error;
+        if (FRogueInputBindings::TrySetKey(BindingCaptureAction, Key, Error))
+        {
+            BindingCaptureMessage = FString::Printf(TEXT("Bound to %s."), *Key.GetDisplayName().ToString());
+            BindingCaptureAction = NAME_None;
+            CaptureHeldKeys.Reset();
+            BindingInputDrain = Key;
+        }
+        else BindingCaptureMessage = Error + TEXT(" Escape cancels.");
+        break;
+    }
+    return true;
+}
+
+void ARoguePlayerController::RefreshCursorConfinement()
+{
+    const URogueSettings* Preferences = GetGameInstance() ? GetGameInstance()->GetSubsystem<URogueSettings>() : nullptr;
+    const bool bConfine = Preferences && Preferences->bConfineCursor;
+    if (bConfine == bWasConfineCursor) return;
+    bWasConfineCursor = bConfine;
+    if (FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen"))) return;
+    // Settings and the launch screen use GameAndUI; do not change gameplay's
+    // mouse capture while its cursor is hidden.
+    if (!bShowMouseCursor) return;
+    FInputModeGameAndUI MenuInput;
+    MenuInput.SetHideCursorDuringCapture(false);
+    MenuInput.SetLockMouseToViewportBehavior(bConfine ? EMouseLockMode::LockAlways : EMouseLockMode::DoNotLock);
+    SetInputMode(MenuInput);
+}
+
+void ARoguePlayerController::UpdateCursorInputMode(bool bInMenu, bool bNeedsCursor)
+{
+    if (bInMenu == bWasInMenu && bNeedsCursor == bWasCursorNeeded && bShowMouseCursor == bNeedsCursor) return;
+    bShowMouseCursor = bNeedsCursor;
+    if (!FParse::Param(FCommandLine::Get(), TEXT("RenderOffscreen")))
+    {
+        if (bNeedsCursor)
+        {
+            FInputModeGameAndUI MenuInput;
+            MenuInput.SetHideCursorDuringCapture(false);
+            MenuInput.SetLockMouseToViewportBehavior(bWasConfineCursor ? EMouseLockMode::LockAlways : EMouseLockMode::DoNotLock);
+            SetInputMode(MenuInput);
+        }
+        else
+        {
+            FInputModeGameOnly GameInput;
+            GameInput.SetConsumeCaptureMouseDown(false);
+            SetInputMode(GameInput);
+        }
+    }
+    bWasInMenu = bInMenu;
+    bWasCursorNeeded = bNeedsCursor;
 }
 
 bool ARoguePlayerController::IntersectAimPlane(const FVector& RayOrigin, const FVector& RayDirection, float PlaneZ, FVector& WorldPoint)
@@ -76,17 +178,39 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     ARogueGameMode* Game = GetWorld() ? GetWorld()->GetAuthGameMode<ARogueGameMode>() : nullptr;
     if (!Game) return;
     ARogueHUD* RogueHUD = Cast<ARogueHUD>(GetHUD());
+    RefreshCursorConfinement();
+    if (HandleBindingCapture())
+    {
+        if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+        UpdateCursorInputMode(true, true);
+        return;
+    }
     const FVector2D GamepadMove(GetInputAnalogKeyState(EKeys::Gamepad_LeftX),-GetInputAnalogKeyState(EKeys::Gamepad_LeftY));
     const FKey GamepadActivity[]={EKeys::Gamepad_FaceButton_Bottom,EKeys::Gamepad_FaceButton_Right,EKeys::Gamepad_DPad_Left,EKeys::Gamepad_DPad_Right,EKeys::Gamepad_DPad_Up,EKeys::Gamepad_DPad_Down,EKeys::Gamepad_LeftShoulder,EKeys::Gamepad_RightShoulder};
     for(const FKey& Key:GamepadActivity) if(WasInputKeyJustPressed(Key)) bLastInteractionDeviceGamepad=true;
     if(GamepadMove.SizeSquared()>.04f) bLastInteractionDeviceGamepad=true;
     const FKey KeyboardActivity[]={GetInteractKey(),EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::Up,EKeys::Down,EKeys::Left,EKeys::Right,EKeys::I,EKeys::T,EKeys::O,EKeys::Enter,EKeys::Escape,EKeys::Tab,EKeys::LeftMouseButton,EKeys::RightMouseButton};
     for(const FKey& Key:KeyboardActivity) if(WasInputKeyJustPressed(Key)) bLastInteractionDeviceGamepad=false;
+    for(const auto& Binding:FRogueInputBindings::GetDefinitions())
+        if(WasInputKeyJustPressed(FRogueInputBindings::GetKey(Binding.Action))) bLastInteractionDeviceGamepad=false;
+    float MouseX,MouseY;
+    if(GetMousePosition(MouseX,MouseY))
+    {
+        const FVector2D MousePosition(MouseX,MouseY);
+        if(bHasInputMousePosition&&!MousePosition.Equals(LastInputMousePosition,.5f))bLastInteractionDeviceGamepad=false;
+        LastInputMousePosition=MousePosition;bHasInputMousePosition=true;
+    }
     if(RogueHUD)RogueHUD->HandlePointerFeedback();
     if (RogueHUD && RogueHUD->HandleLaunchInput(DeltaTime))
     {
         if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
-        bShowMouseCursor = true;
+        UpdateCursorInputMode(true, true);
+        return;
+    }
+    if (RogueHUD && RogueHUD->HandleSettingsInput())
+    {
+        if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+        UpdateCursorInputMode(true, true);
         return;
     }
     if(Game->IsDescentPoolDeparturePending()||Game->GetDescentPoolFadeOpacity()>0.f)
@@ -99,13 +223,14 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     if ((RogueHUD && RogueHUD->HandleStartupTelemetryInput()) || (Telemetry && Telemetry->IsStartupConsentPending()))
     {
         if (Game->Hero) Game->Hero->SetMoveInput(FVector2D::ZeroVector);
-        bShowMouseCursor = true;
+        UpdateCursorInputMode(true, true);
         return;
     }
     if(auto* Preview=GetWorld()->GetSubsystem<URogueArtPreviewSubsystem>())
     {Preview->HandleInput(this,DeltaTime);return;}
     // Tab closes ordinary overviews, even while an ALT definition is held.
-    if(Game->bRunOverviewOpen&&WasInputKeyJustPressed(EKeys::Tab))
+    const bool bOverviewPressed = WasInputKeyJustPressed(EKeys::Tab) || WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("Overview")));
+    if(Game->bRunOverviewOpen&&bOverviewPressed)
     {
         Game->ToggleRunOverview(); FRogueAudio::Play(this,TEXT("Menu")); return;
     }
@@ -115,27 +240,9 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
 
     const bool bWalkingSanctuary = Game->Phase == ERoguePhase::Preparation && Game->bInSanctuary && !Game->bSanctuaryMenuOpen;
     const bool bInMenu = Game->bRunOverviewOpen || (Game->Phase != ERoguePhase::Playing && !bWalkingSanctuary);
-    if (!bInspectConsumes && !bInMenu && WasInputKeyJustPressed(EKeys::B)) bManualAim = !bManualAim;
+    if (!bInspectConsumes && !bInMenu && WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("ManualAim")))) bManualAim = !bManualAim;
     const bool bNeedsCursor = bInMenu || bManualAim || (bAltDown&&bFocused);
-    if (bInMenu != bWasInMenu || bNeedsCursor != bWasCursorNeeded)
-    {
-        bShowMouseCursor = bNeedsCursor;
-        if (bNeedsCursor)
-        {
-            FInputModeGameAndUI MenuInput;
-            MenuInput.SetHideCursorDuringCapture(false);
-            MenuInput.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-            SetInputMode(MenuInput);
-        }
-        else
-        {
-            FInputModeGameOnly GameInput;
-            GameInput.SetConsumeCaptureMouseDown(false);
-            SetInputMode(GameInput);
-        }
-        bWasInMenu = bInMenu;
-        bWasCursorNeeded = bNeedsCursor;
-    }
+    UpdateCursorInputMode(bInMenu, bNeedsCursor);
 
     if(RogueHUD&&RogueHUD->HandleEvolutionInput())return;
     if(RogueHUD&&RogueHUD->HandleDestinationInput())return;
@@ -170,10 +277,10 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         FVector2D Move = FVector2D::ZeroVector;
         if (!bInMenu)
         {
-            Move.X = (IsInputKeyDown(EKeys::D) || IsInputKeyDown(EKeys::Right) ? 1.f : 0.f)
-                   - (IsInputKeyDown(EKeys::A) || IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
-            Move.Y = (IsInputKeyDown(EKeys::S) || IsInputKeyDown(EKeys::Down) ? 1.f : 0.f)
-                   - (IsInputKeyDown(EKeys::W) || IsInputKeyDown(EKeys::Up) ? 1.f : 0.f);
+            Move.X = (IsInputKeyDown(FRogueInputBindings::GetKey(TEXT("MoveRight"))) || IsInputKeyDown(EKeys::Right) ? 1.f : 0.f)
+                   - (IsInputKeyDown(FRogueInputBindings::GetKey(TEXT("MoveLeft"))) || IsInputKeyDown(EKeys::Left) ? 1.f : 0.f);
+            Move.Y = (IsInputKeyDown(FRogueInputBindings::GetKey(TEXT("MoveDown"))) || IsInputKeyDown(EKeys::Down) ? 1.f : 0.f)
+                   - (IsInputKeyDown(FRogueInputBindings::GetKey(TEXT("MoveUp"))) || IsInputKeyDown(EKeys::Up) ? 1.f : 0.f);
             Move = Move.GetClampedToMaxSize(1.f);
             if(bWalkingSanctuary&&Move.IsNearlyZero()&&GamepadMove.SizeSquared()>.04f)
             {
@@ -193,7 +300,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
                 IntersectAimPlane(RayOrigin, RayDirection, Hero->GetActorLocation().Z, AimPoint);
             Hero->SetManualAim(bManualAim, AimPoint);
         }
-        if (!bInMenu && WasInputKeyJustPressed(EKeys::SpaceBar)) Hero->TryDodge();
+        if (!bInMenu && WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("Dodge")))) Hero->TryDodge();
     }
 
     if(RogueHUD&&RogueHUD->HandleCharacterMenuInput()) return;
@@ -211,7 +318,7 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
         if(RogueHUD) RogueHUD->HandleTalentInput(DeltaTime);
         return;
     }
-    if(WasInputKeyJustPressed(EKeys::Tab) && (Game->Phase==ERoguePhase::Playing || Game->Phase==ERoguePhase::Paused || Game->Phase==ERoguePhase::ChoosingBoon || Game->Phase==ERoguePhase::Interacting))
+    if(bOverviewPressed && (Game->Phase==ERoguePhase::Playing || Game->Phase==ERoguePhase::Paused || Game->Phase==ERoguePhase::ChoosingBoon || Game->Phase==ERoguePhase::Interacting))
     {
         if(RogueHUD) RogueHUD->ClosePauseSettings();
         Game->ToggleRunOverview(); FRogueAudio::Play(this,TEXT("Menu")); return;
@@ -268,9 +375,9 @@ void ARoguePlayerController::PlayerTick(float DeltaTime)
     if (Game->Phase == ERoguePhase::Preparation)
     {
         if ((WasInputKeyJustPressed(GetInteractKey())||WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom)) && !Game->bSanctuaryMenuOpen) Game->InteractSanctuary();
-        if (WasInputKeyJustPressed(EKeys::I)) Game->OpenSanctuaryMenu(1);
-        if (WasInputKeyJustPressed(EKeys::T)) Game->OpenSanctuaryMenu(2);
-        if (WasInputKeyJustPressed(EKeys::O)) Game->OpenSanctuaryMenu(3);
+        if (WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("Equipment")))) Game->OpenSanctuaryMenu(1);
+        if (WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("Talents")))) Game->OpenSanctuaryMenu(2);
+        if (WasInputKeyJustPressed(FRogueInputBindings::GetKey(TEXT("Settings")))) Game->OpenSanctuaryMenu(3);
     }
-    else if (Game->Phase == ERoguePhase::Playing && WasInputKeyJustPressed(GetInteractKey())) Game->InteractWorld();
+    else if (Game->Phase == ERoguePhase::Playing && (WasInputKeyJustPressed(GetInteractKey())||WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom))) Game->InteractWorld();
 }

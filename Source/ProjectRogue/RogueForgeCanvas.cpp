@@ -31,8 +31,9 @@ void ARogueHUD::DrawForge(URogueProgression* Progression)
     if(Item)
     {
         const FBox2D B(FVector2D(866,310),FVector2D(938,382));
-        Rect(866,310,72,72,FLinearColor::Black); Icon(URogueProgression::GetItemIconName(*Item),870,314,64);
-        Border(866,310,72,72,URogueProgression::RarityColor(Item->Rarity),1.4f);
+        ThemeFrame(ERogueUIFrameRole::Slot,866,310,72,72);
+        Icon(URogueProgression::GetItemIconName(*Item),870,314,64);
+        ThemeSlotRim(866,310,72,URogueProgression::RarityColor(Item->Rarity));
         GearRegions.Add({B,Item->Id,INDEX_NONE,TEXT("AnvilItem")});
         AddHitBox(UIOrigin+B.Min*UIScale,B.GetSize()*UIScale,TEXT("AnvilItem"),true);
         Label(Item->Name,974,309,20,URogueProgression::RarityColor(Item->Rarity),346,false,68,true);
@@ -92,9 +93,9 @@ void ARogueHUD::DrawForge(URogueProgression* Progression)
             const FString Range=FString::Printf(TEXT("%s - %s"),*RogueNumberFormatting::Whole(Low.Value),*RogueNumberFormatting::Whole(High.Value));
             Label(FString::Printf(TEXT("%s   %.0f%%"),*Range,Total?100.f*O.Weight/Total:0),1238,Y,12,Green,190,true,28);
         }
-        Button(TEXT("ForgePoolPrev"),TEXT("<"),846,677,43,27,CraftPoolPage>0);
+        if(Pages>1)Button(TEXT("ForgePoolPrev"),TEXT("<"),846,677,43,27,CraftPoolPage>0);
         Label(FString::Printf(TEXT("Pool %d / %d"),CraftPoolPage+1,Pages),1092,680,11,Muted,140,true,24);
-        Button(TEXT("ForgePoolNext"),TEXT(">"),1295,677,43,27,CraftPoolPage+1<Pages);
+        if(Pages>1)Button(TEXT("ForgePoolNext"),TEXT(">"),1295,677,43,27,CraftPoolPage+1<Pages);
     }
     const FString Reason=View->GetRerollLockReason(Index,CraftAffix);
     Label(Reason.IsEmpty()?TEXT("One paid roll. Keep the current modifier or accept the new one."):Reason,846,711,13,Reason.IsEmpty()?Muted:Gold,492,false,37);

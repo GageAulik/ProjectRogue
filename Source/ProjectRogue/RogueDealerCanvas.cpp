@@ -1,5 +1,6 @@
 #include "RogueHUD.h"
 #include "RogueDealer.h"
+#include "RogueDealerLayout.h"
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueGameMode.h"
@@ -11,11 +12,6 @@
 namespace RogueDealerUI
 {
 const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
-FBox2D Card(int32 Index)
-{
-    const FVector2D Position(92.f+(Index%3)*270.f,294.f+(Index/3)*235.f);
-    return FBox2D(Position,Position+FVector2D(250,219));
-}
 }
 
 void ARogueHUD::RefreshDealerView(URogueProgression* Progression)
@@ -36,15 +32,29 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
 {
     using namespace RogueDealerUI;
     if(!Progression)return;
-    Panel(72,192,824,650);
+    const auto DrawPanel=[&](const FBox2D& B){Panel(B.Min.X,B.Min.Y,B.GetSize().X,B.GetSize().Y);};
+    const auto DrawButton=[&](FName Id,const FString& Text,const FBox2D& B,bool bEnabled=true,bool bPrimary=false)
+    {Button(Id,Text,B.Min.X,B.Min.Y,B.GetSize().X,B.GetSize().Y,bEnabled,bPrimary);};
+    const auto CenteredLine=[&](const FString& Text,const FBox2D& B,float Size,FLinearColor Color,bool bDisplay=false)
+    {
+        while(Size>11.f&&(MeasureLabel(Text,Size,bDisplay)>B.GetSize().X-4.f||MeasureLineHeight(Size,bDisplay)>B.GetSize().Y))Size-=.5f;
+        Label(Text,B.GetCenter().X,B.GetCenter().Y-MeasureLineHeight(Size,bDisplay)*.5f,Size,Color,B.GetSize().X,true,B.GetSize().Y,bDisplay);
+    };
+    DrawPanel(RogueDealerLayout::OffersPanel());
     if(!Progression->EnsureDealerStock())
     {
-        Label(TEXT("The dealer's stock could not be saved. Try again before purchasing."),720,365,18,Ivory,1050,true,64);
+        Label(TEXT("The dealer's stock could not be saved. Try again before purchasing."),484,350,18,Ivory,728,true,110);
         return;
     }
     const FRogueDealerStock& Stock=Progression->GetDealerStock();
     if(DealerViewedRotation!=Stock.RotationId)
-    {DealerViewedRotation=Stock.RotationId;DealerSelectedOffer=0;DealerStatus.Reset();TooltipScroll=0;}
+    {
+        // A successful manual refresh has already updated its detached view.
+        // Keep that receipt, but replace the quote only when new offers draw.
+        const bool bJustCommitted=DealerCharacterView&&DealerViewRotation==Stock.RotationId;
+        DealerViewedRotation=Stock.RotationId;DealerSelectedOffer=0;TooltipScroll=0;
+        if(!bJustCommitted)DealerStatus.Reset();
+    }
     if(!DealerCharacterView||DealerCharacterView->GetActiveCharacterId()!=DealerCharacterId||
         DealerViewRotation!=Stock.RotationId||DealerViewObols!=Progression->Obols||DealerViewItemCount!=Progression->Inventory.Num())RefreshDealerView(Progression);
     if(!DealerCharacterView)return;
@@ -54,41 +64,53 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
         return;
     }
     DealerSelectedOffer=FMath::Clamp(DealerSelectedOffer,0,Stock.Offers.Num()-1);
-    Label(TEXT("AVAILABLE OFFERS"),108,214,19,Gold,752,false,34,true);
-    Label(TEXT("Purchases go to the shared collection."),108,256,13,Muted,752,false,28);
-    Panel(918,192,430,91);
-    Label(TEXT("COMPARE LOADOUT"),1133,207,12,Gold,378,true,25,true);
+    Label(TEXT("AVAILABLE OFFERS"),96,210,19,Gold,328,false,34,true);
+    const FString RefreshReason=Progression->GetDealerRefreshReason();
+    if(!RefreshReason.IsEmpty())Label(RefreshReason,440,214,12,Gold,432,false,32);
+    Label(TEXT("Purchases go to the shared collection."),96,254,13,Muted,776,false,29);
+    DrawPanel(RogueDealerLayout::ComparisonHeader());
+    CenteredLine(TEXT("COMPARE LOADOUT"),FBox2D(FVector2D(942,204),FVector2D(1344,228)),12,Gold,true);
     const auto* Character=DealerCharacterView->GetCharacterDefinition();
-    Button(TEXT("DealerCharacterPrev"),TEXT("‹"),934,241,36,30);
-    Label(Character?Character->DisplayName.ToString():DealerCharacterId.ToString(),1133,240,19,Ivory,302,true,32,true);
-    Button(TEXT("DealerCharacterNext"),TEXT("›"),1296,241,36,30);
+    Button(TEXT("DealerCharacterPrev"),TEXT("‹"),934,234,36,36);
+    CenteredLine(Character?Character->DisplayName.ToString():DealerCharacterId.ToString(),
+        FBox2D(FVector2D(982,234),FVector2D(1304,270)),19,Ivory,true);
+    Button(TEXT("DealerCharacterNext"),TEXT("›"),1316,234,36,36);
     for(int32 I=0;I<Stock.Offers.Num();++I)
     {
         const auto& Offer=Stock.Offers[I];const auto& Item=Offer.Item;
-        const FBox2D Bounds=Card(I);const float X=Bounds.Min.X,Y=Bounds.Min.Y,W=Bounds.GetSize().X;
+        const FBox2D Bounds=RogueDealerLayout::Card(I,ReadingScale),Buy=RogueDealerLayout::Purchase(I,ReadingScale);
+        const float X=Bounds.Min.X,Y=Bounds.Min.Y,W=Bounds.GetSize().X;
         const FLinearColor Rarity=Progression->RarityColor(Item.Rarity);
-        ArtFrame(TEXT("StonePanel"),96,8,X,Y,W,Bounds.GetSize().Y);
-        if(I==DealerSelectedOffer)Border(X+4,Y+4,W-8,Bounds.GetSize().Y-8,Gold,2);
-        PixelIconFrame(X+12,Y+13,72,I==DealerSelectedOffer);
-        Icon(URogueProgression::GetItemIconName(Item),X+16,Y+17,64,Offer.bSold?FLinearColor(.48f,.48f,.48f,1):FLinearColor::White);
-        Label(Item.Name,X+16,Y+100,16,Rarity,W-32,false,67,true);
+        const bool bSelected=I==DealerSelectedOffer,bHover=RogueGearLayout::Contains(Bounds,Pointer);
+        ThemeFrame(ERogueUIFrameRole::Panel,X,Y,W,Bounds.GetSize().Y,bHover,bSelected,true,Rarity);
+        ThemeFrame(ERogueUIFrameRole::Slot,X+16,Y+16,64,64);
+        Icon(URogueProgression::GetItemIconName(Item),X+20,Y+20,56,Offer.bSold?FLinearColor(.48f,.48f,.48f,1):FLinearColor::White);
+        ThemeSlotRim(X+16,Y+16,64,Rarity,bSelected||bHover);
+        Label(Item.Name,X+16,Y+96,16,Rarity,W-32,false,Buy.Min.Y-(Y+96)-8.f,true);
         const FString Category=Item.Slot==ERogueSlot::Weapon?Progression->WeaponName(Item.WeaponType):Progression->SlotName(Item.Slot);
-        Label(Progression->RarityName(Item.Rarity)+TEXT("\n")+Category,X+98,Y+17,12,Muted,W-114,false,51);
-        Label(FString::Printf(TEXT("Level %d"),Item.ItemLevel),X+98,Y+72,11,Muted,W-114,false,25);
-        AddHitBox(UIOrigin+Bounds.Min*UIScale,FVector2D(W,175)*UIScale,FName(*FString::Printf(TEXT("DealerSelect_%d"),I)),true,2);
+        const float MetaHeight=Label(Progression->RarityName(Item.Rarity)+TEXT("\n")+Category,X+92,Y+16,12,Muted,W-108,false,48);
+        Label(FString::Printf(TEXT("Level %d"),Item.ItemLevel),X+92,Y+20+MetaHeight,11,Muted,W-108,false,26);
+        // Selecting the offer cannot consume its distinct purchase button.
+        AddHitBox(UIOrigin+Bounds.Min*UIScale,FVector2D(W,Buy.Min.Y-Y-4.f)*UIScale,FName(*FString::Printf(TEXT("DealerSelect_%d"),I)),true,2);
         const FString Reason=Progression->GetDealerPurchaseReason(I);
-        Button(FName(*FString::Printf(TEXT("DealerBuy_%d"),I)),Offer.bSold?TEXT("Sold"):
-            FString::Printf(TEXT("Buy · %d obols"),Offer.Price),X+15,Y+178,W-30,30,Reason.IsEmpty(),I==DealerSelectedOffer);
+        DrawButton(FName(*FString::Printf(TEXT("DealerBuy_%d"),I)),Offer.bSold?TEXT("Sold"):
+            FString::Printf(TEXT("Buy · %d obols"),Offer.Price),Buy,Reason.IsEmpty(),bSelected);
     }
     const auto& Selected=Stock.Offers[DealerSelectedOffer];
     if(Selected.Item.Slot==ERogueSlot::Ring)
     {
-        Button(TEXT("DealerRing1"),TEXT("Ring 1"),934,799,192,34,true,DealerRingReplacementSlot==6);
-        Button(TEXT("DealerRing2"),TEXT("Ring 2"),1140,799,192,34,true,DealerRingReplacementSlot==7);
+        DrawButton(TEXT("DealerRing1"),TEXT("Ring 1"),RogueDealerLayout::Ring(0),true,DealerRingReplacementSlot==6);
+        DrawButton(TEXT("DealerRing2"),TEXT("Ring 2"),RogueDealerLayout::Ring(1),true,DealerRingReplacementSlot==7);
     }
-    Line(108,767,860,767,Gold.CopyWithNewOpacity(.45f),1);
-    Label(DealerStatus.IsEmpty()?TEXT("Stock refreshes after a completed descent with enough progress. No paid refresh."):DealerStatus,
-        108,784,13,DealerStatus.IsEmpty()?Muted:Gold,752,false,46);
+    Line(96,768,872,768,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f),1);
+    const auto Settings=RogueDealer::Config();
+    const FString FreeRefresh=FString::Printf(TEXT("Free after a descent lasting %s s, with %d kills or victory."),
+        *FString::SanitizeFloat(Settings.MinimumSurvivalSeconds,0),Settings.MinimumKills);
+    const FBox2D Message=RogueDealerLayout::StockMessage();
+    Label(DealerStatus.IsEmpty()?FreeRefresh:DealerStatus,Message.Min.X,Message.Min.Y,12,DealerStatus.IsEmpty()?Muted:Gold,
+        Message.GetSize().X,false,Message.GetSize().Y);
+    DrawButton(TEXT("DealerRefresh"),FString::Printf(TEXT("Refresh · %d obols"),Progression->GetDealerRefreshCost()),
+        RogueDealerLayout::Refresh(),RefreshReason.IsEmpty());
     // Preserve all normal equipment-menu state while using its authoritative
     // comparison and correctly targeted ring-replacement helper.
     TGuardValue<TObjectPtr<URogueProgression>> ViewGuard(GearView,DealerCharacterView);
@@ -96,7 +118,7 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
     TGuardValue<bool> ReadOnlyGuard(bGearReadOnly,true);
     TGuardValue<FName> CharacterGuard(KeywordCharacter,DealerCharacterId);
     TGuardValue<ERogueWeapon> WeaponGuard(KeywordWeapon,DealerCharacterView->GetPrimaryWeapon());
-    FRogueGearRegion Region;Region.Bounds=Card(DealerSelectedOffer);Region.ItemId=Selected.Item.Id;
+    FRogueGearRegion Region;Region.Bounds=RogueDealerLayout::Card(DealerSelectedOffer,ReadingScale);Region.ItemId=Selected.Item.Id;
     Region.Slot=Selected.Item.Slot==ERogueSlot::Ring?DealerRingReplacementSlot:INDEX_NONE;
     DrawGearTooltip(DealerCharacterView,Region,Selected.bSold?TEXT("Purchased offer"):TEXT("Dealer offer"));
 }
@@ -104,7 +126,23 @@ void ARogueHUD::DrawSanctuaryDealer(URogueProgression* Progression)
 void ARogueHUD::HandleDealerClick(const FString& Id,URogueProgression* Progression)
 {
     if(!Progression||IsKeywordInputBlocked())return;
-    if(Id==TEXT("DealerCharacterPrev")||Id==TEXT("DealerCharacterNext"))
+    if(Id==TEXT("DealerRefresh"))
+    {
+        const int32 Cost=Progression->GetDealerRefreshCost();
+        if(Progression->RefreshDealerStock(DealerViewedRotation))
+        {
+            DealerSelectedOffer=0;TooltipScroll=0;
+            DealerStatus=FString::Printf(TEXT("Stock refreshed. %d obols spent."),Cost);
+            RefreshDealerView(Progression);FRogueAudio::Play(this,TEXT("Menu"));
+        }
+        else
+        {
+            DealerStatus=DealerViewedRotation!=Progression->GetDealerStock().RotationId?
+                TEXT("Stock changed. Review the new offers before refreshing."):Progression->GetDealerRefreshReason();
+            if(DealerStatus.IsEmpty())DealerStatus=TEXT("Refresh could not be saved. Stock and obols are unchanged.");
+        }
+    }
+    else if(Id==TEXT("DealerCharacterPrev")||Id==TEXT("DealerCharacterNext"))
     {
         const auto Characters=Progression->GetAvailableCharacters();if(Characters.IsEmpty())return;
         const int32 Found=Characters.IndexOfByPredicate([&](const auto* C){return C&&C->CharacterId==DealerCharacterId;});
@@ -140,7 +178,9 @@ bool ARogueHUD::HandleDealerInput(float DeltaTime)
     if(!Game||Game->Phase!=ERoguePhase::Preparation||!Game->bSanctuaryMenuOpen||PreparationTab!=8||!PC)return false;
     if(IsKeywordInputBlocked())return true;
     if(PC->WasInputKeyJustPressed(EKeys::Escape)||PC->WasInputKeyJustPressed(EKeys::Tab))return false;
-    float MX=0,MY=0;if(PC->GetMousePosition(MX,MY)&&UIScale>0.f)Pointer=(FVector2D(MX,MY)-UIOrigin)/UIScale;
+    float MX=0,MY=0;
+    if(CursorAuditState>0&&UIScale>0.f)Pointer=(ScreenToCanvas(CursorAuditPosition)-UIOrigin)/UIScale;
+    else if(PC->GetMousePosition(MX,MY)&&UIScale>0.f)Pointer=(ScreenToCanvas(FVector2D(MX,MY))-UIOrigin)/UIScale;
     const int32 Wheel=PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)?-1:PC->WasInputKeyJustPressed(EKeys::MouseScrollDown)?1:0;
     if(Wheel&&RogueGearLayout::Contains(GearTooltipBounds,Pointer))
         TooltipScroll=FMath::Clamp(TooltipScroll+Wheel*64.f,0.f,TooltipMaxScroll);

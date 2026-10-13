@@ -178,8 +178,8 @@ bool ARogueHUD::DrawLaunchScreen()
 
     if (bLaunchSettings && !Rising)
     {
-        if (!Pointer.Equals(LaunchLastPointer, .5f)) bLaunchKeyboardFocus = false;
-        LaunchLastPointer = Pointer;
+        // Retain the live volcanic title scene; the shared settings composition
+        // supplies its own dimming and row focus at the reference's scale.
         HandleSettingsDrag();
         DrawSettings(true);
     }

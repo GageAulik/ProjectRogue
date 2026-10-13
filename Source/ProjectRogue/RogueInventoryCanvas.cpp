@@ -33,7 +33,9 @@ void ARogueHUD::DrawItemDetails(const FRogueItem& Item,float X,float Y,float W,c
 {
     const float CaptionHeight=Label(Caption,X,Y,12,RogueEquipmentUI::Muted,W,false,28,true);
     const float IconTop=Y+CaptionHeight+12.f;
-    Icon(URogueProgression::GetItemIconName(Item),X,IconTop,72);
+    ThemeFrame(ERogueUIFrameRole::Slot,X,IconTop,72,72);
+    Icon(URogueProgression::GetItemIconName(Item),X+4,IconTop+4,64);
+    ThemeSlotRim(X,IconTop,72,URogueProgression::RarityColor(Item.Rarity));
     const float NameHeight=Label(Item.Name,X+88,IconTop,20,URogueProgression::RarityColor(Item.Rarity),W-88,false,70,true);
     const URogueProgression* View=EquipmentView();
     Label(View?URogueProgression::DescribeItem(Item,View->GetPrimaryWeapon()):URogueProgression::DescribeItem(Item),X,IconTop+FMath::Max(72.f,NameHeight)+16.f,15,RogueEquipmentUI::Ivory,W,false,220);
@@ -66,19 +68,16 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
         const int32 Position=ItemPage*RogueGearLayout::PerPage+Cell;
         if(!Visible.IsValidIndex(Position))
         {
-            Rect(P.X,P.Y,74,74,FLinearColor::Black);
-            TalentFrame(false,true,false,P.X,P.Y,74,FLinearColor(.27f,.19f,.085f,1));
+            ThemeFrame(ERogueUIFrameRole::Slot,P.X,P.Y,74,74,false,false,false);
             continue;
         }
-        SelectionFrame(P.X,P.Y,74,74,false,false,true,RogueSelectionStyle::Bronze,3.f);
+        ThemeFrame(ERogueUIFrameRole::Slot,P.X,P.Y,74,74);
         const int32 Index=Visible[Position]; const FRogueItem& Item=View->Inventory[Index];
         const bool bCompatible=IsSalvageOpen()?Profile()->GetSalvageItemReason(Item.Id).IsEmpty():View->IsItemCompatible(Index), bHover=RogueGearLayout::Contains(B,Pointer);
-        // Compatibility is communicated by the muted frame and blocked reason;
-        // keep the actual item silhouette readable on the black surface.
+        // Rarity remains recognizable even while compatibility mutes the icon.
+        // Focus highlights the existing rim and never replaces its rarity hue.
         Icon(URogueProgression::GetItemIconName(Item),P.X+6,P.Y+6,62,bCompatible?FLinearColor::White:FLinearColor(.55f,.55f,.55f,1.f));
-        Border(P.X+2,P.Y+2,70,70,bCompatible?URogueProgression::RarityColor(Item.Rarity)*.68f:Muted*.22f,1.2f);
-        SelectionFrame(P.X,P.Y,74,74,bHover,SelectedItemId==Item.Id,true,
-            bCompatible?URogueProgression::RarityColor(Item.Rarity):Muted,3.f,false);
+        ThemeSlotRim(P.X,P.Y,74,URogueProgression::RarityColor(Item.Rarity),bHover||SelectedItemId==Item.Id);
         if(View->IsItemEquipped(Index))
         { Rect(P.X+5,P.Y+48,20,23,FLinearColor(0,0,0,.88f)); CollectionText(TEXT("E"),P.X+15,P.Y+59.5f,10,Teal,18,19,true,false); }
         if(Item.bFavorite) CollectionText(TEXT("*"),P.X+9,P.Y+13,16,Gold,16,22,true,false);
@@ -88,9 +87,12 @@ void ARogueHUD::DrawGearCollection(URogueProgression* View)
         AddHitBox(UIOrigin+P*UIScale,FVector2D(74,74)*UIScale,Hit,true);
     }
     if(Visible.IsEmpty()) Label(TEXT("No items match these filters."),432,477,22,Muted,560,true,70,true);
-    Button(TEXT("PrevItems"),TEXT("<"),108,714,44,36,ItemPage>0);
-    CollectionText(FString::Printf(TEXT("%d / %d"),ItemPage+1,Pages),220,732,13,Muted,120,26,true,false);
-    Button(TEXT("NextItems"),TEXT(">"),286,714,44,36,ItemPage+1<Pages);
+    if(Pages>1)
+    {
+        Button(TEXT("PrevItems"),TEXT("<"),108,714,44,36,ItemPage>0);
+        CollectionText(FString::Printf(TEXT("%d / %d"),ItemPage+1,Pages),220,732,13,Muted,120,26,true,false);
+        Button(TEXT("NextItems"),TEXT(">"),286,714,44,36,ItemPage+1<Pages);
+    }
     Line(108,706,756,706,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f),1);
     CollectionText(IsSalvageOpen()?TEXT("Hover to inspect  /  Wheel: pages"):bGearForge?TEXT("Drag to anvil  /  L: lock  /  F: favorite"):bGearReadOnly?TEXT("Inspect equipment  /  Wheel: pages"):
         TEXT("Right-click: equip  /  Drag to a slot"),352,732,11,Muted,404,26,false,false);
@@ -149,18 +151,19 @@ void ARogueHUD::DrawGearSlots(URogueProgression* View)
     {
         const FBox2D B=RogueGearLayout::Slot(S); const FVector2D P=B.Min;
         const FRogueItem* Item=View->GetEquippedItemAtSlot(S); const bool bHover=RogueGearLayout::Contains(B,Pointer);
-        SelectionFrame(P.X,P.Y,72,72,bHover,false,true,RogueSelectionStyle::Bronze,3.f);
+        ThemeFrame(ERogueUIFrameRole::Slot,P.X,P.Y,72,72);
         if(Item) Icon(URogueProgression::GetItemIconName(*Item),P.X+4,P.Y+4,64);
         else if(S==8) Icon(TEXT("CorinthianHelm"),P.X+10,P.Y+10,52,FLinearColor(.35f,.35f,.35f,.65f));
         else EquipmentSymbol(S>=6?8:S+2,P.X+10,P.Y+10,52,52,FLinearColor(.45f,.45f,.42f,.8f));
-        FLinearColor Frame=Item?URogueProgression::RarityColor(Item->Rarity):Gold*.55f;
+        const FLinearColor Frame=Item?URogueProgression::RarityColor(Item->Rarity):Muted*.55f;
+        ThemeSlotRim(P.X,P.Y,72,Frame,bHover);
         if(bGearDragging)
         {
             const int32 Index=View->FindItemIndex(GearDragItem);
-            if(View->CanEquipItem(Index,S)) Frame=Teal; else if(bHover) Frame=Red;
+            // A separate inner drop cue preserves the rarity of worn gear.
+            if(View->CanEquipItem(Index,S)) Border(P.X+9,P.Y+9,54,54,Teal,1.f);
+            else if(bHover) Border(P.X+9,P.Y+9,54,54,Red,1.f);
         }
-        else if(bHover) Frame=Gold;
-        SelectionFrame(P.X,P.Y,72,72,bHover,false,true,Frame,3.f,false);
         if(Item&&Item->bLocked) EquipmentSymbol(9,P.X+47,P.Y+47,22,22);
         const FString SlotName=URogueProgression::EquipmentSlotName(S);
         float SlotSize=11.f;
@@ -185,6 +188,10 @@ void ARogueHUD::DrawInventory(URogueProgression* Progression)
 
 void ARogueHUD::DrawGearOverlay()
 {
+    // The dealer already drew its pinned comparison. Preserve its bounds for
+    // scrolling instead of clearing them as if no equipment view were open.
+    const ARogueGameMode* Game=Mode();
+    if(Game&&Game->Phase==ERoguePhase::Preparation&&Game->bSanctuaryMenuOpen&&PreparationTab==8)return;
     if(!IsGearOpen()) { GearTooltipBounds=FBox2D(ForceInit); return; }
     URogueProgression* View=IsSalvageOpen()?Profile():EquipmentView(); if(!View) return;
     if(bKeywordInspect&&!bKeywordAwaitingSource)

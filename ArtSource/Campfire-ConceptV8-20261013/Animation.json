@@ -1,0 +1,210 @@
+{
+  "status": "integrated_build_and_bounded_render_review_passed",
+  "reference": "../UIOverhaul-20261013/Review/Campfire-Concept-v8-Subtle-Styx.png",
+  "generation": "Built-in image_gen, two transparent outputs, source PNGs unchanged",
+  "frame_count": 8,
+  "frames_per_second": 8,
+  "world_units_per_logical_pixel": 3,
+  "sources": {
+    "Log-Base-Source.png": {
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a1321b-542c-7f53-8322-30570ff243db\\exec-ab060ff8-2fdd-488f-b105-da7a7084b734.png",
+      "canvas": [
+        2171,
+        724
+      ],
+      "mode": "RGBA",
+      "sha256": "d8599a1e382591c7c599af63d77200cf3b68e6ac3552312c15903b50840c52d1"
+    },
+    "Flame-Loop-Source.png": {
+      "generated_original": "C:\\Users\\Gage\\.codex\\generated_images\\01a1321b-542c-7f53-8322-30570ff243db\\exec-f627e2f8-ac09-4c53-905e-45cff40e1eee.png",
+      "canvas": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "2442f41637078e12c371538481b6a15f9696c63069f727d0acb963e9018a91e3"
+    }
+  },
+  "hearth": {
+    "source": "Log-Base-Source.png",
+    "rect": [
+      374,
+      202,
+      1824,
+      588
+    ],
+    "native_size": [
+      59,
+      17
+    ],
+    "pivot": [
+      0.5,
+      0.95
+    ]
+  },
+  "flame_offset_from_hearth": [
+    0,
+    -15
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        94,
+        22,
+        354,
+        406
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 1,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        537,
+        22,
+        797,
+        406
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 2,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        981,
+        22,
+        1241,
+        406
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 3,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        1424,
+        22,
+        1684,
+        406
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 4,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        94,
+        440,
+        354,
+        824
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 5,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        537,
+        440,
+        797,
+        824
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 6,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        981,
+        440,
+        1241,
+        824
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "index": 7,
+      "source": "Flame-Loop-Source.png",
+      "rect": [
+        1424,
+        440,
+        1684,
+        824
+      ],
+      "native_size": [
+        44,
+        50
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ]
+    }
+  ],
+  "notes": [
+    "Source rectangles align the stationary flame foot across all8poses; the second row was generated418source pixels below the first.",
+    "Runtime samples44x50flame and59x17log texel-center grids with nearest filtering. No PNG resizing or alpha editing was performed.",
+    "Old stone-ring and flame packages remain preserved; replacement uses /Game/Art/Campfire20261013.",
+    "Flame render pivot0.9 places its base5logical pixels below the retained saved flame foot, overlapping the central crossed logs. Actor transforms and the shared(0,-15)anchor offset are unchanged."
+  ],
+  "validation": {
+    "report": "Saved/Validation/UnifiedUI/CampfireConceptV8_02/Report.json",
+    "build": "Saved/Validation/Campfire-ConceptV8-20261013/Build-Final-Succeeded.log",
+    "checks_passed": 836,
+    "failures": 0,
+    "screenshots": 27,
+    "unchanged_protected_files": 181,
+    "old_art_and_maps_preserved_at_import": 90
+  }
+}

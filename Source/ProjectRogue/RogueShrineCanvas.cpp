@@ -36,7 +36,7 @@ void ARogueHUD::DrawWorldInteraction(ARogueGameMode* Game)
         const float X=ChoiceX(I);
         const FBox2D Bounds(FVector2D(X,Y),FVector2D(X+W,Y+H));
         const bool Focus=WorldChoiceFocus==I;
-        SelectionFrame(X,Y,W,H,Focus,false,C.bAvailable,Gold);
+        ThemeFrame(ERogueUIFrameRole::Panel,X,Y,W,H,Focus,false,C.bAvailable,Gold);
         if(C.bAvailable)AddHitBox(UIOrigin+Bounds.Min*UIScale,Bounds.GetSize()*UIScale,FName(*FString::Printf(TEXT("WorldChoice%d"),C.ChoiceId)),true);
         BeginKeywordSource(FName(*FString::Printf(TEXT("ShrineOffering%d"),C.ChoiceId)),C.Title,Bounds,
             C.Description+TEXT("\n")+C.DurationText+TEXT("\n")+C.CostText);
@@ -55,7 +55,8 @@ void ARogueHUD::DrawWorldInteraction(ARogueGameMode* Game)
         if(!C.CostText.IsEmpty()||!Shrine)
             Label(C.CostText.IsEmpty()?TEXT("No cost"):C.CostText,X+42,Y+415,12,Muted,W-84,false,57,false,true);
         EndKeywordSource();
-        SelectionFrame(X+42,Y+476,W-84,34,Focus,false,C.bAvailable,Gold);
+        // The entire offering is the action; retain one clear cue without a
+        // redundant button frame inside that same hit region.
         Label(C.bAvailable?FString::Printf(TEXT("CHOOSE  [%d]"),I+1):TEXT("UNAVAILABLE"),X+W*.5f,Y+480,12,C.bAvailable?Gold:Muted,W-84,true,26,true);
     }
     if(!Count)Label(TEXT("This site has no remaining offerings."),720,438,22,Muted,1100,true,68);

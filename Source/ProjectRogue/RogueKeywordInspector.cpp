@@ -253,7 +253,7 @@ void ARogueHUD::DrawKeywordInspector()
     const float Y=FMath::Clamp(float(KeywordRootBounds.Min.Y),24.f,882.f-620.f);
     KeywordChildBounds=FBox2D(FVector2D(X,Y),FVector2D(X+Width,Y+Height));
     AddHitBox(UIOrigin+KeywordChildBounds.Min*UIScale,KeywordChildBounds.GetSize()*UIScale,TEXT("KeywordChildShield"),true,140);
-    Rect(X,Y,Width,Height,FLinearColor(.008f,.011f,.015f,.995f));Panel(X,Y,Width,Height,true);
+    Panel(X,Y,Width,Height,true);
     KeywordTextClip=FBox2D(ForceInit);
     Label(KeywordContext,X+22,Y+20,13,Muted,StackHeader||!Entry?InnerWidth:Width-230.f,false,28);
     if(Entry)Button(TEXT("KeywordBack"),TEXT("BACK [ESC]"),StackHeader?X+22:X+Width-186.f,StackHeader?Y+54:Y+15,164,32);

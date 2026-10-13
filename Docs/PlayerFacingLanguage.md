@@ -1,5 +1,60 @@
 # Player-facing naming and wording
 
+## Reference-shaped Settings menu — October 12, 2026
+
+Keep **Settings** as the menu name. Its categories are **Gameplay**, **Loot
+Filter**, **Controls**, **Accessibility**, **Display**, **Graphics**, **Audio**,
+**Text** and **Playtest data**. **Reset** restores the current category only and
+never changes sharing consent or progression. **Back** returns one menu level;
+ordinary preferences save immediately. **Keep changes** accepts a temporary
+display configuration; **Revert** or a fifteen-second timeout restores it.
+
+Loot Filter controls say **Hide [rarity] labels**. They hide nearby ground-item
+names only; items remain visible and collectible. Keep Common, Magic, Rare,
+Unique and Legendary. **Camera zoom** uses **Farther** / **Closer** and a default
+mark rather than the legacy multiplier. **Impact flashes** help must explain
+its optional decorative-effect coverage while retaining essential attacks and
+warnings. Use **Master volume**, **Sound effects**, **Interface text**,
+**Cursor size**, **Highlight cursor**, **Confine cursor** and **Share reports**.
+
+Controls distinguish editable keyboard bindings from fixed controller inputs.
+Explain conflicts and cancellation without changing a binding prematurely.
+Hover/focus help explains each setting's actual effect and switch state.
+
+## Larger framed interaction key — October 12, 2026
+
+The user's current interaction reference uses a dark square keycap with a thin,
+weathered bronze rim and inset shading. Draw the keyboard **E** in red and the
+action label in ivory. The active controller glyph replaces E in the same cap;
+do not display a keyboard-only instruction after controller input. Let a longer
+binding widen its cap instead of clipping the label.
+
+Interaction text and keys are substantially larger than the former 17-point
+lobby row. The lobby remains one bottom-center action with a framed key and
+unframed action text. Expedition prompts also use larger text and the same
+keycap, retaining their object name, surrounding panel and avoidance of other
+HUD elements. Measure both glyph and action at the current interface scale,
+including 100–135% text, and keep the whole prompt inside the safe viewport.
+Shrink or wrap unusually long labels only when required to fit.
+
+This supersedes the earlier unframed-key convention below. Preserve action
+wording, keyboard/controller bindings, interaction behavior, lock feedback,
+the **Forge choice pending** notice and all stable gameplay/save identities.
+
+## Paid Dealer refresh — October 12, 2026
+
+The Shady Dealer's **Refresh** action spends permanent obols; its current default
+cost is **50 obols**. Show the actual configured cost in the button. Refresh
+replaces every current offer, including Sold slots, while purchased items stay
+in the shared collection. Stock replacement and payment are one saved transaction:
+if saving fails, neither stock nor obols changes. Explain insufficient funds and
+stale stock honestly, and reject a repeated action quoted against old offers.
+
+The free automatic refresh still requires a descent lasting at least **120
+seconds** and either **40 kills or a victory**. Victory does not waive the time
+requirement. Paid refresh does not remove that free refresh. Reopening the shop
+alone changes neither offers nor obols. Preserve all item, stock and save IDs.
+
 ## Reference-matched lobby restart — October 8, 2026
 
 The fresh lobby replaces the former water entrance with **Descent Keystone** /

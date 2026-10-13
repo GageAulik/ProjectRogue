@@ -197,8 +197,8 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
         if(Hovered)HoveredQuest=View.Id;
         if(!View.bRevealed&&!Hovered&&!Selected&&!Focused)
         {
-            Rect(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,FLinearColor::Black);
-            TalentFrame(false,true,false,At.X,At.Y,RogueQuestLayout::TileSize,FLinearColor(.27f,.19f,.085f,1));
+            ThemeFrame(ERogueUIFrameRole::Slot,At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,
+                false,false,false,RogueSelectionStyle::Muted);
         }
         else SelectionFrame(At.X,At.Y,RogueQuestLayout::TileSize,RogueQuestLayout::TileSize,
             Hovered,Selected||Focused,true,View.bCompleted?Gold:RogueSelectionStyle::Bronze);
@@ -212,14 +212,10 @@ void ARogueHUD::DrawQuestJournal(URogueProgression* Progression)
             Rect(At.X+7,At.Y+54,47*FMath::Clamp(float(View.Progress)/FMath::Max<int64>(1,View.Target),0.f,1.f),2,Muted);
         if(Focused)
         {
-            // Keyboard focus remains distinct from the selected quest's painted
-            // frame, including when the pointer still rests on another node.
-            for(int32 Corner=0;Corner<4;++Corner)
-            {
-                const float X=At.X+(Corner%2?62.f:-1.f),Y=At.Y+(Corner/2?62.f:-1.f);
-                Line(X,Y,X+(Corner%2?-10.f:10.f),Y,Ivory,2);
-                Line(X,Y,X,Y+(Corner/2?-10.f:10.f),Ivory,2);
-            }
+            // A continuous inset edge distinguishes keyboard focus without
+            // external corner brackets or hiding the completion checkmark.
+            Border(At.X+3.f,At.Y+3.f,RogueQuestLayout::TileSize-6.f,
+                RogueQuestLayout::TileSize-6.f,Ivory.CopyWithNewOpacity(.86f),1.f);
         }
         AddHitBox(UIOrigin+Bounds.Min*UIScale,Bounds.GetSize()*UIScale,FName(*(TEXT("QuestNode_")+View.Id.ToString())),true,2);
     }

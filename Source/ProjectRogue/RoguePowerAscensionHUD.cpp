@@ -83,11 +83,12 @@ void ARogueHUD::DrawEvolutionChoices(ARogueGameMode* Game)
             const float X=105+(I%2)*548,Y=267+(I/2)*169;
             const bool Hover=FBox2D(FVector2D(X,Y),FVector2D(X+520,Y+148)).IsInsideOrOn(Pointer);
             const bool Selected=bEvolutionKeyboardFocus&&EvolutionFocus==I;
-            SelectionFrame(X,Y,520,148,Hover,Selected,true,Bronze,4);
+            ThemeFrame(ERogueUIFrameRole::Panel,X,Y,520,148,Hover,Selected,true,Bronze);
             SelectionPowerIcon(Definitions[Index].IconIndex,X+24,Y+30,78,Hover,Selected);
             Label(Definitions[Index].Name,X+119,Y+21,22,Ivory,369,false,47,true);
             Label(TEXT("Eligible for Evolution"),X+119,Y+71,14,Gold,369,false,30);
-            SelectionFrame(X+325,Y+105,175,31,Hover,Selected,true,Bronze,2.5f);
+            // Choosing the parent uses the whole card, so the action label
+            // does not need a second framed button.
             Label(TEXT("CHOOSE"),X+412.5f,Y+109,15,Ivory,153,true,23,true);
             AddHitBox(UIOrigin+FVector2D(X,Y)*UIScale,FVector2D(520,148)*UIScale,
                 FName(*(TEXT("EvolutionParent.")+Eligible[I].ToString())),true,10);
@@ -102,7 +103,7 @@ void ARogueHUD::DrawEvolutionChoices(ARogueGameMode* Game)
         const auto& Branch=*Branches[I];const FBox2D Card=RogueBlessingLayout::CardBounds(I,Branches.Num());
         const float X=Card.Min.X;
         const bool Hover=Card.IsInsideOrOn(Pointer),Selected=bEvolutionKeyboardFocus&&EvolutionFocus==I;
-        SelectionFrame(Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,Hover,Selected,true,Bronze,4);
+        ThemeFrame(ERogueUIFrameRole::ProtectedPowerCard,Card.Min.X,Card.Min.Y,Card.GetSize().X,Card.GetSize().Y,Hover,Selected,true,Bronze);
         SelectionPowerIcon(Definitions[ParentIndex].IconIndex,X+153,188,98,Hover,Selected,Gold);
         Label(Branch.Name,X+202,326,23,Gold,288,true,77,true);
         Label(TEXT("Evolution / Divine Spark × 1"),X+202,420,14,Ivory,288,true,31);

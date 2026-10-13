@@ -1,0 +1,51 @@
+{
+  "status": "User approved; imported into the project lobby and verified in Unreal",
+  "user_approved": "2026-10-12",
+  "production_import_report": "../../../Saved/Validation/BackgroundPixel-20261012/Import.json",
+  "production_engine_review": "../../../Saved/Validation/BackgroundPixel-20261012/Views01/Summary.json",
+  "production_overview": "Lobby-Implemented.png",
+  "production_gameplay_view": "Gameplay-Implemented.png",
+  "created": "2026-10-12",
+  "generation_mode": "built-in image_gen",
+  "prompt": "Generation-Prompt-01.txt",
+  "candidate": "Background-Remade.png",
+  "source_dimensions": [1672, 941],
+  "candidate_dimensions": [1672, 941],
+  "candidate_mode": "RGB",
+  "candidate_sha256": "72e86b66a6e3f6cc0e4c4debd106adffbf34a4647050b78c810f159e5203d875",
+  "original_background_sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78",
+  "candidate_raster_modified_after_generation": false,
+  "logical_preview_grid": [896, 504],
+  "world_units_per_logical_pixel": 3,
+  "review": "Review.html",
+  "screenshots": ["Comparison-Overview.jpg", "Comparison-Floor.jpg", "Comparison-Portal.jpg", "Comparison-Cavern.jpg"],
+  "browser_review": {
+    "loaded_approved_layers": 12,
+    "original_and_candidate_compared_with_unchanged_props": true,
+    "floor_portal_wall_and_cavern_visually_checked": true,
+    "detail_scale_css_pixels_per_logical_pixel": 3.84,
+    "basis": "1920 screen pixels / 1500 world-unit gameplay camera width * 3 world units per logical pixel"
+  },
+  "alignment_evidence": "Alignment-Review.json",
+  "art_review_protected_baseline": "Original-Hashes.json",
+  "art_review_protected_files_checked": 22,
+  "art_review_protected_files_changed": 0,
+  "production_protected_assets_checked": 75,
+  "production_protected_assets_changed": 0,
+  "production_protected_player_files_checked": 16,
+  "production_protected_player_files_changed": 0,
+  "visual_findings": [
+    "Stronger stone planes and edge highlights",
+    "More deliberate coarse pixel clusters and paving joints",
+    "Clearer angular cavern facets",
+    "Warmer and somewhat brighter highlights",
+    "No visible macro composition drift"
+  ],
+  "limitations": [
+    "Registration measurements support close alignment, not exact edge identity.",
+    "Static browser composition is not an Unreal render; separate production screenshots and reports record the completed engine review.",
+    "Preview retains the original v6 static fire and Golden Light images.",
+    "The saved map stays byte-identical; its referenced background texture and material were updated.",
+    "Engine verification covers static 1920x1080 views, not movement or every occlusion path."
+  ]
+}

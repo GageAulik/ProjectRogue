@@ -1,0 +1,335 @@
+{
+  "status": "runtime_integrated_validated",
+  "reference": "../Review/Campfire-Concept-v8-Subtle-Styx.png",
+  "generation": "built-in imagegen; unmodified generated RGBA PNGs",
+  "integration": {
+    "import_report": "Saved/Validation/UIOverhaul-20261013/AssetImport.json",
+    "runtime_renderer": "Source/ProjectRogue/RogueSelectionCanvas.cpp",
+    "editor_build": "succeeded",
+    "validation_status": "passed_bounded_automated_and_visual_review",
+    "final_report": "Docs/UIOverhaul-20261013.md",
+    "build_log": "Saved/Validation/UIOverhaul-20261013/Build-Final-Succeeded.log",
+    "native_report": "Saved/Validation/UIOverhaul-20261013/Native02/Report/index.json",
+    "summary_report": "Saved/Validation/UIOverhaul-20261013/Summary.json",
+    "native_tests": 37,
+    "native_tests_with_warnings": 2,
+    "native_failures": 0,
+    "render_checks_passed": 3906,
+    "render_failures": 0,
+    "production_screenshots": 219,
+    "protected_files_unchanged": 181,
+    "frozen_sources_unchanged": 5,
+    "visual_review_documents": [
+      "Saved/Validation/UIOverhaul-20261013/VisualReview-Initial.md",
+      "Saved/Validation/UIOverhaul-20261013/VisualReview-Final.md",
+      "Saved/Validation/UIOverhaul-20261013/Settings-VisualReview.md"
+    ],
+    "final_user_acceptance": "not_asserted",
+    "validation_scope": "Bounded automated checks and the exact samples documented in the visual reviews; not all 219 PNGs personally inspected, exhaustive viewport/string coverage, human-controller hardware validation, gameplay/balance certification, or a rebuilt packaged release. Two native tests passed with warnings; this is not a count of warning events. The 34-file supplemental protected-state guard began after import and before native/render validation."
+  },
+  "pixel_standards": {
+    "icon_effective_grid": [
+      32,
+      32
+    ],
+    "icon_padding_per_side": [
+      0.12,
+      0.15
+    ],
+    "icon_sources": "existing approved equipment/power art retained; no new content icons in this kit",
+    "border_uniform_native_grid": null,
+    "border_rule": "authored pixel clusters, nearest/no mips, complete silhouette, display-size review",
+    "character_world_grid_does_not_apply_to_ui": true,
+    "source_alpha_checks": "passed",
+    "runtime_display_scale_review": "passed_documented_samples",
+    "ready_for_production_rollout": true
+  },
+  "destination": "/Game/Art/UIOverhaul20261013",
+  "assets": [
+    {
+      "id": "PanelFrame",
+      "file": "Assets/PanelFrame.png",
+      "unreal_name": "T_PanelFrame",
+      "sha256": "a09c1bbc1c621fd0398b453875fc4dbb7a273c73e70563c8aff7ba63d7856f19",
+      "dimensions": [
+        1670,
+        941
+      ],
+      "alpha_bounds_xyxy_exclusive": [
+        43,
+        16,
+        1660,
+        925
+      ],
+      "visible_bounds_xyxy_exclusive": [
+        72,
+        18,
+        1597,
+        922
+      ],
+      "visible_alpha_threshold": 8,
+      "source_region_xywh": [
+        72,
+        18,
+        1525,
+        904
+      ],
+      "uv_origin": [
+        0.04311377245508982,
+        0.019128586609989374
+      ],
+      "uv_span": [
+        0.9131736526946108,
+        0.9606801275239107
+      ],
+      "clear_margin_ltrb": [
+        72,
+        18,
+        73,
+        19
+      ],
+      "canvas_edge_max_alpha": 0,
+      "center_alpha": 0,
+      "transparent_pixels": 1155701,
+      "partial_alpha_pixels": 415241,
+      "opaque_pixels": 528,
+      "usage": "complete outer silhouette; transparent center; separate quiet backing",
+      "sampling": {
+        "filter": "nearest",
+        "mips": false,
+        "srgb": true,
+        "streaming": false,
+        "address": "clamp"
+      },
+      "review": "RGBA/visible-padding checks passed; faint alpha<=1 may remain at edges; PNG unmodified; runtime-integrated role reviewed within the documented actual-render samples. Bounded implementation validation complete, not separate final user acceptance; see integration evidence and limits."
+    },
+    {
+      "id": "MenuBanner",
+      "file": "Assets/MenuBanner.png",
+      "unreal_name": "T_MenuBanner",
+      "sha256": "ae9e7c68f784b01ef64f56ad75d5a4b1cdcd1516f1112708adfab46ffc2109bf",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "alpha_bounds_xyxy_exclusive": [
+        17,
+        9,
+        2154,
+        706
+      ],
+      "visible_bounds_xyxy_exclusive": [
+        22,
+        161,
+        2139,
+        562
+      ],
+      "visible_alpha_threshold": 8,
+      "source_region_xywh": [
+        22,
+        161,
+        2117,
+        401
+      ],
+      "uv_origin": [
+        0.010128913443830571,
+        0.2223756906077348
+      ],
+      "uv_span": [
+        0.9746777163904236,
+        0.5538674033149171
+      ],
+      "clear_margin_ltrb": [
+        22,
+        161,
+        33,
+        162
+      ],
+      "canvas_edge_max_alpha": 0,
+      "center_alpha": 253,
+      "transparent_pixels": 1039074,
+      "partial_alpha_pixels": 532091,
+      "opaque_pixels": 1363,
+      "usage": "whole banner; live centered title on opaque crimson inset",
+      "sampling": {
+        "filter": "nearest",
+        "mips": false,
+        "srgb": true,
+        "streaming": false,
+        "address": "clamp"
+      },
+      "review": "RGBA/visible-padding checks passed; faint alpha<=1 may remain at edges; PNG unmodified; runtime-integrated role reviewed within the documented actual-render samples. Bounded implementation validation complete, not separate final user acceptance; see integration evidence and limits."
+    },
+    {
+      "id": "ButtonFrame",
+      "file": "Assets/ButtonFrame.png",
+      "unreal_name": "T_ButtonFrame",
+      "sha256": "3d4ed81cf06c0979a85f9e2fd742b3c3e5be7f9cf7fa710e198737d75e7cb7a1",
+      "dimensions": [
+        2001,
+        786
+      ],
+      "alpha_bounds_xyxy_exclusive": [
+        85,
+        93,
+        1939,
+        668
+      ],
+      "visible_bounds_xyxy_exclusive": [
+        217,
+        274,
+        1783,
+        505
+      ],
+      "visible_alpha_threshold": 8,
+      "source_region_xywh": [
+        217,
+        274,
+        1566,
+        231
+      ],
+      "uv_origin": [
+        0.10844577711144428,
+        0.3486005089058524
+      ],
+      "uv_span": [
+        0.782608695652174,
+        0.29389312977099236
+      ],
+      "clear_margin_ltrb": [
+        217,
+        274,
+        218,
+        281
+      ],
+      "canvas_edge_max_alpha": 0,
+      "center_alpha": 253,
+      "transparent_pixels": 1228175,
+      "partial_alpha_pixels": 343454,
+      "opaque_pixels": 1157,
+      "usage": "whole blank button; live text; integrated focus overlay",
+      "sampling": {
+        "filter": "nearest",
+        "mips": false,
+        "srgb": true,
+        "streaming": false,
+        "address": "clamp"
+      },
+      "review": "RGBA/visible-padding checks passed; faint alpha<=1 may remain at edges; PNG unmodified; runtime-integrated role reviewed within the documented actual-render samples. Bounded implementation validation complete, not separate final user acceptance; see integration evidence and limits."
+    },
+    {
+      "id": "TraitDiamond",
+      "file": "Assets/TraitDiamond.png",
+      "unreal_name": "T_TraitDiamond",
+      "sha256": "b229078b2b93b760cd139e72cf3b0e5b5a50e907e4845768977c26600f8ef002",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_bounds_xyxy_exclusive": [
+        41,
+        53,
+        1218,
+        1254
+      ],
+      "visible_bounds_xyxy_exclusive": [
+        94,
+        92,
+        1160,
+        1163
+      ],
+      "visible_alpha_threshold": 8,
+      "source_region_xywh": [
+        94,
+        92,
+        1066,
+        1071
+      ],
+      "uv_origin": [
+        0.07496012759170653,
+        0.0733652312599681
+      ],
+      "uv_span": [
+        0.8500797448165869,
+        0.854066985645933
+      ],
+      "clear_margin_ltrb": [
+        94,
+        92,
+        94,
+        91
+      ],
+      "canvas_edge_max_alpha": 1,
+      "center_alpha": 0,
+      "transparent_pixels": 1279106,
+      "partial_alpha_pixels": 291683,
+      "opaque_pixels": 1727,
+      "usage": "whole diamond; upright live icon; neutral frame",
+      "sampling": {
+        "filter": "nearest",
+        "mips": false,
+        "srgb": true,
+        "streaming": false,
+        "address": "clamp"
+      },
+      "review": "RGBA/visible-padding checks passed; faint alpha<=1 may remain at edges; PNG unmodified; runtime-integrated role reviewed within the documented actual-render samples. Bounded implementation validation complete, not separate final user acceptance; see integration evidence and limits."
+    },
+    {
+      "id": "EquipmentSlot",
+      "file": "Assets/EquipmentSlot.png",
+      "unreal_name": "T_EquipmentSlot",
+      "sha256": "b88b53561c504ceefb27c2ec353a1192cb8de881a6bff05b5b11ed076a96d990",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "alpha_bounds_xyxy_exclusive": [
+        0,
+        23,
+        1232,
+        1254
+      ],
+      "visible_bounds_xyxy_exclusive": [
+        114,
+        116,
+        1140,
+        1137
+      ],
+      "visible_alpha_threshold": 8,
+      "source_region_xywh": [
+        114,
+        116,
+        1026,
+        1021
+      ],
+      "uv_origin": [
+        0.09090909090909091,
+        0.09250398724082935
+      ],
+      "uv_span": [
+        0.8181818181818182,
+        0.8141945773524721
+      ],
+      "clear_margin_ltrb": [
+        114,
+        116,
+        114,
+        117
+      ],
+      "canvas_edge_max_alpha": 1,
+      "center_alpha": 0,
+      "transparent_pixels": 1249320,
+      "partial_alpha_pixels": 319937,
+      "opaque_pixels": 3259,
+      "usage": "whole neutral shell; actual rarity inner rim drawn separately",
+      "sampling": {
+        "filter": "nearest",
+        "mips": false,
+        "srgb": true,
+        "streaming": false,
+        "address": "clamp"
+      },
+      "review": "RGBA/visible-padding checks passed; faint alpha<=1 may remain at edges; PNG unmodified; runtime-integrated role reviewed within the documented actual-render samples. Bounded implementation validation complete, not separate final user acceptance; see integration evidence and limits."
+    }
+  ]
+}

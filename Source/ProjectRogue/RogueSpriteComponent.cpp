@@ -287,8 +287,9 @@ void URogueSpriteComponent::ApplyFrameTransform()
     const FVector2D Center = (Layout.UVMin + Layout.UVMax) * .5;
     // A larger attack frame gets a larger plane at the same pixel density. The feet remain
     // anchored to the actor, so neither flipping nor changing poses can crop or stretch it.
-    const float W = SpriteWidth * AnimationProfile->Columns;
-    const float H = SpriteHeight * AnimationProfile->Rows;
+    const FVector2D AtlasWorldSize = AnimationProfile->GetAtlasWorldSize(SpriteWidth, SpriteHeight);
+    const float W = AtlasWorldSize.X;
+    const float H = AtlasWorldSize.Y;
     SetRelativeScale3D(FVector(Facing * W * Extent.X / 100.f, H * Extent.Y / 100.f, 1.f));
     SetRelativeLocation(RogueWorldProjection::FrameCenterOffset(Center,Layout.Anchor,W,H,Facing)+FVector(0,0,AppliedVisualElevation));
     UpdateGroundSorting();

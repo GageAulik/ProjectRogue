@@ -95,6 +95,16 @@ void ARogueHUD::LoadUIArt()
         const FString Path=FString::Printf(TEXT("/Game/Art/ClassicUI/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
         if(UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,*Path)) UIArt.Add(Name,Texture);
     }
+    if(UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/UIPolish/T_MenuBanner.T_MenuBanner")))
+        UIArt.Add(TEXT("MenuBanner"),Texture);
+    // New role-specific art lives beside, rather than replacing, the protected
+    // full power paintings and existing icon atlases.
+    for(FName Name:{FName(TEXT("PanelFrame")),FName(TEXT("MenuBanner")),FName(TEXT("ButtonFrame")),
+        FName(TEXT("TraitDiamond")),FName(TEXT("EquipmentSlot"))})
+    {
+        const FString Path=FString::Printf(TEXT("/Game/Art/UIOverhaul20261013/T_%s.T_%s"),*Name.ToString(),*Name.ToString());
+        if(UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,*Path))UIArt.Add(FName(*(TEXT("Theme")+Name.ToString())),Texture);
+    }
     if(UTexture2D* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/TalentUI/T_TalentConnections.T_TalentConnections")))
         UIArt.Add(TEXT("TalentConnections"),Texture);
     for(FName Name:{FName(TEXT("TalentHoplite")),FName(TEXT("TalentHecate")),FName(TEXT("TalentAtalanta"))})
@@ -114,24 +124,7 @@ void ARogueHUD::ArtRegion(FName TextureName,FVector2D UV,FVector2D UVSize,float 
 
 void ARogueHUD::PixelIconFrame(float X,float Y,float Size,bool bEmphasized)
 {
-    // One clipped stone setting, with two restrained bronze corner accents.
-    // Snap each facet to screen pixels; keep the original icon unobscured.
-    const auto Fill=[&](float A,float B,float W,float H,FLinearColor Color)
-    {
-        const int32 Left=FMath::RoundToInt(UIOrigin.X+A*UIScale),Top=FMath::RoundToInt(UIOrigin.Y+B*UIScale);
-        const int32 Right=FMath::RoundToInt(UIOrigin.X+(A+W)*UIScale),Bottom=FMath::RoundToInt(UIOrigin.Y+(B+H)*UIScale);
-        DrawRect(Color,Left,Top,Right-Left,Bottom-Top);
-    };
-    const float Edge=FMath::Clamp(FMath::RoundToFloat(Size*.045f),3.f,6.f),Step=FMath::Max(1.f,FMath::FloorToFloat(Edge*.5f));
-    const FLinearColor Shadow(0,0,0,1),Stone(.30f,.20f,.08f,1),Light(.64f,.47f,.22f,1),Recess(0,0,0,1);
-    const FLinearColor Bronze=bEmphasized?FLinearColor(.72f,.54f,.25f,1):FLinearColor(.46f,.35f,.18f,1);
-    Fill(X+Step,Y,Size-Step*2,Size,Shadow);Fill(X,Y+Step,Size,Size-Step*2,Shadow);
-    Fill(X+Step,Y+Step,Size-Step*2,Size-Step*2,Stone);
-    Fill(X+Edge,Y+Step,Size-Edge*2,Step,Light);Fill(X+Step,Y+Edge,Step,Size-Edge*2,Light);
-    Fill(X+Size-Edge,Y+Edge,Edge-Step,Size-Edge*2,Shadow);Fill(X+Edge,Y+Size-Edge,Size-Edge*2,Edge-Step,Shadow);
-    Fill(X+Edge,Y+Edge,Size-Edge*2,Size-Edge*2,Recess);
-    Fill(X+Step,Y+Step,Edge*2,Step,Bronze);Fill(X+Step,Y+Step,Step,Edge*2,Bronze);
-    Fill(X+Size-Edge*2-Step,Y+Size-Step*2,Edge*2,Step,Bronze);Fill(X+Size-Step*2,Y+Size-Edge*2-Step,Step,Edge*2,Bronze);
+    ThemeFrame(ERogueUIFrameRole::Slot,X,Y,Size,Size,false,bEmphasized);
 }
 
 void ARogueHUD::Art(FName Name,float X,float Y,float W,float H,FLinearColor Tint)
@@ -155,7 +148,7 @@ void ARogueHUD::Art(FName Name,float X,float Y,float W,float H,FLinearColor Tint
 void ARogueHUD::ArtFrame(FName TextureName,float SourceInset,float BorderSize,float X,float Y,float W,float H,FLinearColor Tint)
 {
     if(TextureName==TEXT("StonePanel")||TextureName==TEXT("Button"))
-    {SelectionFrame(X,Y,W,H,false,false,true,RogueSelectionStyle::Bronze);return;}
+    {ThemeFrame(TextureName==TEXT("Button")?ERogueUIFrameRole::Button:ERogueUIFrameRole::Panel,X,Y,W,H,false,false,true,RogueSelectionStyle::Bronze,true,Tint);return;}
     UTexture2D* Texture=UIArt.FindRef(TextureName); if(!Texture) return;
     const bool bButton=TextureName==TEXT("Button"),bStone=TextureName==TEXT("StonePanel");
     // Keep the engraved source corners, but give them a slimmer display rail.
@@ -172,7 +165,7 @@ void ARogueHUD::ArtFrame(FName TextureName,float SourceInset,float BorderSize,fl
     {
         if(bStone&&MenuTheme>=0&&Col==1&&Row==1)
         {
-            Rect(PX[Col],PY[Row],PX[Col+1]-PX[Col],PY[Row+1]-PY[Row],FLinearColor(.004f,.008f,.013f,.64f));
+            Rect(PX[Col],PY[Row],PX[Col+1]-PX[Col],PY[Row+1]-PY[Row],RogueSelectionStyle::PanelFill.CopyWithNewOpacity(.64f));
             continue;
         }
         FVector2D Start(TX[Col],TY[Row]),Span(TX[Col+1]-TX[Col],TY[Row+1]-TY[Row]);
@@ -271,63 +264,69 @@ void ARogueHUD::DrawBackdropArtCover(FName Name,FVector2D UV,FVector2D UVSize)
     ArtRegion(Name,UV,UVSize,At.X,At.Y,Size.X,Size.Y);
 }
 
+void ARogueHUD::SampledPowerAtlasIcon(FName AtlasName,int32 Cell,int32 Columns,float X,float Y,float Size,FLinearColor Tint,bool bDiamond)
+{
+    UTexture2D* Texture=UIArt.FindRef(AtlasName);
+    if(!Canvas||!Texture||!Texture->GetResource()||Columns<=0||Cell<0||Cell>=Columns*Columns||Size<=0)return;
+    // Legacy power/Pan sheets have painted square backgrounds. Preserve the
+    // existing diamond crop, but enforce the same 32 texel-center budget as
+    // Mastery. One triangle batch avoids both a new shader dependency and a
+    // high-detail loading fallback. Constant UVs make each tile one sample.
+    constexpr int32 Grid=32;
+    const float DrawSize=Size*.76f,AtX=X+(Size-DrawSize)*.5f,AtY=Y+(Size-DrawSize)*.5f;
+    const FVector2D CellUV(double(Cell%Columns)/Columns,double(Cell/Columns)/Columns);
+    TArray<FCanvasUVTri> Triangles;
+    Triangles.Reserve(Grid*Grid*2);
+    for(int32 Row=0;Row<Grid;++Row)for(int32 Col=0;Col<Grid;++Col)
+    {
+        const FVector2D Center((Col+.5)/Grid,(Row+.5)/Grid);
+        if(bDiamond&&FMath::Abs(Center.X-.5)+FMath::Abs(Center.Y-.5)>.48)continue;
+        const float L=FMath::RoundToFloat(UIOrigin.X+(AtX+DrawSize*Col/Grid)*UIScale);
+        const float R=FMath::RoundToFloat(UIOrigin.X+(AtX+DrawSize*(Col+1)/Grid)*UIScale);
+        const float T=FMath::RoundToFloat(UIOrigin.Y+(AtY+DrawSize*Row/Grid)*UIScale);
+        const float B=FMath::RoundToFloat(UIOrigin.Y+(AtY+DrawSize*(Row+1)/Grid)*UIScale);
+        if(R<=L||B<=T)continue;
+        const FVector2D UV=CellUV+Center/Columns;
+        FCanvasUVTri First;
+        First.V0_Pos=FVector2D(L,T);First.V1_Pos=FVector2D(R,T);First.V2_Pos=FVector2D(R,B);
+        First.V0_UV=First.V1_UV=First.V2_UV=UV;
+        First.V0_Color=First.V1_Color=First.V2_Color=Tint;
+        Triangles.Add(First);
+        FCanvasUVTri Second=First;
+        Second.V1_Pos=FVector2D(R,B);Second.V2_Pos=FVector2D(L,B);
+        Triangles.Add(Second);
+    }
+    if(!Triangles.Num())return;
+    FCanvasTriangleItem Item(Triangles,Texture->GetResource());
+    Item.BlendMode=SE_BLEND_Translucent;Canvas->DrawItem(Item);
+}
+
 void ARogueHUD::PowerIcon(int32 Index,float X,float Y,float Size,FLinearColor Tint)
 {
     if(Index>=90&&Index<=101)
     {
         const int32 Cell=Index-90;
-        if(!SampledMasteryIcon(Cell,X,Y,Size,Tint))
-        {
-            if(const auto* Texture=UIArt.FindRef(TEXT("MasteryIcons")).Get())
-            {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("MasteryIcons"),FVector2D(Cell%4,Cell/4)*.25f+Inset,FVector2D(.25f,.25f)-Inset*2,X,Y,Size,Size,Tint);}
-        }
+        SampledMasteryIcon(Cell,X,Y,Size,Tint);
         return;
     }
     if(Index==60) Index=88; // Ninth school emblem; old school/art IDs remain stable.
     if(Index>=80&&Index<96)
     {
-        const int32 Cell=Index-80;
-        if(const auto* Texture=UIArt.FindRef(TEXT("PanIcons")).Get())
-        {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("PanIcons"),FVector2D(Cell%4,Cell/4)*.25f+Inset,FVector2D(.25f,.25f)-Inset*2,X,Y,Size,Size,Tint);}
+        SampledPowerAtlasIcon(TEXT("PanIcons"),Index-80,4,X,Y,Size,Tint,false);
         return;
     }
     if(Index<0||Index>=64) return;
-    if(const auto* Texture=UIArt.FindRef(TEXT("PowerIcons")).Get())
-    {const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());ArtRegion(TEXT("PowerIcons"),FVector2D((Index%8)*.125f,(Index/8)*.125f)+Inset,FVector2D(.125f,.125f)-Inset*2,X,Y,Size,Size,Tint);}
+    SampledPowerAtlasIcon(TEXT("PowerIcons"),Index,8,X,Y,Size,Tint,false);
 }
 
 void ARogueHUD::DiamondPowerIcon(int32 Index,float X,float Y,float Size,FLinearColor Tint)
 {
     const bool bMastery=Index>=90&&Index<=101;
-    if(bMastery&&SampledMasteryIcon(Index-90,X,Y,Size,Tint,true))return;
+    if(bMastery){SampledMasteryIcon(Index-90,X,Y,Size,Tint,true);return;}
     if(Index==60) Index=88;
     const bool bPan=!bMastery&&Index>=80&&Index<96;
-    UTexture2D* Texture=UIArt.FindRef(bMastery?TEXT("MasteryIcons"):bPan?TEXT("PanIcons"):TEXT("PowerIcons"));
-    if(Index<0||(!bMastery&&!bPan&&Index>=64)||!Texture||!Texture->GetResource()||!Canvas||Size<=0) return;
-    const int32 Local=bMastery?Index-90:bPan?Index-80:Index,Columns=(bPan||bMastery)?4:8;
-    const float CellSize=1.f/Columns;
-    const FVector2D Inset(.5f/Texture->GetSizeX(),.5f/Texture->GetSizeY());
-    const FVector2D Cell=FVector2D((Local%Columns)*CellSize,(Local/Columns)*CellSize)+Inset;
-    const FVector2D Span=FVector2D(CellSize,CellSize)-Inset*2;
-    // Clip the original square illustration to the inside of its diamond frame.
-    // Geometry and UVs match, so the subject keeps its proportions.
-    const FVector2D Corners[]={FVector2D(.5,0),FVector2D(1,.5),FVector2D(.5,1),FVector2D(0,.5)};
-    TArray<FCanvasUVTri> Triangles;
-    for(int32 I=0;I<4;++I)
-    {
-        FCanvasUVTri Tri;
-        Tri.V0_Pos=UIOrigin+(FVector2D(X,Y)+FVector2D(.5,.5)*Size)*UIScale;
-        Tri.V1_Pos=UIOrigin+(FVector2D(X,Y)+Corners[I]*Size)*UIScale;
-        Tri.V2_Pos=UIOrigin+(FVector2D(X,Y)+Corners[(I+1)%4]*Size)*UIScale;
-        Tri.V0_UV=Cell+FVector2D(.5,.5)*Span;
-        Tri.V1_UV=Cell+Corners[I]*Span;
-        Tri.V2_UV=Cell+Corners[(I+1)%4]*Span;
-        Tri.V0_Color=Tri.V1_Color=Tri.V2_Color=Tint;
-        Triangles.Add(Tri);
-    }
-    FCanvasTriangleItem Item(Triangles,Texture->GetResource());
-    Item.BlendMode=SE_BLEND_Translucent;
-    Canvas->DrawItem(Item);
+    if(Index<0||(!bPan&&Index>=64))return;
+    SampledPowerAtlasIcon(bPan?TEXT("PanIcons"):TEXT("PowerIcons"),bPan?Index-80:Index,bPan?4:8,X,Y,Size,Tint,true);
 }
 
 bool ARogueHUD::TalentIconRegion(int32 CatalogIndex,FName& TextureName,FVector2D& UV,FVector2D& UVSize)
@@ -411,6 +410,34 @@ void ARogueHUD::DeityName(int32 School,float X,float Y,float W,float H,FLinearCo
 
 void ARogueHUD::CharacterPortrait(FName CharacterId,float X,float Y,float W,float H)
 {
+    URogueAnimationProfile* Animation=PortraitProfiles.FindRef(CharacterId);
+    if(!Animation)
+    {
+        Animation=URogueAnimationProfile::Resolve(CharacterId);
+        if(Animation)PortraitProfiles.Add(CharacterId,Animation);
+    }
+    if(Animation&&Animation->HasAuthoredPixelScale())
+    {
+        UTexture2D* Texture=Animation->Texture.LoadSynchronous();
+        const auto* Clip=Animation->FindClip(ERogueAnimationState::Idle);
+        if(Texture&&Clip&&Texture->GetSizeX()>0&&Texture->GetSizeY()>0)
+        {
+            const auto Frame=Animation->GetFrameLayout(Clip->FirstFrame);
+            FVector2D UVMax=Frame.UVMax;
+            // The small portrait retains Keiana's whole body, head and sword
+            // hilt. The distant blade tip must not shrink her face in the icon.
+            if(CharacterId==TEXT("StyxWolf"))UVMax.X=FMath::Min(UVMax.X,Frame.Anchor.X+24./Texture->GetSizeX());
+            const FVector2D Span=UVMax-Frame.UVMin;
+            const double Width=Span.X*Texture->GetSizeX(),Height=Span.Y*Texture->GetSizeY();
+            if(Width>0&&Height>0)
+            {
+                const double Scale=FMath::Min(double(W)/Width,double(H)/Height);
+                DrawTexture(Texture,UIOrigin.X+(X+(W-Width*Scale)*.5)*UIScale,UIOrigin.Y+(Y+(H-Height*Scale)*.5)*UIScale,
+                    Width*Scale*UIScale,Height*Scale*UIScale,Frame.UVMin.X,Frame.UVMin.Y,Span.X,Span.Y,FLinearColor::White,BLEND_Translucent);
+                return;
+            }
+        }
+    }
     if(UIArt.FindRef(TEXT("CombatPortraits")))
     {
         const int32 Index=CharacterId==TEXT("Hecate")?1:CharacterId==TEXT("Atalanta")?2:CharacterId==TEXT("StyxWolf")?3:0;

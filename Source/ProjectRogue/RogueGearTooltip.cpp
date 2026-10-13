@@ -4,6 +4,7 @@
 #include "RogueCharacterDefinition.h"
 #include "RogueHero.h"
 #include "RogueSelectionStyle.h"
+#include "RogueDealerLayout.h"
 #include "Engine/Canvas.h"
 #include "CanvasTypes.h"
 
@@ -18,7 +19,8 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     const auto Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
     const FLinearColor Gain=RogueSelectionStyle::Success,Loss(.98f,.43f,.39f,1),Rule=RogueSelectionStyle::Bronze.CopyWithNewOpacity(.55f);
     const FLinearColor Rarity=URogueProgression::RarityColor(Item.Rarity);
-    const float Width=Context.IsEmpty()?468.f:430.f;
+    const FBox2D DealerBounds=RogueDealerLayout::Comparison();
+    const float Width=Context.IsEmpty()?468.f:DealerBounds.GetSize().X;
     constexpr float Padding=20.f;
     const float BodyWidth=Width-Padding*2.f-10.f;
     const auto Wrap=[&](const FString& Text,float Size,bool bDisplay,float AvailableWidth)
@@ -181,22 +183,24 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     const float HeaderHeight=FMath::Max(74.f,TitleLines.Num()*(TitleLineHeight+1.f)+MetaLines.Num()*(MetaLineHeight+1.f)+7.f)+Padding*2.f;
     float ContentHeight=0.f; for(const FTextRow& Row:Rows) ContentHeight+=Row.Height;
     const float FooterHeight=MeasureLineHeight(11.f)+16.f;
-    const float Height=FMath::Min(Context.IsEmpty()?744.f:496.f,HeaderHeight+ContentHeight+FooterHeight+16.f);
+    const float Height=FMath::Min(Context.IsEmpty()?744.f:float(DealerBounds.GetSize().Y),HeaderHeight+ContentHeight+FooterHeight+16.f);
     const float ContentViewport=FMath::Max(40.f,Height-HeaderHeight-FooterHeight-10.f);
     TooltipMaxScroll=FMath::Max(0.f,ContentHeight-ContentViewport);
     TooltipScroll=FMath::Clamp(TooltipScroll,0.f,TooltipMaxScroll);
     float X=Region.Bounds.Max.X+12.f;
     if(X+Width>1422.f) X=Region.Bounds.Min.X-Width-12.f;
     X=FMath::Clamp(X,18.f,1422.f-Width);
-    if(!Context.IsEmpty())X=918.f;
-    const float Y=Context.IsEmpty()?FMath::Clamp(float(Region.Bounds.Min.Y)-10.f,18.f,882.f-Height):294.f;
+    if(!Context.IsEmpty())X=DealerBounds.Min.X;
+    const float Y=Context.IsEmpty()?FMath::Clamp(float(Region.Bounds.Min.Y)-10.f,18.f,882.f-Height):float(DealerBounds.Min.Y);
     GearTooltipBounds=FBox2D(FVector2D(X,Y),FVector2D(X+Width,Y+Height));
     FString InspectText=Metadata;
     for(const FTextRow& Row:Rows)InspectText+=TEXT("\n")+Row.Text;
     BeginKeywordSource(TEXT("GearTooltip"),Item.Name,GearTooltipBounds,InspectText);
     Rect(X,Y,Width,Height,FLinearColor::Black);
     ArtFrame(TEXT("StonePanel"),96.f,9.f,X,Y,Width,Height);
-    Icon(URogueProgression::GetItemIconName(Item),X+Padding,Y+Padding+3.f,64.f);
+    ThemeFrame(ERogueUIFrameRole::Slot,X+Padding,Y+Padding+3.f,64.f,64.f);
+    Icon(URogueProgression::GetItemIconName(Item),X+Padding+4.f,Y+Padding+7.f,56.f);
+    ThemeSlotRim(X+Padding,Y+Padding+3.f,64.f,Rarity);
     float HeaderY=Y+Padding;
     for(const FString& Text:TitleLines)
     { Label(Text,X+Padding+80.f,HeaderY,19.f,Rarity,TitleWidth,false,TitleLineHeight+1.f,true); HeaderY+=TitleLineHeight+1.f; }
@@ -205,8 +209,8 @@ void ARogueHUD::DrawGearTooltip(URogueProgression* View,const FRogueGearRegion& 
     { Label(Text,X+Padding+80.f,HeaderY,12.f,Muted,TitleWidth,false,MetaLineHeight+1.f); HeaderY+=MetaLineHeight+1.f; }
     const float BodyTop=Y+HeaderHeight,BodyBottom=BodyTop+ContentViewport;
     Line(X+Padding,BodyTop-7.f,X+Width-Padding,BodyTop-7.f,Rule,1.f);
-    const FVector2D ClipA=UIOrigin+FVector2D(X+Padding-1.f,BodyTop)*UIScale;
-    const FVector2D ClipB=UIOrigin+FVector2D(X+Width-Padding,BodyBottom)*UIScale;
+    const FVector2D ClipA=CanvasToScreen(UIOrigin+FVector2D(X+Padding-1.f,BodyTop)*UIScale);
+    const FVector2D ClipB=CanvasToScreen(UIOrigin+FVector2D(X+Width-Padding,BodyBottom)*UIScale);
     Canvas->Canvas->Flush_GameThread(true);
     Canvas->Canvas->SetRenderTargetScissorRect(FIntRect(FMath::CeilToInt(ClipA.X),FMath::CeilToInt(ClipA.Y),FMath::FloorToInt(ClipB.X),FMath::FloorToInt(ClipB.Y)));
     KeywordSourceClip=FBox2D(FVector2D(X+Padding,BodyTop),FVector2D(X+Width-Padding,BodyBottom));

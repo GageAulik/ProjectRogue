@@ -124,7 +124,7 @@ float ARogueHUD::Label(const FString& Value, float X, float Y, float Size, FLine
     const float Height = Lines.Num() * LineHeight;
     if (MaxHeight > 0 && Height > MaxHeight + .5f)
     {
-        if(FParse::Param(FCommandLine::Get(),TEXT("RogueGearAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueCrossroadsAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueQuestMasteryAudit")))
+        if(FParse::Param(FCommandLine::Get(),TEXT("RogueGearAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueCrossroadsAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueQuestMasteryAudit"))||FParse::Param(FCommandLine::Get(),TEXT("RogueUIPolishReview")))
         {
             static TSet<FString> Reported;
             const FString Detail=FString::Printf(TEXT("%s at %.0f,%.0f (height %.1f > %.1f)"),*Value,X,Y,Height,MaxHeight);

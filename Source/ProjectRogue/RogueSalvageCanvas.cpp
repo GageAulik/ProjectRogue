@@ -24,7 +24,7 @@ void ARogueHUD::DrawSalvage(URogueProgression* Account)
     if(!Account) return;
     const auto Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold,Green=RogueSelectionStyle::Success;
     Button(TEXT("SalvageHammer"),bSalvageHammer?TEXT("HAMMER ACTIVE"):TEXT("TAKE HAMMER"),846,310,492,50,true,bSalvageHammer);
-    DrawSalvageHammer(862,320,30);
+    DrawSalvageHammer(888,320,30);
     Label(bSalvageHammer?TEXT("Click an item to salvage it. Right-click or Escape to stop."):
         TEXT("Salvage individual items. Unique and Legendary gear require confirmation."),846,373,13,Muted,492,false,58);
     Line(846,440,1338,440,Gold.CopyWithNewOpacity(.5f),1);
@@ -62,7 +62,9 @@ void ARogueHUD::DrawSalvageOverlay()
         Rect(414,222,612,450,FLinearColor::Black);
         ArtFrame(TEXT("StonePanel"),96,18,410,218,620,458);
         Label(TEXT("SALVAGE THIS ITEM?"),720,246,23,Gold,544,true,48,true);
-        Icon(URogueProgression::GetItemIconName(Item),446,319,72);
+        ThemeFrame(ERogueUIFrameRole::Slot,446,319,72,72);
+        Icon(URogueProgression::GetItemIconName(Item),450,323,64);
+        ThemeSlotRim(446,319,72,URogueProgression::RarityColor(Item.Rarity));
         Label(Item.Name,540,313,20,URogueProgression::RarityColor(Item.Rarity),450,false,69,true);
         Label(URogueProgression::RarityName(Item.Rarity),540,393,13,URogueProgression::RarityColor(Item.Rarity),450,false,30,true);
         Line(442,437,998,437,Gold.CopyWithNewOpacity(.5f),1);

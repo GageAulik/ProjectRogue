@@ -161,7 +161,8 @@ void ARogueHUD::DrawRunPowers(ARogueGameMode* Game)
         BeginKeywordSource(FName(*FString::Printf(TEXT("OverviewPower%d"),Index)),Power.Name,FBox2D(FVector2D(X,Y),FVector2D(X+Width,Y+Height)));
         ArtFrame(TEXT("StonePanel"),96,11,X,Y,Width,Height);
         FRogueCanvasClip Clip(Canvas,UIOrigin,UIScale,FBox2D(FVector2D(X+Padding,Y+18),FVector2D(X+Width-Padding,Y+Height-18)));
-        DiamondPowerIcon(Power.IconIndex,X+Padding,Y+30,64);
+        TraitDiamondFrame(X+Padding,Y+30,64);
+        DiamondPowerIcon(Power.IconIndex,X+Padding+11,Y+41,42);
         // Each displayed passive, specialization or weapon upgrade has its own
         // immediate details; the six-slot strip remains an independent source.
         BuildHoverRegions.Add(FName(*(TEXT("Card:")+Power.Id.ToString())),FBox2D(FVector2D(X+Padding,Y+22),FVector2D(X+98,Y+104)));

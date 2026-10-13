@@ -1,0 +1,1065 @@
+{
+  "name": "Hecate",
+  "stable_character_id": "Hecate",
+  "source": "Hecate-Atlas.png",
+  "sha256": "916f6fcaf37cb6af24b332345d47202a4d4946cf51e1053ac6774e86e39de0cc",
+  "size": [
+    236,
+    324
+  ],
+  "grid": [
+    4,
+    6
+  ],
+  "cell_size": [
+    59,
+    54
+  ],
+  "cell_pivot": [
+    25,
+    52
+  ],
+  "atlas_world_size": [
+    708,
+    972
+  ],
+  "texture_path": "/Game/Art/Characters20261012/T_Hecate",
+  "profile_path": "/Game/Art/Characters20261012/DA_Hecate",
+  "facing": "Source faces right; existing runtime mirrors around the registered foot anchor",
+  "clips": [
+    {
+      "state": "idle",
+      "first_frame": 0,
+      "frame_count": 4,
+      "frames_per_second": 3.225806451612903,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "move",
+      "first_frame": 4,
+      "frame_count": 4,
+      "frames_per_second": 7.142857142857143,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "attack",
+      "first_frame": 8,
+      "frame_count": 4,
+      "frames_per_second": 10.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "dodge",
+      "first_frame": 12,
+      "frame_count": 4,
+      "frames_per_second": 20.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "hit",
+      "first_frame": 16,
+      "frame_count": 4,
+      "frames_per_second": 28.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "death",
+      "first_frame": 20,
+      "frame_count": 4,
+      "frames_per_second": 7.0,
+      "loop": false,
+      "release_frame": 2
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "state": "idle",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        45
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 0,
+      "source_rect": [
+        23,
+        11,
+        185,
+        244
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        267.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        7,
+        7,
+        38,
+        48
+      ],
+      "pivot": [
+        25,
+        52
+      ],
+      "logical_size": [
+        31,
+        41
+      ],
+      "logical_rgba_sha256": "ae4762086d7d9ee839d75feef7d717b6de4225a2353fa0909c09787b2dced7e9",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 1,
+      "state": "idle",
+      "state_pose": 1,
+      "logical_pivot": [
+        16,
+        45
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 1,
+      "source_rect": [
+        287,
+        11,
+        184,
+        244
+      ],
+      "source_pivot_in_crop": [
+        97.0,
+        267.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        68,
+        7,
+        99,
+        48
+      ],
+      "pivot": [
+        84,
+        52
+      ],
+      "logical_size": [
+        31,
+        41
+      ],
+      "logical_rgba_sha256": "c7b6c32a30d882d189dae30a33235738873d1c4624eb9b419369b8216f6c5e2c",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 2,
+      "state": "idle",
+      "state_pose": 2,
+      "logical_pivot": [
+        16,
+        45
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 2,
+      "source_rect": [
+        547,
+        11,
+        186,
+        248
+      ],
+      "source_pivot_in_crop": [
+        93.0,
+        267.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 300,
+      "rect": [
+        127,
+        7,
+        159,
+        49
+      ],
+      "pivot": [
+        143,
+        52
+      ],
+      "logical_size": [
+        32,
+        42
+      ],
+      "logical_rgba_sha256": "64e55ca46c12e9258c4c22ebd2c70266912b99d34b10b1fb14372d2fbe6dfd41",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 3,
+      "state": "idle",
+      "state_pose": 3,
+      "logical_pivot": [
+        18,
+        45
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 3,
+      "source_rect": [
+        790,
+        12,
+        193,
+        244
+      ],
+      "source_pivot_in_crop": [
+        106.0,
+        266.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        184,
+        7,
+        217,
+        48
+      ],
+      "pivot": [
+        202,
+        52
+      ],
+      "logical_size": [
+        33,
+        41
+      ],
+      "logical_rgba_sha256": "cc5bc670d267ba67c454c14b7c8423ebd3dd484d2441741bbd6b37c4380e50f4",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 4,
+      "state": "move",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        44
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 4,
+      "source_rect": [
+        23,
+        269,
+        214,
+        234
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        261.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        7,
+        62,
+        43,
+        102
+      ],
+      "pivot": [
+        25,
+        106
+      ],
+      "logical_size": [
+        36,
+        40
+      ],
+      "logical_rgba_sha256": "7a75554491fa78afac6e918e4df0b850cd5752bb5f4c1a136896417f76c4a71c",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 5,
+      "state": "move",
+      "state_pose": 1,
+      "logical_pivot": [
+        18,
+        45
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 5,
+      "source_rect": [
+        281,
+        268,
+        207,
+        240
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        262.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        66,
+        61,
+        101,
+        102
+      ],
+      "pivot": [
+        84,
+        106
+      ],
+      "logical_size": [
+        35,
+        41
+      ],
+      "logical_rgba_sha256": "a5d1d751f37f8c70b2ca3f5b8ec151590d25a07a14e5b6a6daab113672f59fe6",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 6,
+      "state": "move",
+      "state_pose": 2,
+      "logical_pivot": [
+        15,
+        44
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 6,
+      "source_rect": [
+        551,
+        269,
+        199,
+        238
+      ],
+      "source_pivot_in_crop": [
+        89.0,
+        261.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        128,
+        62,
+        162,
+        102
+      ],
+      "pivot": [
+        143,
+        106
+      ],
+      "logical_size": [
+        34,
+        40
+      ],
+      "logical_rgba_sha256": "c1969b7c032626cf893398a016dfab41793ec9c93ef001e466abbdc47b3866e5",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 7,
+      "state": "move",
+      "state_pose": 3,
+      "logical_pivot": [
+        15,
+        44
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 7,
+      "source_rect": [
+        809,
+        269,
+        196,
+        238
+      ],
+      "source_pivot_in_crop": [
+        87.0,
+        261.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        187,
+        62,
+        220,
+        102
+      ],
+      "pivot": [
+        202,
+        106
+      ],
+      "logical_size": [
+        33,
+        40
+      ],
+      "logical_rgba_sha256": "1e9726b80d3688a19965cd94ed29c2a786a6ba3e602eab951708e01593ae1154",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 8,
+      "state": "attack",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        47
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 8,
+      "source_rect": [
+        23,
+        522,
+        200,
+        255
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        274.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 160,
+      "rect": [
+        7,
+        113,
+        41,
+        156
+      ],
+      "pivot": [
+        25,
+        160
+      ],
+      "logical_size": [
+        34,
+        43
+      ],
+      "logical_rgba_sha256": "34226248cca6f2560e3ec1d8c1fc7ddf15c84176f1bc441d6e59aa1f129d6b8e",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 9,
+      "state": "attack",
+      "state_pose": 1,
+      "logical_pivot": [
+        20,
+        50
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 9,
+      "source_rect": [
+        267,
+        504,
+        214,
+        266
+      ],
+      "source_pivot_in_crop": [
+        117.0,
+        292.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        64,
+        110,
+        100,
+        155
+      ],
+      "pivot": [
+        84,
+        160
+      ],
+      "logical_size": [
+        36,
+        45
+      ],
+      "logical_rgba_sha256": "b4d763e68d9865e1156ff2b1efb6fbaefa685c5ea31ff5947fcaac9228df0dec",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 10,
+      "state": "attack",
+      "state_pose": 2,
+      "logical_pivot": [
+        21,
+        44
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 10,
+      "source_rect": [
+        514,
+        540,
+        313,
+        219
+      ],
+      "source_pivot_in_crop": [
+        126.0,
+        256.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        122,
+        116,
+        175,
+        153
+      ],
+      "pivot": [
+        143,
+        160
+      ],
+      "logical_size": [
+        53,
+        37
+      ],
+      "logical_rgba_sha256": "f0bd63f6112ce01e26584c6020998b93b3c6bfb57596402009f90163feff0ed5",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 11,
+      "state": "attack",
+      "state_pose": 3,
+      "logical_pivot": [
+        17,
+        47
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 11,
+      "source_rect": [
+        796,
+        522,
+        187,
+        246
+      ],
+      "source_pivot_in_crop": [
+        100.0,
+        274.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 250,
+      "rect": [
+        185,
+        113,
+        217,
+        155
+      ],
+      "pivot": [
+        202,
+        160
+      ],
+      "logical_size": [
+        32,
+        42
+      ],
+      "logical_rgba_sha256": "16c5e9713d2662cc94f7e4e042aa68205e5424a496505ae9fd111edf1d6d18d9",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 12,
+      "state": "dodge",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 12,
+      "source_rect": [
+        23,
+        777,
+        212,
+        240
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        271.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        7,
+        168,
+        43,
+        209
+      ],
+      "pivot": [
+        25,
+        214
+      ],
+      "logical_size": [
+        36,
+        41
+      ],
+      "logical_rgba_sha256": "c0026e4a1cb36247a8c676efb5e130cdae179b196dd1aaece6c7b4e0b0228691",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 13,
+      "state": "dodge",
+      "state_pose": 1,
+      "logical_pivot": [
+        22,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 13,
+      "source_rect": [
+        257,
+        780,
+        228,
+        241
+      ],
+      "source_pivot_in_crop": [
+        127.0,
+        268.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        62,
+        168,
+        101,
+        209
+      ],
+      "pivot": [
+        84,
+        214
+      ],
+      "logical_size": [
+        39,
+        41
+      ],
+      "logical_rgba_sha256": "80a721e740151afbe8c0dcf792dc101718b8c810b1ab0557e8c4e14e888f75e8",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 14,
+      "state": "dodge",
+      "state_pose": 2,
+      "logical_pivot": [
+        23,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 14,
+      "source_rect": [
+        505,
+        780,
+        259,
+        234
+      ],
+      "source_pivot_in_crop": [
+        135.0,
+        268.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 120,
+      "rect": [
+        120,
+        168,
+        164,
+        208
+      ],
+      "pivot": [
+        143,
+        214
+      ],
+      "logical_size": [
+        44,
+        40
+      ],
+      "logical_rgba_sha256": "460dad4feb670d6e9980c7165ac91464d225ee6315144855c45c97df082fb96d",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 15,
+      "state": "dodge",
+      "state_pose": 3,
+      "logical_pivot": [
+        17,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 15,
+      "source_rect": [
+        795,
+        780,
+        199,
+        246
+      ],
+      "source_pivot_in_crop": [
+        101.0,
+        268.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        185,
+        168,
+        219,
+        210
+      ],
+      "pivot": [
+        202,
+        214
+      ],
+      "logical_size": [
+        34,
+        42
+      ],
+      "logical_rgba_sha256": "f9b7bd5e8b108ece60bc28faca4948d74e4ed0720f10bb8fbad364b9dbd7b19b",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 16,
+      "state": "hit",
+      "state_pose": 0,
+      "logical_pivot": [
+        17,
+        47
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 16,
+      "source_rect": [
+        28,
+        1027,
+        199,
+        259
+      ],
+      "source_pivot_in_crop": [
+        100.0,
+        278.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 90,
+      "rect": [
+        8,
+        221,
+        42,
+        265
+      ],
+      "pivot": [
+        25,
+        268
+      ],
+      "logical_size": [
+        34,
+        44
+      ],
+      "logical_rgba_sha256": "a22e12b7f7ae33c6a360e30ccfb655039d767a317c5dd4e7b526fa9d9888c3a6",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 17,
+      "state": "hit",
+      "state_pose": 1,
+      "logical_pivot": [
+        18,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 17,
+      "source_rect": [
+        279,
+        1036,
+        212,
+        244
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        269.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 150,
+      "rect": [
+        66,
+        222,
+        102,
+        263
+      ],
+      "pivot": [
+        84,
+        268
+      ],
+      "logical_size": [
+        36,
+        41
+      ],
+      "logical_rgba_sha256": "1125e06cb8d620b2f26476170171e20b757d790cb508892c653a9bca8d645195",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 18,
+      "state": "hit",
+      "state_pose": 2,
+      "logical_pivot": [
+        17,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 18,
+      "source_rect": [
+        538,
+        1035,
+        190,
+        245
+      ],
+      "source_pivot_in_crop": [
+        102.0,
+        270.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 180,
+      "rect": [
+        126,
+        222,
+        158,
+        264
+      ],
+      "pivot": [
+        143,
+        268
+      ],
+      "logical_size": [
+        32,
+        42
+      ],
+      "logical_rgba_sha256": "780673dad8ff2e0058617d992cac9f24cd90c4d215d47f7541c378183c3722d7",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 19,
+      "state": "hit",
+      "state_pose": 3,
+      "logical_pivot": [
+        19,
+        46
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 19,
+      "source_rect": [
+        786,
+        1036,
+        204,
+        246
+      ],
+      "source_pivot_in_crop": [
+        110.0,
+        269.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        183,
+        222,
+        218,
+        264
+      ],
+      "pivot": [
+        202,
+        268
+      ],
+      "logical_size": [
+        35,
+        42
+      ],
+      "logical_rgba_sha256": "9a37f28fa8e41518daacad0d43ed26610ad6c5a78df18d7a327aa7ca6eb1c0d3",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 20,
+      "state": "death",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        44
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 20,
+      "source_rect": [
+        24,
+        1296,
+        197,
+        237
+      ],
+      "source_pivot_in_crop": [
+        104.0,
+        260.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        7,
+        278,
+        40,
+        318
+      ],
+      "pivot": [
+        25,
+        322
+      ],
+      "logical_size": [
+        33,
+        40
+      ],
+      "logical_rgba_sha256": "fa7ce7b3fa718c068269a97b0cd344bcff9944930d88d67ef62fc83cb66f3a6f",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 21,
+      "state": "death",
+      "state_pose": 1,
+      "logical_pivot": [
+        18,
+        32
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 21,
+      "source_rect": [
+        279,
+        1328,
+        203,
+        187
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        190.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        66,
+        290,
+        101,
+        322
+      ],
+      "pivot": [
+        84,
+        322
+      ],
+      "logical_size": [
+        35,
+        32
+      ],
+      "logical_rgba_sha256": "f6dd58da5dcd20d19ccc657a6bbc69fc82d7e8f57643bfed9295eaf44df4f1d7",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 22,
+      "state": "death",
+      "state_pose": 2,
+      "logical_pivot": [
+        22,
+        23
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 22,
+      "source_rect": [
+        513,
+        1389,
+        247,
+        132
+      ],
+      "source_pivot_in_crop": [
+        127.0,
+        133.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        121,
+        299,
+        163,
+        321
+      ],
+      "pivot": [
+        143,
+        322
+      ],
+      "logical_size": [
+        42,
+        22
+      ],
+      "logical_rgba_sha256": "c05da30fdd502ff129469382e41dc45d348a5a9bf4ac3cc73696b4a211979f8d",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 23,
+      "state": "death",
+      "state_pose": 3,
+      "logical_pivot": [
+        20,
+        15
+      ],
+      "approved_source": "Hecate-Source.png",
+      "approved_source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+      "source_pose": 23,
+      "source_rect": [
+        776,
+        1430,
+        248,
+        87
+      ],
+      "source_pivot_in_crop": [
+        120.0,
+        87.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 1000,
+      "rect": [
+        182,
+        307,
+        224,
+        322
+      ],
+      "pivot": [
+        202,
+        322
+      ],
+      "logical_size": [
+        42,
+        15
+      ],
+      "logical_rgba_sha256": "6033056eb96dcbe393daf15af1570745a88d03a3d1c32877009163fb57681663",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    }
+  ]
+}

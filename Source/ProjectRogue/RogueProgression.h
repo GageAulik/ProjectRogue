@@ -56,6 +56,9 @@ public:
     bool EnsureDealerStock();
     FString GetDealerPurchaseReason(int32 OfferIndex) const;
     bool PurchaseDealerOffer(int32 OfferIndex,const FGuid& ExpectedRotation);
+    int32 GetDealerRefreshCost() const;
+    FString GetDealerRefreshReason() const;
+    bool RefreshDealerStock(const FGuid& ExpectedRotation);
 
     FRogueStats CalculateStats(const TArray<int32>& BoonRanks) const;
     FRogueStats CalculateStatsWithItem(int32 InventoryIndex, const TArray<int32>& BoonRanks, int32 TargetSlot = INDEX_NONE) const;
@@ -249,5 +252,6 @@ private:
     friend class FRogueQuestTerminalRetryTest;
     friend class FRogueDealerTransactionTest;
     friend class FRogueDealerPersistenceTest;
+    friend class FRogueDealerRefreshTest;
     friend class FRogueSalvageTransactionsTest;
 };

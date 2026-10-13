@@ -27,6 +27,7 @@ public:
     virtual void OnConstruction(const FTransform& Transform) override;
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual bool ShouldTickIfViewportsOnly() const override;
     UFUNCTION(CallInEditor, BlueprintCallable, Category="Lobby") void RefreshArt();
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Lobby") FName LayerId;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Lobby") FName ServiceId;
@@ -56,9 +57,15 @@ public:
     static bool IsPositionClear(const UWorld* World,const FVector& Position,float Radius);
     static FVector ResolveContacts(const UWorld* World,const FVector& Position,float Radius);
     static constexpr float WorldUnitsPerPixel=3.f;
+    // Versioned campfire art changes its rendered canvas, never saved prop data.
+    FVector2D GetEffectiveNativeSize() const;
+    FVector2D GetEffectivePivot() const;
+    int32 GetCampfireFrame() const{return CampfireFrame;}
 private:
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> BodyMaterial;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GroundMaterial;
+    int32 CampfireFrame=INDEX_NONE;
+    void UpdateCampfireAnimation();
     void UpdateFootSorting();
     TArray<FVector2D> WorldPolygon(const FRogueLobbyContactPolygon& Polygon) const;
 };

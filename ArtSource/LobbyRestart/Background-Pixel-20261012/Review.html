@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronicles of Styx · Background texture review</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e12;--panel:#11161d;--border:#29313a;--text:#e1e5e8;--muted:#9ca8b4;--accent:#d7b87c;font-family:Inter,Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:1920px;margin:auto;padding:26px 28px 36px}header{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--accent);margin:0 0 7px}h1{font-size:26px;line-height:1.2;font-weight:600;margin:0}p{line-height:1.55;color:var(--muted);font-size:13px;margin:8px 0}.badge{font-size:12px;white-space:nowrap;padding:8px 11px;border:1px solid var(--border);border-radius:6px;color:var(--muted)}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:17px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:13px 16px;margin-bottom:18px;font-size:13px}label{display:flex;align-items:center;gap:8px}input{accent-color:var(--accent)}button,select{font:inherit;border:1px solid #424b55;background:#1a222c;color:var(--text);border-radius:5px;padding:7px 10px;cursor:pointer}button:hover{border-color:var(--accent)}.controls button{margin-left:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}.panel-title{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600}.meta{font-size:11px;font-weight:400;color:var(--muted)}canvas{display:block;width:100%;height:auto;background:#020304;image-rendering:pixelated}.panel-note{padding:0 14px 7px;font-size:12px}h2{font-size:18px;font-weight:550;margin:26px 0 10px}.crop-head{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:24px}.crop-head h2{margin:0}.crop-label{font-size:12px;color:var(--muted)}.crop-controls{margin:10px 0 13px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}.crop-panel canvas{aspect-ratio:4/3}.overlay-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:18px;align-items:start}.overlay-info{padding:15px 18px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}.overlay-info p:first-child{margin-top:0}input[type=range]{width:100%}.range-label{justify-content:space-between;margin:14px 0 6px;font-size:13px}#status{font-size:12px;color:var(--muted);margin:16px 0 0}footer{border-top:1px solid var(--border);padding-top:14px;margin-top:22px;font-size:12px;color:var(--muted);line-height:1.65}.alert{color:#e1bd87}.native-views{overflow:auto}.native-views .grid{min-width:1828px}.native-views .panel{width:896px}.full-section{padding-bottom:2px}@media(max-width:760px){main{padding:18px 12px}header{align-items:flex-start}.badge{display:none}h1{font-size:22px}.grid{gap:9px}.panel-title{padding:10px;font-size:12px;flex-wrap:wrap}.meta{font-size:10px}.overlay-layout{grid-template-columns:1fr}.controls{gap:12px}.controls button{margin-left:0}.crop-head{flex-wrap:wrap}.crop-panel canvas{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="eyebrow">CHRONICLES OF STYX · LOBBY</p><h1>Background texture review</h1><p>The same room, props, placement and character scale in both views.</p></div><span class="badge">Static art preview · not an engine render</span></header>
+<section class="controls" aria-label="Review controls">
+<label><input type="checkbox" id="props" checked>Show approved props</label>
+<label><input type="checkbox" id="hero" checked>Show player reference</label>
+<label><input type="checkbox" id="quantize" checked>Sample remake at 896 × 504</label>
+<label>Room view <select id="scale"><option value="fit">Fit both rooms</option><option value="native">1× logical pixels</option></select></label>
+<label><input type="checkbox" id="traces">Show measured boundaries</label>
+<button id="reload" type="button">Reload remake</button>
+</section>
+<section id="fullSection" class="full-section" aria-label="Full room comparison">
+<div class="grid">
+<article class="panel"><div class="panel-title"><span>Current background</span><span class="meta" id="originalMeta">Loading original…</span></div><canvas id="originalRoom" width="1792" height="1008" aria-label="Original full room with matching props"></canvas><p class="panel-note">Original background retains its full source detail.</p></article>
+<article class="panel"><div class="panel-title"><span>Remade background</span><span class="meta" id="candidateMeta">Waiting for candidate…</span></div><canvas id="candidateRoom" width="1792" height="1008" aria-label="Remade full room with matching props"></canvas><p class="panel-note" id="candidateNote">Logical pixel sampling is applied in this browser preview only.</p></article>
+</div>
+</section>
+<div class="crop-head"><h2>Matched details</h2><span class="crop-label">128 × 96 logical-pixel regions · displayed at gameplay scale, 3.84×</span></div>
+<div class="crop-controls"><label>Area <select id="crop"><option value="floor">Open floor</option><option value="portal">Wall beside the portal</option><option value="cavern">Cavern rock</option></select></label><span id="cropCoordinates" class="crop-label"></span></div>
+<section class="grid" aria-label="Matched close-up comparison">
+<article class="panel crop-panel"><div class="panel-title">Current detail · 3.84×</div><div style="overflow:auto;background:#020304"><canvas id="originalCrop" width="512" height="384" style="width:491.52px;height:368.64px;margin:auto" aria-label="Original detail crop at gameplay scale"></canvas></div></article>
+<article class="panel crop-panel"><div class="panel-title">Remade detail · 3.84×</div><div style="overflow:auto;background:#020304"><canvas id="candidateCrop" width="512" height="384" style="width:491.52px;height:368.64px;margin:auto" aria-label="Remade detail crop at gameplay scale"></canvas></div></article>
+</section>
+<h2>Composition alignment</h2>
+<section class="overlay-layout" aria-label="Background alignment overlay">
+<article class="panel"><div class="panel-title"><span>Background overlay</span><span class="meta" id="mixMeta">50% remake</span></div><canvas id="alignment" width="1792" height="1008" aria-label="Background-only alignment comparison"></canvas></article>
+<aside class="overlay-info"><p>Move the slider between the original and the remake. Watch the pillar bases, wall corners, floor boundary, mosaic and entrance for movement.</p><label class="range-label" for="opacity"><span>Original</span><span>Remake</span></label><input id="opacity" type="range" min="0" max="100" value="50" aria-label="Remade background opacity"><p>The overlay always shows backgrounds alone. Both fill the existing 896 × 504 logical frame; a candidate with different dimensions is mapped into that same frame for comparison.</p><p>Optional measured boundaries: teal outlines the existing floor; amber marks the five pillar contacts. These original traces remain fixed in both views.</p><p>Detail crops display 3.84 CSS pixels per logical pixel, matching a 1920-pixel viewport at the 1500-world-unit gameplay camera width. Browser zoom should be 100%.</p><p id="dimensionWarning" class="alert" hidden></p><p>No source artwork or game assets are changed by this page.</p></aside>
+</section>
+<p id="status" role="status">Loading approved artwork. The remake will appear when Background-Remade.png is available.</p>
+<footer>Native density: 3 world units per logical pixel. Camera reference: orthographic pitch −50°, yaw −45°; overview width 2688, gameplay width 1500. Approved v6 crops, sizes, feet, facing and layer order are retained. Golden Light uses its saved static material-preview images. This page does not reproduce animated lighting, engine exposure or runtime occlusion.</footer>
+</main>
+<script id="layoutData" type="application/json">{
+  "title": "Asymmetric sanctuary \u00b7 separate art layers",
+  "canvas": [
+    896,
+    504
+  ],
+  "background": "Background.png",
+  "background_sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78",
+  "world_units_per_logical_pixel": 3,
+  "camera": {
+    "pitch": -50,
+    "yaw": -45,
+    "ground_axis_degrees": 37.45372
+  },
+  "layers": [
+    {
+      "id": "Portal",
+      "name": "Descent portal",
+      "service_id": "DescentGate",
+      "file": "Portal-Aligned.png",
+      "bbox": [
+        340,
+        30,
+        581,
+        1192
+      ],
+      "size": [
+        62,
+        128
+      ],
+      "foot": [
+        168,
+        231
+      ],
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "visible": true,
+      "world_size": [
+        186,
+        384
+      ],
+      "source_sha256": "d4129a64487aef762c4737f3235be139e0e880fd61dd4066f20caed3f5917b09",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Quest",
+      "name": "Achievement mirror",
+      "service_id": "Quests",
+      "file": "Quest.png",
+      "bbox": [
+        305,
+        24,
+        552,
+        1364
+      ],
+      "size": [
+        43,
+        106
+      ],
+      "foot": [
+        470,
+        212
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "visible": true,
+      "world_size": [
+        129,
+        318
+      ],
+      "source_sha256": "83e328561ad327663c690a56be8bcd4eca491b8e621fae68af4e5552b7a7af35",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate.",
+      "flip_x": true
+    },
+    {
+      "id": "Canopy",
+      "name": "Dealer canopy",
+      "service_id": "Dealer",
+      "file": "Canopy-Aligned.png",
+      "bbox": [
+        111,
+        41,
+        1049,
+        1161
+      ],
+      "size": [
+        130,
+        144
+      ],
+      "foot": [
+        337,
+        261
+      ],
+      "pivot": [
+        0.55,
+        0.88
+      ],
+      "visible": true,
+      "world_size": [
+        390,
+        432
+      ],
+      "source_sha256": "c928293c85d82208a57d9a7d60de87ce4873c17666f7287eac044e992df4b8a7",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Library",
+      "name": "Blessing cabinet",
+      "service_id": "BlessingAltar",
+      "file": "Library-Aligned.png",
+      "bbox": [
+        329,
+        24,
+        594,
+        1200
+      ],
+      "size": [
+        40,
+        80
+      ],
+      "foot": [
+        548,
+        182
+      ],
+      "pivot": [
+        0.5,
+        0.91
+      ],
+      "visible": true,
+      "world_size": [
+        120,
+        240
+      ],
+      "source_sha256": "318db1d8c7c176f7620ba76bcfb8eb2b6a12b797cc1df19cd59e6d0abedf4ab0",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Rack",
+      "name": "Weapon rack",
+      "service_id": "TalentShrine",
+      "file": "Rack-Aligned.png",
+      "bbox": [
+        200,
+        19,
+        889,
+        1206
+      ],
+      "size": [
+        75,
+        102
+      ],
+      "foot": [
+        630,
+        243
+      ],
+      "pivot": [
+        0.51,
+        0.91
+      ],
+      "visible": true,
+      "world_size": [
+        225,
+        306
+      ],
+      "source_sha256": "8126bfe5dabac40cb8a1e71496fb4694dc01a9d9864c42b5ea581fef960fd738",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Forge",
+      "name": "Blacksmith workshop",
+      "service_id": "Forge",
+      "file": "Forge-Aligned.png",
+      "bbox": [
+        68,
+        89,
+        1112,
+        1094
+      ],
+      "size": [
+        116,
+        114
+      ],
+      "foot": [
+        731,
+        324
+      ],
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "visible": true,
+      "world_size": [
+        348,
+        342
+      ],
+      "source_sha256": "1ea479212a499188ea6da7b53ce58004a80ecbd24a17ecd77358365c1a2a8610",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Chest",
+      "name": "Equipment chest",
+      "service_id": "Armory",
+      "file": "Chest.png",
+      "bbox": [
+        168,
+        54,
+        1136,
+        972
+      ],
+      "size": [
+        44,
+        38
+      ],
+      "foot": [
+        701,
+        366
+      ],
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "visible": true,
+      "world_size": [
+        132,
+        114
+      ],
+      "source_sha256": "58225f7c3ec2b0f6f5437b8dd4b9be376e690fee7b143facde1ab1cc4d003a50",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Hearth",
+      "name": "Campfire stones and logs",
+      "service_id": "Memorial",
+      "file": "Hearth.png",
+      "bbox": [
+        116,
+        114,
+        1223,
+        864
+      ],
+      "size": [
+        59,
+        42
+      ],
+      "foot": [
+        168,
+        347
+      ],
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "visible": true,
+      "world_size": [
+        177,
+        126
+      ],
+      "source_sha256": "e97bb2cc7cd333e06ac29b93e5b57a4202ad548d4aa0a7090bfac7ec10c50466",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate."
+    },
+    {
+      "id": "Flame",
+      "name": "Campfire flame",
+      "service_id": "Memorial",
+      "file": "Flame.png",
+      "bbox": [
+        339,
+        374,
+        412,
+        702
+      ],
+      "size": [
+        22,
+        37
+      ],
+      "foot": [
+        168,
+        332
+      ],
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "visible": true,
+      "world_size": [
+        66,
+        111
+      ],
+      "source_sha256": "9bb3d1f33d6b4afef3e2fb4aed8586bd6037e10f34aed5691c66afa14854e99f",
+      "editor_placement": "Independent selectable actor with editable transform; source image remains separate.",
+      "zIndex": 5500
+    },
+    {
+      "id": "GoldenGround",
+      "name": "Golden Light ground ring",
+      "service_id": "DifficultyLight",
+      "file": "GoldenGround.png",
+      "bbox": [
+        0,
+        0,
+        80,
+        80
+      ],
+      "size": [
+        86.66666666666667,
+        66.39051840364476
+      ],
+      "foot": [
+        482,
+        334
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "visible": true,
+      "world_size": [
+        260,
+        260
+      ],
+      "zIndex": 900,
+      "source_sha256": "56454ddf2208524b26c229a0ffab94c4e8f68115c2ed591a5d3b4df52305e1b6",
+      "group_id": "GoldenLight",
+      "interaction_owner": false,
+      "source_material": "/Game/Art/SanctuaryUpgrades/M_GoldenGround",
+      "editor_placement": "Separate material components under one freely movable DifficultyLight actor; preview PNGs are static review frames."
+    },
+    {
+      "id": "GoldenRay",
+      "name": "Golden Light ray",
+      "service_id": "DifficultyLight",
+      "file": "GoldenRay.png",
+      "bbox": [
+        0,
+        0,
+        72,
+        160
+      ],
+      "size": [
+        91.66666666666667,
+        206.66666666666666
+      ],
+      "foot": [
+        482,
+        334
+      ],
+      "pivot": [
+        0.5,
+        0.98
+      ],
+      "visible": true,
+      "world_size": [
+        275,
+        620
+      ],
+      "zIndex": 4380,
+      "source_sha256": "d8f5edb4dbecf6307b8efc3264863ba5b3c57986cf20a5ec5740af423bc7d85b",
+      "group_id": "GoldenLight",
+      "interaction_owner": true,
+      "source_material": "/Game/Art/SanctuaryUpgrades/M_GoldenDescent",
+      "editor_placement": "Separate material components under one freely movable DifficultyLight actor; preview PNGs are static review frames."
+    }
+  ],
+  "character": {
+    "id": "Hoplite",
+    "name": "Player scale reference",
+    "file": "HeroSpear.png",
+    "crop": [
+      178,
+      176,
+      189,
+      253
+    ],
+    "size": [
+      22.46,
+      30.08
+    ],
+    "foot": [
+      659,
+      341
+    ],
+    "pivot": [
+      0.5410053,
+      0.9960474
+    ],
+    "visible": true,
+    "world_size": [
+      67.38,
+      90.24
+    ]
+  },
+  "status": "Art composition preview; no game import or implementation",
+  "review_limits": [
+    "Sprite scale is checked against current Hoplite production metadata.",
+    "The images are sampled on a common native grid in the preview; source PNGs remain intact.",
+    "Painted angles are visually reviewed, not certified as an exact mathematical match.",
+    "Campfire flame is one static pose; animation and gameplay integration remain separate."
+  ],
+  "revision": "v6: mirror nudged forward and down off the wall lip, from native foot (466,204) to (470,212); all other v5 placements retained.",
+  "editor_assembly_requirements": [
+    "Each prop remains a separately selectable, movable actor in the editor.",
+    "Background is a separate locked reference plane, never a baked merger of these props.",
+    "Expose location and scale; preserve a consistent foot pivot and camera-facing art orientation.",
+    "Campfire hearth and flame stay separate with optional shared parent for moving together.",
+    "Golden Light ray and ground ring share a movable DifficultyLight actor at the mosaic center; reuse the original eight-second looping materials.",
+    "Respect saved actor transforms; do not reset manual placement from a hardcoded layout during construction or play.",
+    "Implementation is deferred; these are art composition transforms and future editor requirements."
+  ]
+}</script>
+<script>
+(()=>{
+'use strict';
+const layout=JSON.parse(document.getElementById('layoutData').textContent),base='../Asymmetric-Layers-20261010/';
+const $=id=>document.getElementById(id),W=layout.canvas[0],H=layout.canvas[1],images=new Map(),layers=[],failures=[];
+const crops={floor:[270,332,128,96],portal:[111,119,128,96],cavern:[649,27,128,96]};
+const floorTrace=[[181,471],[506,250],[787,453],[1036,284],[1490,616],[1515,648],[1541,720],[1470,750],[1388,796],[1280,824],[1230,851],[1174,870],[1150,893],[1067,941],[820,941],[752,909],[673,886],[570,864],[469,827],[371,798],[289,761],[210,731],[173,711],[136,659],[103,594],[101,566]];
+const pillarTraces=[[[165,450],[195,431],[229,456],[229,469],[195,490],[165,474]],[[475,235],[506,215],[536,236],[536,250],[507,270],[477,251]],[[756,440],[786,421],[820,442],[820,457],[788,479],[756,459]],[[1006,262],[1035,243],[1068,265],[1068,282],[1036,306],[1006,286]],[[1454,595],[1485,573],[1518,600],[1518,620],[1485,640],[1454,618]]];
+let original=null,candidate=null,pixelCandidate=null,loadingCandidate=false,retry=null;
+function loadImage(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error(src));image.src=src;});}
+function context(canvas){const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;return ctx;}
+function sample(image,width,height,crop,flip){const out=document.createElement('canvas');out.width=Math.max(1,Math.round(width));out.height=Math.max(1,Math.round(height));const ctx=context(out);if(flip){ctx.translate(out.width,0);ctx.scale(-1,1);}ctx.drawImage(image,...(crop||[0,0,image.naturalWidth,image.naturalHeight]),0,0,out.width,out.height);return out;}
+function currentBackground(isCandidate){return isCandidate?($('quantize').checked?pixelCandidate:candidate):original;}
+function paintBackground(ctx,image,alpha=1){if(!image)return;ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(image,0,0,W,H);ctx.restore();}
+function paintLayers(ctx){for(const layer of layers){if(layer.character?!$('hero').checked:!$('props').checked)continue;const row=layer.row;ctx.drawImage(layer.canvas,row.foot[0]-row.pivot[0]*row.size[0],row.foot[1]-row.pivot[1]*row.size[1],row.size[0],row.size[1]);}}
+function paintTraces(ctx){if(!$('traces').checked)return;ctx.save();ctx.lineWidth=.75;const trace=(points,color)=>{ctx.strokeStyle=color;ctx.beginPath();points.forEach((point,index)=>{const x=point[0]*W/1672,y=point[1]*H/941;index?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.stroke();};trace(floorTrace,'#6bdac9');pillarTraces.forEach(points=>trace(points,'#ffcb6c'));ctx.restore();}
+function paint(canvas,isCandidate,view,overlay=false){const ctx=context(canvas);ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#020304';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvas.width/view[2],0,0,canvas.height/view[3],-view[0]*canvas.width/view[2],-view[1]*canvas.height/view[3]);if(overlay){paintBackground(ctx,original);paintBackground(ctx,currentBackground(true),Number($('opacity').value)/100);}else{const bg=currentBackground(isCandidate);if(bg){paintBackground(ctx,bg);paintLayers(ctx);}}if(view[2]===W)paintTraces(ctx);ctx.setTransform(1,0,0,1,0,0);if(isCandidate&&!candidate){ctx.fillStyle='#8996a2';ctx.textAlign='center';ctx.font=`${Math.max(14,canvas.width/70)}px Segoe UI`;ctx.fillText('Waiting for Background-Remade.png',canvas.width/2,canvas.height/2);}}
+function render(){const full=[0,0,W,H],crop=crops[$('crop').value];paint($('originalRoom'),false,full);paint($('candidateRoom'),true,full);paint($('originalCrop'),false,crop);paint($('candidateCrop'),true,crop);paint($('alignment'),false,full,true);$('cropCoordinates').textContent=`Logical bounds: x ${crop[0]}–${crop[0]+crop[2]}, y ${crop[1]}–${crop[1]+crop[3]}`;$('mixMeta').textContent=`${$('opacity').value}% remake`;$('candidateNote').textContent=$('quantize').checked?'896 × 504 nearest sampling · browser preview only.':'Full candidate source detail · browser preview only.';$('fullSection').classList.toggle('native-views',$('scale').value==='native');updateStatus();}
+function updateStatus(){const count=layers.length;let status=`${count}/${layout.layers.length+1} approved layers loaded. `;if(candidate)status+=`Remake loaded at ${candidate.naturalWidth} × ${candidate.naturalHeight}.`;else status+='Waiting for Background-Remade.png; checking every 5 seconds.';if(failures.length)status+=` Unavailable: ${failures.join(', ')}.`;$('status').textContent=status;}
+async function reloadCandidate(){if(loadingCandidate)return;loadingCandidate=true;try{const image=await loadImage('Background-Remade.png?review='+Date.now());candidate=image;pixelCandidate=sample(candidate,W,H);$('candidateMeta').textContent=`${candidate.naturalWidth} × ${candidate.naturalHeight} source`;$('dimensionWarning').hidden=candidate.naturalWidth===1672&&candidate.naturalHeight===941;if(!$('dimensionWarning').hidden)$('dimensionWarning').textContent=`The candidate is ${candidate.naturalWidth} × ${candidate.naturalHeight}; the original is 1672 × 941. Compare alignment carefully before any integration.`;clearTimeout(retry);}catch(error){if(!candidate){clearTimeout(retry);retry=setTimeout(reloadCandidate,5000);}}finally{loadingCandidate=false;render();}}
+for(const id of ['props','hero','quantize','scale','crop','traces'])$(id).addEventListener('change',render);$('opacity').addEventListener('input',render);$('reload').addEventListener('click',reloadCandidate);
+loadImage(base+layout.background).then(image=>{original=image;$('originalMeta').textContent=`${image.naturalWidth} × ${image.naturalHeight} source`;render();}).catch(()=>{failures.push('original background');render();});
+const rows=layout.layers.map(row=>({row,character:false}));rows.push({row:layout.character,character:true});
+Promise.all(rows.map(async(entry,index)=>{try{let image=images.get(entry.row.file);if(!image){image=loadImage(base+entry.row.file);images.set(entry.row.file,image);}image=await image;entry.canvas=sample(image,...entry.row.size,entry.row.bbox||entry.row.crop,entry.row.flip_x);entry.depth=entry.row.zIndex??1000+Math.round(entry.row.foot[1]*10);entry.order=index;layers.push(entry);}catch(error){failures.push(entry.row.id);}})).then(()=>{layers.sort((a,b)=>a.depth-b.depth||a.order-b.order);render();});
+render();reloadCandidate();
+})();
+</script>
+</body>
+</html>

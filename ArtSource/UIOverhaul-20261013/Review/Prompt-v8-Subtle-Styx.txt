@@ -1,0 +1,13 @@
+Use case: precise-object-edit.
+Edit the attached Campfire review image VERY SLIGHTLY.
+This exact attached image is the user's preferred version. They explicitly said "I still like this more, I would just change it ever so slightly." Use THIS image as the sole visual authority. Preserve at least95 percent of its visual design. The goal is a tiny original Chronicles of Styx detail adjustment, not a redesign.
+
+Only adjust a few SMALL details of the OUTER BORDER:
+- Integrate two or three tiny, worn Greek-meander notches into existing lower metal corner joints, at the same subdued value as adjacent metal. These should look carved into the existing frame, not added badges.
+- Refine a couple of the EXISTING lower-side organic curls into slightly irregular underworld-root tendrils, following their current exact paths and widths. Add only a very small dark-olive laurel-leaf impression tucked against one curl per side if it fits without extending the silhouette. Keep all changes small and almost hidden within the existing dark ornament.
+
+STRICTLY KEEP this image's dark beast-head corner finials, torn dark cloth, hanging lanterns, long hanging sword, delicate rails, sculptural curled edging and bottom frame. Preserve their silhouette, weight, density, pixel detail and charcoal/deep brown/black darkness. NO replacement with vine-wrapped columns. NO thick ropes, large vine spirals, new coins, skull badges, extra spears, expanded ornament, brighter highlights, or gold recolor. Do not apply coarser pixelation: keep THIS image's current pixel scale and finish.
+Preserve the exact palette, brightness and shading of this image everywhere. No overall color grade.
+Preserve every interior element, position, size, margin and text: crimson Equipment-family CAMPFIRE banner; all four character sprites; central coarse flame/log fire; Atalanta title and descriptions; four diamond trait frames with upright icons and labels; Life90, Stamina100, DodgeSwift Step, InnateWindborne; Back/Select buttons and original integrated focus treatment. No new corner focus brackets. No typography changes.
+Small footer alone changes to UI ART REVIEW — REVISION 8.
+Full uncropped landscape composition on the same black background. The result should be instantly recognizable as the SAME preferred border with a few restrained Styx signatures. Art preview only.

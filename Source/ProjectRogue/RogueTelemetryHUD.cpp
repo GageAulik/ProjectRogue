@@ -2,6 +2,7 @@
 #include "RogueTelemetrySubsystem.h"
 #include "RogueGameMode.h"
 #include "RogueAudio.h"
+#include "RogueSelectionStyle.h"
 #include "Engine/Canvas.h"
 #include "Engine/GameInstance.h"
 #include "InputCoreTypes.h"
@@ -21,10 +22,10 @@ bool ARogueHUD::IsStartupTelemetryInputBlocked() const
 
 void ARogueHUD::DrawStartupTelemetryPrompt()
 {
-    const FLinearColor Ivory(.93f,.88f,.77f,1), Muted(.67f,.69f,.65f,1), Gold(.83f,.58f,.25f,1);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted,Gold=RogueSelectionStyle::Gold;
     DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Canvas->SizeY);
     DrawMenuBackdrop(3);
-    Panel(150,95,1140,720);
+    ThemeFrame(ERogueUIFrameRole::Panel,150,95,1140,720);
     MenuHeading(TEXT("PLAYTEST DATA"),TEXT("Optional game analytics"),720,91,740);
     Label(TEXT("Help shape Chronicles of Styx"),720,246,23,Ivory,970,true,48,true);
     Label(TEXT("Share a report when a run ends: defeat, victory or End Descent."),720,305,16,Ivory,960,true,62);
@@ -38,10 +39,8 @@ void ARogueHUD::DrawStartupTelemetryPrompt()
     const auto* Instance = GetGameInstance();
     const auto* Telemetry = Instance ? Instance->GetSubsystem<URogueTelemetrySubsystem>() : nullptr;
     const bool Ready = Telemetry && Telemetry->AreSharingPreferencesLoaded();
-    Button(TEXT("StartupTelemetryAccept"),TEXT("I accept"),240,690,430,62,Ready);
-    Button(TEXT("StartupTelemetryDecline"),TEXT("I decline"),770,690,430,62,Ready);
-    if (Ready && StartupTelemetryFocus != INDEX_NONE)
-        Border(StartupTelemetryFocus == 0 ? 236 : 766,686,438,70,Gold,2);
+    Button(TEXT("StartupTelemetryAccept"),TEXT("I accept"),240,690,430,62,Ready,Ready&&StartupTelemetryFocus==0);
+    Button(TEXT("StartupTelemetryDecline"),TEXT("I decline"),770,690,430,62,Ready,Ready&&StartupTelemetryFocus==1);
     Label(Ready ? TEXT("Choose with the mouse, or Tab / arrow keys and Enter.") : TEXT("Loading your sharing preference..."),720,770,13,Muted,980,true,30);
 }
 
@@ -89,11 +88,11 @@ bool ARogueHUD::HandleStartupTelemetryInput()
 
 void ARogueHUD::DrawTelemetrySettings()
 {
-    const FLinearColor Ivory(.93f,.88f,.77f,1),Muted(.67f,.69f,.65f,1);
+    const FLinearColor Ivory=RogueSelectionStyle::Ivory,Muted=RogueSelectionStyle::Muted;
     auto* Instance=GetGameInstance();
     auto* Telemetry=Instance?Instance->GetSubsystem<URogueTelemetrySubsystem>():nullptr;
     const bool Enabled=Telemetry&&Telemetry->IsSharingEnabled();
-    Panel(150,190,1140,628);
+    ThemeFrame(ERogueUIFrameRole::Panel,150,190,1140,628);
     // Settings already owns the screen's painted title. Secondary sections
     // use plain text instead of stacking another laurel banner underneath it.
     float TitleSize=26.f;
@@ -103,7 +102,7 @@ void ARogueHUD::DrawTelemetrySettings()
     Button(TEXT("TogglePlaytestData"),Enabled?TEXT("SHARE REPORTS: ON"):TEXT("SHARE REPORTS: OFF"),185,325,460,54,Telemetry!=nullptr,Enabled);
     Label(Telemetry?Telemetry->GetStatusText():TEXT("Reporting is unavailable."),185,410,15,Ivory,460,false,141);
     Label(TEXT("When enabled before a run, uploads start at defeat, victory or End Descent. Offline reports retry later."),185,586,14,Muted,460,false,120);
-    Line(690,323,690,721,FLinearColor(.37f,.25f,.12f,1));
+    Line(690,323,690,721,RogueSelectionStyle::Bronze*.55f);
     Label(TEXT("WHAT IS SHARED"),736,325,16,Ivory,500,false,34,true);
     Label(TEXT("Your build, upgrades, combat results and their timing."),736,380,14,Muted,500,false,70);
     Label(TEXT("A random installation ID, operating system, CPU, graphics card and memory identify the installation used."),736,469,14,Muted,500,false,106);

@@ -11,6 +11,7 @@ FConfig Config()
     {
         const TCHAR* Section=TEXT("ShadyDealer");
         GConfig->GetInt(Section,TEXT("StockCount"),Result.StockCount,GGameIni);
+        GConfig->GetInt(Section,TEXT("RefreshCostObols"),Result.RefreshCostObols,GGameIni);
         GConfig->GetInt(Section,TEXT("MinimumItemLevel"),Result.MinimumItemLevel,GGameIni);
         GConfig->GetInt(Section,TEXT("MaximumItemLevel"),Result.MaximumItemLevel,GGameIni);
         GConfig->GetInt(Section,TEXT("LevelSpread"),Result.LevelSpread,GGameIni);
@@ -27,6 +28,7 @@ FConfig Config()
         }
     }
     Result.StockCount=FMath::Clamp(Result.StockCount,1,6);
+    Result.RefreshCostObols=FMath::Clamp(Result.RefreshCostObols,1,1000000000);
     Result.MinimumItemLevel=FMath::Clamp(Result.MinimumItemLevel,1,20);
     Result.MaximumItemLevel=FMath::Clamp(Result.MaximumItemLevel,Result.MinimumItemLevel,20);
     Result.LevelSpread=FMath::Clamp(Result.LevelSpread,0,10);

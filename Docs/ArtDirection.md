@@ -1,5 +1,219 @@
 # Art direction
 
+## Corrected concept campfire — October 13, 2026
+
+The user explicitly identified the missing flame-and-log fire from the approved
+v8 Campfire concept. This supersedes the October 12 stone-ring hearth and its
+narrow flame. The initial UI integration incorrectly retained that older fire.
+Use the versioned transparent crossed-log base and eight-pose flame atlas in
+`ArtSource/Campfire-ConceptV8-20261013`, registered in `Animation.json` and shared
+by the lobby and character menu through `RogueCampfireArt.h`.
+
+The log pile stays stationary. Flame sampling uses a 44×50 logical grid; logs
+use 59×17. Keep nearest filtering, no mipmaps, alpha, eight frames per second
+and three world units per logical pixel. The effective art canvas changes, but
+saved actor transforms, native-size fields, pivots, attachments, collision,
+interaction ownership and maps remain unchanged. Apply the shared geometry and
+texture only to transient rendering components/materials. Do not restore the
+old stone ring, including on animation pose zero.
+
+The two unchanged image-generation outputs are imported as new assets under
+`/Game/Art/Campfire20261013`; the original assets remain preserved. This is the
+specific missing fire correction, not evidence of an exhaustive whole-game
+visual review. The final Editor rebuild passed; `CampfireConceptV8_02` captured
+27 production screens and passed 836 checks with no failures, including both
+views' eight natural fire-pose observations. Build/import and visual-review
+evidence is in `Saved/Validation/Campfire-ConceptV8-20261013`; the source-folder
+README records registration, initial alignment correction and review limits.
+
+## UI overhaul implementation — October 13, 2026
+
+The user selected the subtle v8 Campfire border direction, requested preparation,
+and then explicitly authorized the whole-game UI implementation. The reference is
+`ArtSource/UIOverhaul-20261013/Review/Campfire-Concept-v8-Subtle-Styx.png`.
+It closely preserves the preferred v4 dark ornate silhouette and palette, with
+small Styx details; the dense vine experiments in v5–v7 are superseded.
+Campfire and matching headers use the Equipment-family crimson banner.
+Menu and panel interiors must be black, matching the approved concept. The user
+explicitly rejected charcoal gray after the first runtime integration: never
+use charcoal/gray as a UI background fill. Use opaque black for reading surfaces
+and black for dimming overlays; preserve intentional firelight, authored art,
+rarity colors and readable text. This rule applies throughout the game, including
+Campfire, Settings, item wells, tooltips and compact HUD backgrounds.
+Character trait frames are neutral diamonds with upright icons. Equipment
+frames communicate actual rarity; focus highlights the existing rim, with a
+separate equipped badge and no floating corner focus chevrons. Protect the
+existing full power-selection paintings and approved character art.
+
+The user subsequently requested a more pixelated reusable banner and reaffirmed
+the existing pixel-art standards. Equipment/power glyphs retain the 32×32
+effective budget and 12–15% per-side padding below. Border/banner shells have no
+single documented numeric grid; verify their authored clusters at matching
+display sizes, with nearest filtering, no mipmaps and complete silhouettes.
+Do not apply character world density or whole-screen pixelation to menu art.
+
+The five preserved RGBA sources in `ArtSource/UIOverhaul-20261013/Implementation/`
+are imported under `/Game/Art/UIOverhaul20261013`; source hashes and verified
+texture settings are recorded in `Saved/Validation/UIOverhaul-20261013/AssetImport.json`.
+Runtime consumers now use explicit menu, panel, button, slot, neutral-trait and
+protected-power-card roles. Large ornaments retain their proportions; compact
+panels use plain rails and buttons retain fixed endcaps. Full power paintings
+remain separate. Equipment/Mastery sampling is retained, and ordinary Power/Pan
+glyphs now use a 32×32 texel-center batch instead of direct high-detail draws.
+
+Implementation and bounded validation are complete. The final Editor build
+succeeded (`Build-Final-Succeeded.log`); `Native02` completed 37 tests with zero
+failures: 35 clean passes and two passes with warnings from transient fixtures
+without authored props. The rendered suites passed 3,906 checks with zero failures
+and produced 219 production PNGs across five unified-menu runs, three Settings
+runs and a fresh-launch run. All 181 protected files and five source hashes
+remained unchanged. `Saved/Validation/UIOverhaul-20261013/Summary.json` links the
+reports and exact visual-review scope; `Docs/UIOverhaul-20261013.md` records the
+consolidated evidence and limits. Reviewers inspected the documented samples,
+not every PNG. This is automated and documented visual validation, not separate
+final user acceptance, exhaustive viewport coverage, human-controller hardware
+testing, gameplay/balance certification or a rebuilt packaged release.
+This UI implementation does not complete the historical illustrated Spirit Wings overhaul.
+
+## Approved playable character revision — October 12, 2026
+
+The user approved all four animated characters in
+`ArtSource/CharacterPreview-20261012/Character-Preview.html` and explicitly
+authorized production integration. The final preview manifest is the source
+of truth: Atalanta includes the shorter braid and calm replacement idle;
+Hecate floats with her approved costume; Hoplite uses the corrected separate
+spear and shield grips; Keiana uses the wild wolf silhouette and large sword.
+Preserve the corrected per-state sources, masks, foot anchors and native
+sampling rather than reverting to an earlier whole-sheet generation.
+
+Each character has four poses for idle, move, attack, dodge, hit and death.
+These approved native samples put human bodies at roughly 40–43 pixels high
+and Keiana at roughly 33. The shared production scale is three world units
+per logical pixel; transparent padding and extended weapons do not shrink
+the body. This specific approved character revision supersedes the earlier
+approximate 32-pixel character target. Keep genuine alpha, nearest sampling,
+no mipmaps, stable feet and the existing mirrored-facing convention.
+
+Integration retains the gameplay camera, collision, combat release timing,
+stats, character names and stable identities. Keiana remains `StyxWolf` and
+Hoplite remains `FallenHoplite`. This is part of the current pixel presentation;
+it does not complete the historical illustrated Spirit Wings overhaul.
+Production files and validation evidence are recorded in
+`Docs/ApprovedCharacters-20261012.md`.
+
+## Reference-shaped Settings menu — October 12, 2026
+
+The user requested the supplied Death Must Die menu's layout, scale and
+interactions for the new Settings menu, themed to the current volcanic title.
+Use a narrow centered category frame and a broad, consistently sized category
+panel, large serif labels, diamond switches, thin long sliders, bottom help,
+lower-left Reset and bottom-center Back. Obsidian reading surfaces, crimson
+recesses, weathered Greek bronze, ivory text and amber focus belong to Styx.
+The implementation reuses existing original frame and ornament artwork.
+
+Opening Settings from the title retains its animated volcanic background;
+lobby and paused-descent entries retain their own dimmed scenes. This revision
+does not change world cameras or the title's open-text Play/Settings/Quit.
+`Docs/SettingsMenu.md` records the supported controls and reference dimensions.
+Actual render and interaction evidence is kept under
+`Saved/Validation/SettingsMenu-20261012`; implementation and user acceptance
+remain distinct. This is part of the current pixel presentation, not completion
+of the historical illustrated Spirit Wings overhaul.
+
+## Approved background pixel repaint — October 12, 2026
+
+The user requested a complete pixel-art repaint of the existing asymmetric
+background, preserving its composition 1:1 and matching the placed props'
+material definition and apparent pixel density. The user approved the resulting
+repaint and requested implementation. Its production source is
+`ArtSource/LobbyRestart/Background-Pixel-20261012/Background-Remade.png`.
+The built-in image tool used the original background as its exact layout
+reference and `Forge-Aligned.png` as a texture/style reference. The complete
+prompt is preserved beside the repaint. The original sources and generated PNG
+remain unaltered; the repaint retains the original 1672-by-941 RGB dimensions.
+
+The repaint strengthens stone planes, paving joints and cavern facets with
+stepped pixel clusters; its highlights are somewhat warmer and brighter.
+`Review.html` compares both backgrounds with the unchanged v6 prop/player
+placement and has matched floor, portal-wall and cavern details, logical-grid
+sampling, and alignment overlays. The approved preview and production material
+use the 896-by-504 logical grid at three world units per pixel, with nearest
+sampling and no mipmaps. This supersedes the original full-detail background
+sampling while preserving its exact canvas registration.
+
+Independent visual review found no macro layout drift. Nineteen local template
+comparisons peak within one source pixel per axis (under 0.76 logical pixels
+diagonally); `Alignment-Review.json` records the method and limits. This supports
+close source-image registration, not exact identity of every painted edge.
+Browser review and saved comparison screenshots are complete. The preview uses
+the v6 static fire and Golden Light frames, not the later animated runtime fire.
+`Scripts/import_lobby_pixel_background.py` updates only the existing
+`T_Background` and `MI_Background` assets. It backs up both packages and verifies
+all 75 other lobby, map and character assets remain byte-identical. No map is
+loaded or saved during import, preserving manual placements. The full lobby
+importer shares the approved source and sampling configuration so reimports
+retain this treatment. Import evidence is in
+`Saved/Validation/BackgroundPixel-20261012/Import.json`. The `Views01` engine
+review passed at 1920x1080 with zero failures and all sixteen protected player
+files unchanged. The full-room overview and nine service views were visually
+reviewed for pixel consistency, alignment and missing textures. The unchanged
+engine overview is also saved as `Lobby-Implemented.png` beside the source.
+This is static rendered validation; it does not expand movement or occlusion
+coverage beyond the existing gameplay checks.
+
+## Lobby and menu polish — October 12, 2026
+
+The user approved the asymmetric lobby's placement and requested a focused
+polish pass: animate its approved coarse red/orange/yellow campfire flame,
+reuse that fire and its dark stone ring in the Campfire character menu, enlarge
+the interaction text, use a red input glyph in a dark bronze-edged square, and
+replace the visibly patched menu banner with a complete authored silhouette.
+This supersedes the static flame and borderless input treatments below.
+
+Keep the hearth stationary and preserve all saved prop transforms, attachment
+relationships, scales and pivots. World and menu must share the same flame
+frames and timing. Animation changes the flame silhouette, not the ring's size
+or position. Both presentations retain the lobby's coarse logical pixel grid.
+
+`RogueCampfireArt.h` defines the shared eight-pose, eight-frames-per-second loop.
+Pose zero uses the exact approved `Flame.png`; the other seven use registered
+rectangles from the unchanged image-tool output under
+`Asymmetric-Layers-20261010/FireAnimation-20261012`. The adjacent manifest records
+source hashes and eight distinct silhouettes sampled on the 22×37 native grid.
+The lobby changes only its transient material's `AtlasTexture` and `Crop` using
+the platform clock. The menu samples those same rectangles and logical pixels,
+over the unchanged 59×42 `Hearth.png`. `Scripts/import_campfire_loop.py` imports
+only `T_FlameLoop` and verifies existing lobby assets and maps stay unchanged.
+Verification previews are generated from this sampling definition; completed
+production captures are recorded in `Saved/Validation/UnifiedUI/Polish02`.
+Its 27 images passed 638 bounded checks, including natural flame poses, actual
+keyboard/controller interactions, Dealer actions and enlarged text at small
+and ultrawide resolutions. All protected player files stayed unchanged. The
+editor build and 13 targeted native tests passed; the native tests cover dealer
+transactions, persistence/rollback, shared geometry and lobby interactions.
+These are rendered and automated checks, not a human-device or balance test.
+The adjacent `Fire-Visual-QA` review shows eight visibly distinct flame poses in
+each view with a stationary stone ring. Its GIFs sequence independent engine
+observations; they are not continuous screen recordings or retouched artwork.
+
+The new blank heading is `ArtSource/UIPolish-20261012/MenuBanner.png`, generated
+with the built-in image tool; its exact prompts and original are adjacent.
+It has continuous top and bottom bronze rails and intact laurel ends. Draw the
+complete silhouette once with nearest filtering. Titles and meaningful
+subtitles remain live text; do not reconstruct the border from strips or remove
+a hanging section from the old painting. Dark crimson, olive and aged bronze
+remain the menu palette. Engine validation is recorded separately from user
+visual acceptance.
+
+The Shady Dealer uses a three-column stock grid with separate comparison,
+purchase and footer areas. The user chose paid refresh and delegated its price:
+the initial cost is 50 obols, configured by `ShadyDealer.RefreshCostObols`.
+Display the price on Refresh and its availability reason beside the balance.
+Paid refresh replaces the current offers, including sold slots; owned gear and
+the existing qualifying-run free refresh are preserved. Saving stock and payment
+must succeed together, with both restored on failure. Keep the displayed stock
+rotation as the transaction quote until the replacement stock is rendered.
+
 ## Selected asymmetric background and separate prop art — October 10, 2026
 
 The user selected `ArtSource/LobbyRestart/Concept03-20261010/BackgroundReview/`

@@ -9,6 +9,7 @@
 #include "RogueProgression.h"
 #include "RogueCharacterDefinition.h"
 #include "RogueSettings.h"
+#include "RogueSelectionStyle.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 #include "CanvasItem.h"
@@ -81,7 +82,7 @@ void ARogueHUD::WayfarerProgressBar(float X,float Y,float W,float H,float Fracti
     const TArray<FVector2D> Contour={FVector2D(Left+Bevel,Top),FVector2D(Right-Bevel,Top),
         FVector2D(Right,Top+Bevel),FVector2D(Right,Bottom-Bevel),FVector2D(Right-Bevel,Bottom),
         FVector2D(Left+Bevel,Bottom),FVector2D(Left,Bottom-Bevel),FVector2D(Left,Top+Bevel)};
-    WayfarerTexturedWell(nullptr,FIntRect(),Contour,FLinearColor(.007f,.014f,.017f,1));
+    WayfarerTexturedWell(nullptr,FIntRect(),Contour,RogueSelectionStyle::PanelFill);
     WayfarerTexturedWell(ChronicleMeters,FIntRect(930,224,1340,267),Contour,FLinearColor(.65f,.76f,.72f,1));
     WayfarerTexturedWell(ChronicleMeters,FIntRect(820,454,1485,513),Contour,FLinearColor(.56f,.83f,.73f,1),Fraction);
     WayfarerRegion(FIntRect(1024,549,1074,613),X,Y,Cap,H);
@@ -197,7 +198,7 @@ void ARogueHUD::DrawMinimap(ARogueGameMode* Game)
         T.V0_Pos=UIOrigin+Center*UIScale;
         T.V1_Pos=UIOrigin+(Center+FVector2D(FMath::Cos(A),FMath::Sin(A))*Radius)*UIScale;
         T.V2_Pos=UIOrigin+(Center+FVector2D(FMath::Cos(B),FMath::Sin(B))*Radius)*UIScale;
-        T.V0_Color=T.V1_Color=T.V2_Color=FLinearColor(.008f,.016f,.018f,.84f);Triangles.Add(T);
+        T.V0_Color=T.V1_Color=T.V2_Color=RogueSelectionStyle::PanelFill.CopyWithNewOpacity(.84f);Triangles.Add(T);
     }
     FCanvasTriangleItem Well(Triangles,GWhiteTexture);Well.BlendMode=SE_BLEND_Translucent;Canvas->DrawItem(Well);
     TArray<FRogueMinimapMarker> Markers;
@@ -276,7 +277,7 @@ void ARogueHUD::DrawPlaying(ARogueGameMode* Game)
         const float A=PI*.5f+PI*I/16.f;
         TimerContour.Add(FVector2D(WellLeft+RadiusX+FMath::Cos(A)*RadiusX,CenterY+FMath::Sin(A)*RadiusY));
     }
-    WayfarerTexturedWell(nullptr,FIntRect(),TimerContour,FLinearColor(.007f,.011f,.014f,1));
+    WayfarerTexturedWell(nullptr,FIntRect(),TimerContour,RogueSelectionStyle::PanelFill);
     WayfarerTexturedWell(ChronicleMeters,FIntRect(930,224,1340,267),TimerContour,FLinearColor(.74f,.72f,.66f,1));
     WayfarerRegion(FIntRect(526,487,1009,604),TimerX,TimerY,TimerW,TimerH);
     const int32 Seconds=FMath::Max(0,FMath::FloorToInt(Game->RunTime));

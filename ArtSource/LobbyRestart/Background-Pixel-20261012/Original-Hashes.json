@@ -1,0 +1,90 @@
+[
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Background.png",
+    "sha256": "eb67d8ec092c3c0979fd11db2fbfba0bf1d36a95d127c90684cb96b11ab8ad78"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Canopy-Aligned.png",
+    "sha256": "c928293c85d82208a57d9a7d60de87ce4873c17666f7287eac044e992df4b8a7"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Canopy.png",
+    "sha256": "5d5b45adcc78f02962bf1767c4e2138accec28156d3831a72c2a2161ebaff170"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Chest.png",
+    "sha256": "58225f7c3ec2b0f6f5437b8dd4b9be376e690fee7b143facde1ab1cc4d003a50"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Flame.png",
+    "sha256": "9bb3d1f33d6b4afef3e2fb4aed8586bd6037e10f34aed5691c66afa14854e99f"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Forge-Aligned.png",
+    "sha256": "1ea479212a499188ea6da7b53ce58004a80ecbd24a17ecd77358365c1a2a8610"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Forge.png",
+    "sha256": "65e0288bd293a64f8a6cd58deb669aa21bce5745d9c1e7e8549317ebaaee4068"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\GoldenGround.png",
+    "sha256": "56454ddf2208524b26c229a0ffab94c4e8f68115c2ed591a5d3b4df52305e1b6"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\GoldenRay.png",
+    "sha256": "d8f5edb4dbecf6307b8efc3264863ba5b3c57986cf20a5ec5740af423bc7d85b"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Hearth.png",
+    "sha256": "e97bb2cc7cd333e06ac29b93e5b57a4202ad548d4aa0a7090bfac7ec10c50466"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\HeroSpear.png",
+    "sha256": "44c1615a4bccfb9210e261187cf001cd45be38b0f4c8456f74bab13871479dbf"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Lantern.png",
+    "sha256": "848c93a91ea5c507608c8193b5e65167afe95ade3845b9b898c50d4742531081"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Layout-v6.json",
+    "sha256": "9b6367bb213dc06e6ae96d9fd9963039c860dd30454f14446d9a9d0d7fa529bf"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Library-Aligned.png",
+    "sha256": "318db1d8c7c176f7620ba76bcfb8eb2b6a12b797cc1df19cd59e6d0abedf4ab0"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Library.png",
+    "sha256": "5bbde53783ef6c31023682897ed1941ba466f56666d0b5c2c05127bd95e164fb"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Portal-Aligned.png",
+    "sha256": "d4129a64487aef762c4737f3235be139e0e880fd61dd4066f20caed3f5917b09"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Portal.png",
+    "sha256": "5ba0f9e4ec082d1f3c01cd31246a563ad397c34e6596f0017e847441d8c1c3a6"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Quest.png",
+    "sha256": "83e328561ad327663c690a56be8bcd4eca491b8e621fae68af4e5552b7a7af35"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Rack-Aligned.png",
+    "sha256": "8126bfe5dabac40cb8a1e71496fb4694dc01a9d9864c42b5ea581fef960fd738"
+  },
+  {
+    "path": "B:\\Rogue\\ProjectRogue\\ArtSource\\LobbyRestart\\Asymmetric-Layers-20261010\\Rack.png",
+    "sha256": "ab94986c6fef9edc19ca0b1df3a3d96d3d43cb8ae0936f31302789450b870673"
+  },
+  {
+    "path": "B:/Rogue/ProjectRogue/Content/Maps/LobbyRestart.umap",
+    "sha256": "b57890f7946c06f3901ae3448274182f210fcd4c01d05ec33d2ab8476f3ea0a6"
+  },
+  {
+    "path": "B:/Rogue/ProjectRogue/Scripts/import_asymmetric_lobby.py",
+    "sha256": "20227c6870ce47463de870a92555085c35838e3f702652f6fef34059526ab17b"
+  }
+]

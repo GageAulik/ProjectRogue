@@ -8,6 +8,7 @@ param(
     [switch]$Motion,
     [switch]$FreshConsent,
     [switch]$SoftwareRender,
+    [switch]$SharedDerivedData,
     [string]$EngineRoot='B:/Unreal Engine/UE_5.8'
 )
 $ErrorActionPreference='Stop'
@@ -90,8 +91,8 @@ ConvertTo-Json -InputObject @(Get-ProtectedFiles) -Depth 5|Set-Content -LiteralP
 $arguments=@(('"'+(Join-Path $project 'ProjectRogue.uproject')+'"'),'-game','-unattended','-nosound','-nosplash','-nop4',
     '-RogueLaunchAudit','-RogueLaunchFixedCapture',('-RogueLaunchLabel='+$Label),('-RogueLaunchScale='+$TextScale),
     '-RenderOffscreen','-windowed','-ForceRes',('-ResX='+$Width),('-ResY='+$Height),
-    ('"-UserDir='+$user+'"'),('"-abslog='+$log+'"'),
-    ('"-DDC=(InstalledEnginePak,Audit=(Type=FileSystem,Path='+(Join-Path $evidence 'DDC')+',ReadOnly=false))"'))
+    ('"-UserDir='+$user+'"'),('"-abslog='+$log+'"'))
+if(!$SharedDerivedData){$arguments+=('"-DDC=(InstalledEnginePak,Audit=(Type=FileSystem,Path='+(Join-Path $evidence 'DDC')+',ReadOnly=false))"')}
 if($Motion){$arguments+='-RogueLaunchMotion'}
 if($FreshConsent){$arguments+='-RogueLaunchConsentAudit'}
 if($SoftwareRender){$arguments+=@('-d3d11','-AllowSoftwareRendering','-graphicsadapter=1')}

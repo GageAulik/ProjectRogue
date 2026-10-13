@@ -14,27 +14,47 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     Game->RefreshInteractionFocus();
     FRogueInteractionPrompt Prompt;
     if(!Game->GetFocusedInteraction(Prompt)) return;
+    const auto* Controller=Cast<ARoguePlayerController>(PlayerOwner);
+    const FString Key=Controller?Controller->GetInteractionGlyph():ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
+    // Typography helpers already include ReadingScale and UIScale. Keep font
+    // sizes unscaled; only the surrounding cap padding needs the reading scale.
+    const float KeyPadding=8.f*ReadingScale,KeyGap=14.f*ReadingScale;
+    const auto KeyHeight=[&](float Size)
+    {return FMath::Max(42.f*ReadingScale,MeasureLineHeight(Size,true)+12.f*ReadingScale);};
+    const auto KeyWidth=[&](float Size)
+    {return FMath::Max(KeyHeight(Size),MeasureLabel(Key,Size,true)+KeyPadding*2.f+2.f);};
+    const auto DrawKeycap=[&](float X,float Y,float W,float H,float Size)
+    {
+        const FLinearColor KeyRed(.92f,.18f,.13f,1.f);
+        Rect(X+2.f,Y+3.f,W,H,FLinearColor(0,0,0,.65f));
+        // Compact shared rails preserve the measured cap and binding width.
+        ThemeFrame(ERogueUIFrameRole::Panel,X,Y,W,H,false,false,true,RogueSelectionStyle::Bronze);
+        const float TextHeight=MeasureLineHeight(Size,true);
+        const float TextY=Y+(H-TextHeight)*.5f;
+        Label(Key,X+W*.5f+1.f,TextY+1.f,Size,FLinearColor(0,0,0,.9f),W-KeyPadding*2.f,true,TextHeight+2.f,true);
+        Label(Key,X+W*.5f,TextY,Size,KeyRed,W-KeyPadding*2.f,true,TextHeight+2.f,true);
+    };
     if(Game->bInSanctuary)
     {
         // Lobby navigation stays in the world; only the current action occupies
         // the bottom safe area. Anchor this row to the actual viewport so an
         // ultrawide display does not change its center or bottom clearance.
-        const auto* Controller=Cast<ARoguePlayerController>(PlayerOwner);
-        const FString Key=Controller?Controller->GetInteractionGlyph():ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
-        constexpr float KeyGap=12.f;
-        float Size=17.f;
+        float Size=26.f,KeySize=28.f;
         const float MaximumWidth=FMath::Min(900.f,(Canvas->SizeX-64.f)/UIScale);
-        while(Size>11.f&&MeasureLabel(Key,Size)+KeyGap+MeasureLabel(Prompt.Action,Size)>MaximumWidth) Size-=.5f;
-        const float KeyWidth=MeasureLabel(Key,Size),ActionWidth=MeasureLabel(Prompt.Action,Size);
-        const float RowWidth=KeyWidth+KeyGap+ActionWidth,Height=MeasureLineHeight(Size);
+        while(Size>16.f&&KeyWidth(KeySize)+KeyGap+MeasureLabel(Prompt.Action,Size)+2.f>MaximumWidth)
+        {Size-=.5f;KeySize-=.5f;}
+        const float CapWidth=KeyWidth(KeySize),CapHeight=KeyHeight(KeySize);
+        const float ActionWidth=FMath::Min(MeasureLabel(Prompt.Action,Size)+2.f,MaximumWidth-CapWidth-KeyGap);
+        const float ActionHeight=MeasureLineHeight(Size)*(MeasureLabel(Prompt.Action,Size)+2.f>ActionWidth?2.f:1.f);
+        const float RowWidth=CapWidth+KeyGap+ActionWidth,Height=FMath::Max(CapHeight,ActionHeight);
         const float Center=(Canvas->SizeX*.5f-UIOrigin.X)/UIScale;
         const float BottomClearance=FMath::Clamp(Canvas->SizeY*(64.f/1080.f),42.f,96.f);
         const float Y=(Canvas->SizeY-BottomClearance-UIOrigin.Y)/UIScale-Height;
         const float X=Center-RowWidth*.5f;
-        Label(Key,X+1.f,Y+1.f,Size,FLinearColor(0,0,0,.9f),KeyWidth+2.f,false,Height+2.f);
-        Label(Prompt.Action,X+KeyWidth+KeyGap+1.f,Y+1.f,Size,FLinearColor(0,0,0,.9f),ActionWidth+2.f,false,Height+2.f);
-        Label(Key,X,Y,Size,RogueSelectionStyle::Gold,KeyWidth+2.f,false,Height+2.f);
-        Label(Prompt.Action,X+KeyWidth+KeyGap,Y,Size,RogueSelectionStyle::Ivory,ActionWidth+2.f,false,Height+2.f);
+        DrawKeycap(X,Y+(Height-CapHeight)*.5f,CapWidth,CapHeight,KeySize);
+        const float ActionX=X+CapWidth+KeyGap,ActionY=Y+(Height-ActionHeight)*.5f;
+        Label(Prompt.Action,ActionX+1.f,ActionY+1.f,Size,FLinearColor(0,0,0,.9f),ActionWidth,false,ActionHeight+2.f);
+        Label(Prompt.Action,ActionX,ActionY,Size,RogueSelectionStyle::Ivory,ActionWidth,false,ActionHeight+2.f);
         return;
     }
     FVector2D FootPixel,AnchorPixel;
@@ -44,16 +64,22 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
     // but an offscreen object must not leave a detached interaction instruction.
     if(FootPixel.X<0 || FootPixel.Y<0 || FootPixel.X>Canvas->SizeX || FootPixel.Y>Canvas->SizeY) return;
     const FVector2D Anchor=(AnchorPixel-UIOrigin)/UIScale;
-    const FString Key=ARoguePlayerController::GetInteractKey().GetDisplayName().ToString();
     const FString Action=Prompt.Action;
-    float NameSize=15.f,ActionSize=14.f;
-    constexpr float Padding=16.f,VerticalPadding=12.f,RowGap=6.f,KeyGap=10.f,MinimumWidth=230.f,MaximumWidth=380.f;
-    while(NameSize>10.f && MeasureLabel(Prompt.ObjectName,NameSize,true)>MaximumWidth-Padding*2.f) NameSize-=.5f;
-    while(ActionSize>10.f && MeasureLabel(Action,ActionSize)+MeasureLabel(Key,ActionSize)+KeyGap>MaximumWidth-Padding*2.f) ActionSize-=.5f;
-    const float NameHeight=MeasureLineHeight(NameSize,true),ActionHeight=MeasureLineHeight(ActionSize);
-    const float KeyWidth=MeasureLabel(Key,ActionSize),ActionWidth=MeasureLabel(Action,ActionSize),RowWidth=KeyWidth+KeyGap+ActionWidth;
-    const float Width=FMath::Clamp(FMath::Max(MeasureLabel(Prompt.ObjectName,NameSize,true),RowWidth)+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
-    const float Height=NameHeight+ActionHeight+VerticalPadding*2.f+RowGap;
+    float NameSize=21.f,ActionSize=22.f,KeySize=24.f;
+    constexpr float Padding=18.f,VerticalPadding=14.f,RowGap=9.f,MinimumWidth=280.f;
+    const float MaximumWidth=FMath::Min(520.f,(Canvas->SizeX-48.f)/UIScale);
+    const float InnerWidth=MaximumWidth-Padding*2.f-4.f;
+    while(NameSize>15.f && MeasureLabel(Prompt.ObjectName,NameSize,true)+2.f>InnerWidth) NameSize-=.5f;
+    while(ActionSize>16.f && MeasureLabel(Action,ActionSize)+2.f+KeyWidth(KeySize)+KeyGap>InnerWidth)
+    {ActionSize-=.5f;KeySize-=.5f;}
+    const float NameWidth=MeasureLabel(Prompt.ObjectName,NameSize,true)+2.f;
+    const float NameHeight=MeasureLineHeight(NameSize,true)*(NameWidth>InnerWidth?2.f:1.f);
+    const float CapWidth=KeyWidth(KeySize),CapHeight=KeyHeight(KeySize);
+    const float ActionWidth=FMath::Min(MeasureLabel(Action,ActionSize)+2.f,InnerWidth-CapWidth-KeyGap);
+    const float ActionHeight=MeasureLineHeight(ActionSize)*(MeasureLabel(Action,ActionSize)+2.f>ActionWidth?2.f:1.f);
+    const float RowWidth=CapWidth+KeyGap+ActionWidth,RowHeight=FMath::Max(CapHeight,ActionHeight);
+    const float Width=FMath::Clamp(FMath::Max(NameWidth,RowWidth)+Padding*2.f+4.f,MinimumWidth,MaximumWidth);
+    const float Height=NameHeight+RowHeight+VerticalPadding*2.f+RowGap;
     const bool bPlaying=Game->Phase==ERoguePhase::Playing;
     const float SafeTop=bPlaying?18.f:90.f,SafeBottom=bPlaying?882.f:832.f;
     const FVector2D Preferred(FMath::Clamp(float(Anchor.X)-Width*.5f,18.f,1422.f-Width),
@@ -105,11 +131,11 @@ void ARogueHUD::DrawNearbyInteractionPrompt(ARogueGameMode* Game)
         if(BestDistance==TNumericLimits<double>::Max()) return;
     }
     const float X=Position.X,Y=Position.Y;
-    // The shared outer frame protects the compact reading surface. The key and
-    // action form one centered text row, without a separate ornamental keycap.
+    // Keep expedition prompts beside their world object, with the same readable
+    // red keycap and ivory action as the lobby inside the existing outer frame.
     SelectionFrame(X,Y,Width,Height,false,false,true,RogueSelectionStyle::Bronze,3.f);
     Label(Prompt.ObjectName,X+Width*.5f,Y+VerticalPadding,NameSize,RogueSelectionStyle::Ivory,Width-Padding*2.f,true,NameHeight+1.f,true);
-    const float ActionY=Y+VerticalPadding+NameHeight+RowGap,RowX=X+(Width-RowWidth)*.5f;
-    Label(Key,RowX,ActionY,ActionSize,RogueSelectionStyle::Gold,KeyWidth+2.f,false,ActionHeight+1.f);
-    Label(Action,RowX+KeyWidth+KeyGap,ActionY,ActionSize,RogueSelectionStyle::Muted,ActionWidth+2.f,false,ActionHeight+1.f);
+    const float RowY=Y+VerticalPadding+NameHeight+RowGap,RowX=X+(Width-RowWidth)*.5f;
+    DrawKeycap(RowX,RowY+(RowHeight-CapHeight)*.5f,CapWidth,CapHeight,KeySize);
+    Label(Action,RowX+CapWidth+KeyGap,RowY+(RowHeight-ActionHeight)*.5f,ActionSize,RogueSelectionStyle::Ivory,ActionWidth,false,ActionHeight+2.f);
 }

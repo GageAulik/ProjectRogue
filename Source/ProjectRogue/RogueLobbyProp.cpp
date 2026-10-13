@@ -1,11 +1,13 @@
 #include "RogueLobbyProp.h"
 #include "RogueLobbyLayout.h"
+#include "RogueCampfireArt.h"
 #include "RogueWorldProjection.h"
 #include "RogueLightingSubsystem.h"
 #include "RogueGameMode.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Engine/RendererSettings.h"
 #include "EngineUtils.h"
@@ -14,6 +16,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
+#include "HAL/PlatformTime.h"
 
 namespace
 {
@@ -68,13 +71,28 @@ void ARogueLobbyProp::PostRegisterAllComponents()
     if(Body&&GoldenGround&&!HasAnyFlags(RF_ClassDefaultObject))RefreshArt();
 }
 
+FVector2D ARogueLobbyProp::GetEffectiveNativeSize() const
+{
+    if(LayerId==TEXT("Flame"))return RogueCampfireArt::Flame(0).NativeSize;
+    if(LayerId==TEXT("Hearth"))return RogueCampfireArt::Hearth().NativeSize;
+    return NativeSize;
+}
+
+FVector2D ARogueLobbyProp::GetEffectivePivot() const
+{
+    if(LayerId==TEXT("Flame"))return RogueCampfireArt::Flame(0).Pivot;
+    if(LayerId==TEXT("Hearth"))return RogueCampfireArt::Hearth().Pivot;
+    return Pivot;
+}
+
 void ARogueLobbyProp::RefreshArt()
 {
     Tags.AddUnique(TEXT("LobbyAuthoredProp"));
-    const FVector2D Size=NativeSize*WorldUnitsPerPixel;
+    const FVector2D ArtSize=GetEffectiveNativeSize(),ArtPivot=GetEffectivePivot();
+    const FVector2D Size=ArtSize*WorldUnitsPerPixel;
     Body->SetRelativeRotation(RogueWorldProjection::BillboardRotation());
     Body->SetRelativeScale3D(FVector(FMath::Max(.1,Size.X)/100.,FMath::Max(.1,Size.Y)/100.,1));
-    Body->SetRelativeLocation(RogueWorldProjection::AnchorOffset(Size.X,Size.Y,Pivot)+
+    Body->SetRelativeLocation(RogueWorldProjection::AnchorOffset(Size.X,Size.Y,ArtPivot)+
         (bBackground?RogueWorldProjection::TowardCamera()*-3000.f:FVector::ZeroVector));
     Body->ComponentTags.Reset();Body->ComponentTags.Append({TEXT("LobbyArt"),TEXT("LobbyAuthoredBody")});
     if(!LayerId.IsNone())Body->ComponentTags.Add(LayerId);
@@ -84,6 +102,21 @@ void ARogueLobbyProp::RefreshArt()
     if(bGoldenLight)Parent=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/SanctuaryUpgrades/M_GoldenDescent.M_GoldenDescent"));
     BodyMaterial=Parent?UMaterialInstanceDynamic::Create(Parent,this):nullptr;
     if(BodyMaterial)BodyMaterial->SetFlags(RF_Transient);
+    if(BodyMaterial&&(LayerId==TEXT("Flame")||LayerId==TEXT("Hearth")))
+    {
+        BodyMaterial->SetVectorParameterValue(TEXT("NativeGrid"),FLinearColor(
+            FMath::RoundToInt(ArtSize.X),FMath::RoundToInt(ArtSize.Y),0,0));
+        BodyMaterial->SetScalarParameterValue(TEXT("Quantize"),1.f);
+        if(LayerId==TEXT("Hearth"))
+        {
+            const auto& Image=RogueCampfireArt::Hearth();
+            if(auto* Texture=LoadObject<UTexture2D>(nullptr,Image.Texture))
+            {
+                BodyMaterial->SetTextureParameterValue(TEXT("AtlasTexture"),Texture);
+                BodyMaterial->SetVectorParameterValue(TEXT("Crop"),Image.Crop());
+            }
+        }
+    }
     Body->SetMaterial(0,BodyMaterial);Body->SetVisibility(bVisibleInLobby&&Parent!=nullptr);
     // The wall mirror sits behind the central light shaft. Keep the beam below
     // ordinary props and the player, while letting it blend over the mirror.
@@ -104,6 +137,7 @@ void ARogueLobbyProp::RefreshArt()
     }
     else{GroundMaterial=nullptr;GoldenGround->SetMaterial(0,nullptr);}
     GoldenGround->SetVisibility(bVisibleInLobby&&bGoldenLight&&GroundMaterial!=nullptr);
+    CampfireFrame=INDEX_NONE;UpdateCampfireAnimation();
     UpdateFootSorting();
 }
 
@@ -126,13 +160,36 @@ void ARogueLobbyProp::SetLobbyActive(bool bActive)
 
 void ARogueLobbyProp::Tick(float DeltaSeconds)
 {
-    Super::Tick(DeltaSeconds);UpdateFootSorting();
+    Super::Tick(DeltaSeconds);UpdateFootSorting();UpdateCampfireAnimation();
     if(BodyMaterial&&ServiceId==TEXT("DescentGate"))
     {
         const auto* Mode=GetWorld()?GetWorld()->GetAuthGameMode<ARogueGameMode>():nullptr;
         const float Activity=Mode?Mode->IsDescentPoolDeparturePending()?Mode->GetDescentPoolDepartureProgress():Mode->IsInsideDescentPool()?.28f:0.f:0.f;
         BodyMaterial->SetScalarParameterValue(TEXT("WaterActivity"),Activity);
     }
+}
+
+bool ARogueLobbyProp::ShouldTickIfViewportsOnly() const
+{
+    return LayerId==TEXT("Flame")&&bVisibleInLobby;
+}
+
+void ARogueLobbyProp::UpdateCampfireAnimation()
+{
+    if(LayerId!=TEXT("Flame")||!BodyMaterial)return;
+    int32 Frame=RogueCampfireArt::FrameAt(FPlatformTime::Seconds());
+    if(Frame==CampfireFrame)return;
+    auto* Texture=LoadObject<UTexture2D>(nullptr,RogueCampfireArt::Flame(Frame).Texture);
+    if(!Texture)
+    {
+        Frame=0;Texture=LoadObject<UTexture2D>(nullptr,RogueCampfireArt::Flame(0).Texture);
+    }
+    if(!Texture)return;
+    // Only transient sampling changes per pose. The effective canvas is fixed
+    // across the loop; saved material, prop fields, foot and attachment stay intact.
+    BodyMaterial->SetTextureParameterValue(TEXT("AtlasTexture"),Texture);
+    BodyMaterial->SetVectorParameterValue(TEXT("Crop"),RogueCampfireArt::Flame(Frame).Crop());
+    CampfireFrame=Frame;
 }
 
 void ARogueLobbyProp::UpdateFootSorting()

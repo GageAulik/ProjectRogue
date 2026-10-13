@@ -6,6 +6,10 @@
 #include "RogueHero.h"
 #include "RogueArena.h"
 #include "RogueLobbyLayout.h"
+#include "RogueLobbyProp.h"
+#include "RogueCampfireArt.h"
+#include "RoguePlayerController.h"
+#include "RogueDealerLayout.h"
 #include "RogueEnemy.h"
 #include "RogueProjectile.h"
 #include "RogueDunesBolt.h"
@@ -41,6 +45,10 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "InputKeyEventArgs.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -59,11 +67,32 @@ namespace RogueUnifiedReview
 bool ArtOnly(){return FParse::Param(FCommandLine::Get(),TEXT("RogueDestinationArtOnly"));}
 bool ReworkReview(){return FParse::Param(FCommandLine::Get(),TEXT("RogueMenuReworkReview"));}
 bool CleanupReview(){return FParse::Param(FCommandLine::Get(),TEXT("RogueUICleanupReview"));}
-bool MenusOnly(){return CleanupReview()||ReworkReview()||FParse::Param(FCommandLine::Get(),TEXT("RogueInteractiveMenusOnly"));}
+bool PolishReview(){return FParse::Param(FCommandLine::Get(),TEXT("RogueUIPolishReview"));}
+bool MenusOnly(){return PolishReview()||CleanupReview()||ReworkReview()||FParse::Param(FCommandLine::Get(),TEXT("RogueInteractiveMenusOnly"));}
 constexpr int32 Seed=736429;
 struct FScene { const TCHAR* Name; int32 Kind,Index,Width,Height; float Reading; };
 const TArray<FScene>& Scenes()
 {
+    if(PolishReview())
+    {
+        static const TArray<FScene> Polish={
+            {TEXT("Polish-Campfire"),107,1,1920,1080,1.f},{TEXT("Polish-Campfire-Small-Text135"),107,3,1280,720,1.35f},
+            {TEXT("Polish-Dealer"),100,8,1920,1080,1.f},{TEXT("Polish-Dealer-Small-Text135"),100,8,1280,720,1.35f},
+            {TEXT("Polish-Dealer-Ultrawide-Text135"),100,8,2560,1080,1.35f},
+            {TEXT("Polish-Power-Empty-Subtitle"),2,0,1920,1080,1.f},{TEXT("Polish-Power-Empty-Subtitle-Small-Text135"),2,0,1280,720,1.35f},
+            {TEXT("Polish-Evolution-Required-Subtitle-Small-Text135"),3,1,1280,720,1.35f},
+            {TEXT("Polish-Lobby-E-Small"),7,2,1280,720,1.f},{TEXT("Polish-Lobby-E-Small-Text135"),7,2,1280,720,1.35f},
+            {TEXT("Polish-Lobby-Controller-A-Small-Text135"),7,3,1280,720,1.35f},
+            {TEXT("Polish-Lobby-Fire-Frame0"),8,0,1920,1080,1.f},{TEXT("Polish-Lobby-Fire-Frame1"),8,1,1920,1080,1.f},
+            {TEXT("Polish-Lobby-Fire-Frame2"),8,2,1920,1080,1.f},{TEXT("Polish-Lobby-Fire-Frame3"),8,3,1920,1080,1.f},
+            {TEXT("Polish-Lobby-Fire-Frame4"),8,4,1920,1080,1.f},{TEXT("Polish-Lobby-Fire-Frame5"),8,5,1920,1080,1.f},
+            {TEXT("Polish-Lobby-Fire-Frame6"),8,6,1920,1080,1.f},{TEXT("Polish-Lobby-Fire-Frame7"),8,7,1920,1080,1.f},
+            {TEXT("Polish-Menu-Fire-Frame0"),109,0,1920,1080,1.f},{TEXT("Polish-Menu-Fire-Frame1"),109,1,1920,1080,1.f},
+            {TEXT("Polish-Menu-Fire-Frame2"),109,2,1920,1080,1.f},{TEXT("Polish-Menu-Fire-Frame3"),109,3,1920,1080,1.f},
+            {TEXT("Polish-Menu-Fire-Frame4"),109,4,1920,1080,1.f},{TEXT("Polish-Menu-Fire-Frame5"),109,5,1920,1080,1.f},
+            {TEXT("Polish-Menu-Fire-Frame6"),109,6,1920,1080,1.f},{TEXT("Polish-Menu-Fire-Frame7"),109,7,1920,1080,1.f}
+        };return Polish;
+    }
     if(CleanupReview())
     {
         static const TArray<FScene> Cleanup={
@@ -187,6 +216,21 @@ int32 CampfireIdlePose(double At)
     const auto* Clip=Animation?Animation->FindClip(ERogueAnimationState::Idle):nullptr;
     return Clip?Clip->FrameAt(float(FMath::Fmod(At,3600.))):INDEX_NONE;
 }
+ARogueLobbyProp* FireProp(UWorld* World,FName Layer)
+{
+    for(TActorIterator<ARogueLobbyProp> It(World);It;++It)if(It->LayerId==Layer)return *It;
+    return nullptr;
+}
+TMap<FName,FTransform> FireTransforms;
+bool PressFixtureKey(APlayerController* PC,FKey Key)
+{
+    if(!PC||!PC->PlayerInput)return false;
+    // Engine-local simulated input only: no OS key, mouse or focus operation.
+    PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(Key,IE_Pressed,1.f));
+    PC->PlayerTick(.016f);const bool Pressed=PC->WasInputKeyJustPressed(Key);
+    PC->PlayerInput->InputKey(FInputKeyEventArgs::CreateSimulated(Key,IE_Released,0.f));PC->PlayerTick(.016f);
+    return Pressed;
+}
 }
 
 bool URogueUnifiedUIAuditSubsystem::ShouldCreateSubsystem(UObject* Outer) const
@@ -228,6 +272,8 @@ void URogueUnifiedUIAuditSubsystem::FreezeActors(bool bHideCombat)
     for(TActorIterator<AActor> It(GetWorld());It;++It)
     {
         It->SetActorTickEnabled(false);
+        if(RogueUnifiedReview::PolishReview()&&It->IsA<ARogueLobbyProp>())
+            It->SetActorTickEnabled(true); // Live animation and matching depth sorting after camera teleports.
         TArray<URogueSpriteComponent*> Sprites;It->GetComponents(Sprites);for(auto* S:Sprites)S->SetComponentTickEnabled(false);
         TArray<URogueArtSpriteComponent*> Art;It->GetComponents(Art);for(auto* S:Art)S->SetComponentTickEnabled(false);
         if(bHideCombat&&(It->IsA<ARogueHero>()||It->IsA<ARogueEnemy>()||It->IsA<ARogueProjectile>()||It->IsA<ARogueDunesBolt>()||
@@ -425,12 +471,22 @@ void URogueUnifiedUIAuditSubsystem::Prepare(ARogueGameMode* Game,ARogueHUD* HUD,
         else if(S.Kind==5){Game->OpenSanctuaryMenu(1);HUD->SelectInventoryItem(P->Inventory.IsEmpty()?FGuid():P->Inventory[0].Id);}
         else if(S.Kind==6)Game->OpenSanctuaryMenu(3);
         else
-        {Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(RogueLobbyLayout::StationApproach(S.Index==1?1:5));Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
-            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==(S.Index==1?FName(TEXT("Armory")):FName(TEXT("DifficultyLight"))),TEXT("Actual sanctuary focus drives the requested nearby prompt"));}
+        {
+            const int32 Station=PolishReview()?3:S.Index==1?1:5;
+            Game->CloseSanctuaryMenu();Game->Hero->SetActorLocation(ARogueLobbyProp::ServiceApproach(this,Station));
+            if(PolishReview())
+            {
+                Check(PressFixtureKey(PC,S.Kind==7&&S.Index==3?EKeys::Gamepad_DPad_Left:EKeys::W),TEXT("Engine-local input reaches the actual interaction-device logic"));
+                Game->Hero->SetMoveInput(FVector2D::ZeroVector);
+            }
+            Game->SanctuaryFocus=INDEX_NONE;Game->RefreshInteractionFocus();FRogueInteractionPrompt Prompt;
+            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==RogueLobbyLayout::Stations()[Station].Id,TEXT("Actual sanctuary focus drives the requested nearby prompt"));
+        }
         FreezeActors();
     }
     PreparedQuestState=QuestText(P->GetQuestState());PreparedObols=P->Obols;PreparedTalentRanks=P->TalentRanks;PreparedEquipped=P->Equipped;
-    PC->SetMouseLocation(4,4);PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;bPrepared=true;bShot=false;bCursorPrepared=false;
+    if(!PolishReview())PC->SetMouseLocation(4,4);
+    PreparedAt=FPlatformTime::Seconds();PreparedFrame=GFrameCounter;bPrepared=true;bShot=false;bCursorPrepared=false;
 }
 bool URogueUnifiedUIAuditSubsystem::OpenCaptureWorldSite(ARogueGameMode* Game,int32 Kind,bool bLowLife)
 {
@@ -457,7 +513,10 @@ bool URogueUnifiedUIAuditSubsystem::OpenCaptureWorldSite(ARogueGameMode* Game,in
         const FVector At=Arena->ToLocalPosition(FVector(double(X)*ARogueArena::ChunkSize,double(Y)*ARogueArena::ChunkSize,0)+Relative);
         Game->Hero->SetActorLocation(At);Arena->RefreshStreaming(At,true);Expedition->RefreshPresentation();
         const auto* Site=Expedition->GetFocusedSite();if(!Site||Site->Kind!=Wanted)continue;
-        Game->InteractWorld();if(Game->HasRunInteractionChoice())return true;
+        if(RogueUnifiedReview::PolishReview())
+            RogueUnifiedReview::PressFixtureKey(UGameplayStatics::GetPlayerController(this,0),EKeys::Gamepad_FaceButton_Bottom);
+        else Game->InteractWorld();
+        if(Game->HasRunInteractionChoice())return true;
     }
     return false;
 }
@@ -470,7 +529,8 @@ void URogueUnifiedUIAuditSubsystem::PrepareInteractiveMenus(ARogueGameMode* Game
     if(P->IsPersistentProfile()||Settings->bPersistent){Finish();return;}
     P->Obols=12000;P->CharacterExperience=URogueProgression::GetExperienceForCharacterLevel(20);P->StoreActiveCharacter();
     // A few normal, legal purchases make reset and learned-rank details visible.
-    // These affect only the fresh fixture; no UI button is accepted after capture.
+    // These affect only the fresh fixture. Polish mode later exercises a small
+    // set of real menu actions; the older capture-only modes leave it untouched.
     for(int32 Rank=0;Rank<3;++Rank)
         for(int32 Index:P->GetActiveTalentIndices())if(P->CanBuyTalent(Index)){P->BuyTalent(Index);break;}
     FRandomStream Random(Seed);FGuid ForgeId,UniqueId;
@@ -488,22 +548,23 @@ void URogueUnifiedUIAuditSubsystem::PrepareInteractiveMenus(ARogueGameMode* Game
     HUD->SelectedTalent=INDEX_NONE;HUD->bTalentKeyboardFocus=false;HUD->bTalentViewInitialized=false;
     HUD->InspectedCharacterId=P->GetActiveCharacterId();HUD->RefreshEquipmentView();HUD->QuestAuditCategories.Reset();HUD->QuestChapterFirst=0;
     HUD->CursorAuditState=0;HUD->bShowHUD=true;Settings->InterfaceScale=S.Reading;
-    auto* PC=UGameplayStatics::GetPlayerController(this,0);PC->ConsoleCommand(FString::Printf(TEXT("r.SetRes %dx%dw"),S.Width,S.Height),false);PC->SetMouseLocation(4,4);
+    auto* PC=UGameplayStatics::GetPlayerController(this,0);PC->ConsoleCommand(FString::Printf(TEXT("r.SetRes %dx%dw"),S.Width,S.Height),false);
+    if(!PolishReview())PC->SetMouseLocation(4,4);
     CurrentShot=FString::Printf(TEXT("%02d-%dx%d-Text%d-%s.png"),Scene+1,S.Width,S.Height,FMath::RoundToInt(S.Reading*100),S.Name);
-    if(S.Kind==107)
+    if(S.Kind==107||S.Kind==109)
     {
-        if(S.Index==6||S.Index==7)InstallReviewRoster();
+        if(S.Kind==107&&(S.Index==6||S.Index==7))InstallReviewRoster();
         const FName Heroes[]={TEXT("FallenHoplite"),TEXT("Hecate"),TEXT("Atalanta"),TEXT("StyxWolf")};
         Game->OpenSanctuaryMenu(4);
-        const FName Target=Heroes[S.Index<4?S.Index:S.Index==5?1:0];
+        const FName Target=Heroes[S.Kind==109?0:S.Index<4?S.Index:S.Index==5?1:0];
         const FName Active=P->GetActiveCharacterId();const auto Equipment=P->Equipped;const auto Ranks=P->TalentRanks;
         const int64 Experience=P->GetCharacterExperience();const int32 InventoryCount=P->Inventory.Num();
         Check(HUD->HandleCharacterMenuClick(TEXT("CharacterPreview_")+Target.ToString(),P),TEXT("Production campfire accepts the requested preview"));
         Check(HUD->CharacterPreviewId==Target&&P->GetActiveCharacterId()==Active&&P->Equipped==Equipment&&P->TalentRanks==Ranks&&
             P->GetCharacterExperience()==Experience&&P->Inventory.Num()==InventoryCount,TEXT("Character preview preserves the active identity, gear, experience, talents and inventory"));
-        if(S.Index==5)
+        if(S.Kind==107&&S.Index==5)
             Check(P->BeginCharacterReroll(Active,ForgeId,0)&&P->HasAnyPendingReroll(),TEXT("Campfire guard photograph has a genuine transient pending Forge choice"));
-        if(S.Index==7)HUD->StepCharacterRosterPage(1);
+        if(S.Kind==107&&S.Index==7)HUD->StepCharacterRosterPage(1);
     }
     else if(S.Kind==100)
     {
@@ -670,8 +731,9 @@ void URogueUnifiedUIAuditSubsystem::PrepareMenuPointer(ARogueGameMode* Game,ARog
     {
         if(!HUD->GearRegions.IsEmpty())Logical=HUD->GearRegions[0].Bounds.GetCenter();
     }
-    const FVector2D Pixel=HUD->UIOrigin+Logical*HUD->UIScale;
-    PC->SetMouseLocation(FMath::RoundToInt(Pixel.X),FMath::RoundToInt(Pixel.Y));HUD->Pointer=Logical;
+    const FVector2D Pixel=HUD->CanvasToScreen(HUD->UIOrigin+Logical*HUD->UIScale);
+    if(!PolishReview())PC->SetMouseLocation(FMath::RoundToInt(Pixel.X),FMath::RoundToInt(Pixel.Y));
+    HUD->Pointer=Logical;
     if(CleanupReview()&&S.Kind==4&&S.Index==1)
     {
         if(const auto* Board=RogueQuests::Board(HUD->QuestCategory,HUD->QuestPage))
@@ -685,31 +747,124 @@ bool URogueUnifiedUIAuditSubsystem::FindHit(ARogueHUD* HUD,FName Name,FVector2D&
 {
     const auto* Box=HUD->GetHitBoxWithName(Name);if(!Box)return false;FBox2D Bounds(ForceInit);
     for(float Y=10;Y<890;Y+=6)for(float X=10;X<1430;X+=6)if(Box->Contains(HUD->UIOrigin+FVector2D(X,Y)*HUD->UIScale))Bounds+=FVector2D(X,Y);
-    if(!Bounds.bIsValid)return false;Pixel=HUD->UIOrigin+Bounds.GetCenter()*HUD->UIScale;return true;
+    if(!Bounds.bIsValid)return false;Pixel=HUD->CanvasToScreen(HUD->UIOrigin+Bounds.GetCenter()*HUD->UIScale);return true;
 }
 bool URogueUnifiedUIAuditSubsystem::Click(ARogueHUD* HUD,FName Name)
 {
     FVector2D Pixel;if(!FindHit(HUD,Name,Pixel)){Check(false,TEXT("Rendered action available: ")+Name.ToString());return false;}
-    HUD->Pointer=(Pixel-HUD->UIOrigin)/HUD->UIScale;const auto* Hit=HUD->GetHitBoxAtCoordinates(Pixel,true);
-    const bool Correct=Hit&&Hit->GetName()==Name&&HUD->CursorHitAt(Pixel)==Name;
+    HUD->Pointer=(HUD->ScreenToCanvas(Pixel)-HUD->UIOrigin)/HUD->UIScale;const auto* Hit=HUD->GetHitBoxAtScreenCoordinates(Pixel,true);
+    const FName HitName=Hit?Hit->GetName():NAME_None,CursorName=HUD->CursorHitAt(Pixel);
+    const bool Correct=HitName==Name&&CursorName==Name;
     const bool Dispatched=HUD->UpdateAndDispatchHitBoxClickEvents(Pixel,IE_Pressed);HUD->UpdateAndDispatchHitBoxClickEvents(Pixel,IE_Released);
+    if(!Correct||!Dispatched)UE_LOG(LogTemp,Display,TEXT("ROGUE UNIFIED UI click diagnostic wanted=%s hit=%s cursor=%s dispatched=%d pixel=(%.2f,%.2f) origin=(%.2f,%.2f) scale=%.4f"),
+        *Name.ToString(),*HitName.ToString(),*CursorName.ToString(),Dispatched,Pixel.X,Pixel.Y,HUD->UIOrigin.X,HUD->UIOrigin.Y,HUD->UIScale);
     Check(Correct&&Dispatched,TEXT("Actual screen-coordinate click and cursor target agree: ")+Name.ToString());return Correct&&Dispatched;
 }
 void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
 {
     using namespace RogueUnifiedReview;auto* PC=UGameplayStatics::GetPlayerController(this,0);int32 W=0,H=0;PC->GetViewportSize(W,H);
+    FString PolishObservation;
+    if(PolishReview())
+    {
+        const FVector2D Origin=HUD->CanvasToScreen(FVector2D::ZeroVector);
+        PolishObservation=FString::Printf(TEXT(",\"canvas_screen_origin\":[%.3f,%.3f]"),Origin.X,Origin.Y);
+    }
     const FIntPoint Expected=ArtOnly()?FIntPoint(1920,1080):FIntPoint(Scenes()[Scene].Width,Scenes()[Scene].Height);
     Check(FIntPoint(W,H)==Expected,TEXT("Requested viewport active: ")+CurrentShot);
     Check(FMath::IsNearlyEqual(Game->Hero->Camera->OrthoWidth,OriginalCameraWidth)&&Game->Hero->Camera->GetRelativeRotation().Equals(OriginalCameraRotation),TEXT("Production camera projection and zoom unchanged"));
     Check(!Game->Progression->IsPersistentProfile(),TEXT("Capture uses a disposable profile"));
     if(!ArtOnly())
     {
-        if(!MenusOnly()||CleanupReview())Check(HUD->GetTextOverflowCount()==0,TEXT("Text fits allocated surfaces: ")+CurrentShot);
+        // Validate the actual resources used by the new shared renderers, not
+        // merely the archived PNGs or their importer settings.
+        struct FThemeSource { const TCHAR* Key; const TCHAR* Asset; int32 Width; int32 Height; };
+        const FThemeSource ThemeSources[]={
+            {TEXT("ThemePanelFrame"),TEXT("PanelFrame"),1670,941},
+            {TEXT("ThemeMenuBanner"),TEXT("MenuBanner"),2172,724},
+            {TEXT("ThemeButtonFrame"),TEXT("ButtonFrame"),2001,786},
+            {TEXT("ThemeTraitDiamond"),TEXT("TraitDiamond"),1254,1254},
+            {TEXT("ThemeEquipmentSlot"),TEXT("EquipmentSlot"),1254,1254}
+        };
+        for(const auto& Source:ThemeSources)
+        {
+            const auto* Texture=HUD->UIArt.FindRef(Source.Key).Get();
+            const FString ExpectedPath=FString::Printf(TEXT("/Game/Art/UIOverhaul20261013/T_%s.T_%s"),Source.Asset,Source.Asset);
+            Check(Texture&&Texture->GetResource()&&Texture->GetPathName()==ExpectedPath&&
+                Texture->Filter==TF_Nearest&&Texture->GetNumMips()==1&&
+                Texture->GetSizeX()==Source.Width&&Texture->GetSizeY()==Source.Height,
+                FString(TEXT("Approved theme resource and crisp sampling: "))+Source.Key);
+        }
+        if(!MenusOnly()||CleanupReview()||PolishReview())Check(HUD->GetTextOverflowCount()==0,TEXT("Text fits allocated surfaces: ")+CurrentShot);
         Check(FMath::IsNearlyEqual(HUD->ReadingScale,Scenes()[Scene].Reading),TEXT("Requested reading scale is rendered"));
-        const FVector2D Bottom=HUD->UIOrigin+FVector2D(1440,900)*HUD->UIScale;
-        Check(HUD->UIOrigin.X>=-.5f&&HUD->UIOrigin.Y>=-.5f&&Bottom.X<=W+.5f&&Bottom.Y<=H+.5f,TEXT("Complete logical UI remains inside the viewport"));
+        const FVector2D Top=HUD->CanvasToScreen(HUD->UIOrigin),Bottom=HUD->CanvasToScreen(HUD->UIOrigin+FVector2D(1440,900)*HUD->UIScale);
+        Check(Top.X>=-.5f&&Top.Y>=-.5f&&Bottom.X<=W+.5f&&Bottom.Y<=H+.5f,TEXT("Complete logical UI remains inside the viewport"));
         if(HUD->CursorAuditState)Check(HUD->CursorDrawState==HUD->CursorAuditState&&HUD->CursorDrawFrame+2>=GFrameCounter,TEXT("Custom cursor fixture is actually drawn above the menu"));
         const auto& S=Scenes()[Scene];
+        if(PolishReview())
+        {
+            if(S.Kind==2||S.Kind==3||S.Kind==107||S.Kind==109)
+            {
+                const auto* Banner=HUD->UIArt.FindRef(TEXT("ThemeMenuBanner")).Get();
+                Check(Banner&&Banner->GetResource()&&Banner->Filter==TF_Nearest&&Banner->GetSizeX()==2172&&Banner->GetSizeY()==724,
+                    TEXT("Complete authored heading artwork is loaded at its original dimensions with nearest filtering"));
+            }
+            if(S.Kind==100&&S.Index==8)
+            {
+                FVector2D RefreshPixel;Check(FindHit(HUD,TEXT("DealerRefresh"),RefreshPixel),TEXT("Paid Dealer Refresh has a real rendered action at this viewport and reading scale"));
+                const auto ExpectedPanel=RogueDealerLayout::Comparison();
+                Check(HUD->GearTooltipBounds.bIsValid&&HUD->GearTooltipBounds.Min.Equals(ExpectedPanel.Min,.5)&&
+                    FMath::IsNearlyEqual(HUD->GearTooltipBounds.Max.X,ExpectedPanel.Max.X,.5)&&HUD->GearTooltipBounds.Max.Y>ExpectedPanel.Min.Y&&HUD->GearTooltipBounds.Max.Y<=ExpectedPanel.Max.Y+.5,
+                    TEXT("Pinned Dealer comparison retains its valid content-height bounds inside the comparison column after the full HUD draw"));
+                for(int32 I=0;I<Game->Progression->GetDealerStock().Offers.Num();++I)
+                {
+                    FVector2D BuyPixel;const auto Buy=FName(*FString::Printf(TEXT("DealerBuy_%d"),I));
+                    const auto* Refresh=HUD->GetHitBoxWithName(TEXT("DealerRefresh"));
+                    Check(FindHit(HUD,Buy,BuyPixel)&&Refresh&&!Refresh->Contains(HUD->ScreenToCanvas(BuyPixel)),TEXT("Visible purchase remains separate from Refresh: ")+Buy.ToString());
+                }
+            }
+            if(S.Kind==7||S.Kind==8||S.Kind==107||S.Kind==109)
+            {
+                auto* Flame=FireProp(GetWorld(),TEXT("Flame"));auto* Hearth=FireProp(GetWorld(),TEXT("Hearth"));
+                Check(Flame&&Hearth,TEXT("Saved editable flame and stationary log base both exist"));
+                for(auto* Prop:{Flame,Hearth})if(Prop)
+                {
+                    if(!FireTransforms.Contains(Prop->LayerId))FireTransforms.Add(Prop->LayerId,Prop->GetActorTransform());
+                    Check(Prop->GetActorTransform().Equals(FireTransforms[Prop->LayerId],.0001),TEXT("Animation preserves saved prop transform: ")+Prop->LayerId.ToString());
+                }
+                const int32 Frame=Flame?Flame->GetCampfireFrame():INDEX_NONE;
+                auto* MID=Flame&&Flame->Body?Cast<UMaterialInstanceDynamic>(Flame->Body->GetMaterial(0)):nullptr;
+                UTexture* Texture=nullptr;const bool HasTexture=MID&&MID->GetTextureParameterValue(FMaterialParameterInfo(TEXT("AtlasTexture")),Texture);
+                const FLinearColor Crop=MID?MID->K2_GetVectorParameterValue(TEXT("Crop")):FLinearColor::Transparent;
+                Check(Frame>=0&&Frame<RogueCampfireArt::FrameCount&&HasTexture&&Texture&&Texture->GetPathName()==RogueCampfireArt::Flame(Frame).Texture&&
+                    Crop.Equals(RogueCampfireArt::Flame(Frame).Crop(),.00001f)&&Flame->GetEffectiveNativeSize().Equals(RogueCampfireArt::Flame(Frame).NativeSize)&&Flame->GetEffectivePivot().Equals(RogueCampfireArt::Flame(Frame).Pivot),
+                    TEXT("Live flame material, source crop, effective native size and pivot match its real animation frame"));
+                const auto CheckCampfireGeometry=[&](ARogueLobbyProp* Prop,const RogueCampfireArt::FImage& Image)
+                {
+                    auto* Material=Prop&&Prop->Body?Cast<UMaterialInstanceDynamic>(Prop->Body->GetMaterial(0)):nullptr;
+                    auto* Art=Material?Cast<UTexture2D>(Material->K2_GetTextureParameterValue(TEXT("AtlasTexture"))):nullptr;
+                    const FLinearColor Grid=Material?Material->K2_GetVectorParameterValue(TEXT("NativeGrid")):FLinearColor::Transparent;
+                    const FVector2D WorldSize=Image.NativeSize*ARogueLobbyProp::WorldUnitsPerPixel;
+                    return Prop&&Prop->Body&&Material&&Art&&Art->GetResource()&&Art->GetPathName()==Image.Texture&&
+                        Art->Filter==TF_Nearest&&Art->SRGB&&Art->AddressX==TA_Clamp&&Art->AddressY==TA_Clamp&&
+                        Material->GetBlendMode()==BLEND_Translucent&&
+                        Material->K2_GetVectorParameterValue(TEXT("Crop")).Equals(Image.Crop(),.00001f)&&
+                        FMath::IsNearlyEqual(Grid.R,float(FMath::RoundToInt(Image.NativeSize.X)),.001f)&&
+                        FMath::IsNearlyEqual(Grid.G,float(FMath::RoundToInt(Image.NativeSize.Y)),.001f)&&
+                        FMath::IsNearlyEqual(Material->K2_GetScalarParameterValue(TEXT("Quantize")),1.f,.001f)&&
+                        Prop->GetEffectiveNativeSize().Equals(Image.NativeSize,.001)&&Prop->GetEffectivePivot().Equals(Image.Pivot,.001)&&
+                        Prop->Body->GetRelativeScale3D().Equals(FVector(WorldSize.X/100.,WorldSize.Y/100.,1),.001)&&
+                        Prop->Body->GetRelativeLocation().Equals(RogueWorldProjection::AnchorOffset(WorldSize.X,WorldSize.Y,Image.Pivot),.001);
+                };
+                Check(CheckCampfireGeometry(Flame,RogueCampfireArt::Flame(Frame)),TEXT("Flame mesh, foot anchor, native grid and alpha source use the shared versioned art"));
+                Check(CheckCampfireGeometry(Hearth,RogueCampfireArt::Hearth()),TEXT("Stationary log mesh, foot anchor, native grid and alpha source use the shared versioned art"));
+                Check(Flame&&Hearth&&Flame->GetAttachParentActor()==Hearth,TEXT("Flame retains its saved attachment to the stationary log base"));
+                const double Clock=FPlatformTime::Seconds();
+                if(S.Kind==8||S.Kind==109)Check(Frame==S.Index&&RogueCampfireArt::FrameAt(Clock)==S.Index,
+                    FString::Printf(TEXT("Natural animation clock reaches requested pose %d without a frame override"),S.Index));
+                PolishObservation+=FString::Printf(TEXT(",\"fire_clock_at_request\":%.6f,\"shared_fire_frame_at_request\":%d,\"world_fire_frame_at_request\":%d,\"world_fire_texture\":%s,\"world_fire_crop\":[%.7f,%.7f,%.7f,%.7f]"),
+                    Clock,RogueCampfireArt::FrameAt(Clock),Frame,*Json(Texture?Texture->GetPathName():TEXT("missing")),Crop.R,Crop.G,Crop.B,Crop.A);
+            }
+        }
         if(S.Kind==1)
         {
             const auto& Catalog=RogueDestinationLayout::Catalog();
@@ -731,26 +886,37 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
             if(S.Index==1)
                 Check(HUD->bQuestKeyboardFocus&&HUD->FocusedQuest!=HUD->SelectedQuest&&!HUD->FocusedQuest.IsNone()&&HUD->UIArt.FindRef(TEXT("RefinementUI")),
                     TEXT("Completed-board capture shows keyboard focus separate from selection using the original painted square frame"));}
-        if(S.Kind==7)
+        if(S.Kind==7||S.Kind==8)
         {
             FRogueInteractionPrompt Prompt;FVector2D FootPixel;
             const bool Armory=S.Index==1;
-            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==(Armory?FName(TEXT("Armory")):FName(TEXT("DifficultyLight")))&&Prompt.ObjectName==(Armory?TEXT("Armory"):TEXT("Golden Light"))&&Prompt.Action==(Armory?TEXT("Manage equipment"):TEXT("Choose difficulty"))&&
+            const FName Target=PolishReview()?FName(TEXT("Memorial")):Armory?FName(TEXT("Armory")):FName(TEXT("DifficultyLight"));
+            const FString Name=PolishReview()?TEXT("Campfire"):Armory?TEXT("Armory"):TEXT("Golden Light");
+            const FString Action=PolishReview()?TEXT("Change character"):Armory?TEXT("Manage equipment"):TEXT("Choose difficulty");
+            Check(Game->GetFocusedInteraction(Prompt)&&Prompt.TargetId==Target&&Prompt.ObjectName==Name&&Prompt.Action==Action&&
                 PC->ProjectWorldLocationToScreen(Prompt.WorldPosition,FootPixel,false)&&FootPixel.X>=0&&FootPixel.Y>=0&&FootPixel.X<W&&FootPixel.Y<H,
                 TEXT("Actual sanctuary name/action and grounded prompt remain in the requested normal/enlarged viewport"));
+            if(PolishReview())
+            {
+                const auto* Controller=Cast<ARoguePlayerController>(PC);
+                Check(Controller&&Controller->GetInteractionGlyph()==(S.Kind==7&&S.Index==3?TEXT("A"):TEXT("E")),TEXT("Real keyboard/controller input selects the requested interaction glyph"));
+            }
         }
-        if(S.Kind==107)
+        if(S.Kind==107||S.Kind==109)
         {
             const auto Characters=URogueProgression::GetAvailableCharacters();
             const auto* Preview=URogueCharacterConfiguration::FindDefinition(HUD->CharacterPreviewId);
             const auto* Animation=Preview?URogueAnimationProfile::Resolve(Preview->AnimationProfileId):nullptr;
             const auto* Idle=Animation?Animation->FindClip(ERogueAnimationState::Idle):nullptr;
             Check(Preview&&Idle&&Idle->FrameCount>1&&Animation->Texture.LoadSynchronous(),TEXT("Campfire preview resolves the real multi-frame idle animation and texture"));
-            const auto* Bonfire=HUD->UIArt.FindRef(TEXT("Campfire")).Get();
-            Check(Bonfire&&Bonfire->GetSizeX()==256&&Bonfire->GetSizeY()==128,
-                TEXT("Original eight-frame campfire texture is loaded on its 64-pixel RGBA grid"));
-            Check(!HUD->UIArt.FindRef(TEXT("CampfireBody"))&&!HUD->UIArt.FindRef(TEXT("CampfireFlame")),
-                TEXT("Campfire does not load reused sanctuary torch or brazier artwork"));
+            for(const auto& Entry:TArray<TPair<FName,const TCHAR*>>{
+                {TEXT("CampfireHearth"),RogueCampfireArt::HearthTexture},{TEXT("CampfireFlameSource"),RogueCampfireArt::FlameTexture},{TEXT("CampfireFlameLoop"),RogueCampfireArt::LoopTexture}})
+            {
+                const auto* Texture=HUD->UIArt.FindRef(Entry.Key).Get();
+                Check(Texture&&Texture->GetResource()&&Texture->GetPathName()==Entry.Value&&Texture->Filter==TF_Nearest,
+                    TEXT("Campfire uses the same nearest-filtered production lobby art: ")+Entry.Key.ToString());
+            }
+            Check(!HUD->UIArt.FindRef(TEXT("Campfire")),TEXT("The previous unrelated campfire atlas is absent"));
             const int32 First=HUD->CharacterRosterPage*4,Count=FMath::Min(4,Characters.Num()-First);
             for(int32 Index=0;Index<Count;++Index)
                 Check(HUD->GetHitBoxWithName(FName(*(TEXT("CharacterPreview_")+Characters[First+Index]->CharacterId.ToString())))!=nullptr,
@@ -758,8 +924,8 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
             Check(HUD->CharacterPreviewId==Game->Progression->GetActiveCharacterId()||Game->Progression->HasAnyPendingReroll()||
                 HUD->GetHitBoxWithName(TEXT("CharacterSelect"))!=nullptr,TEXT("An eligible different preview offers the guarded Select action"));
             const int32 Pose=CampfireIdlePose(FPlatformTime::Seconds());
-            if(S.Index==0)FirstCampfireIdlePose=Pose;
-            if(S.Index==4)Check(Pose!=INDEX_NONE&&Pose!=FirstCampfireIdlePose,TEXT("The second campfire photo observes a different actual idle frame"));
+            if(S.Kind==107&&S.Index==0)FirstCampfireIdlePose=Pose;
+            if(S.Kind==107&&S.Index==4)Check(Pose!=INDEX_NONE&&Pose!=FirstCampfireIdlePose,TEXT("The second campfire photo observes a different actual idle frame"));
         }
         if(S.Kind==108)
         {
@@ -776,15 +942,80 @@ void URogueUnifiedUIAuditSubsystem::Capture(ARogueGameMode* Game,ARogueHUD* HUD)
     else Check(!HUD->bShowHUD&&Game->Hero->IsHidden(),TEXT("Scenic source hides the HUD and hero"));
     const bool ProfileStable=Game->Progression->Obols==PreparedObols&&Game->Progression->TalentRanks==PreparedTalentRanks&&Game->Progression->Equipped==PreparedEquipped&&QuestText(Game->Progression->GetQuestState())==PreparedQuestState;
     Check(ProfileStable,TEXT("Rendering preserves prepared costs, talents, equipment and quest progress"));
-    Observations.Add(FString::Printf(TEXT("{\"file\":%s,\"width\":%d,\"height\":%d,\"reading_scale\":%.2f,\"map\":%s,\"camera_width\":%.3f,\"cursor_state\":%d,\"text_overflows\":%d,\"results_tab\":%d,\"results_selection\":%d,\"results_detail_page\":%d,\"last_save_succeeded\":%s,\"scenic_logical_anchor\":[%.3f,%.3f,%.3f]}"),
+    Observations.Add(FString::Printf(TEXT("{\"file\":%s,\"width\":%d,\"height\":%d,\"reading_scale\":%.2f,\"map\":%s,\"camera_width\":%.3f,\"cursor_state\":%d,\"text_overflows\":%d,\"results_tab\":%d,\"results_selection\":%d,\"results_detail_page\":%d,\"last_save_succeeded\":%s,\"scenic_logical_anchor\":[%.3f,%.3f,%.3f]%s}"),
         *Json(CurrentShot),W,H,HUD->ReadingScale,*Json(Game->GetActiveMapId().ToString()),Game->Hero->Camera->OrthoWidth,HUD->CursorDrawState,ArtOnly()?0:HUD->GetTextOverflowCount(),
-        HUD->ResultsTab,HUD->ResultsSelection,HUD->ResultsDetailPage,Game->Progression->LastSaveSucceeded?TEXT("true"):TEXT("false"),ScenicLogicalPosition.X,ScenicLogicalPosition.Y,ScenicLogicalPosition.Z));
+        HUD->ResultsTab,HUD->ResultsSelection,HUD->ResultsDetailPage,Game->Progression->LastSaveSucceeded?TEXT("true"):TEXT("false"),ScenicLogicalPosition.X,ScenicLogicalPosition.Y,ScenicLogicalPosition.Z,*PolishObservation));
     Shots.Add(CurrentShot);ExpectedSizes.Add(Expected);FScreenshotRequest::RequestScreenshot(Folder/CurrentShot,false,false,false,FIntRect(),true);
     ShotAt=FPlatformTime::Seconds();bShot=true;
 }
 void URogueUnifiedUIAuditSubsystem::AfterCapture(ARogueGameMode* Game,ARogueHUD* HUD)
 {
     using namespace RogueUnifiedReview;const auto& S=Scenes()[Scene];auto* P=Game->Progression.Get();
+    if(PolishReview())
+    {
+        auto* PC=UGameplayStatics::GetPlayerController(this,0);
+        if(S.Kind==107&&S.Index==1)
+        {
+            const FName Previous=P->GetActiveCharacterId();const auto Gear=P->Equipped;const auto Ranks=P->TalentRanks;
+            TArray<FGuid> Items;for(const auto& Item:P->Inventory)Items.Add(Item.Id);
+            Click(HUD,TEXT("CharacterSelect"));const auto* Before=P->CreateCharacterView(Previous);
+            bool Retained=true;for(const auto& Id:Items)Retained&=P->FindItemIndex(Id)!=INDEX_NONE;
+            Check(P->GetActiveCharacterId()==TEXT("Hecate")&&Before&&Before->Equipped==Gear&&Before->TalentRanks==Ranks&&Retained,
+                TEXT("Actual Campfire Select commits the preview and retains the previous character's equipment, talents and shared items"));
+        }
+        if(S.Kind==100&&S.Index==8)
+        {
+            const float Maximum=HUD->TooltipMaxScroll;
+            HUD->CursorAuditState=1;HUD->CursorAuditPosition=HUD->CanvasToScreen(HUD->UIOrigin+HUD->GearTooltipBounds.GetCenter()*HUD->UIScale);
+            const int32 Steps=FMath::Clamp(FMath::CeilToInt(Maximum/64.f)+2,2,128);
+            bool WheelReached=true;
+            for(int32 I=0;I<Steps;++I)WheelReached&=PressFixtureKey(PC,EKeys::MouseScrollDown);
+            Check(WheelReached&&FMath::IsNearlyEqual(HUD->TooltipScroll,Maximum,.1f),TEXT("Engine-local wheel events reach the real pinned comparison's last line (or its zero-scroll bound)"));
+            for(int32 I=0;I<Steps;++I)PressFixtureKey(PC,EKeys::MouseScrollUp);
+            Check(FMath::IsNearlyZero(HUD->TooltipScroll,.1f),TEXT("Pinned comparison wheel returns to its first line"));HUD->CursorAuditState=0;
+
+            const auto StockBefore=P->GetDealerStock();const FName Character=P->GetActiveCharacterId();const auto Equipment=P->Equipped;
+            const int32 InventoryBefore=P->Inventory.Num(),BalanceBefore=P->Obols;
+            const auto Bought=StockBefore.Offers[0];Click(HUD,TEXT("DealerBuy_0"));
+            Check(P->FindItemIndex(Bought.Item.Id)!=INDEX_NONE&&P->Inventory.Num()==InventoryBefore+1&&P->GetDealerStock().Offers[0].bSold&&P->Obols==BalanceBefore-Bought.Price,
+                TEXT("Real Dealer Buy adds the exact offered item, charges its displayed price once and marks the slot Sold"));
+            const int32 BeforeRefresh=P->Obols,Cost=P->GetDealerRefreshCost();Click(HUD,TEXT("DealerRefresh"));
+            const auto StockAfter=P->GetDealerStock();bool AllReplaced=StockAfter.Offers.Num()==StockBefore.Offers.Num();
+            for(const auto& Offer:StockAfter.Offers)
+                AllReplaced&=!Offer.bSold&&!StockBefore.Offers.ContainsByPredicate([&](const auto& Old){return Old.Item.Id==Offer.Item.Id;});
+            Check(Cost==50&&P->Obols==BeforeRefresh-Cost&&StockAfter.RotationId!=StockBefore.RotationId&&AllReplaced&&StockAfter.LastRefreshRunId==StockBefore.LastRefreshRunId&&
+                P->FindItemIndex(Bought.Item.Id)!=INDEX_NONE&&P->Inventory.Num()==InventoryBefore+1&&P->Equipped==Equipment&&P->GetActiveCharacterId()==Character,
+                TEXT("Rendered Refresh spends 50 permanent obols once, replaces every offer including Sold, and retains purchases, equipment, character and free-refresh receipt"));
+            const int32 PaidBalance=P->Obols;
+            HUD->NotifyHitBoxClick(TEXT("DealerRefresh"));HUD->NotifyHitBoxClick(TEXT("DealerBuy_0"));
+            Check(P->Obols==PaidBalance&&P->GetDealerStock().RotationId==StockAfter.RotationId&&P->Inventory.Num()==InventoryBefore+1,
+                TEXT("Replayed Refresh and Buy events from the old rendered quote cannot charge again or buy unseen new stock"));
+            const auto StockText=[](const FRogueDealerStock& Stock){FString Text;FRogueDealerStock::StaticStruct()->ExportText(Text,&Stock,nullptr,nullptr,PPF_None,nullptr);return Text;};
+            const FString SavedStock=StockText(P->GetDealerStock());Game->CloseSanctuaryMenu();Game->OpenSanctuaryMenu(8);P->EnsureDealerStock();
+            Check(P->Obols==PaidBalance&&StockText(P->GetDealerStock())==SavedStock,TEXT("Closing and reopening the Dealer preserves all offers and charges nothing"));
+            P->Obols=Cost-1;const int32 InsufficientBalance=P->Obols;
+            Check(!P->GetDealerRefreshReason().IsEmpty()&&!P->RefreshDealerStock(StockAfter.RotationId)&&P->Obols==InsufficientBalance&&StockText(P->GetDealerStock())==SavedStock,
+                TEXT("Insufficient-funds Refresh leaves both stock and obols intact"));P->Obols=PaidBalance;
+        }
+        if(S.Kind==7)
+        {
+            const FName Character=P->GetActiveCharacterId();
+            Check(PressFixtureKey(PC,S.Index==3?EKeys::Gamepad_FaceButton_Bottom:EKeys::E)&&Game->bSanctuaryMenuOpen&&HUD->GetPreparationTab()==4&&P->GetActiveCharacterId()==Character,
+                TEXT("Displayed keyboard/controller interaction opens the real Campfire menu without changing the active character"));
+            if(S.Index==3)
+            {
+                Game->CloseSanctuaryMenu();
+                Check(Game->SelectExpedition(TEXT("ShoresOfStyx")),TEXT("Fresh controller fixture selects its actually unlocked starting expedition"));
+                Game->StartRun();Check(Game->Phase==ERoguePhase::Playing,TEXT("Controller expedition interaction fixture starts a real run"));
+                const bool Opened=Game->Phase==ERoguePhase::Playing&&OpenCaptureWorldSite(Game,int32(ERogueWorldSite::Shrine),false);
+                const auto* Controller=Cast<ARoguePlayerController>(PC);
+                Check(Opened&&Controller&&Controller->GetInteractionGlyph()==TEXT("A")&&Game->HasRunInteractionChoice(),
+                    TEXT("The advertised controller A also opens a genuine streamed expedition shrine through the Playing input path"));
+                Game->CancelWorldInteraction();FreezeActors();
+            }
+        }
+        return;
+    }
     if(CleanupReview())return;
     if(ReworkReview())
     {
@@ -891,12 +1122,12 @@ void URogueUnifiedUIAuditSubsystem::Finish()
     {TArray<FString> Files;IFileManager::Get().FindFilesRecursive(Files,*(Root/Directory),TEXT("*"),true,false);for(const auto& File:Files)Check(ExistingProtectedFiles.Contains(File),TEXT("No player save or run report created: ")+File);}
     TArray<FString> CheckJson,ShotJson;for(const auto& C:Checks)CheckJson.Add(Json(C));for(const auto& S:Shots)ShotJson.Add(Json(S));
     const FString Report=FString::Printf(TEXT("{\"created_utc\":%s,\"mode\":%s,\"seed\":%d,\"passed\":%d,\"failures\":%d,\"checks\":%s,\"screenshots\":%s,\"observations\":%s,\"before_references\":%s,\"protected_file_evidence\":%s,\"coverage\":%s,\"limits\":%s}"),
-        *Json(FDateTime::UtcNow().ToIso8601()),*Json(ArtOnly()?TEXT("destination_art_only"):CleanupReview()?TEXT("ui_cleanup_review"):ReworkReview()?TEXT("menu_rework_review"):MenusOnly()?TEXT("interactive_menu_photographs"):TEXT("unified_ui")),Seed,Checks.Num()-Failures,Failures,
+        *Json(FDateTime::UtcNow().ToIso8601()),*Json(ArtOnly()?TEXT("destination_art_only"):PolishReview()?TEXT("ui_polish_review"):CleanupReview()?TEXT("ui_cleanup_review"):ReworkReview()?TEXT("menu_rework_review"):MenusOnly()?TEXT("interactive_menu_photographs"):TEXT("unified_ui")),Seed,Checks.Num()-Failures,Failures,
         *Array(CheckJson),*Array(ShotJson),*Array(Observations),*Array(BeforeReferences),*Array(FileEvidence),
-        *Json(CleanupReview()?TEXT("26 focused cleanup photographs at 100/135 percent reading size and 16:9/ultrawide: Keiana/Hecate campfire; Equipment with a long selected item and incompatible weapon; Difficulty; ordinary and real max/blocked blessing charges; ordinary Power acquisition/upgrades with empty banner subtitles; required Evolution branch subtitle; actual Armory/Golden Light nearby keys; Forge outcomes/paid choice; Salvage/Unique confirmation; Dealer; measured Settings rows and nested Playtest Data; completed quests with separate keyboard focus; clicked second Results detail page; read-only run Equipment."):ReworkReview()?TEXT("37 production HUD photographs: four current campfire previews, two observed idle poses, pending Forge guard, six-hero pagination with an unavailable prototype omitted; 1600x900 text135 and 2560x1080 samples; defeat, each chapter's victory, retreat, damage, final build, loot, power/gear detail, clicked second detail page, enlarged save-failure footer and empty loot Results; representative Settings, Equipment, Difficulty, blessings, Dealer, talent detail, data preferences, Pause, shrine, Chapter III quests, paid Forge choice and salvage confirmation. Focused screen-click checks cover character commitment, pending Forge protection, roster pagination and Results tabs. Startup consent requires a separate fresh isolated RogueTelemetryConsentAudit process and is deliberately not fabricated here. Original24 and interactive42 capture modes remain separate and unchanged."):MenusOnly()?TEXT("42 production HUD photographs at 1920x1080 and normal text scale: Characters, Difficulty, permanent blessing charges, Dealer; empty/selected/outcome/pending Forge, Salvage and Unique/protected confirmation; talent detail/reset; data preferences; Pause/options; run Powers/Passives/Weapon Upgrades, power detail, glossary, equipment and talents; shrine, spring, fruit available/insufficient Life, altar, burial trial, reliquary, Dunes oracle and Causeway bell; Defeat overview, Victory damage and Final Build; three chapter quest graphs, Hecate/Atalanta/Keiana story graphs; sanctuary station prompt. World sites use the same production card drawer except Fruit Tree; other trials/treasuries/braziers/alcoves vary their text and availability on that shared layout. Results tabs share their layout across victory, defeat and retreat. Startup consent and the default 24 approved UnifiedUI samples are separate."):
+        *Json(PolishReview()?TEXT("27 production renders: Campfire at normal and small enlarged text; Dealer at normal, small text135 and ultrawide text135; ordinary Power without subtitle and required Evolution with its meaningful subtitle; real E and controller A interactions at 1280x720; eight naturally observed flame poses in both lobby and Campfire. Checks cover shared source textures/crops, stationary prop transforms, full-HUD comparison bounds, wheel reach, real character Select, Dealer Buy/paid Refresh, stale quote rejection, reopening and insufficient funds. Engine-local event dispatch never moves the operating-system pointer."):CleanupReview()?TEXT("26 focused cleanup photographs at 100/135 percent reading size and 16:9/ultrawide: Keiana/Hecate campfire; Equipment with a long selected item and incompatible weapon; Difficulty; ordinary and real max/blocked blessing charges; ordinary Power acquisition/upgrades with empty banner subtitles; required Evolution branch subtitle; actual Armory/Golden Light nearby keys; Forge outcomes/paid choice; Salvage/Unique confirmation; Dealer; measured Settings rows and nested Playtest Data; completed quests with separate keyboard focus; clicked second Results detail page; read-only run Equipment."):ReworkReview()?TEXT("37 production HUD photographs: four current campfire previews, two observed idle poses, pending Forge guard, six-hero pagination with an unavailable prototype omitted; 1600x900 text135 and 2560x1080 samples; defeat, each chapter's victory, retreat, damage, final build, loot, power/gear detail, clicked second detail page, enlarged save-failure footer and empty loot Results; representative Settings, Equipment, Difficulty, blessings, Dealer, talent detail, data preferences, Pause, shrine, Chapter III quests, paid Forge choice and salvage confirmation. Focused screen-click checks cover character commitment, pending Forge protection, roster pagination and Results tabs. Startup consent requires a separate fresh isolated RogueTelemetryConsentAudit process and is deliberately not fabricated here. Original24 and interactive42 capture modes remain separate and unchanged."):MenusOnly()?TEXT("42 production HUD photographs at 1920x1080 and normal text scale: Characters, Difficulty, permanent blessing charges, Dealer; empty/selected/outcome/pending Forge, Salvage and Unique/protected confirmation; talent detail/reset; data preferences; Pause/options; run Powers/Passives/Weapon Upgrades, power detail, glossary, equipment and talents; shrine, spring, fruit available/insufficient Life, altar, burial trial, reliquary, Dunes oracle and Causeway bell; Defeat overview, Victory damage and Final Build; three chapter quest graphs, Hecate/Atalanta/Keiana story graphs; sanctuary station prompt. World sites use the same production card drawer except Fruit Tree; other trials/treasuries/braziers/alcoves vary their text and availability on that shared layout. Results tabs share their layout across victory, defeat and retreat. Startup consent and the default 24 approved UnifiedUI samples are separate."):
             ArtOnly()?TEXT("Three real production destinations at normal fixed camera, chosen seed, actors/HUD hidden. Shores seeded river crossing; Dunes production Greek arch near dry river; Causeway logical x=6000 beside its +Y exterior wall and depths. Scenic anchors are recorded; screenshot inspection still establishes composition quality."):
             TEXT("Four character talent trees; three distinct loaded destination pictures with real individual click selection, unlocked/locked previews and previous/next controls; actual scroll acquisition; purchased upgrades; real three-purchase eligibility and required Spark Evolution; fresh/completed/Mastery quest boards; future chapter overflow; equipment; settings; Golden Light; 1920x1080,1600x900,2560x1080 and text scales 1,1.35,1.6.")),
-        *Json(CleanupReview()?TEXT("Bounded typography and placement review, not gameplay/balance evidence or every possible string. Fixtures, preferences, powers, damage totals and loot are disposable. One real transient Forge preview and one maximum blessing capacity are prepared solely for presentation. No destructive confirmation, reward, run completion, report export or upload is accepted. Required Evolution is photographed without spending its Spark. Existing baseline and menu modes remain unchanged. Screenshots establish alignment and contrast; zero text overflows alone does not certify every overlap."):ReworkReview()?TEXT("Bounded UI review, not gameplay or measured balance. All profiles, preferences and roster prototypes are disposable; the process-only character configuration is restored without SaveConfig. Damage, powers and loot are demo fixtures. Genuine character commitment and one Forge transaction run only on transient state. No offering, salvage, reset, reward or return transaction is accepted; no EndRun, report export or telemetry upload. Current idle assets animate via the actual UI clock; screenshot inspection establishes visual quality. The original24 mode supplies power/evolution/talent frame coverage; separate consent capture supplies the real startup prompt."):MenusOnly()?TEXT("Capture-only disposable fixtures, not gameplay, balance or transaction tests. Powers, damage totals, loot and progression shown in these menu photographs are demonstration values, not measured playtest results. Protected-item confirmation intentionally shows the production disabled drawer for a locked Unique item, which normal hammer input cannot open. Telemetry stays disabled and its automated-session status is captured honestly; no report is submitted or exported. No player profile/preferences/reports are changed, EndRun is never called and no offering, salvage, reset or result action is accepted. Reforge preview needs one genuine transaction solely on the transient fixture. Shared choice/result permutations and startup consent are documented separately."):
+        *Json(PolishReview()?TEXT("Bounded visual and transient interaction evidence, not a gameplay/balance suite or human-device test. Fire observations record the clock and material at screenshot request; asynchronous capture can fall on an adjacent pose and still requires image review. The sixteen fire images observe live poses independently, not a continuous video or forced timeline. Power fixtures are disposable. No saved actor transform, player profile, preference or report is edited; no EndRun, package launch or telemetry upload. Dealer atomic persistence/rollback and free-run qualification are covered by separate native tests. Zero reported text overflow alone does not certify every visual overlap."):CleanupReview()?TEXT("Bounded typography and placement review, not gameplay/balance evidence or every possible string. Fixtures, preferences, powers, damage totals and loot are disposable. One real transient Forge preview and one maximum blessing capacity are prepared solely for presentation. No destructive confirmation, reward, run completion, report export or upload is accepted. Required Evolution is photographed without spending its Spark. Existing baseline and menu modes remain unchanged. Screenshots establish alignment and contrast; zero text overflows alone does not certify every overlap."):ReworkReview()?TEXT("Bounded UI review, not gameplay or measured balance. All profiles, preferences and roster prototypes are disposable; the process-only character configuration is restored without SaveConfig. Damage, powers and loot are demo fixtures. Genuine character commitment and one Forge transaction run only on transient state. No offering, salvage, reset, reward or return transaction is accepted; no EndRun, report export or telemetry upload. Current idle assets animate via the actual UI clock; screenshot inspection establishes visual quality. The original24 mode supplies power/evolution/talent frame coverage; separate consent capture supplies the real startup prompt."):MenusOnly()?TEXT("Capture-only disposable fixtures, not gameplay, balance or transaction tests. Powers, damage totals, loot and progression shown in these menu photographs are demonstration values, not measured playtest results. Protected-item confirmation intentionally shows the production disabled drawer for a locked Unique item, which normal hammer input cannot open. Telemetry stays disabled and its automated-session status is captured honestly; no report is submitted or exported. No player profile/preferences/reports are changed, EndRun is never called and no offering, salvage, reset or result action is accepted. Reforge preview needs one genuine transaction solely on the transient fixture. Shared choice/result permutations and startup consent are documented separately."):
             TEXT("Graphics review is bounded to these samples, not all animation poses or a gameplay balance suite. Cursor images use an explicit transient pointer/hand/grasp graphics fixture; screen hit dispatch is checked separately. Offscreen unattended audio policy checks do not certify audibility, audio output latency or human keyboard/controller operation. No EndRun, packaging or final playable game launch is performed by this audit.")));
     const bool Saved=FFileHelper::SaveStringToFile(Report,*(Folder/TEXT("Report.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     FRogueAudio::Shutdown(this);UE_LOG(LogTemp,Display,TEXT("ROGUE UNIFIED UI COMPLETE shots=%d failures=%d report=%s"),Shots.Num(),Failures,*(Folder/TEXT("Report.json")));
@@ -938,8 +1169,8 @@ void URogueUnifiedUIAuditSubsystem::Tick(float DeltaTime)
             {
                 const FVector2D At=HUD->UIOrigin+FVector2D(10.f+Index++*20.f,10.f)*HUD->UIScale;
                 HUD->AddHitBox(At,FVector2D(16.f,16.f)*HUD->UIScale,Name,true,1000);
-                const FVector2D Pixel=At+FVector2D(8.f,8.f)*HUD->UIScale;
-                const auto* Hit=HUD->GetHitBoxAtCoordinates(Pixel,true);
+                const FVector2D Pixel=HUD->CanvasToScreen(At+FVector2D(8.f,8.f)*HUD->UIScale);
+                const auto* Hit=HUD->GetHitBoxAtScreenCoordinates(Pixel,true);
                 Check(Hit&&Hit->GetName()==Name&&HUD->CursorHitAt(Pixel).IsNone()&&!RogueSelectionStyle::IsActionableHit(Name),
                     TEXT("Inert hit region has neither action cursor nor click feedback: ")+Name.ToString());
             }
@@ -971,13 +1202,21 @@ void URogueUnifiedUIAuditSubsystem::Tick(float DeltaTime)
         const int32 Pose=CampfireIdlePose(Now);
         if(Pose==FirstCampfireIdlePose||CampfireIdlePose(Now-.10)!=Pose)return;
     }
+    if(PolishReview()&&!bShot&&(Scenes()[Scene].Kind==8||Scenes()[Scene].Kind==109))
+    {
+        // Sample the middle of each live pose. This observes eight natural
+        // poses; it is not a forced clock or a claim of contiguous video timing.
+        const int32 Target=Scenes()[Scene].Index;const auto* Flame=FireProp(GetWorld(),TEXT("Flame"));
+        if(RogueCampfireArt::FrameAt(Now)!=Target||RogueCampfireArt::FrameAt(Now-.025)!=Target||
+            RogueCampfireArt::FrameAt(Now+.045)!=Target||(Flame&&Flame->GetCampfireFrame()!=Target))return;
+    }
     if(!ArtOnly()&&!MenusOnly()&&!bCursorPrepared)
     {
         const auto& S=Scenes()[Scene];FName Target=S.Kind==0?FName(TEXT("TreeFit")):S.Kind==1?FName(TEXT("DestinationNext")):S.Kind==2?FName(TEXT("Boon0")):
             S.Kind==3?(S.Index==0?FName(TEXT("EvolutionParent.MoonScythe")):FName(*(TEXT("EvolutionSelect.")+RoguePowerAscension::ForParent(TEXT("MoonScythe"))[0]->Id.ToString()))):
             S.Kind==4?FName(*(TEXT("QuestNode_")+HUD->SelectedQuest.ToString())):FName(TEXT("CloseSanctuary"));
         FVector2D Pixel;if(FindHit(HUD,Target,Pixel))
-        {HUD->CursorAuditState=Scene%3+1;HUD->CursorAuditPosition=Pixel;HUD->Pointer=(Pixel-HUD->UIOrigin)/HUD->UIScale;PC->SetMouseLocation(FMath::RoundToInt(Pixel.X),FMath::RoundToInt(Pixel.Y));}
+        {HUD->CursorAuditState=Scene%3+1;HUD->CursorAuditPosition=Pixel;HUD->Pointer=(HUD->ScreenToCanvas(Pixel)-HUD->UIOrigin)/HUD->UIScale;PC->SetMouseLocation(FMath::RoundToInt(Pixel.X),FMath::RoundToInt(Pixel.Y));}
         if(S.Kind==4&&S.Index==1)
         {
             const auto* Board=RogueQuests::Board(HUD->QuestCategory,HUD->QuestPage);

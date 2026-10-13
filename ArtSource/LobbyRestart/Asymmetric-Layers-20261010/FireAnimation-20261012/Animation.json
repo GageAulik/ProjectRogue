@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "generated_by": "built-in image_gen",
+  "frame_count": 8,
+  "frames_per_second": 8,
+  "world_units_per_pixel": 3,
+  "generated_source": {
+    "file": "Flame-Loop-Source.png",
+    "canvas": [
+      1368,
+      1149
+    ],
+    "sha256": "e9806ff70e9e047d30fd973514f8a1ba7b802afba94000b05ba858a20b6c20de",
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "pixels_modified": false
+  },
+  "original_frame_zero": {
+    "file": "../Flame.png",
+    "sha256": "9bb3d1f33d6b4afef3e2fb4aed8586bd6037e10f34aed5691c66afa14854e99f"
+  },
+  "stationary_hearth": {
+    "file": "../Hearth.png",
+    "sha256": "e97bb2cc7cd333e06ac29b93e5b57a4202ad548d4aa0a7090bfac7ec10c50466",
+    "rect_xywh": [
+      116,
+      114,
+      1223,
+      864
+    ],
+    "canvas": [
+      1448,
+      1086
+    ],
+    "native_size": [
+      59,
+      42
+    ],
+    "pivot": [
+      0.5,
+      0.95
+    ],
+    "flame_foot_offset_native": [
+      0,
+      -15
+    ]
+  },
+  "frames": [
+    {
+      "index": 0,
+      "source": "../Flame.png",
+      "canvas": [
+        1086,
+        1448
+      ],
+      "rect_xywh": [
+        339,
+        374,
+        412,
+        702
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        0,
+        22,
+        37
+      ],
+      "solid_pixels": 412,
+      "native_mask_sha256": "0c27836f5faedd4844bd3b08db1147bad8a4f16cc8aab39c1331b72f300dcd35",
+      "native_rgba_sha256": "8ee3316788c29ce88e7a79be49b15f1cc97db69ce4749833b0c636c0221b352d"
+    },
+    {
+      "index": 1,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        366,
+        16,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        4,
+        21,
+        37
+      ],
+      "solid_pixels": 343,
+      "native_mask_sha256": "fd0759566ed33ef7c0ebc9ed30bbc1616e05b9a2e6ecee9a4cec63d0689cb1fb",
+      "native_rgba_sha256": "184e84219bf944ee101c27a9de68e17bbc460e3adb4497533b416e4b27054819"
+    },
+    {
+      "index": 2,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        698,
+        16,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        2,
+        21,
+        37
+      ],
+      "solid_pixels": 361,
+      "native_mask_sha256": "0b78f1a4ad83f2ea2e9190ae732d28e05da0c656a38641f8ab95b7b2df109142",
+      "native_rgba_sha256": "eb642a356abc841471d193ba3720f15575af1420186a81955c3d1d709148b34c"
+    },
+    {
+      "index": 3,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        1040,
+        16,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        4,
+        21,
+        37
+      ],
+      "solid_pixels": 335,
+      "native_mask_sha256": "e29b1580fc68a419ded0a5d5abd4856f76e475a08d233975d4ba371b1216ff33",
+      "native_rgba_sha256": "c4022523912436b30ea7055a67d497f30058a6f27c89a04d6965d4db3d4f7220"
+    },
+    {
+      "index": 4,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        29,
+        585,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        3,
+        21,
+        37
+      ],
+      "solid_pixels": 362,
+      "native_mask_sha256": "0f46b7378fc83a6d59f4b57aa58c4eb069e687d88b6524977f6d3feb83a49c43",
+      "native_rgba_sha256": "ebdca70d355a07bea6a527e7ab94d78d53c1c6d9f87da0a280eb48d0f1ad85ec"
+    },
+    {
+      "index": 5,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        367,
+        585,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        1,
+        21,
+        37
+      ],
+      "solid_pixels": 360,
+      "native_mask_sha256": "576c9c068ba640bea21a388c0da9a2cd50e94a91caa97ebb9a0d08ffa9aeddb2",
+      "native_rgba_sha256": "de3ec25d04502adf25c1c886057a186f855369026f1921bb6f09ddb35c348a39"
+    },
+    {
+      "index": 6,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        702,
+        585,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        6,
+        21,
+        37
+      ],
+      "solid_pixels": 339,
+      "native_mask_sha256": "d1c7a87e6d31158ce22b81eaa28a08a8f495668fbb28c562e226fa6ba84d56af",
+      "native_rgba_sha256": "b49395827a7a71d6846cd9aeb144599ee60da955a4e702c8808e0be4077e4a29"
+    },
+    {
+      "index": 7,
+      "source": "Flame-Loop-Source.png",
+      "canvas": [
+        1368,
+        1149
+      ],
+      "rect_xywh": [
+        1043,
+        585,
+        310,
+        520
+      ],
+      "native_size": [
+        22,
+        37
+      ],
+      "pivot": [
+        0.5,
+        1
+      ],
+      "sampled_alpha_bounds": [
+        0,
+        3,
+        21,
+        37
+      ],
+      "solid_pixels": 372,
+      "native_mask_sha256": "fdd1ca4296e443470834f78a88bf8707ac890e6cbbf3a6eed1f78608e95b7468",
+      "native_rgba_sha256": "6af3b35d267ec068423e08df286cd2db1e36d5c43db27a57a56c95cdf071aed3"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "Atalanta": {
+    "file": "Atalanta-Measurements-fe738cb215.json",
+    "source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+    "size": [
+      1024,
+      1536
+    ],
+    "grid": [
+      4,
+      6
+    ],
+    "cell_size": [
+      256.0,
+      256.0
+    ],
+    "frame_count": 24,
+    "overlapping_crop_pairs": [],
+    "source_edge_frames": []
+  },
+  "Hecate": {
+    "file": "Hecate-Measurements-366dd1882f.json",
+    "source_sha256": "366dd1882f9d57ad7a282c0e303cf472ea89cb5264284b9b2222dc46f5913e0b",
+    "frame_count": 24,
+    "overlapping_crop_pairs": [
+      [
+        5,
+        9
+      ],
+      [
+        10,
+        11
+      ]
+    ],
+    "source_edge_frames": [
+      23
+    ]
+  },
+  "Hoplite": {
+    "file": "Hoplite-Measurements-6a8589b255.json",
+    "source_sha256": "6a8589b255b70a661153ebf246cfe0f5d9268f10f8103363727f824f42708961",
+    "size": [
+      1024,
+      1536
+    ],
+    "grid": [
+      4,
+      6
+    ],
+    "cell_size": [
+      256.0,
+      256.0
+    ],
+    "frame_count": 24,
+    "overlapping_crop_pairs": [
+      [
+        10,
+        11
+      ],
+      [
+        22,
+        23
+      ]
+    ],
+    "source_edge_frames": []
+  },
+  "Keiana": {
+    "file": "Keiana-Measurements-29a4f69eea.json",
+    "source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+    "size": [
+      1536,
+      1024
+    ],
+    "grid": [
+      4,
+      6
+    ],
+    "cell_size": [
+      384.0,
+      170.66666666666666
+    ],
+    "frame_count": 24,
+    "overlapping_crop_pairs": [
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        17,
+        18
+      ],
+      [
+        18,
+        19
+      ],
+      [
+        20,
+        21
+      ],
+      [
+        21,
+        22
+      ],
+      [
+        22,
+        23
+      ]
+    ],
+    "source_edge_frames": []
+  },
+  "Hoplite-Dodge-Revision": {
+    "file": "Hoplite-Dodge-Revision-Measurements-e25419606d.json",
+    "source_sha256": "e25419606d2b027db6f7f85763cb54c8022b724da67bdd2357c72f239dcac7f7",
+    "size": [
+      2172,
+      724
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "cell_size": [
+      543.0,
+      724.0
+    ],
+    "frame_count": 4,
+    "overlapping_crop_pairs": [],
+    "source_edge_frames": []
+  },
+  "Hoplite-Hit-Revision": {
+    "file": "Hoplite-Hit-Revision-Measurements-4bff412fa8.json",
+    "source_sha256": "4bff412fa823bdda418fbb827b4bc2093b5a9b7c44f674c374ad84f868328bfc",
+    "size": [
+      2172,
+      724
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "cell_size": [
+      543.0,
+      724.0
+    ],
+    "frame_count": 4,
+    "overlapping_crop_pairs": [],
+    "source_edge_frames": []
+  },
+  "Hoplite-Attack-Revision": {
+    "file": "Hoplite-Attack-Revision-Measurements-2d89e1ee0b.json",
+    "source_sha256": "2d89e1ee0b6d117e35198ca5101d73fc8cb22b9ecba856b1fc30045133a8ba10",
+    "size": [
+      2172,
+      724
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "cell_size": [
+      543.0,
+      724.0
+    ],
+    "frame_count": 4,
+    "overlapping_crop_pairs": [
+      [
+        2,
+        3
+      ]
+    ],
+    "source_edge_frames": []
+  },
+  "Hoplite-Move-Revision": {
+    "file": "Hoplite-Move-Revision-Measurements-47fe07220d.json",
+    "source_sha256": "47fe07220da0e3cdcc44ea29bfa58156b0e608bed2937a21a5e0070aac393e66",
+    "size": [
+      2172,
+      724
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "cell_size": [
+      543.0,
+      724.0
+    ],
+    "frame_count": 4,
+    "overlapping_crop_pairs": [],
+    "source_edge_frames": []
+  },
+  "Atalanta-Idle-Revision": {
+    "file": "Atalanta-Idle-Revision-Measurements-8abf227880.json",
+    "source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+    "size": [
+      2172,
+      724
+    ],
+    "grid": [
+      4,
+      1
+    ],
+    "cell_size": [
+      543.0,
+      724.0
+    ],
+    "frame_count": 4,
+    "overlapping_crop_pairs": [],
+    "source_edge_frames": []
+  }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Styx UI — implementation preparation</title>
+<style>
+:root{color-scheme:dark;font-family:Georgia,serif;background:#11110f;color:#ece3cf}
+body{margin:0 auto;padding:28px;max-width:1380px}h1{font-weight:400;font-size:28px;margin:0 0 8px}p{line-height:1.55;max-width:1000px;color:#bcb7aa}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 0}button,select{font:inherit;background:#22221f;color:#eee5d2;border:1px solid #65604b;padding:8px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{border:1px solid #38372e;padding:16px;overflow:auto}article.wide{grid-column:1/-1}h2{font-weight:400;font-size:20px;margin:0 0 10px}.stage{background:#050505;display:flex;align-items:center;justify-content:center;min-height:175px;padding:16px;gap:22px;overflow:auto}
+canvas,img{image-rendering:pixelated;display:block;flex:none}.caption{font:13px system-ui,sans-serif;line-height:1.5;color:#aaa79d;margin:12px 0 0}.note{border-left:3px solid #8c7750;padding-left:15px}.light .stage{background:#cfcdc7}.check .stage{background-color:#353535;background-image:linear-gradient(45deg,#45454525 25%,transparent 25%),linear-gradient(-45deg,#9993 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#9993 75%),linear-gradient(-45deg,transparent 75%,#9993 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}.zoom canvas{zoom:2}
+a{color:#d3b979}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+<h1>Styx UI — prepared components</h1>
+<p>The selected subtle border family, with the revised pixel banner. This is a source and display-scale review, not an engine screenshot or completed rollout.</p>
+<nav><label>Backdrop <select id="backdrop"><option value="">Dark</option><option value="light">Light</option><option value="check">Transparency check</option></select></label><button id="zoom" type="button">View at 2×</button><a href="README.md">Implementation brief</a></nav>
+<div class="grid">
+<article class="wide"><h2>Shared banner</h2><div class="stage"><canvas id="MenuBanner"></canvas></div><p class="caption">760-pixel display width. Full silhouette, live title and nearest sampling. Source dimensions are not a logical pixel budget.</p></article>
+<article class="wide"><h2>Existing banner — same displayed width</h2><div class="stage"><canvas id="ExistingBanner"></canvas></div><p class="caption">Current production-source banner at the same 760-pixel width. Reference only; not replaced.</p></article>
+<article><h2>Button</h2><div class="stage"><canvas id="ButtonFrame"></canvas></div><p class="caption">300-pixel display width with live text. Focus must highlight the existing rim; no corner chevrons.</p></article>
+<article><h2>Neutral diamond and rarity shells</h2><div class="stage"><canvas id="TraitDiamond"></canvas><canvas id="EquipmentSlot"></canvas></div><p class="caption">90-pixel diamond / 80-pixel square. Frames are separate from icon pixels; actual gear rarity is added inside the shell.</p></article>
+<article class="wide"><h2>Existing glyph — enforced 32×32 sampling</h2><div class="stage"><canvas id="Glyph32" width="32" height="32"></canvas><canvas id="GlyphSquare" width="80" height="80"></canvas><canvas id="GlyphDiamond" width="90" height="90"></canvas></div><p class="caption">Same approved item: native 32-pixel sample, 80-pixel square with 12% per-side fit padding, and diamond fitted to its actual inner opening. Alpha ≤20 is discarded; glyph stays upright and its spear tip remains inside. This is a sampling diagnostic, not a new character trait.</p></article>
+<article class="wide"><h2>Complete outer frame</h2><div class="stage"><canvas id="PanelFrame"></canvas></div><p class="caption">1100-pixel display width, preserved aspect ratio. Full ornaments must not be stretched as generic nine-slice corners.</p></article>
+<article class="wide"><h2>Pixel standards</h2><p class="note">Equipment and power icons: <strong>32×32 effective grid</strong>, measured source regions, <strong>12–15% clear display padding per side</strong>, upright inside square or diamond frames. They remain live existing content.</p><p>Borders and banners: preserve authored pixel clusters, use nearest sampling and no mipmaps, maintain complete silhouettes and compare at identical display sizes. No universal numeric frame grid is documented. Full-resolution live text and the cursor remain separate.</p><p class="caption" id="load-status" role="status">Loading component sources…</p></article>
+</div>
+<script>
+const entries={
+ MenuBanner:{file:'MenuBanner.png',crop:[22,161,2117,401],width:760,title:'CAMPFIRE'},
+ ExistingBanner:{source:'References/ExistingBanner.png',crop:[12,148,2148,376],width:760,title:'CAMPFIRE'},
+ ButtonFrame:{file:'ButtonFrame.png',crop:[217,274,1566,231],width:300,title:'SELECT'},
+ TraitDiamond:{file:'TraitDiamond.png',crop:[94,92,1066,1071],width:90},
+ EquipmentSlot:{file:'EquipmentSlot.png',crop:[114,116,1026,1021],width:80},
+ PanelFrame:{file:'PanelFrame.png',crop:[72,18,1525,904],width:1100}
+};
+let loaded=0;const status=document.querySelector('#load-status');
+for(const [id,e] of Object.entries(entries)){
+ const c=document.getElementById(id),ctx=c.getContext('2d');
+ c.width=e.width;c.height=Math.round(e.width*e.crop[3]/e.crop[2]);
+ const im=new Image();im.onload=()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(im,...e.crop,0,0,c.width,c.height);
+ if(e.title){ctx.fillStyle='#ece3cf';ctx.font=(id.includes('Banner')?'28':'22')+'px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.title,c.width/2,c.height*(id.includes('Banner')?.44:.5));}
+ loaded++;status.textContent=loaded===Object.keys(entries).length?'All component and reference images loaded. Source alpha/padding/hash checks passed; engine-scale appearance and navigation validation remain pending.':loaded+' sources loaded.';};
+ im.onerror=()=>{status.textContent='A source image did not load: '+(e.source||e.file);};im.src=e.source||('Assets/'+e.file);
+}
+document.querySelector('#backdrop').onchange=e=>{document.body.classList.remove('light','check');if(e.target.value)document.body.classList.add(e.target.value);};
+document.querySelector('#zoom').onclick=e=>{document.body.classList.toggle('zoom');e.target.textContent=document.body.classList.contains('zoom')?'View at 1×':'View at 2×';};
+const glyphSource=new Image();glyphSource.onload=()=>{
+ const scratch=document.createElement('canvas');scratch.width=glyphSource.width;scratch.height=glyphSource.height;
+ const read=scratch.getContext('2d',{willReadFrequently:true});read.drawImage(glyphSource,0,0);
+ const source=read.getImageData(0,0,scratch.width,scratch.height).data;
+ const native=document.querySelector('#Glyph32'),ctx=native.getContext('2d'),dst=ctx.createImageData(32,32);
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+  const sx=Math.floor(41+(x+.5)*251/32),sy=Math.floor(46+(y+.5)*251/32),s=(sy*scratch.width+sx)*4,d=(y*32+x)*4;
+  if(source[s+3]>20)for(let k=0;k<4;k++)dst.data[d+k]=source[s+k];
+ }ctx.putImageData(dst,0,0);
+ let diamondExtent=1;for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(dst.data[(y*32+x)*4+3])diamondExtent=Math.max(diamondExtent,Math.abs(x+.5-16)+Math.abs(y+.5-16));
+ for(const [id,size,fit,frameId] of [['GlyphSquare',80,.76,'EquipmentSlot'],['GlyphDiamond',90,.720,'TraitDiamond']]){
+  const target=document.querySelector('#'+id),g=target.getContext('2d');g.imageSmoothingEnabled=false;
+  const span=Math.floor(id==='GlyphDiamond'?Math.min(size*fit,size*.32/diamondExtent*32):size*fit),origin=Math.round((size-span)/2);g.drawImage(native,origin,origin,span,span);
+  const frame=new Image();frame.onload=()=>{const e=entries[frameId];g.drawImage(frame,...e.crop,0,0,size,size);};frame.src='Assets/'+entries[frameId].file;
+ }
+};glyphSource.src='References/EquipmentIcons-Pixel.png';
+</script></html>

@@ -6,6 +6,7 @@
 #include "RogueAnimationProfile.h"
 #include "RogueNumberFormatting.h"
 #include "RogueSelectionStyle.h"
+#include "RogueCampfireArt.h"
 #include "Engine/Canvas.h"
 #include "Engine/Texture2D.h"
 #include "CanvasItem.h"
@@ -95,7 +96,10 @@ void ARogueHUD::DrawCharacterIdle(const URogueCharacterDefinition* Character,flo
         Top=FMath::Max(Top,(Frame.Anchor.Y-Frame.UVMin.Y)*Texture->GetSizeY());
         Bottom=FMath::Max(Bottom,(Frame.UVMax.Y-Frame.Anchor.Y)*Texture->GetSizeY());
     }
-    const double Scale=FMath::Min(double(MaxWidth)/FMath::Max(1.,Left+Right),double(MaxHeight)/FMath::Max(1.,Top+Bottom));
+    // The approved cast shares a native pixel grid. A long blade occupies more
+    // space; it must not make its owner smaller than the other gathered heroes.
+    const double Scale=Animation->HasAuthoredPixelScale()?2.:
+        FMath::Min(double(MaxWidth)/FMath::Max(1.,Left+Right),double(MaxHeight)/FMath::Max(1.,Top+Bottom));
     const auto Frame=Animation->GetFrameLayout(Clip->FrameAt(Time));
     const double Facing=FootX>720.f?-1.:1.;
     const auto Pixel=[&](FVector2D UV)
@@ -148,13 +152,14 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
     // The interface clock keeps real idle clips and fire moving without combat.
     const float Clock=float(FMath::Fmod(FPlatformTime::Seconds(),3600.));
     DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Canvas->SizeY);
-    Panel(350,162,740,626,true);
-    MenuHeading(TEXT("Campfire"),TEXT("Choose a character"),720,22,760);
-    Button(TEXT("CloseSanctuary"),TEXT("BACK  [TAB]"),62,40,188,40);
+    // Preserve the complete approved silhouette instead of stretching its
+    // lanterns, cloth and side ornaments around the old narrow panel.
+    ThemeFrame(ERogueUIFrameRole::Menu,105,116,1230,729);
+    MenuHeading(TEXT("Campfire"),FString(),720,22,880);
     if(Pages>1)
     {
-        Button(TEXT("CharacterRosterPrev"),TEXT("<"),365,182,43,36,CharacterRosterPage>0);
-        Button(TEXT("CharacterRosterNext"),TEXT(">"),1032,182,43,36,CharacterRosterPage+1<Pages);
+        Button(TEXT("CharacterRosterPrev"),TEXT("<"),225,275,43,36,CharacterRosterPage>0);
+        Button(TEXT("CharacterRosterNext"),TEXT(">"),1172,275,43,36,CharacterRosterPage+1<Pages);
         Label(FString::Printf(TEXT("%d / %d"),CharacterRosterPage+1,Pages),720,185,12,Muted,150,true,24);
     }
     const float Flicker=.92f+.06f*FMath::Sin(Clock*11.f)+.02f*FMath::Sin(Clock*17.f);
@@ -184,7 +189,7 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
         const auto* Character=Characters[First+Slot];if(!Character)continue;
         const double Fraction=Count==1?.5:double(Slot)/(Count-1);
         const double Angle=FMath::Lerp(-PI*.38,PI*.38,Fraction);
-        const FVector2D Foot(720+FMath::Sin(Angle)*230,344-FMath::Cos(Angle)*78);
+        const FVector2D Foot(720+FMath::Sin(Angle)*280,344-FMath::Cos(Angle)*78);
         const FBox2D Bounds(Foot-FVector2D(59,119),Foot+FVector2D(59,35));
         const bool Focus=CharacterPreviewId==Character->CharacterId,Hover=Bounds.IsInsideOrOn(Pointer);
         const bool Played=Progression->GetActiveCharacterId()==Character->CharacterId;
@@ -195,30 +200,61 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
         }
         DrawCharacterIdle(Character,Foot.X,Foot.Y,96,106,Clock+Slot*.19f,
             Focus?FLinearColor(1.12f,1.06f,.93f,1):Hover?FLinearColor::White:FLinearColor(.72f,.74f,.76f,1));
-        if(Played)Label(TEXT("SELECTED"),Foot.X,Foot.Y+21,9,Gold,112,true,18,true);
+        if(Played)Label(TEXT("SELECTED"),Foot.X,Foot.Y+21,9,Gold,112,true,MeasureLineHeight(9.f,true)+2.f,true);
         AddHitBox(UIOrigin+Bounds.Min*UIScale,Bounds.GetSize()*UIScale,FName(*(TEXT("CharacterPreview_")+Character->CharacterId.ToString())),true,5);
     }
-    if(!UIArt.FindRef(TEXT("Campfire")))
-        if(auto* Texture=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Art/CampfireUI/T_Campfire.T_Campfire")))UIArt.Add(TEXT("Campfire"),Texture);
-    const int32 FireFrame=FMath::FloorToInt(Clock*8.f)%8;
-    constexpr float FireSize=96.f;
-    ArtRegion(TEXT("Campfire"),FVector2D((FireFrame%4)*.25,(FireFrame/4)*.5),FVector2D(.25,.5),
-        720-FireSize*.5f,399-FireSize*.953125f,FireSize,FireSize);
-    Meander(402,432,636,Gold);
-    PixelIconFrame(420,450,72,true);CharacterPortrait(Preview->CharacterId,428,458,56,56);
-    // Center both identity lines on the panel, independently of the portrait.
-    constexpr float IdentityWidth=440.f;
+    const auto LoadCampfire=[&](FName Key,const TCHAR* Path)
+    {
+        if(!UIArt.FindRef(Key))if(auto* Texture=LoadObject<UTexture2D>(nullptr,Path))UIArt.Add(Key,Texture);
+        return UIArt.FindRef(Key).Get();
+    };
+    auto* HearthTexture=LoadCampfire(TEXT("CampfireHearth"),RogueCampfireArt::HearthTexture);
+    auto* FlameTexture=LoadCampfire(TEXT("CampfireFlameSource"),RogueCampfireArt::FlameTexture);
+    auto* LoopTexture=LoadCampfire(TEXT("CampfireFlameLoop"),RogueCampfireArt::LoopTexture);
+    const int32 FireFrame=LoopTexture?RogueCampfireArt::FrameAt(FPlatformTime::Seconds()):0;
+    constexpr double FireScale=112./59.;
+    const FVector2D HearthFoot(720,399);
+    const auto DrawCampfireImage=[&](UTexture2D* Texture,const RogueCampfireArt::FImage& Image,FVector2D Foot)
+    {
+        if(!Texture||!Texture->GetResource())return;
+        const int32 Width=FMath::RoundToInt(Image.NativeSize.X),Height=FMath::RoundToInt(Image.NativeSize.Y);
+        const FVector2D TopLeft=Foot-Image.NativeSize*Image.Pivot*FireScale;
+        const FLinearColor Crop=Image.Crop();TArray<FCanvasUVTri> Triangles;Triangles.Reserve(Width*Height*2);
+        // Sample one constant texel per logical pixel, exactly like the world
+        // material. The menu cannot expose finer source pixels than the lobby.
+        for(int32 Y=0;Y<Height;++Y)for(int32 X=0;X<Width;++X)
+        {
+            const FVector2D A=UIOrigin+(TopLeft+FVector2D(X,Y)*FireScale)*UIScale;
+            const FVector2D B=A+FVector2D(FireScale,FireScale)*UIScale;
+            const FVector2D UV(Crop.R+(X+.5)/Width*Crop.B,Crop.G+(Y+.5)/Height*Crop.A);
+            FCanvasUVTri First,Second;
+            First.V0_Pos=A;First.V1_Pos=FVector2D(B.X,A.Y);First.V2_Pos=B;
+            Second.V0_Pos=A;Second.V1_Pos=B;Second.V2_Pos=FVector2D(A.X,B.Y);
+            First.V0_UV=First.V1_UV=First.V2_UV=Second.V0_UV=Second.V1_UV=Second.V2_UV=UV;
+            First.V0_Color=First.V1_Color=First.V2_Color=Second.V0_Color=Second.V1_Color=Second.V2_Color=FLinearColor::White;
+            Triangles.Add(First);Triangles.Add(Second);
+        }
+        FCanvasTriangleItem Item(Triangles,Texture->GetResource());Item.BlendMode=SE_BLEND_Translucent;Canvas->DrawItem(Item);
+    };
+    DrawCampfireImage(HearthTexture,RogueCampfireArt::Hearth(),HearthFoot);
+    DrawCampfireImage(FireFrame==0?FlameTexture:LoopTexture,RogueCampfireArt::Flame(FireFrame),
+        HearthFoot+RogueCampfireArt::FlameOffsetFromHearth()*FireScale);
+    Line(242,436,1198,436,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.65f),1.f);
+    // The live selected hero above supplies the portrait; keep the identity
+    // and description centered in the quieter reading area below the hearth.
+    constexpr float IdentityWidth=680.f;
     float NameSize=27.f;
     while(NameSize>16.f&&(MeasureLabel(Preview->DisplayName.ToString(),NameSize,true)>IdentityWidth||MeasureLineHeight(NameSize,true)>42.f))NameSize-=.5f;
-    Label(Preview->DisplayName.ToString(),720,477-MeasureLineHeight(NameSize,true)*.5f,NameSize,Gold,IdentityWidth,true,42,true);
+    Label(Preview->DisplayName.ToString(),720,477-MeasureLineHeight(NameSize,true)*.5f,NameSize,Ivory,IdentityWidth,true,42,true);
     const FString Subtitle=FString::Printf(TEXT("%s  /  Level %d"),*URogueProgression::WeaponName(Preview->PrimaryWeapon),Progression->GetCharacterLevel(Preview->CharacterId));
     float SubtitleSize=14.f;
     while(SubtitleSize>10.f&&(MeasureLabel(Subtitle,SubtitleSize)>IdentityWidth||MeasureLineHeight(SubtitleSize)>26.f))SubtitleSize-=.5f;
     Label(Subtitle,720,516-MeasureLineHeight(SubtitleSize)*.5f,SubtitleSize,Muted,IdentityWidth,true,26);
-    BeginKeywordSource(TEXT("CharacterDescription"),Preview->DisplayName.ToString(),FBox2D(FVector2D(422,547),FVector2D(1018,641)),Preview->Description.ToString());
+    BeginKeywordSource(TEXT("CharacterDescription"),Preview->DisplayName.ToString(),FBox2D(FVector2D(330,547),FVector2D(1110,629)),Preview->Description.ToString());
     float DescriptionSize=16.f;
-    while(DescriptionSize>11.f&&MeasureKeywordTextHeight(Preview->Description.ToString(),592,DescriptionSize,false)>86.f)DescriptionSize-=.5f;
-    Label(Preview->Description.ToString(),424,548,DescriptionSize,Ivory,592,false,88,false,true);EndKeywordSource();
+    while(DescriptionSize>11.f&&MeasureKeywordTextHeight(Preview->Description.ToString(),780,DescriptionSize,false)>78.f)DescriptionSize-=.5f;
+    Label(Preview->Description.ToString(),720,548,DescriptionSize,Ivory,780,true,80,false,true);EndKeywordSource();
+    Line(300,637,1140,637,RogueSelectionStyle::Bronze.CopyWithNewOpacity(.5f),1.f);
     const int32 WeaponIcon=Preview->PrimaryWeapon==ERogueWeapon::Spear?99:Preview->PrimaryWeapon==ERogueWeapon::Bow?98:Preview->PrimaryWeapon==ERogueWeapon::Staff?100:101;
     struct FTrait{FString Label,Value,Detail;int32 Icon;};
     const FTrait Traits[]={
@@ -229,19 +265,21 @@ void ARogueHUD::DrawCharacters(URogueProgression* Progression)
     };
     for(int32 Index=0;Index<4;++Index)
     {
-        const float X=474+Index*164.f;
-        const FBox2D Bounds(FVector2D(X-67,649),FVector2D(X+67,781));
+        const float X=396+Index*216.f;
+        const FBox2D Bounds(FVector2D(X-88,648),FVector2D(X+88,789));
         BeginKeywordSource(FName(*FString::Printf(TEXT("CharacterTrait%d"),Index)),Traits[Index].Label,Bounds,Traits[Index].Value+TEXT("\n")+Traits[Index].Detail);
-        // Preserve the original painted diamond socket and icon proportions.
-        SelectionDiamondFrame(X-36,650,72);
-        DiamondPowerIcon(Traits[Index].Icon,X-27,659,54);
+        // Neutral trait diamonds have their own fit: the icon remains upright
+        // and its full silhouette stays clear of the narrower inner opening.
+        TraitDiamondFrame(X-42,650,84);
+        DiamondPowerIcon(Traits[Index].Icon,X-27,665,54);
         float TraitLabelSize=11.f,TraitValueSize=12.f;
         while(TraitLabelSize>9.f&&(MeasureLabel(Traits[Index].Label,TraitLabelSize,true)>134.f||MeasureLineHeight(TraitLabelSize,true)>22.f))TraitLabelSize-=.5f;
         while(TraitValueSize>9.f&&(MeasureLabel(Traits[Index].Value,TraitValueSize)>144.f||MeasureLineHeight(TraitValueSize)>26.f))TraitValueSize-=.5f;
-        Label(Traits[Index].Label,X,736-MeasureLineHeight(TraitLabelSize,true)*.5f,TraitLabelSize,Muted,134,true,22,true);
-        Label(Traits[Index].Value,X,765-MeasureLineHeight(TraitValueSize)*.5f,TraitValueSize,Ivory,144,true,26);EndKeywordSource();
+        Label(Traits[Index].Label,X,747-MeasureLineHeight(TraitLabelSize,true)*.5f,TraitLabelSize,Muted,134,true,22,true);
+        Label(Traits[Index].Value,X,776-MeasureLineHeight(TraitValueSize)*.5f,TraitValueSize,Ivory,144,true,26);EndKeywordSource();
     }
-    Button(TEXT("CharacterSelect"),Active?TEXT("SELECTED"):TEXT("SELECT"),506,805,428,51,!Active&&!Pending,true);
+    Button(TEXT("CloseSanctuary"),TEXT("BACK  [TAB]"),214,804,188,44);
+    Button(TEXT("CharacterSelect"),Active?TEXT("SELECTED"):TEXT("SELECT"),506,804,428,51,!Active&&!Pending,true);
     const FString Navigation=Pending?TEXT("Resolve your pending Forge choice to change characters."):TEXT("Click a character to preview  /  Arrows or D-pad  /  Enter or A to select");
     float NavigationSize=Pending?12.f:11.f;
     while(NavigationSize>9.f&&(MeasureLabel(Navigation,NavigationSize)>1110.f||MeasureLineHeight(NavigationSize)>25.f))NavigationSize-=.5f;

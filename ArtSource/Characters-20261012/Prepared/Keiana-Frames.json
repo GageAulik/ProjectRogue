@@ -1,0 +1,1065 @@
+{
+  "name": "Keiana",
+  "stable_character_id": "StyxWolf",
+  "source": "Keiana-Atlas.png",
+  "sha256": "2f0389f16d11c1928e81e838e34c1a6d3b9c66f3273466b75212fe91c0e29aaf",
+  "size": [
+    412,
+    234
+  ],
+  "grid": [
+    4,
+    6
+  ],
+  "cell_size": [
+    103,
+    39
+  ],
+  "cell_pivot": [
+    32,
+    37
+  ],
+  "atlas_world_size": [
+    1236,
+    702
+  ],
+  "texture_path": "/Game/Art/Characters20261012/T_Keiana",
+  "profile_path": "/Game/Art/Characters20261012/DA_Keiana",
+  "facing": "Source faces right; existing runtime mirrors around the registered foot anchor",
+  "clips": [
+    {
+      "state": "idle",
+      "first_frame": 0,
+      "frame_count": 4,
+      "frames_per_second": 3.225806451612903,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "move",
+      "first_frame": 4,
+      "frame_count": 4,
+      "frames_per_second": 7.142857142857143,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "attack",
+      "first_frame": 8,
+      "frame_count": 4,
+      "frames_per_second": 10.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "dodge",
+      "first_frame": 12,
+      "frame_count": 4,
+      "frames_per_second": 20.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "hit",
+      "first_frame": 16,
+      "frame_count": 4,
+      "frames_per_second": 28.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "death",
+      "first_frame": 20,
+      "frame_count": 4,
+      "frames_per_second": 7.0,
+      "loop": false,
+      "release_frame": 2
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "state": "idle",
+      "state_pose": 0,
+      "logical_pivot": [
+        25,
+        33
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 0,
+      "source_rect": [
+        10,
+        31,
+        365,
+        145
+      ],
+      "source_pivot_in_crop": [
+        108.0,
+        145.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        7,
+        4,
+        91,
+        37
+      ],
+      "pivot": [
+        32,
+        37
+      ],
+      "logical_size": [
+        84,
+        33
+      ],
+      "logical_rgba_sha256": "2332faa0cfc019f1d48432e85b37a5f446d38af8b5b2593729a345e3636be8e0",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 1,
+      "state": "idle",
+      "state_pose": 1,
+      "logical_pivot": [
+        24,
+        34
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 1,
+      "source_rect": [
+        386,
+        30,
+        362,
+        146
+      ],
+      "source_pivot_in_crop": [
+        104.0,
+        146.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        111,
+        3,
+        194,
+        37
+      ],
+      "pivot": [
+        135,
+        37
+      ],
+      "logical_size": [
+        83,
+        34
+      ],
+      "logical_rgba_sha256": "3c5a25eb0b653474372339741f1637e9ad1ff1c21c034bd7fb01b25b9323dddd",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 2,
+      "state": "idle",
+      "state_pose": 2,
+      "logical_pivot": [
+        27,
+        34
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 2,
+      "source_rect": [
+        762,
+        29,
+        377,
+        147
+      ],
+      "source_pivot_in_crop": [
+        116.5,
+        147.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 300,
+      "rect": [
+        211,
+        3,
+        298,
+        37
+      ],
+      "pivot": [
+        238,
+        37
+      ],
+      "logical_size": [
+        87,
+        34
+      ],
+      "logical_rgba_sha256": "63a33058f3dbda76609f31e7da61c9e7eb528996c0528142531063bacc3e94f1",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 3,
+      "state": "idle",
+      "state_pose": 3,
+      "logical_pivot": [
+        25,
+        34
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 3,
+      "source_rect": [
+        1148,
+        30,
+        376,
+        146
+      ],
+      "source_pivot_in_crop": [
+        110.5,
+        146.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        316,
+        3,
+        402,
+        37
+      ],
+      "pivot": [
+        341,
+        37
+      ],
+      "logical_size": [
+        86,
+        34
+      ],
+      "logical_rgba_sha256": "378f8003e890e10ca89ddb2a2c591027ea1b7a039423b5f592819edbc9b7942a",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 4,
+      "state": "move",
+      "state_pose": 0,
+      "logical_pivot": [
+        23,
+        31
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 4,
+      "source_rect": [
+        10,
+        200,
+        388,
+        133
+      ],
+      "source_pivot_in_crop": [
+        100.0,
+        132.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        9,
+        45,
+        98,
+        76
+      ],
+      "pivot": [
+        32,
+        76
+      ],
+      "logical_size": [
+        89,
+        31
+      ],
+      "logical_rgba_sha256": "b4b072d880495714e41698b304f21c38f2bed1d6ba74bee91c970d43c013036e",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 5,
+      "state": "move",
+      "state_pose": 1,
+      "logical_pivot": [
+        25,
+        31
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 5,
+      "source_rect": [
+        384,
+        202,
+        394,
+        132
+      ],
+      "source_pivot_in_crop": [
+        110.0,
+        132.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        110,
+        45,
+        201,
+        75
+      ],
+      "pivot": [
+        135,
+        76
+      ],
+      "logical_size": [
+        91,
+        30
+      ],
+      "logical_rgba_sha256": "f5bc914eb5a71d32e151347e44355a173b1ef6db3fcb5570c31770a2a85b905d",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 6,
+      "state": "move",
+      "state_pose": 2,
+      "logical_pivot": [
+        25,
+        32
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 6,
+      "source_rect": [
+        768,
+        198,
+        401,
+        138
+      ],
+      "source_pivot_in_crop": [
+        110.0,
+        138.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        213,
+        44,
+        305,
+        76
+      ],
+      "pivot": [
+        238,
+        76
+      ],
+      "logical_size": [
+        92,
+        32
+      ],
+      "logical_rgba_sha256": "11b4e3a5cdbca7701e745b92dee463915a9eb8664578ed7dfe1f4279c6f6b6e7",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 7,
+      "state": "move",
+      "state_pose": 3,
+      "logical_pivot": [
+        25,
+        31
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 7,
+      "source_rect": [
+        1152,
+        201,
+        372,
+        135
+      ],
+      "source_pivot_in_crop": [
+        110.0,
+        134.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        316,
+        45,
+        402,
+        76
+      ],
+      "pivot": [
+        341,
+        76
+      ],
+      "logical_size": [
+        86,
+        31
+      ],
+      "logical_rgba_sha256": "3e71ef959a31368b77c4adf01f6636610c1c006f873639bd470fa201aa56b029",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 8,
+      "state": "attack",
+      "state_pose": 0,
+      "logical_pivot": [
+        23,
+        30
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 8,
+      "source_rect": [
+        10,
+        369,
+        367,
+        129
+      ],
+      "source_pivot_in_crop": [
+        100.0,
+        130.00000033333333
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 160,
+      "rect": [
+        9,
+        85,
+        93,
+        115
+      ],
+      "pivot": [
+        32,
+        115
+      ],
+      "logical_size": [
+        84,
+        30
+      ],
+      "logical_rgba_sha256": "00bd3bcadaa2b8ca312f93966249a04a1cab9e6b8bbb7fc97d2d08415a654394",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 9,
+      "state": "attack",
+      "state_pose": 1,
+      "logical_pivot": [
+        27,
+        35
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 9,
+      "source_rect": [
+        376,
+        358,
+        387,
+        150
+      ],
+      "source_pivot_in_crop": [
+        118.0,
+        150.00000033333333
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        108,
+        80,
+        197,
+        115
+      ],
+      "pivot": [
+        135,
+        115
+      ],
+      "logical_size": [
+        89,
+        35
+      ],
+      "logical_rgba_sha256": "093e7975c3867dec7c4467865193d83f16878f83fbff29c6370aaaba50e00b44",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 10,
+      "state": "attack",
+      "state_pose": 2,
+      "logical_pivot": [
+        26,
+        32
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 10,
+      "source_rect": [
+        763,
+        367,
+        407,
+        122
+      ],
+      "source_pivot_in_crop": [
+        115.0,
+        141.00000033333333
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        212,
+        83,
+        306,
+        111
+      ],
+      "pivot": [
+        238,
+        115
+      ],
+      "logical_size": [
+        94,
+        28
+      ],
+      "logical_rgba_sha256": "bbf655ccbc5e41ecf4d6ec4c95b7e4c35224872d2c3669065f448ba04e6129af",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 11,
+      "state": "attack",
+      "state_pose": 3,
+      "logical_pivot": [
+        25,
+        32
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 11,
+      "source_rect": [
+        1152,
+        368,
+        369,
+        138
+      ],
+      "source_pivot_in_crop": [
+        110.0,
+        139.00000033333333
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 250,
+      "rect": [
+        316,
+        83,
+        401,
+        115
+      ],
+      "pivot": [
+        341,
+        115
+      ],
+      "logical_size": [
+        85,
+        32
+      ],
+      "logical_rgba_sha256": "d5c1e73d48d1187c6dce38833bb6083e4e3e0b74cad3c10aaaf84bb72a605312",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 12,
+      "state": "dodge",
+      "state_pose": 0,
+      "logical_pivot": [
+        24,
+        26
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 12,
+      "source_rect": [
+        7,
+        553,
+        372,
+        111
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        115.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        8,
+        128,
+        94,
+        154
+      ],
+      "pivot": [
+        32,
+        154
+      ],
+      "logical_size": [
+        86,
+        26
+      ],
+      "logical_rgba_sha256": "c70c4ed5246ef77ac3ae20288d76c3a548767ff2393b3511ab7e1778a0b0a7c1",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 13,
+      "state": "dodge",
+      "state_pose": 1,
+      "logical_pivot": [
+        24,
+        33
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 13,
+      "source_rect": [
+        391,
+        524,
+        386,
+        137
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        144.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        111,
+        121,
+        200,
+        153
+      ],
+      "pivot": [
+        135,
+        154
+      ],
+      "logical_size": [
+        89,
+        32
+      ],
+      "logical_rgba_sha256": "2fff627d7521a02b91ae21a3b5ad5f1153390ad0e4c0e67a54c595bced92a224",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 14,
+      "state": "dodge",
+      "state_pose": 2,
+      "logical_pivot": [
+        24,
+        31
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 14,
+      "source_rect": [
+        773,
+        533,
+        404,
+        130
+      ],
+      "source_pivot_in_crop": [
+        105.0,
+        135.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 120,
+      "rect": [
+        214,
+        123,
+        307,
+        153
+      ],
+      "pivot": [
+        238,
+        154
+      ],
+      "logical_size": [
+        93,
+        30
+      ],
+      "logical_rgba_sha256": "eebd47bc3d1ab47d6f3170168e794a0d6a3a8b7360f27faebc4e7d8032504033",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 15,
+      "state": "dodge",
+      "state_pose": 3,
+      "logical_pivot": [
+        22,
+        26
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 15,
+      "source_rect": [
+        1165,
+        555,
+        365,
+        113
+      ],
+      "source_pivot_in_crop": [
+        97.0,
+        113.0
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        319,
+        128,
+        403,
+        154
+      ],
+      "pivot": [
+        341,
+        154
+      ],
+      "logical_size": [
+        84,
+        26
+      ],
+      "logical_rgba_sha256": "ebaec794fda8dce74b025c07d03a442d7c641721555dab11b0c39ae2705b18c4",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 16,
+      "state": "hit",
+      "state_pose": 0,
+      "logical_pivot": [
+        23,
+        31
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 16,
+      "source_rect": [
+        8,
+        699,
+        371,
+        134
+      ],
+      "source_pivot_in_crop": [
+        102.0,
+        133.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 90,
+      "rect": [
+        9,
+        162,
+        94,
+        193
+      ],
+      "pivot": [
+        32,
+        193
+      ],
+      "logical_size": [
+        85,
+        31
+      ],
+      "logical_rgba_sha256": "599d6464b03097ece881649dd25ee0938403616eb7bac809676d12701768d0ed",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 17,
+      "state": "hit",
+      "state_pose": 1,
+      "logical_pivot": [
+        27,
+        30
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 17,
+      "source_rect": [
+        378,
+        704,
+        386,
+        131
+      ],
+      "source_pivot_in_crop": [
+        116.0,
+        130.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 150,
+      "rect": [
+        108,
+        163,
+        197,
+        193
+      ],
+      "pivot": [
+        135,
+        193
+      ],
+      "logical_size": [
+        89,
+        30
+      ],
+      "logical_rgba_sha256": "660fbc754c7ec4f179fb1b6457322060a5c4010c8fc7436ef0663eccd95f46b5",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 18,
+      "state": "hit",
+      "state_pose": 2,
+      "logical_pivot": [
+        28,
+        30
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 18,
+      "source_rect": [
+        756,
+        705,
+        397,
+        130
+      ],
+      "source_pivot_in_crop": [
+        122.0,
+        130.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 180,
+      "rect": [
+        210,
+        163,
+        301,
+        193
+      ],
+      "pivot": [
+        238,
+        193
+      ],
+      "logical_size": [
+        91,
+        30
+      ],
+      "logical_rgba_sha256": "c60aea391f7a6f455a5742aab07dc10440482877340cc308fe374fe565a60338",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 19,
+      "state": "hit",
+      "state_pose": 3,
+      "logical_pivot": [
+        27,
+        30
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 19,
+      "source_rect": [
+        1146,
+        703,
+        376,
+        132
+      ],
+      "source_pivot_in_crop": [
+        116.0,
+        131.99999966666667
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        314,
+        163,
+        400,
+        193
+      ],
+      "pivot": [
+        341,
+        193
+      ],
+      "logical_size": [
+        86,
+        30
+      ],
+      "logical_rgba_sha256": "1c21f91290d0c4d60fe0738bf6e3bc405ce61c8b746d9cf5862c0ead6e7b58c5",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 20,
+      "state": "death",
+      "state_pose": 0,
+      "logical_pivot": [
+        24,
+        32
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 20,
+      "source_rect": [
+        7,
+        864,
+        372,
+        139
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        139.00000033333322
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        8,
+        200,
+        94,
+        232
+      ],
+      "pivot": [
+        32,
+        232
+      ],
+      "logical_size": [
+        86,
+        32
+      ],
+      "logical_rgba_sha256": "0d1e26a4e4e57c19d1cb4302b82aff9be268c88f5e0a839414427bde7acd0951",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 21,
+      "state": "death",
+      "state_pose": 1,
+      "logical_pivot": [
+        28,
+        26
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 21,
+      "source_rect": [
+        374,
+        879,
+        396,
+        115
+      ],
+      "source_pivot_in_crop": [
+        120.0,
+        115.00000033333322
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        107,
+        206,
+        198,
+        232
+      ],
+      "pivot": [
+        135,
+        232
+      ],
+      "logical_size": [
+        91,
+        26
+      ],
+      "logical_rgba_sha256": "8436336a6b4e472762dd79dbc1de522f558ab804f3cf1a75026dafcefbda44b4",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 22,
+      "state": "death",
+      "state_pose": 2,
+      "logical_pivot": [
+        30,
+        21
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 22,
+      "source_rect": [
+        746,
+        905,
+        408,
+        92
+      ],
+      "source_pivot_in_crop": [
+        132.0,
+        93.00000033333322
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        208,
+        211,
+        302,
+        232
+      ],
+      "pivot": [
+        238,
+        232
+      ],
+      "logical_size": [
+        94,
+        21
+      ],
+      "logical_rgba_sha256": "10bc233fddf1a96fbde10c9010e313902b9d485e49e696ff190f865261c2b259",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 23,
+      "state": "death",
+      "state_pose": 3,
+      "logical_pivot": [
+        27,
+        21
+      ],
+      "approved_source": "Keiana-Source.png",
+      "approved_source_sha256": "29a4f69eea18a94fb6d1f6b72fcfb334d99e3ac854c0a175af8b51248c13b181",
+      "source_pose": 23,
+      "source_rect": [
+        1145,
+        904,
+        379,
+        90
+      ],
+      "source_pivot_in_crop": [
+        117.0,
+        91.00000033333322
+      ],
+      "source_logical_scale": 0.23,
+      "approved_preview_duration_ms": 1000,
+      "rect": [
+        314,
+        211,
+        401,
+        232
+      ],
+      "pivot": [
+        341,
+        232
+      ],
+      "logical_size": [
+        87,
+        21
+      ],
+      "logical_rgba_sha256": "b34a23ea4f2da148732afcf69e817ca3ed4dacedc85c4234837b2e065d8d6ce1",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+UI REVISION 4 — EXACT BUILT-IN IMAGEGEN PROMPTS
+Art-only. Not approved for implementation.
+
+CAMPFIRE
+Use case: compositing / ui-mockup.
+Create the next ART REVIEW revision of Chronicles of Styx's Campfire screen. This is a high-fidelity pixel-art game menu mockup, not an implemented screen.
+INPUT ROLES:
+Image 1 (Campfire-Concept-v3.png) is the EDIT TARGET. Preserve its overall composition, all four existing character identities/poses/placements, existing text, generous black reading areas, and its current Equipment-family crimson header.
+Image 2 (Campfire-Concept.png) is the EXACT BODY BORDER reference: restore this much darker, heavier, richly carved, ornate frame with beast-head finials, ragged dark cloth, thin weathered metallic rails, deep occluded shadows, twisting sculptural ornament and tiny warm hanging lanterns. Use its border darkness and flair, but DO NOT restore its old bright gold header.
+Image 3 (actual Death Must Die recording frame-18.png) is the reference for the CAMPFIRE FIRE and pixel treatment. Match the actual flame as closely as possible: broad jagged base, several angular yellow and pale-yellow tongues, orange/red outer contour, a few square sparks, small dark charred log base. No large round stone ring. Keep it at the same center position as Image 1, sized naturally relative to the four characters. The flame should read as deliberate coarse pixel clusters as in Image 3, not a smooth rendered candle flame. Do not import the other game's characters or text.
+FOUR REQUIRED CHANGES:
+1. Restore the dark ornate body border from Image 2 around the whole panel with nuanced charcoal, blackened iron, restrained aged-metal glints, tiny cool accents, dark flowing cloth and carved underworld motifs. Keep the existing concept palette, no blanket bronze recolor. Ornament stays outside content margins. The original thin rails of Image 1 should no longer be the main silhouette.
+2. Preserve Image 1's header EXACTLY in its established style: dark crimson inset, low straight blackened metal rails, olive laurel ends, angled sword standards and short torn red pennants, title CAMPFIRE. This must remain in the Equipment banner family.
+3. Replace each of the four square trait-icon frames with a clearly DIAMOND-SHAPED frame: square rotated exactly 45 degrees, with top/bottom/left/right points. The frame alone rotates; the Life shield, Stamina hand, Dodge blue wave, Innate bow icons remain upright and legible. Use four identical neutral dark-metal diamond frames, subtle aged-gold inner bevel, shadowed corners, no bright teal square corner badges, no floating focus chevrons or brackets. Outer diamond height about 84 pixels at this composition's 1672x941 scale; icon within with comfortable inner margins. Maintain aligned labels BELOW the diamonds and a visible gap; no tip touches the label or divider. Neutral trait frames do not use equipment rarity colors.
+4. REMOVE any newly added detached corner focus brackets/chevrons. Restore the earlier integrated selection edge/highlight treatment on controls from Image 2, restrained warm ember highlight along the actual Select border, subtle side ornaments only. No floating L brackets, no four-corner arrows around controls or icons.
+EXACT CONTENT:
+CAMPFIRE
+ATALANTA
+Bow / Level 1
+Every third volley gains one chain jump.
+Swift Step moves faster during a dodge.
+Four columns: Life / 90 ; Stamina / 100 ; Dodge / Swift Step ; Innate / Windborne.
+BACK [TAB] at bottom left, SELECT centered bottom.
+Small external footer: UI ART REVIEW — REVISION 4.
+Preserve the four approved character designs from Image 1, especially the wolf's huge sword, archer's readable silhouette, floating purple caster, and red/gold shielded hoplite. Do not add characters, UI features, icons or labels. Crisp carefully clustered pixel artwork with readable ivory serif text. Landscape image, full uncropped menu, dark background.
+
+SHARED UI COMPONENTS
+Use case: compositing / ui-mockup.
+Create a coherent revised Chronicles of Styx UI ART REVIEW component sheet using the four reference images.
+Image 1 Banners-Borders-Rarity-v2.png is the EDIT TARGET and reference for exact shared crimson Equipment-family banners and established rarity palette.
+Image 2 Campfire-Concept.png is the body-border style reference: restore its dark ornate sculptural frame, deeply shaded charcoal iron, weathered glints, beasts and ragged cloth. Do NOT use its old bright gold header.
+Image 3 Campfire-Concept-v3.png supplies the four upright character-trait icons and labels.
+Image 4 actual Death Must Die frame-18.png supplies dark finely controlled pixel-cluster texture and dramatic frame shading.
+Revise the board into a clean, spacious, readable landscape art-review sheet with the established near-black, charcoal, crimson, ivory, muted gold palette. Pixel-art borders must have depth and darkness; avoid bright thin generic boxes dominating everything.
+Top: three identical banner-family samples CAMPFIRE, EQUIPMENT, FORGE matching Image1's dark crimson straight plaque, olive laurels, crossed/angled sword standards and short torn red pennants.
+Middle: heading EQUIPMENT RARITY; five consistent occupied helmet tiles with their actual rarity communicated by restrained but clearly visible colored inner rims: Common gray, Magic blue, Rare gold, Unique orange, Legendary red. Dark dimensional outer frame on every tile. Keep names below. Rarity hues match Image1. These are equipment SQUARE frames, not diamonds.
+Bottom half: two roomy panels.
+Left panel title CHARACTER TRAITS. Four evenly spaced diamond frames (squares rotated EXACTLY45 degrees) enclosing upright icons for Life shield, Stamina hand, Dodge wave, Innate bow. All four frames share neutral dark iron and muted aged-metal bevels. No rarity colors on these traits. No teal square corner ornaments. Labels below the diamonds; no overlap. Rotate ONLY borders, never icons or text.
+Right panel title FOCUS & EQUIPPED. Three small blue Magic helmet tiles labeled Normal, Focused, Equipped. Normal has blue rim. Focused brightens that SAME blue rim slightly and adds a faint blue inner edge glow; keeps the exact same geometry. Equipped retains blue rim and a separate small E badge at bottom right. Absolutely NO detached white L-shaped focus brackets, NO chevrons in the four corners, NO arrows pointing at tile corners. Under these examples, two identical long SELECT buttons labeled Normal and Focused underneath. Restore earlier integrated warm ember edge highlight for focused button: focus is a brighter actual border and text with tiny inset ember pixels; the outer geometry does not change. Small symmetrical side diamonds attached to button frame are fine, NO floating corner focus brackets.
+Use darkness and ornate sculpted corner/body-border flair from Image2 for panel frames, but keep enough clear space for every example. Understated laurel/Styx motifs integrate our game's identity. Pixel texture, disciplined spacing, legible ivory labels, full uncropped art review sheet.
+Title: CHRONICLES OF STYX — UI REVISION 4
+Subtitle: Diamond traits, darker frames, restored focus
+Footer: PROPOSED ART — AWAITING APPROVAL
+Avoid neon glows, smooth vector look, new gameplay mechanics, arbitrary recoloring, clutter, floating focus chevrons, giant gold surfaces.
+

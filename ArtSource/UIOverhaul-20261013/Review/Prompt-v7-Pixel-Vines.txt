@@ -1,0 +1,10 @@
+Use case: precise-object-edit.
+Edit the supplied Campfire-Concept-v6-Quieter-Vines.png into a new visual preview.
+USER REQUEST: make ONLY the vines SLIGHTLY MORE PIXELATED. This is a subtle refinement of the current approved direction, not a new redesign.
+
+Repaint the outer frame's twisting vines, roots and sparse attached leaves with slightly larger, deliberate connected pixel clusters and clean stair-step contours. At this 1672x941 composition, aim for visibly grouped roughly 3-pixel stepped clusters instead of the current fine smooth-looking curved surface detail. Merge tiny single-pixel bark flecks into a few larger quiet shadow/midtone shapes. Keep three or four defined material planes and existing dark overlapping contact shadows. Curve rhythm and vine silhouettes should remain recognizable, with mildly more angular bends and crisp small stepped leaf edges. This should resemble carefully hand-authored pixel art, not a uniform mosaic filter, blur, low-resolution JPEG, chunky squares pasted over vines, jagged noise or extreme 8-bit simplification.
+
+LOCK the v6 vine placement, thickness, count, simplified density, limited decorations, slightly darkened values and exact current charcoal/blackened umber/muted old-gold/dark olive color family. Do not add vines, spears, coins, twigs, leaves, glows or ornaments. Do not brighten the border. Maintain clean black interior margins.
+Preserve everything outside the vine/root/attached-leaf artwork: the underlying Greek rails, the existing two small upper fire bowls and their brightness, crimson CAMPFIRE Equipment-family banner, all four character sprites and poses, wolf greatsword, campfire and logs, ivory text and values, thin separators, diamond trait frames with upright icons, and both bottom buttons. No new focus brackets or chevrons. Never apply pixelation to text or to the whole screenshot.
+Keep all exact labels/copy/spacing from the image. Only change the small external footer to UI ART REVIEW — REVISION 7.
+Full uncropped landscape composition on the same black background. This is a visual art preview awaiting approval; no implementation.

@@ -272,6 +272,16 @@ void ARogueHUD::DrawResults(ARogueGameMode* Game)
     {return Pointer.X>=X&&Pointer.X<=X+W&&Pointer.Y>=Y&&Pointer.Y<=Y+H;};
     const auto DrawEntryIcon=[&](const FEntry& Row,float X,float Y,float Size,bool Diamond,bool Focus)
     {
+        if((Row.Kind==EKind::Gear||Row.Kind==EKind::Loot)&&!Row.ItemIcon.IsNone())
+        {
+            // A square gear shell fits within the staggered gallery's existing
+            // diamond footprint, leaving its neighbors and hit targets intact.
+            const float Shell=Diamond?Size*.62f:Size,Offset=(Size-Shell)*.5f;
+            ThemeFrame(ERogueUIFrameRole::Slot,X+Offset,Y+Offset,Shell,Shell);
+            Icon(Row.ItemIcon,X+Offset+Shell*.06f,Y+Offset+Shell*.06f,Shell*.88f);
+            ThemeSlotRim(X+Offset,Y+Offset,Shell,Row.Color,Focus);
+            return;
+        }
         if(Diamond)SelectionDiamondFrame(X,Y,Size,Focus);else PixelIconFrame(X,Y,Size,Focus);
         const float Pad=Diamond?Size*.13f:5.f,Inner=Size-2*Pad;
         if(Row.IconIndex!=INDEX_NONE)

@@ -75,12 +75,13 @@ bool FRogueWolfAnimationTest::RunTest(const FString& Parameters)
     {
         URogueAnimationProfile* Profile=URogueAnimationProfile::Resolve(Id);
         if(!TestNotNull(TEXT("Wolf animation resolves for identity and weapon presentation"),Profile)) return false;
-        TestTrue(TEXT("Wolf uses its own whole imported image"),Profile->Texture.ToString()==TEXT("/Game/Art/Wayfarer/T_WolfMotion.T_WolfMotion"));
+        TestTrue(TEXT("Wolf uses the approved Keiana atlas"),Profile->Texture.ToString()==TEXT("/Game/Art/Characters20261012/T_Keiana.T_Keiana"));
         TestTrue(TEXT("Wolf authored clips fit their measured padded atlas"),Profile->IsValidProfile());
+        TestTrue(TEXT("Wolf padding never controls the body pixel scale"),Profile->HasAuthoredPixelScale());
         if(UTexture2D* Texture=Profile->Texture.LoadSynchronous())
         {
-            // Packing adds transparent space, not visual size. Sprite geometry
-            // multiplies UV extents by Columns/Rows; preserve that source scale.
+            // Packing adds transparent space, not visual size. The approved
+            // native atlas uses three world units per pixel on both axes.
             // Null-RHI commandlets have no platform texture; audit the imported
             // source dimensions rather than the absent render resource.
 #if WITH_EDITORONLY_DATA
@@ -91,13 +92,13 @@ bool FRogueWolfAnimationTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Wolf source has positive dimensions"),Width>0&&Height>0);
             if(Width>0&&Height>0)
             {
-                TestTrue(TEXT("Wolf horizontal source scale survives padded packing"),FMath::IsNearlyEqual(double(Profile->Columns)/Width,4./1122.,.000001));
-                TestTrue(TEXT("Wolf vertical source scale survives padded packing"),FMath::IsNearlyEqual(double(Profile->Rows)/Height,5./1402.,.000001));
+                TestTrue(TEXT("Wolf horizontal source scale survives padded packing"),FMath::IsNearlyEqual(Profile->AtlasWorldSize.X/Width,3.,.000001));
+                TestTrue(TEXT("Wolf vertical source scale survives padded packing"),FMath::IsNearlyEqual(Profile->AtlasWorldSize.Y/Height,3.,.000001));
             }
         }
         else AddError(TEXT("Wolf production texture must load"));
         const ERogueAnimationState States[]={ERogueAnimationState::Idle,ERogueAnimationState::Hit,ERogueAnimationState::Move,ERogueAnimationState::Attack,ERogueAnimationState::Death,ERogueAnimationState::Dodge};
-        const int32 First[]={0,2,4,8,12,16},Count[]={2,2,4,4,4,4};
+        const int32 First[]={0,16,4,8,20,12},Count[]={4,4,4,4,4,4};
         for(int32 I=0;I<UE_ARRAY_COUNT(States);++I)
         {
             const auto* Clip=Profile->FindClip(States[I]);
@@ -107,12 +108,12 @@ bool FRogueWolfAnimationTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Every clip actually advances frames"),Clip->FrameAt(0)!=Clip->FrameAt(Clip->Duration()*.6f));
             if(!Clip->bLoop) TestEqual(TEXT("One-shot state holds its final pose"),Clip->FrameAt(100.f),First[I]+Count[I]-1);
         }
-        TestEqual(TEXT("Every Wolf frame has measured source metadata"),Profile->FrameLayouts.Num(),20);
-        for(int32 Frame=0;Frame<20;++Frame)
+        TestEqual(TEXT("Every Wolf frame has measured source metadata"),Profile->FrameLayouts.Num(),24);
+        for(int32 Frame=0;Frame<24;++Frame)
         {
             const auto Layout=Profile->GetFrameLayout(Frame);
             TestTrue(TEXT("Measured frame bounds remain within whole source"),Layout.UVMin.X>=0&&Layout.UVMin.Y>=0&&Layout.UVMax.X<=1&&Layout.UVMax.Y<=1&&Layout.UVMax.X>Layout.UVMin.X&&Layout.UVMax.Y>Layout.UVMin.Y);
-            TestTrue(TEXT("Foot anchor is finite and within its measured frame"),FMath::IsFinite(Layout.Anchor.X)&&FMath::IsFinite(Layout.Anchor.Y)&&Layout.Anchor.X>=Layout.UVMin.X&&Layout.Anchor.X<=Layout.UVMax.X&&Layout.Anchor.Y>=Layout.UVMin.Y&&Layout.Anchor.Y<=Layout.UVMax.Y);
+            TestTrue(TEXT("Ground anchor is finite even when an airborne pose is above it"),FMath::IsFinite(Layout.Anchor.X)&&FMath::IsFinite(Layout.Anchor.Y));
         }
     }
     return true;

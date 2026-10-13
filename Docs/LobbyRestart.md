@@ -1,13 +1,20 @@
 # Approved asymmetric lobby — October 12, 2026
 
 The current lobby is the approved AsymmetricV6 assembly in
-`/Game/Maps/LobbyRestart`. It uses the selected Map-03-Asymmetric background and
+`/Game/Maps/LobbyRestart`. It uses the approved pixel repaint of the selected
+Map-03-Asymmetric background at
+`ArtSource/LobbyRestart/Background-Pixel-20261012/Background-Remade.png`, and
 the placements in `ArtSource/LobbyRestart/Asymmetric-Layers-20261010/Layout-v6.json`.
 This replaces the earlier OriginalStyle, arcade and dimensional experiments
 recorded below. `Docs/ArtDirection.md` is the current visual authority.
 
-The unchanged background image and separate transparent props share an
-896x504 logical composition at three world units per logical pixel. The retained
+The background and separate transparent props share an 896x504 logical
+composition at three world units per logical pixel. The background now uses
+the same explicit logical-grid sampling as the props, with nearest filtering
+and no mipmaps. `Scripts/import_lobby_pixel_background.py` updates only the
+background texture/material and leaves the saved map untouched; the full lobby
+importer also retains the approved repaint. The original PNG remains archived.
+The retained
 -50/-45 orthographic camera uses width 1500 during gameplay; the saved overview
 camera uses width 2688. The room has a level floor without stairs or raised
 platforms. The Golden Light retains its original animated shaft and ground ring;
@@ -37,6 +44,14 @@ module and corrected mirror/light layering. Protected player files remained
 unchanged. These rendered checks were views-only; they do not establish rendered
 departure coverage or human gameplay acceptance of every possible arrangement.
 Fresh release checks and package provenance are recorded separately.
+
+The approved October 12 background repaint is imported into the existing
+`T_Background` / `MI_Background` assets with explicit 896x504 pixel sampling.
+`Saved/Validation/BackgroundPixel-20261012/Import.json` records that all 75
+other protected assets and all source images remained unchanged. Its `Views01`
+review passed at 1920x1080 with zero failures and sixteen protected player files
+unchanged; the full-room overview and nine service views were visually checked.
+Both prior background packages are backed up in that evidence directory.
 
 ## Historical Original Styx style — October 10, 2026
 

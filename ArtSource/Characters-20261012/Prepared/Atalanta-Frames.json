@@ -1,0 +1,1065 @@
+{
+  "name": "Atalanta",
+  "stable_character_id": "Atalanta",
+  "source": "Atalanta-Atlas.png",
+  "sha256": "ebb6136ff7fee074f9025aae06b05ff525e0a37f99de620f9843622d8d2e5ff9",
+  "size": [
+    188,
+    288
+  ],
+  "grid": [
+    4,
+    6
+  ],
+  "cell_size": [
+    47,
+    48
+  ],
+  "cell_pivot": [
+    24,
+    45
+  ],
+  "atlas_world_size": [
+    564,
+    864
+  ],
+  "texture_path": "/Game/Art/Characters20261012/T_Atalanta",
+  "profile_path": "/Game/Art/Characters20261012/DA_Atalanta",
+  "facing": "Source faces right; existing runtime mirrors around the registered foot anchor",
+  "clips": [
+    {
+      "state": "idle",
+      "first_frame": 0,
+      "frame_count": 4,
+      "frames_per_second": 3.225806451612903,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "move",
+      "first_frame": 4,
+      "frame_count": 4,
+      "frames_per_second": 7.142857142857143,
+      "loop": true,
+      "release_frame": 2
+    },
+    {
+      "state": "attack",
+      "first_frame": 8,
+      "frame_count": 4,
+      "frames_per_second": 10.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "dodge",
+      "first_frame": 12,
+      "frame_count": 4,
+      "frames_per_second": 20.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "hit",
+      "first_frame": 16,
+      "frame_count": 4,
+      "frames_per_second": 28.0,
+      "loop": false,
+      "release_frame": 2
+    },
+    {
+      "state": "death",
+      "first_frame": 20,
+      "frame_count": 4,
+      "frames_per_second": 7.0,
+      "loop": false,
+      "release_frame": 2
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "state": "idle",
+      "state_pose": 0,
+      "logical_pivot": [
+        13,
+        43
+      ],
+      "approved_source": "Atalanta-Idle-Revision.png",
+      "approved_source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+      "source_pose": 0,
+      "source_rect": [
+        119,
+        48,
+        436,
+        632
+      ],
+      "source_pivot_in_crop": [
+        191.5,
+        633.0
+      ],
+      "source_logical_scale": 0.068,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        11,
+        2,
+        41,
+        45
+      ],
+      "pivot": [
+        24,
+        45
+      ],
+      "logical_size": [
+        30,
+        43
+      ],
+      "logical_rgba_sha256": "6b537d9fc46d276541030b21181ff05f0d6d06f5f64d3aa7624022eadb9b6e80",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 1,
+      "state": "idle",
+      "state_pose": 1,
+      "logical_pivot": [
+        14,
+        43
+      ],
+      "approved_source": "Atalanta-Idle-Revision.png",
+      "approved_source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+      "source_pose": 1,
+      "source_rect": [
+        626,
+        48,
+        443,
+        632
+      ],
+      "source_pivot_in_crop": [
+        200.5,
+        633.0
+      ],
+      "source_logical_scale": 0.068,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        57,
+        2,
+        87,
+        45
+      ],
+      "pivot": [
+        71,
+        45
+      ],
+      "logical_size": [
+        30,
+        43
+      ],
+      "logical_rgba_sha256": "310a4ac895f88046ed51896a79a18d1e4d60404e087a898e26f8b94c66c85716",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 2,
+      "state": "idle",
+      "state_pose": 2,
+      "logical_pivot": [
+        14,
+        43
+      ],
+      "approved_source": "Atalanta-Idle-Revision.png",
+      "approved_source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+      "source_pose": 2,
+      "source_rect": [
+        1141,
+        48,
+        443,
+        632
+      ],
+      "source_pivot_in_crop": [
+        200.0,
+        633.0
+      ],
+      "source_logical_scale": 0.068,
+      "approved_preview_duration_ms": 300,
+      "rect": [
+        104,
+        2,
+        134,
+        45
+      ],
+      "pivot": [
+        118,
+        45
+      ],
+      "logical_size": [
+        30,
+        43
+      ],
+      "logical_rgba_sha256": "ffb8d3b400a4997bedb158e5b4333a100fee009e26d7a3844b6382870e0733d4",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 3,
+      "state": "idle",
+      "state_pose": 3,
+      "logical_pivot": [
+        13,
+        43
+      ],
+      "approved_source": "Atalanta-Idle-Revision.png",
+      "approved_source_sha256": "8abf2278801dcd64600a7f081954806342fc88431ffc7661494e15900cdd16a6",
+      "source_pose": 3,
+      "source_rect": [
+        1657,
+        48,
+        437,
+        632
+      ],
+      "source_pivot_in_crop": [
+        198.5,
+        633.0
+      ],
+      "source_logical_scale": 0.068,
+      "approved_preview_duration_ms": 340,
+      "rect": [
+        152,
+        2,
+        182,
+        45
+      ],
+      "pivot": [
+        165,
+        45
+      ],
+      "logical_size": [
+        30,
+        43
+      ],
+      "logical_rgba_sha256": "4f79ebb68ffe4214a91faca080bb52dc23eaa4ad52a6eeede6ef024bd89c2a19",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 4,
+      "state": "move",
+      "state_pose": 0,
+      "logical_pivot": [
+        14,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 4,
+      "source_rect": [
+        43,
+        275,
+        187,
+        238
+      ],
+      "source_pivot_in_crop": [
+        85.0,
+        238.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        10,
+        53,
+        42,
+        93
+      ],
+      "pivot": [
+        24,
+        93
+      ],
+      "logical_size": [
+        32,
+        40
+      ],
+      "logical_rgba_sha256": "6553beb906fc6a984e370d1c51a0d4ecf5605b8197b811f1da2b39eb2a872fba",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 5,
+      "state": "move",
+      "state_pose": 1,
+      "logical_pivot": [
+        17,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 5,
+      "source_rect": [
+        286,
+        275,
+        206,
+        238
+      ],
+      "source_pivot_in_crop": [
+        98.0,
+        238.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        54,
+        53,
+        89,
+        93
+      ],
+      "pivot": [
+        71,
+        93
+      ],
+      "logical_size": [
+        35,
+        40
+      ],
+      "logical_rgba_sha256": "b093640935c9d4a4dad0f3b06ae4d20f6e8c41e492c7c91776e729613ea42402",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 6,
+      "state": "move",
+      "state_pose": 2,
+      "logical_pivot": [
+        16,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 6,
+      "source_rect": [
+        545,
+        275,
+        200,
+        238
+      ],
+      "source_pivot_in_crop": [
+        95.0,
+        238.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        102,
+        53,
+        136,
+        93
+      ],
+      "pivot": [
+        118,
+        93
+      ],
+      "logical_size": [
+        34,
+        40
+      ],
+      "logical_rgba_sha256": "8ba234cc82e4cc688530961a118c0b42e4f3c96f255b082d68c9588efc46bc92",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 7,
+      "state": "move",
+      "state_pose": 3,
+      "logical_pivot": [
+        18,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 7,
+      "source_rect": [
+        793,
+        275,
+        204,
+        238
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        238.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 140,
+      "rect": [
+        147,
+        53,
+        182,
+        93
+      ],
+      "pivot": [
+        165,
+        93
+      ],
+      "logical_size": [
+        35,
+        40
+      ],
+      "logical_rgba_sha256": "f7b246bb7fd8002116579094a7b76ed2578c90acd08e061c460d05f1114983e4",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 8,
+      "state": "attack",
+      "state_pose": 0,
+      "logical_pivot": [
+        14,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 8,
+      "source_rect": [
+        44,
+        533,
+        191,
+        238
+      ],
+      "source_pivot_in_crop": [
+        84.0,
+        237.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 160,
+      "rect": [
+        10,
+        101,
+        42,
+        141
+      ],
+      "pivot": [
+        24,
+        141
+      ],
+      "logical_size": [
+        32,
+        40
+      ],
+      "logical_rgba_sha256": "24da4f282bc3188a1242c8d8b0377e038fb5d1160fe7e048b3b886c3b22defb1",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 9,
+      "state": "attack",
+      "state_pose": 1,
+      "logical_pivot": [
+        18,
+        41
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 9,
+      "source_rect": [
+        278,
+        526,
+        224,
+        245
+      ],
+      "source_pivot_in_crop": [
+        106.0,
+        244.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        53,
+        100,
+        91,
+        142
+      ],
+      "pivot": [
+        71,
+        141
+      ],
+      "logical_size": [
+        38,
+        42
+      ],
+      "logical_rgba_sha256": "5de9ed3131ea004939ccecfd6021775a3ce40364bfb6dcc9e117dcb666ff9888",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 10,
+      "state": "attack",
+      "state_pose": 2,
+      "logical_pivot": [
+        17,
+        41
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 10,
+      "source_rect": [
+        550,
+        526,
+        207,
+        245
+      ],
+      "source_pivot_in_crop": [
+        101.0,
+        244.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        101,
+        100,
+        136,
+        142
+      ],
+      "pivot": [
+        118,
+        141
+      ],
+      "logical_size": [
+        35,
+        42
+      ],
+      "logical_rgba_sha256": "936f067c24ca8693839130c5d86bd4b5ec70cc43559ab5ed168b3ca2cd1dbca2",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 11,
+      "state": "attack",
+      "state_pose": 3,
+      "logical_pivot": [
+        17,
+        41
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 11,
+      "source_rect": [
+        795,
+        526,
+        204,
+        245
+      ],
+      "source_pivot_in_crop": [
+        101.0,
+        244.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 250,
+      "rect": [
+        148,
+        100,
+        183,
+        142
+      ],
+      "pivot": [
+        165,
+        141
+      ],
+      "logical_size": [
+        35,
+        42
+      ],
+      "logical_rgba_sha256": "579f60251c828e4b3391d57c6e30f77bba052dcdf019da476b8cc6f5828bd2bb",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 12,
+      "state": "dodge",
+      "state_pose": 0,
+      "logical_pivot": [
+        15,
+        33
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 12,
+      "source_rect": [
+        41,
+        819,
+        180,
+        196
+      ],
+      "source_pivot_in_crop": [
+        87.0,
+        197.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        9,
+        156,
+        40,
+        189
+      ],
+      "pivot": [
+        24,
+        189
+      ],
+      "logical_size": [
+        31,
+        33
+      ],
+      "logical_rgba_sha256": "36c78c2be6281e0127e39c35688e4e3ba0f4623eb0a55aa02a5e4cfdd9001e83",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 13,
+      "state": "dodge",
+      "state_pose": 1,
+      "logical_pivot": [
+        19,
+        35
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 13,
+      "source_rect": [
+        272,
+        812,
+        237,
+        203
+      ],
+      "source_pivot_in_crop": [
+        112.0,
+        204.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 110,
+      "rect": [
+        52,
+        154,
+        92,
+        189
+      ],
+      "pivot": [
+        71,
+        189
+      ],
+      "logical_size": [
+        40,
+        35
+      ],
+      "logical_rgba_sha256": "c35407479eb05f4d193124c923a3fdf5b7ed2e230bce4aed308dcea8294e2e89",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 14,
+      "state": "dodge",
+      "state_pose": 2,
+      "logical_pivot": [
+        14,
+        43
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 14,
+      "source_rect": [
+        560,
+        781,
+        193,
+        237
+      ],
+      "source_pivot_in_crop": [
+        80.0,
+        255.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 120,
+      "rect": [
+        104,
+        146,
+        137,
+        186
+      ],
+      "pivot": [
+        118,
+        189
+      ],
+      "logical_size": [
+        33,
+        40
+      ],
+      "logical_rgba_sha256": "e007fbefc7b7e7d8308d24f5e7039888319408d80cee30730518a8fe4524c0b2",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 15,
+      "state": "dodge",
+      "state_pose": 3,
+      "logical_pivot": [
+        18,
+        30
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 15,
+      "source_rect": [
+        793,
+        838,
+        198,
+        177
+      ],
+      "source_pivot_in_crop": [
+        103.0,
+        178.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        147,
+        159,
+        181,
+        189
+      ],
+      "pivot": [
+        165,
+        189
+      ],
+      "logical_size": [
+        34,
+        30
+      ],
+      "logical_rgba_sha256": "e6bfe2ce9a2a49f3234888dbf7a56863e798075ef0d6260880d7a7ae1df11ee8",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 16,
+      "state": "hit",
+      "state_pose": 0,
+      "logical_pivot": [
+        15,
+        41
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 16,
+      "source_rect": [
+        42,
+        1031,
+        189,
+        240
+      ],
+      "source_pivot_in_crop": [
+        86.0,
+        242.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 90,
+      "rect": [
+        9,
+        196,
+        41,
+        237
+      ],
+      "pivot": [
+        24,
+        237
+      ],
+      "logical_size": [
+        32,
+        41
+      ],
+      "logical_rgba_sha256": "f9133fec446e79f9b8e86145aa02ba34e5756f545118b646a2bbd32435f8b24d",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 17,
+      "state": "hit",
+      "state_pose": 1,
+      "logical_pivot": [
+        15,
+        38
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 17,
+      "source_rect": [
+        294,
+        1052,
+        181,
+        219
+      ],
+      "source_pivot_in_crop": [
+        90.0,
+        221.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 150,
+      "rect": [
+        56,
+        199,
+        87,
+        236
+      ],
+      "pivot": [
+        71,
+        237
+      ],
+      "logical_size": [
+        31,
+        37
+      ],
+      "logical_rgba_sha256": "c56236b81bc3f6f39f90b115f394920cd2050ee5f882bc2413967739e60e3b11",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 18,
+      "state": "hit",
+      "state_pose": 2,
+      "logical_pivot": [
+        17,
+        38
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 18,
+      "source_rect": [
+        541,
+        1048,
+        205,
+        225
+      ],
+      "source_pivot_in_crop": [
+        99.0,
+        225.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 180,
+      "rect": [
+        101,
+        199,
+        136,
+        237
+      ],
+      "pivot": [
+        118,
+        237
+      ],
+      "logical_size": [
+        35,
+        38
+      ],
+      "logical_rgba_sha256": "23d2c7e0aea0ec16bd1e618ff3c578a7ead7e28906bbc0ba6e01619ffadd951a",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 19,
+      "state": "hit",
+      "state_pose": 3,
+      "logical_pivot": [
+        14,
+        41
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 19,
+      "source_rect": [
+        813,
+        1032,
+        180,
+        242
+      ],
+      "source_pivot_in_crop": [
+        83.0,
+        241.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        151,
+        196,
+        182,
+        237
+      ],
+      "pivot": [
+        165,
+        237
+      ],
+      "logical_size": [
+        31,
+        41
+      ],
+      "logical_rgba_sha256": "345a76ae97df106f9beed41331e9ff55e0b98d4a69ca32233254df86a014ba63",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 20,
+      "state": "death",
+      "state_pose": 0,
+      "logical_pivot": [
+        18,
+        40
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 20,
+      "source_rect": [
+        21,
+        1282,
+        213,
+        236
+      ],
+      "source_pivot_in_crop": [
+        107.0,
+        233.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 200,
+      "rect": [
+        6,
+        245,
+        42,
+        285
+      ],
+      "pivot": [
+        24,
+        285
+      ],
+      "logical_size": [
+        36,
+        40
+      ],
+      "logical_rgba_sha256": "74ce609567ef6a9ae2caa4d99fd0c271479fac21f77e7d5fd8a0022b2d4b55e5",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 21,
+      "state": "death",
+      "state_pose": 1,
+      "logical_pivot": [
+        19,
+        30
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 21,
+      "source_rect": [
+        273,
+        1338,
+        236,
+        171
+      ],
+      "source_pivot_in_crop": [
+        111.0,
+        177.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 230,
+      "rect": [
+        52,
+        255,
+        92,
+        284
+      ],
+      "pivot": [
+        71,
+        285
+      ],
+      "logical_size": [
+        40,
+        29
+      ],
+      "logical_rgba_sha256": "5d768a3aa29856d7ebbc364ca511bf6762ec3dfa743d9f300b1222affa7515f1",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 22,
+      "state": "death",
+      "state_pose": 2,
+      "logical_pivot": [
+        21,
+        21
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 22,
+      "source_rect": [
+        516,
+        1393,
+        245,
+        113
+      ],
+      "source_pivot_in_crop": [
+        124.0,
+        122.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 260,
+      "rect": [
+        97,
+        264,
+        139,
+        283
+      ],
+      "pivot": [
+        118,
+        285
+      ],
+      "logical_size": [
+        42,
+        19
+      ],
+      "logical_rgba_sha256": "8fd02d21681ab48ba99377f67cb36c9ca76ee791c632896dc9051b34a4acc175",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    },
+    {
+      "index": 23,
+      "state": "death",
+      "state_pose": 3,
+      "logical_pivot": [
+        22,
+        16
+      ],
+      "approved_source": "Atalanta-Source.png",
+      "approved_source_sha256": "fe738cb215cce8b59035a7a57d7abcf3ea3b3f76e477d6e9f84483bce0c19590",
+      "source_pose": 23,
+      "source_rect": [
+        768,
+        1420,
+        237,
+        94
+      ],
+      "source_pivot_in_crop": [
+        128.0,
+        95.0
+      ],
+      "source_logical_scale": 0.17,
+      "approved_preview_duration_ms": 1000,
+      "rect": [
+        143,
+        269,
+        183,
+        285
+      ],
+      "pivot": [
+        165,
+        285
+      ],
+      "logical_size": [
+        40,
+        16
+      ],
+      "logical_rgba_sha256": "ea7e5e1584dd3338e85ca14edff30f9c794d9d587e7f577e9a94f4d7d285a3cc",
+      "clip_planes": [],
+      "neighbor_pose_pixels_admitted": 0
+    }
+  ]
+}
